@@ -33,12 +33,16 @@
  * flèches et les 3 essais sont IDENTIQUES dans les deux — voir le docstring de
  * `SolvablePuzzle` (`core/puzzle/solve-state.ts`).
  */
+import { BookOpen, Eye, GraduationCap, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard, type SquareRenderer } from "react-chessboard";
 import { ESPORT_BOARD_OPTIONS, LAST_MOVE_TINT, LICHESS_BRUSH, qualityRingColor, SquareCircle } from "@/client/features/board/board-theme";
 import { useEngine } from "@/client/engine/engine-context";
 import { kingInCheckSquare } from "@/core/chess/check";
+import { parseCoachComment } from "@/core/chess/move-tree";
+import type { CoachMessage } from "@/core/curriculum/coach-feedbacks";
+import { CourseCoachBubble } from "@/client/features/learn/course-coach-bubble";
 import type { MoveQuality } from "@/core/chess/types";
 import { buildPreSolveCoachMessage } from "@/core/puzzle/pre-solve-coach";
 import { buildProgressCoachMessage } from "@/core/puzzle/progress-coach";
@@ -65,10 +69,19 @@ const STATUS_TEXT: Record<SolvePhase, string> = {
 
 export function PuzzleBoard({
   puzzle,
+  coachComment = null,
   onGraded,
   onComplete,
 }: {
   puzzle: SolvablePuzzle;
+  /**
+   * Commentaire du coach sur l'erreur RÉELLE de la partie (puzzles de l'onglet
+   * Entraîner audités par Stockfish, format `[%txt] [%csl] [%cal]` de nos
+   * cours) : affiché seulement une fois le puzzle terminé — jamais de
+   * spoiler pendant la recherche — et ses repères (coup joué en rouge, coup
+   * attendu en vert, cases clés) dessinés sur la position de départ.
+   */
+  coachComment?: string | null;
   /** Mode Entraîner : note FSRS une fois le puzzle terminé (résolu ou raté). */
   onGraded?: (grade: ReviewGrade, playedUci: string | null, solvedMs: number) => void;
   /**
@@ -149,16 +162,20 @@ export function PuzzleBoard({
   // seulement après un PREMIER essai infructueux. Les cercles verts des
   // cibles (`recognitionAids`), eux, restent visibles d'emblée.
   const hasFailed = hasFailedAttempt(solver);
-  const preSolveMessage = showPreSolveCoach
-    ? buildPreSolveCoachMessage({
-        // Coup adverse VU se jouer sur l'échiquier (intro animée) : inutile de
-        // le dicter en plus. Seulement en repli, quand il n'a pas pu être animé.
-        setupSan: solver.introAnimated ? null : (puzzle.setupMove?.san ?? null),
-        pattern: hasFailed ? pattern : null,
-        motifs: hasFailed ? (puzzle.motifs ?? []) : [],
-        playerMoveCount,
-      })
-    : null;
+  // Coup adverse VU se jouer sur l'échiquier (intro animée) : inutile de le
+  // dicter en plus. Seulement en repli, quand il n'a pas pu être animé.
+  const preSolveSetupSan = solver.introAnimated ? null : (puzzle.setupMove?.san ?? null);
+  const preSolvePattern = hasFailed ? pattern : null;
+  const preSolveMotifs = hasFailed ? (puzzle.motifs ?? []) : [];
+  // Sans coup adverse à rappeler ni pattern/motif à nommer, le Coach ne dirait
+  // que « Trouve la suite gagnante (N coups à enchaîner) » : la ligne de
+  // statut sous l'échiquier le dit déjà (retour utilisateur 2026-11-04,
+  // consigne affichée deux fois).
+  const preSolveHasInsight = preSolveSetupSan !== null || preSolvePattern !== null || preSolveMotifs.length > 0;
+  const preSolveMessage =
+    showPreSolveCoach && preSolveHasInsight
+      ? buildPreSolveCoachMessage({ setupSan: preSolveSetupSan, pattern: preSolvePattern, motifs: preSolveMotifs, playerMoveCount })
+      : null;
   const recognitionAids = showPreSolveCoach
     ? buildRecognitionAids(solver.fen, solver.playerColor, puzzle.motifs ?? [])
     : null;
@@ -232,7 +249,24 @@ export function PuzzleBoard({
     showPreSolveCoach && puzzle.setupMove && !solver.introAnimated
       ? [{ startSquare: puzzle.setupMove.uci.slice(0, 2), endSquare: puzzle.setupMove.uci.slice(2, 4), color: LICHESS_BRUSH.blue }]
       : [];
-  const boardArrows = [...(postAnalysisActive ? postAnalysis.arrows : solver.boardArrows), ...setupArrow];
+  // Commentaire du coach (partie réelle) : repères géométriques sur la
+  // position de DÉPART uniquement (pli 0 du Mode Analyse Pro, hors exploration).
+  const gameComment = useMemo(() => (coachComment ? parseCoachComment(coachComment) : null), [coachComment]);
+  const gameCommentMessage: CoachMessage | null =
+    postAnalysisActive && gameComment?.text
+      ? { profile: "murDeBriques", outcome: "echec", label: "Ton erreur dans la partie", text: gameComment.text }
+      : null;
+  const showGameCommentMarks = gameCommentMessage !== null && postAnalysis.viewPly === 0 && !postAnalysis.explore.isExploring;
+  const gameCommentArrows = showGameCommentMarks
+    ? gameComment!.arrows.map((arrow) => ({ startSquare: arrow.from, endSquare: arrow.to, color: arrow.color === "red" ? LICHESS_BRUSH.red : LICHESS_BRUSH.green }))
+    : [];
+  const gameCommentCircles = new Map<string, string>(
+    showGameCommentMarks ? gameComment!.highlights.map((h) => [h.square, h.color === "red" ? LICHESS_BRUSH.red : LICHESS_BRUSH.green]) : [],
+  );
+
+  const boardArrows = showGameCommentMarks
+    ? gameCommentArrows
+    : [...(postAnalysisActive ? postAnalysis.arrows : solver.boardArrows), ...setupArrow];
   const boardScore = postAnalysisActive ? postAnalysis.currentScore : solver.currentScore;
 
   // Surbrillance + badge du dernier coup joué. Trois sources, jamais deux à
@@ -305,6 +339,7 @@ export function PuzzleBoard({
     >
       {children}
       {circledSquares.has(square) && <SquareCircle color={LICHESS_BRUSH.green} />}
+      {gameCommentCircles.has(square) && <SquareCircle color={gameCommentCircles.get(square)!} />}
       {square === qualityCircleSquare && ringColor && <SquareCircle color={ringColor} />}
       {badgeQuality && square === badgeSquare && (
         <span className="pointer-events-none absolute right-0.5 top-0.5">
@@ -332,10 +367,12 @@ export function PuzzleBoard({
 
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
-      {/* Même mise en page que le cours d'Apprendre (`CourseTreeViewer`) :
-          grand échiquier à gauche, commentaire et contrôles à droite. */}
-      <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        <div className="w-full shrink-0 md:w-[480px] lg:w-[600px]">
+      {/* Grand échiquier à gauche, commentaire et contrôles à droite — côte à
+          côte seulement à partir de `lg` : en dessous, la colonne du Coach
+          était écrasée (≈120 px à 820 px de large, texte hors du cadre,
+          retour utilisateur 2026-11-04) ; elle passe alors sous l'échiquier. */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="mx-auto w-full max-w-[600px] shrink-0 lg:mx-0 lg:w-[460px] xl:w-[600px]">
           <div className="flex items-stretch gap-2">
             <EvaluationBar score={boardScore} size="lg" />
             <div className="min-w-0 flex-1">
@@ -364,7 +401,7 @@ export function PuzzleBoard({
             <p className={hintClassName}>{statusMessage}</p>
           </div>
         </div>
-        <div className="min-w-0 flex-1 space-y-4">
+        <div className="min-w-0 flex-1 space-y-4 lg:min-w-[260px]">
           {postAnalysisActive && postAnalysis.explore.isExploring && (
             <div>
               <ExplorePanel
@@ -385,12 +422,12 @@ export function PuzzleBoard({
           {(coachMessage || practicalHint || courseToReview) && (
             <div
               key={`${coachMessage ?? ""}|${practicalHint?.text ?? ""}|${courseToReview?.href ?? ""}`}
-              className="rounded-lg border border-border bg-surface-muted/40 px-4 py-3 text-sm animate-fade-up-in"
+              className="rounded-lg border border-border border-l-4 border-l-border-strong bg-surface-muted px-4 py-3 text-sm animate-fade-up-in"
             >
               {coachMessage && (
-                <p className="text-foreground">
-                  <span aria-hidden="true">🎓 </span>
-                  {coachMessage}
+                <p className="flex items-start gap-2 text-foreground">
+                  <GraduationCap aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground-muted" />
+                  <span>{coachMessage}</span>
                 </p>
               )}
               {practicalHint && (
@@ -399,13 +436,13 @@ export function PuzzleBoard({
                     practicalHint.kind === "error" ? "font-medium text-inaccuracy" : "text-foreground-muted"
                   }`}
                 >
-                  <span aria-hidden="true">{practicalHint.kind === "error" ? "⚠️" : "👁"}</span>
+                  {practicalHint.kind === "error" ? <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <Eye aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
                   <span>{practicalHint.text}</span>
                 </p>
               )}
               {courseToReview && (
                 <p className="mt-1.5 flex items-start gap-2 text-foreground-muted">
-                  <span aria-hidden="true">📘</span>
+                  <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>
                     Cours à revoir :{" "}
                     <Link
@@ -422,15 +459,32 @@ export function PuzzleBoard({
             </div>
           )}
 
+          {gameCommentMessage && (
+            <div className="space-y-2">
+              <CourseCoachBubble message={gameCommentMessage} />
+              {!showGameCommentMarks && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => postAnalysis.goToPly(0)}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+                  >
+                    Voir l&apos;erreur sur l&apos;échiquier
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {postAnalysisActive && (
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => postAnalysis.goToPly(postAnalysis.viewPly - 1)}
                 disabled={!postAnalysis.canGoPrevious}
-                className="rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-30"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm disabled:opacity-30"
               >
-                ← Précédent
+                Précédent
               </button>
               <span className="font-mono text-sm text-foreground-muted">
                 {postAnalysis.viewPly} / {postAnalysis.totalPlies}
@@ -439,9 +493,9 @@ export function PuzzleBoard({
                 type="button"
                 onClick={() => postAnalysis.goToPly(postAnalysis.viewPly + 1)}
                 disabled={!postAnalysis.canGoNext}
-                className="rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-30"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm disabled:opacity-30"
               >
-                Suivant →
+                Suivant
               </button>
             </div>
           )}
@@ -453,7 +507,7 @@ export function PuzzleBoard({
                   <button
                     type="button"
                     onClick={solver.requestReveal}
-                    className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-4 text-sm font-medium text-foreground hover:bg-surface-muted"
                   >
                     Révéler la solution
                   </button>
@@ -467,9 +521,9 @@ export function PuzzleBoard({
                   <button
                     type="button"
                     onClick={handleComplete}
-                    className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
                   >
-                    Continuer →
+                    Continuer
                   </button>
                 </div>
               ) : (

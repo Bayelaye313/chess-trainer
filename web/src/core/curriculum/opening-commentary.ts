@@ -68,6 +68,198 @@ const OPENING_COMMENTARY: Readonly<Record<string, readonly MoveCommentary[]>> = 
       hint: "Développe ton fou-roi vers l'aile dame pour clouer le défenseur du pion e5.",
     },
   ],
+  "berlin-black": [
+    {
+      comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : le pion e5 conteste le centre et ouvre la diagonale du fou f8.",
+      hint: "Réponds par la poussée symétrique de ton pion roi.",
+    },
+    {
+      comment: "Le cavalier se développe en attaquant e5.",
+      hint: "Développe ton cavalier-roi en attaquant le pion central adverse.",
+    },
+    {
+      comment: "Le cavalier défend e5 en se développant vers le centre.",
+      hint: "Défends ton pion central avec un cavalier.",
+    },
+    {
+      comment: "L'Espagnole : le fou attaque le défenseur de e5.",
+      hint: "Attaque la pièce qui défend le pion e5.",
+    },
+    {
+      comment:
+        "La Berlinoise : au lieu de chasser le fou, on contre-attaque e4. Si 4.O-O, ...Nxe4 prend le pion et mène à la solide finale berlinoise.",
+      hint: "Contre-attaque le pion e4 avec ton second cavalier.",
+    },
+  ],
+  "kings-gambit-vienna-black": [
+    {
+      comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : le pion e5 conteste le centre et ouvre la diagonale du fou f8.",
+      hint: "Réponds par la poussée symétrique de ton pion roi.",
+    },
+    {
+      comment:
+        "Le Gambit du Roi : les Blancs offrent le pion f pour ouvrir la colonne f vers f7 et prendre le centre par d4. On l'accepte, puis la chaîne ...d6 et ...g5 le garde.",
+      hint: "Les Blancs offrent un pion de l'aile roi pour détourner ton pion central.",
+    },
+  ],
+  "bishops-center-black": [
+    {
+      comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : le pion e5 conteste le centre et ouvre la diagonale du fou f8.",
+      hint: "Réponds par la poussée symétrique de ton pion roi.",
+    },
+    {
+      comment:
+        "La Partie du Fou : le fou vise f7 tout de suite et garde le choix entre d3, d4, Nc3 et f4. On répond par ...Nf6 contre e4, puis ...c6 et ...d5 chassent le fou.",
+      hint: "Les Blancs développent d'abord le fou-roi vers la case faible de ton roque.",
+    },
+  ],
+  "italian-game-black": [
+    {
+      comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : le pion e5 conteste le centre.",
+      hint: "Réponds par la poussée symétrique de ton pion roi.",
+    },
+    {
+      comment: "Le cavalier se développe en attaquant e5.",
+      hint: "Développe ton cavalier-roi en attaquant le pion central adverse.",
+    },
+    {
+      comment: "Le cavalier défend e5 en se développant vers le centre.",
+      hint: "Défends ton pion central avec un cavalier.",
+    },
+    {
+      comment: "L'Italienne : le fou vise f7, le point faible du roque noir.",
+      hint: "Place ton fou-roi sur la diagonale qui vise f7.",
+    },
+    {
+      comment:
+        "Les Deux Cavaliers : on contre-attaque e4 au lieu de protéger f7. Contre 4.Ng5, la réponse est ...d5 puis ...Na5, un pion contre l'initiative.",
+      hint: "Contre-attaque le pion e4 avec ton second cavalier.",
+    },
+  ],
+  "scotch-four-knights-black": [
+    {
+      comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : le pion e5 conteste le centre et ouvre la diagonale du fou f8.",
+      hint: "Réponds par la poussée symétrique de ton pion roi.",
+    },
+    {
+      comment: "Le cavalier se développe en attaquant e5.",
+      hint: "Développe ton cavalier-roi en attaquant le pion central adverse.",
+    },
+    {
+      comment:
+        "Le cavalier défend e5. Contre 3.d4 (Écossaise), on prend puis ...Nf6 ; contre 3.Nc3 (Quatre Cavaliers), ...Nf6 aussi, et ...Nb4 si le cavalier saute en d5.",
+      hint: "Défends ton pion central avec un cavalier.",
+    },
+  ],
+  "french-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment:
+        "La Française : les Noirs préparent ...d5. Notre plan est l'Avance (2.d4 d5 3.e5), qui enferme le fou c8 noir, ou l'ordre 2.Nf3 suivi de 3.Nc3.",
+      hint: "Les Noirs préparent la poussée de leur pion dame.",
+    },
+  ],
+  "caro-kann-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "La Caro-Kann : les Noirs préparent ...d5 sans enfermer leur fou c8.",
+      hint: "Les Noirs préparent la poussée de leur pion dame.",
+    },
+    {
+      comment: "Le centre idéal : deux pions côte à côte en d4 et e4.",
+      hint: "Complète ton centre avec le pion dame.",
+    },
+    {
+      comment:
+        "Les Noirs attaquent e4. Nos quatre systèmes : l'Avance 3.e5, la Classique 3.Nc3, l'Échange 3.exd5 avec 4.Bd3, et la Panov 4.c4.",
+      hint: "Les Noirs frappent ton pion e4 : choisis de l'avancer, de le défendre ou de l'échanger.",
+    },
+  ],
+  "open-sicilian-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "La Sicilienne : les Noirs contrôlent d4 avec un pion de l'aile et préparent la colonne c semi-ouverte.",
+      hint: "Les Noirs frappent la case d4 avec un pion de l'aile dame.",
+    },
+    {
+      comment:
+        "Le cavalier se développe et prépare d4 : on ouvrira le centre au coup suivant pour profiter de l'avance de développement.",
+      hint: "Développe le cavalier qui soutiendra la poussée du pion dame.",
+    },
+  ],
+  "pirc-modern-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "La Pirc : les Noirs laissent le centre aux Blancs et préparent ...Nf6 et ...g6 pour le contester plus tard.",
+      hint: "Les Noirs avancent leur pion dame d'une seule case.",
+    },
+  ],
+  "philidor-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "Symétrie : les Noirs contestent le centre.",
+      hint: "Les Noirs répondent par la poussée symétrique.",
+    },
+    {
+      comment: "Le cavalier attaque e5 tout de suite et prépare d4.",
+      hint: "Développe le cavalier-roi en attaquant le pion central adverse.",
+    },
+    {
+      comment:
+        "La Philidor : le pion d6 défend e5 mais enferme le fou f8. On frappera par d4 au coup suivant.",
+      hint: "Les Noirs défendent leur pion central avec un pion, pas avec une pièce.",
+    },
+  ],
+  "scandinavian-white": [
+    {
+      comment: "On occupe le centre et on libère le fou f1 et la dame.",
+      hint: "Avance ton pion roi de deux cases.",
+    },
+    {
+      comment: "La Scandinave : les Noirs attaquent e4 tout de suite.",
+      hint: "Les Noirs frappent ton pion e4 avec leur pion dame.",
+    },
+    {
+      comment:
+        "On prend : la pièce noire qui reprendra en d5 (dame ou cavalier) sera chassée avec gain de temps par Nc3 ou c4.",
+      hint: "Prends le pion qui attaque e4.",
+    },
+  ],
   "italian-game": [
     {
       comment: "Occupe le centre et ouvre les diagonales du fou-roi et de la dame dès le premier coup.",
@@ -419,6 +611,25 @@ const OPENING_COMMENTARY: Readonly<Record<string, readonly MoveCommentary[]>> = 
       comment:
         "Sort le fou-dame AVANT de refermer la chaîne de pions — le point clé du Système Londres, qui évite d'enfermer cette pièce comme dans une Colle classique.",
       hint: "Développe ton fou-dame à l'extérieur de ta chaîne de pions avant de la refermer.",
+    },
+  ],
+  "anti-london-black": [
+    {
+      comment: "Les Blancs occupent le centre avec le pion dame.",
+      hint: "Avance ton pion dame de deux cases.",
+    },
+    {
+      comment: "Développe en contrôlant e4, sans fixer la structure : le même coup sert contre tous les systèmes blancs à base de d4.",
+      hint: "Développe ton cavalier-roi vers le centre, sans toucher aux pions centraux.",
+    },
+    {
+      comment: "Les Blancs sortent le fou-dame avant e3 : le Londres accéléré, qui vise c7 et e5.",
+      hint: "Sors ton fou-dame à l'extérieur de la future chaîne e3-d4.",
+    },
+    {
+      comment:
+        "Prépare le fianchetto : le fou g7 visera d4 et b2, et le pion d6 puis ...e5 frapperont le fou f4. Un seul schéma contre tous les systèmes lents.",
+      hint: "Prépare le fianchetto de ton fou-roi par un coup de pion sur l'aile roi.",
     },
   ],
   "english-opening": [

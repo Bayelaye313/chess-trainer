@@ -682,6 +682,23 @@ export const OPENINGS: readonly OpeningLine[] = [
       6.exf5 Bxf5 7.d4 e4 8.Ng5 d5 9.f3 h6 10.Ne6 Qd7 11.Nxf8 Kxf8 12.O-O g6`,
   },
   {
+    id: "berlin-black",
+    name: "Défense Berlinoise",
+    eco: "C65",
+    side: "black",
+    description:
+      "3...Nf6 contre l'Espagnole : on contre-attaque e4 tout de suite. Contre 4.O-O, ...Nxe4 et la finale berlinoise ; contre 4.d3, le levier ...d5 ; contre 4.Nc3, ...Nd4.",
+    moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6"],
+    pgn: `1.e4 e5 2.Nf3 Nc6 3.Bb5 Nf6 4.O-O
+      (4.d3 {Anti-Berlinoise 4.d3} Bc5 5.c3 O-O 6.O-O d5 7.exd5 Qxd5 8.Bc4 Qd8 9.b4 Bd6 10.Re1 h6)
+      (4.Nc3 {Quatre Cavaliers espagnol} Nd4 5.Nxd4 exd4 6.e5 dxc3 7.exf6 Qxf6 8.dxc3 Bc5 9.Qe2+ Qe7)
+      (4.Bxc6 {Variante d'échange} dxc6 5.Nc3 Be6 6.Qe2 Nd7 7.d4 Bd6 8.Be3 f6)
+      (4.Qe2 {Variante 4.Qe2} Bc5 5.O-O O-O 6.Bxc6 dxc6)
+      Nxe4 5.d4
+      (5.Re1 {Variante 5.Re1} Nd6 6.Nxe5 Be7 7.Bf1 Nxe5 8.Rxe5 O-O 9.Nc3 Bf6 10.Re1 Re8 11.d4 Rxe1 12.Qxe1 Bxd4)
+      Nd6 6.Bxc6 dxc6 7.dxe5 Nf5 8.Qxd8+ Kxd8 9.Nc3 Ke8 10.h3 h5 11.Bf4 Be7 12.Rad1 Be6 13.Ng5 Rh6`,
+  },
+  {
     id: "italian-game",
     name: "Partie Italienne",
     eco: "C50",
@@ -693,6 +710,81 @@ export const OPENINGS: readonly OpeningLine[] = [
       4.c3
       (4.b4 {Gambit Evans} Bxb4 5.c3 Ba5 6.d4 exd4 7.O-O dxc3 8.Qb3 Qf6 9.e5 Qg6 10.Nxc3 Nge7 11.Ba3 O-O 12.Rad1)
       Nf6 5.d3 d6 6.O-O O-O 7.Re1 a6 8.Bb3 Ba7 9.h3 h6 10.Nbd2 Re8 11.Bc2 d5 12.Qe2 dxe4`,
+  },
+  {
+    id: "italian-game-black",
+    name: "Défense des Deux Cavaliers",
+    eco: "C55",
+    side: "black",
+    description:
+      "3...Nf6 contre l'Italienne : contre 4.Ng5, ...d5 et ...Na5 ; contre le Pianissimo 4.d3, ...Bc5 et le levier ...d5 ; contre 4.d4, ...exd4 et ...Nxe4.",
+    moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"],
+    pgn: `1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5
+      (4.d3 {Pianissimo} Bc5 5.c3
+        (5.O-O d6 6.c3 a6 7.Re1 Ba7 8.a4 Ng4 9.Rf1 O-O)
+        O-O 6.Nbd2 d5 7.exd5 Nxd5 8.a4 Nb6 9.Ba2 Bf5)
+      (4.d4 {Gambit Écossais par transposition} exd4 5.O-O
+        (5.e5 d5 6.Bb5 Ne4 7.Nxd4 Bd7 8.Bxc6 bxc6 9.O-O Bc5)
+        Nxe4 6.Re1 d5 7.Bxd5 Qxd5 8.Nc3 Qh5 9.Nxe4 Be6 10.Bg5 Bd6)
+      (4.Nc3 {Quatre Cavaliers italiens} Nxe4 5.Nxe4 d5 6.Bd3 dxe4 7.Bxe4 Bd6 8.d4 exd4)
+      d5 5.exd5 Na5 6.Bb5+
+      (6.d3 {Variante Morphy} h6 7.Nf3 e4 8.Nd4 Bc5 9.Be3 exd3 10.cxd3 Nxd5)
+      c6 7.dxc6 bxc6 8.Be2 h6 9.Nf3 e4 10.Ne5 Bc5 11.O-O O-O 12.Kh1 Bd6`,
+  },
+  {
+    id: "scotch-four-knights-black",
+    name: "Écossaise et Quatre Cavaliers (avec les Noirs)",
+    eco: "C47",
+    side: "black",
+    description:
+      "1...e5 contre 3.d4 et 3.Nc3 : contre l'Écossaise, ...Nf6 puis ...Qe7 face à la Mieses ou ...Bb4 face à 5.Nc3 ; contre les Quatre Cavaliers, ...Nb4 face au Belgrade et ...d5 face à la Glek.",
+    moves: ["e4", "e5", "Nf3", "Nc6"],
+    pgn: `1.e4 e5 2.Nf3 Nc6 3.d4
+      (3.Nc3 {Quatre Cavaliers} Nf6 4.d4
+        (4.g3 {Variante Glek} d5 5.exd5 Nxd5 6.Bg2 Nxc3 7.bxc3 Bd6 8.O-O O-O 9.d3 h6 10.Re1 Re8)
+        (4.Nxe5 {Gambit Halloween} Nxe5 5.d4 Ng6 6.e5 Ng8 7.Bc4 c6 8.Qf3 d5 9.exd6 Be6)
+        exd4 5.Nd5 {Gambit de Belgrade} Nb4 6.Bc4 Nbxd5 7.exd5 Bb4+ 8.Bd2 Qe7+ 9.Qe2 Bxd2+ 10.Kxd2 Qxe2+ 11.Kxe2 O-O)
+      exd4 4.Nxd4
+      (4.c3 {Gambit Göring} d5 5.exd5 Qxd5 6.cxd4 Bg4 7.Be2 Bb4+ 8.Nc3 Bxf3 9.Bxf3 Qc4 10.Bxc6+ bxc6 11.Qe2+ Qxe2+ 12.Kxe2)
+      Nf6 5.Nxc6
+      (5.Nc3 {Écossaise des Quatre Cavaliers} Bb4 6.Nxc6 bxc6 7.Bd3 d5 8.exd5 cxd5 9.O-O O-O 10.Bg5 c6 11.Qf3 Bd6 12.h3 Rb8 13.b3 h6)
+      bxc6 6.e5 {Attaque Mieses} Qe7 7.Qe2 Nd5 8.c4 Ba6 9.b3 g6 10.Bb2 Bg7 11.g3 O-O-O 12.Bg2 Rhe8 13.O-O Bxe5`,
+  },
+  {
+    id: "kings-gambit-vienna-black",
+    name: "Gambit du Roi et Viennoise (avec les Noirs)",
+    eco: "C34",
+    side: "black",
+    description:
+      "1...e5 contre 2.f4 et 2.Nc3 : la défense Fischer 3...d6 et ...g5 contre 3.Nf3, ...Nf6 et ...d5 contre le Gambit du Fou, le contre-gambit Falkbeer 2...d5, ...d5 et ...Nxe4 contre le gambit Viennois, ...Na5 contre 3.Bc4.",
+    moves: ["e4", "e5", "f4"],
+    pgn: `1.e4 e5 2.f4
+      (2.Nc3 {Viennoise} Nf6 3.f4
+        (3.Bc4 {Viennoise calme} Nc6 4.d3 Na5 5.Nge2 Bc5 6.O-O O-O 7.Ng3 Nxc4 8.dxc4 d6)
+        d5 4.fxe5 Nxe4 5.Nf3 Be7 6.d4 O-O 7.Bd3 f5 8.exf6 Bxf6 9.O-O Nc6)
+      exf4
+      (2...d5 {Contre-gambit Falkbeer} 3.exd5 exf4 4.Nf3 Nf6 5.c4 c6 6.d4 Bb4+ 7.Nc3 cxd5 8.Be2 Nc6 9.O-O Be6)
+      3.Nf3
+      (3.Bc4 {Gambit du Fou} Nf6 4.Nc3 c6 5.d4 d5 6.exd5 cxd5 7.Bb5+ Nc6 8.Bxf4 Be7 9.Nf3 O-O 10.O-O Ne4)
+      d6 {Défense Fischer} 4.d4 g5 5.h4 g4 6.Ng1 Qf6 7.Nc3 Ne7 8.Bc4 Bh6 9.Nge2 Nbc6 10.Nb5 O-O`,
+  },
+  {
+    id: "bishops-center-black",
+    name: "Partie du Fou et Partie du Centre (avec les Noirs)",
+    eco: "C24",
+    side: "black",
+    description:
+      "1...e5 contre 2.Bc4 et 2.d4 : ...Nf6, ...c6 et ...d5 contre la Partie du Fou, 4...Nxe4 contre l'Urusov, ...f6 dans le Boden-Kieseritzky, ...Nc6 et ...Bb4 contre la Partie du Centre, ...d5 contre le gambit danois, et la défense de f7 contre 2.Qh5.",
+    moves: ["e4", "e5", "Bc4"],
+    pgn: `1.e4 e5 2.Bc4
+      (2.d4 {Partie du Centre} exd4 3.Qxd4
+        (3.c3 {Gambit danois} d5 4.exd5 Qxd5 5.cxd4 Nc6 6.Nf3 Bg4 7.Be2 Bb4+ 8.Nc3 Bxf3 9.Bxf3 Qc4)
+        Nc6 4.Qe3 Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4 d6 9.Nf3 Be6)
+      (2.Qh5 {Sortie de dame} Nc6 3.Bc4 g6 4.Qf3 Nf6 5.Ne2 d6 6.Nbc3 Bg4)
+      Nf6 3.d3
+      (3.d4 {Gambit Urusov} exd4 4.Nf3 Nxe4 5.Qxd4 Nf6 6.Nc3 Be7 7.Bg5 h6 8.Qh4 c6 9.O-O-O d5)
+      (3.Nf3 {Gambit Boden-Kieseritzky} Nxe4 4.Nc3 Nxc3 5.dxc3 f6 6.O-O Nc6 7.b4 Ne7)
+      c6 4.Nf3 d5 5.Bb3 Bd6 6.Nc3 O-O 7.O-O dxe4 8.Nxe4 Nxe4 9.dxe4 Na6 10.Be3 Qe7`,
   },
   {
     id: "scotch-game",
@@ -739,6 +831,21 @@ export const OPENINGS: readonly OpeningLine[] = [
       5.e5 d5 6.Bb5 Ne4 7.Nxd4 Bd7 8.Bxc6 bxc6 9.O-O Bc5 10.f3 Ng5 11.Be3 Ne6 12.f4 Qe7 13.Nc3`,
   },
   {
+    id: "philidor-white",
+    name: "Philidor (avec les Blancs)",
+    eco: "C41",
+    side: "white",
+    description:
+      "Contre 2...d6 : 3.d4 ; Bf4, Qd2 et le grand roque contre 3...exd4, Bc4 et a4 contre la Lion et la Hanham, Qb3 contre b7 et f7 après 3...Bg4, Bc4 et Ng5 contre le contre-gambit 3...f5.",
+    moves: ["e4", "e5", "Nf3", "d6"],
+    pgn: `1.e4 e5 2.Nf3 d6 3.d4 exd4
+      (3...Nf6 {Lion} 4.Nc3 Nbd7 5.Bc4 Be7 6.O-O O-O 7.a4 a5 8.Re1 h6 9.h3 Re8 10.Be3 exd4 11.Qxd4 Nc5)
+      (3...Nd7 {Hanham} 4.Bc4 c6 5.O-O exd4 6.Nxd4 Ngf6 7.Re1 g6 8.Bf1 Bg7 9.Bf4 Ne5 10.h3 O-O)
+      (3...Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Qf6 7.Qb3 Nd7 8.Qxb7 Rb8 9.Qa6 Qxa6 10.Bxa6)
+      (3...f5 {Contre-gambit Philidor} 4.Bc4 Nc6 5.Ng5 Nh6 6.d5 Ne7 7.Nc3 g6 8.exf5 Nhxf5 9.g4 h6)
+      4.Nxd4 Nf6 5.Nc3 Be7 6.Bf4 Nc6 7.Qd2 O-O 8.O-O-O Nxd4 9.Qxd4 a6 10.f3 b5 11.Kb1 Be6`,
+  },
+  {
     id: "sicilian-najdorf",
     name: "Sicilienne Ouverte (Najdorf & Cie)",
     eco: "B20",
@@ -761,6 +868,23 @@ export const OPENINGS: readonly OpeningLine[] = [
       (6.Bg5 {Variante principale} e6 7.f4 Be7 8.Qf3 Qc7 9.O-O-O Nbd7 10.g4 b5 11.Bxf6 Nxf6 12.g5 Nd7 13.f5)
       (6.Be2 e5 7.Nb3 Be7 8.O-O O-O 9.Be3 Be6 10.Qd2 Nbd7 11.a4 Rc8 12.a5 Qc7)
       {Sicilienne : Najdorf, Attaque Anglaise} e5 7.Nb3 Be6 8.f3 Be7 9.Qd2 O-O 10.O-O-O b5 11.g4 b4 12.Nd5 Bxd5 13.exd5 a5`,
+  },
+  {
+    id: "open-sicilian-white",
+    name: "Sicilienne ouverte, 2.Nf3 et 3.d4 (avec les Blancs)",
+    eco: "B32",
+    side: "white",
+    description:
+      "Contre 1...c5 : 2.Nf3 et 3.d4 ; 7.Nd5 contre la Sveshnikov, Nb5-d6 contre la Löwenthal, l'étau de Maroczy contre le dragon accéléré, 5.Bd3 contre la Kan, l'attaque anglaise contre la Najdorf, 3.e5 contre 2...Nf6.",
+    moves: ["e4", "c5", "Nf3"],
+    pgn: `1.e4 c5 2.Nf3 Nc6
+      (2...e6 {Kan} 3.d4 cxd4 4.Nxd4 a6 5.Bd3 Bc5 6.Nb3 Ba7 7.Nc3 d6 8.Qe2 Nc6 9.Be3 b5 10.f4 Nge7)
+      (2...d6 {Najdorf, attaque anglaise} 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 6.Be3 e5 7.Nb3 Be6 8.f3 Be7 9.Qd2 O-O 10.O-O-O Qc7)
+      (2...Nf6 {Nimzowitsch} 3.e5 Nd5 4.Nc3 e6 5.Nxd5 exd5 6.d4 Nc6 7.dxc5 Bxc5 8.Qxd5 Qb6 9.Bc4)
+      3.d4 cxd4 4.Nxd4 Nf6
+      (4...e5 {Löwenthal} 5.Nb5 a6 6.Nd6+ Bxd6 7.Qxd6 Qf6 8.Qd1 Nge7 9.Nc3 d6 10.Be3 O-O 11.Qd2 Be6)
+      (4...g6 {Dragon accéléré, Maroczy} 5.c4 Nf6 6.Nc3 d6 7.Be2 Nxd4 8.Qxd4 Bg7 9.Be3 O-O 10.Qd2 Be6 11.O-O Qa5)
+      5.Nc3 e5 {Sveshnikov} 6.Ndb5 d6 7.Nd5 Nxd5 8.exd5 Nb8 9.a4 Be7 10.Bd2 Nd7 11.a5 a6 12.Na3 Nf6`,
   },
   {
     id: "sicilian-dragon",
@@ -817,6 +941,25 @@ export const OPENINGS: readonly OpeningLine[] = [
       8.h5 Bh7 9.Bd3 Bxd3 10.Qxd3 e6 11.Bd2 Ngf6 12.O-O-O Be7`,
   },
   {
+    id: "caro-kann-white",
+    name: "Caro-Kann : Avance, Classique, Échange et Panov (avec les Blancs)",
+    eco: "B12",
+    side: "white",
+    description:
+      "Contre 1...c6 : l'Avance 3.e5 (système Short contre ...Bf5, dxc5 contre ...c5), la Classique 3.Nc3 (h4-h5 et grand roque), l'Échange 4.Bd3 et la Panov 4.c4.",
+    moves: ["e4", "c6", "d4", "d5"],
+    pgn: `1.e4 c6 2.d4 d5 3.e5 {Variante d'Avance}
+      (3.Nc3 {Variante Classique} dxe4 4.Nxe4 Bf5
+        (4...Nd7 {Système Karpov} 5.Ng5 Ngf6 6.Bd3 e6 7.N1f3 Bd6 8.Qe2 h6 9.Ne4 Nxe4 10.Qxe4 Qc7 11.O-O b6)
+        5.Ng3 Bg6 6.h4 h6 7.Nf3 Nd7 8.h5 Bh7 9.Bd3 Bxd3 10.Qxd3 e6 11.Bd2 Ngf6 12.O-O-O Be7 13.Kb1)
+      (3.exd5 {Variante d'Échange} cxd5 4.Bd3
+        (4.c4 {Attaque Panov} Nf6 5.Nc3 Nc6 6.Nf3 Bg4 7.cxd5 Nxd5 8.Qb3 Bxf3 9.gxf3 e6 10.Qxb7 Nxd4 11.Bb5+ Nxb5 12.Qc6+)
+        Nc6 5.c3 Nf6 6.Bf4 Bg4 7.Qb3 Qd7 8.Nd2 e6 9.Ngf3 Bxf3 10.Nxf3 Bd6 11.Bxd6 Qxd6 12.O-O O-O)
+      Bf5
+      (3...c5 4.dxc5 Nc6 5.Bb5 e6 6.Be3 Ne7 7.c3 Bd7 8.Nf3)
+      4.Nf3 e6 5.Be2 c5 6.Be3 Nd7 7.O-O Ne7 8.c4 dxc4 9.Na3 Nd5 10.Nxc4`,
+  },
+  {
     id: "french-defense",
     name: "Défense Française",
     eco: "C00",
@@ -831,6 +974,24 @@ export const OPENINGS: readonly OpeningLine[] = [
       Nf6 (3...Bb4 {Variante Winawer} 4.e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7 7.Qg4 Qc7 8.Qxg7 Rg8 9.Qxh7 cxd4 10.Ne2 Nbc6 11.f4 Bd7 12.Qd3 O-O-O)
       4.Bg5 Be7 (4...Bb4 {Variante MacCutcheon} 5.e5 h6 6.Bd2 Bxc3 7.bxc3 Ne4 8.Qg4 Kf8 9.Bd3 Nxd2 10.Kxd2 c5 11.Nf3 Nc6)
       5.e5 Nfd7 6.Bxe7 Qxe7 7.f4 O-O 8.Nf3 c5 9.Qd2 Nc6 10.dxc5 Qxc5 11.O-O-O a6 12.Kb1 b5`,
+  },
+  {
+    id: "french-white",
+    name: "Française : Avance et 2.Nf3 (avec les Blancs)",
+    eco: "C00",
+    side: "white",
+    description:
+      "Contre 1...e6 : l'Avance 3.e5 (a3 et b4 contre ...Qb6, Na3-c2 contre ...Bd7) ou l'ordre 2.Nf3 et 3.Nc3, qui ouvre le centre par dxc5.",
+    moves: ["e4", "e6"],
+    pgn: `1.e4 e6 2.d4
+      (2.Nf3 {Deux Cavaliers} d5 3.Nc3 Nf6 4.e5 Nfd7 5.d4 c5 6.dxc5 Nc6 7.Bf4 Bxc5 8.Bd3 f6 9.exf6 Qxf6 10.Bg5 Qf7 11.O-O)
+      d5 3.e5 {Variante d'Avance} c5 4.c3 Nc6
+      (4...Qb6 {Plan ...Bd7-b5} 5.Nf3 Bd7 6.Be2 Bb5 7.O-O Bxe2 8.Qxe2 Qa6 9.Qd1 cxd4 10.cxd4 Nc6 11.Nc3 Nge7 12.Ne2)
+      5.Nf3 Qb6
+      (5...Bd7 6.Be2 Nge7 7.Na3 cxd4 8.cxd4 Nf5 9.Nc2 Qb6 10.O-O Rc8)
+      6.a3 Nh6
+      (6...c4 7.Nbd2 Na5 8.Be2 Ne7 9.O-O Bd7 10.Rb1 Nf5 11.Re1 h6 12.Nf1)
+      7.b4 cxd4 8.cxd4 Nf5 9.Bb2 Bd7 10.Be2 Rc8 11.O-O h5 12.Kh1 Na5 13.Nbd2`,
   },
   {
     id: "pirc-defense",
@@ -848,6 +1009,24 @@ export const OPENINGS: readonly OpeningLine[] = [
       7.O-O e5 8.dxe5 dxe5 9.f5 gxf5 10.exf5 Bxf5 11.Nxe5 Nxe5 12.Bxf5 Re8`,
   },
   {
+    id: "pirc-modern-white",
+    name: "Pirc et Moderne (avec les Blancs)",
+    eco: "B07",
+    side: "white",
+    description:
+      "Contre 1...d6 et 1...g6 : un seul schéma, l'attaque 150 (Be3, Qd2, f3, Bh6, grand roque) ; 4.f4 contre la Pirc tchèque, dxc5 contre 3...c5, et la prise du pion contre ...c5 ou ...e5 trop tôt.",
+    moves: ["e4", "d6"],
+    pgn: `1.e4 d6
+      (1...g6 {Moderne} 2.d4 Bg7 3.Nc3 d6
+        (3...c5 4.dxc5 Nc6 5.Bd2 Nf6 6.Bc4 O-O 7.Nf3 d6 8.cxd6 Qxd6 9.h3 Be6)
+        4.Be3 a6 5.Qd2 b5 6.O-O-O Nf6 7.f3 Nbd7 8.h4 Nb6 9.Nh3 c6)
+      2.d4 Nf6 3.Nc3 g6
+      (3...c6 {Pirc tchèque} 4.f4 Qa5 5.Bd3 e5 6.Nf3 exd4 7.Nxd4 Be7 8.O-O O-O 9.h3 Na6)
+      4.Be3 Bg7 5.Qd2 c6
+      (5...O-O 6.O-O-O Ng4 7.Bg5 c5 8.dxc5 Qa5 9.Nh3 Nc6 10.cxd6 Be6)
+      6.f3 b5 7.Bh6 Bxh6 8.Qxh6 Nbd7 9.Bd3 b4 10.Nd1 c5 11.d5 Qb6`,
+  },
+  {
     id: "scandinavian",
     name: "Défense Scandinave",
     eco: "B01",
@@ -860,6 +1039,24 @@ export const OPENINGS: readonly OpeningLine[] = [
       (3...Qd6 {Variante Portugaise} 4.d4 Nf6 5.Nf3 a6 6.g3 Bg4 7.Bg2 Nc6 8.O-O O-O-O 9.h3 Bh5 10.Be3 e6 11.Qd2 Ne4)
       (3...Qd8 {Variante conservatrice} 4.d4 Nf6 5.Nf3 c6 6.Ne5 Nbd7 7.Bc4 Nb6 8.Bb3 Bf5 9.Bf4 e6 10.O-O Be7 11.Qe2 O-O)
       4.d4 Nf6 5.Nf3 c6 6.Bc4 Bf5 7.Bd2 e6 8.Qe2 Bb4 9.O-O-O Nbd7 10.Ne4 Nxe4 11.Qxe4 O-O-O`,
+  },
+  {
+    id: "scandinavian-white",
+    name: "Scandinave (avec les Blancs)",
+    eco: "B01",
+    side: "white",
+    description:
+      "Contre 1...d5 : 2.exd5 et 3.Nc3 contre la dame (grand roque contre ...Qa5, g3-g4 contre ...Qd6, Ne5 et g4 contre ...Qd8), d4 et c4 contre 2...Nf6, f3-g4 contre le gambit portugais.",
+    moves: ["e4", "d5", "exd5"],
+    pgn: `1.e4 d5 2.exd5 Qxd5
+      (2...Nf6 {Scandinave moderne} 3.d4 Nxd5
+        (3...Bg4 {Gambit portugais} 4.f3 Bf5 5.g4 Bg6 6.c4 e6 7.Nc3 exd5 8.g5 Nh5 9.f4 Nc6 10.cxd5)
+        4.Nf3 g6 5.Be2 Bg7 6.O-O O-O 7.c4 Nb6 8.Nc3 Nc6 9.d5 Ne5 10.Nxe5 Bxe5)
+      3.Nc3 Qa5
+      (3...Qd6 4.d4 Nf6 5.Nf3 a6 6.g3 Bg4 7.Bg2 Nc6 8.O-O O-O-O 9.h3 Bh5 10.g4 Bg6)
+      (3...Qd8 4.d4 Nf6 5.Nf3 c6 6.Bc4 Bf5 7.Ne5 e6 8.g4 Bg6 9.h4 Nbd7 10.Qe2)
+      (3...Qe5+ 4.Be2 Bg4 5.d4 Bxe2 6.Ngxe2 Qa5 7.O-O Nf6)
+      4.d4 Nf6 5.Nf3 c6 6.Bc4 Bf5 7.Bd2 e6 8.Qe2 Bb4 9.O-O-O Nbd7 10.a3 Bxc3 11.Bxc3 Qc7 12.Ne5`,
   },
   {
     id: "queens-gambit",
@@ -939,6 +1136,23 @@ export const OPENINGS: readonly OpeningLine[] = [
       6.Qb3 c4
       (6...Qxb3 7.axb3 c4 8.Nbd2 Bf5 9.Ne5 Nxe5 10.Bxe5 e6 11.f3 Be7 12.Be2 O-O)
       7.Qc2 Bf5 8.Qc1 e6 9.Nbd2 Be7 10.Be2 O-O 11.O-O Rac8 12.Ne5 Nxe5 13.Bxe5`,
+  },
+  {
+    id: "anti-london-black",
+    name: "Anti-Londres (setup Est-Indien)",
+    eco: "A48",
+    side: "black",
+    description:
+      "1...Nf6 puis ...g6, ...Bg7, ...O-O et ...d6 contre le Londres, le Londres accéléré, la Colle, la Trompowsky et la Torre : un seul schéma, des plans ...e5, ...c5 ou ...Nh5 selon le système blanc.",
+    moves: ["d4", "Nf6", "Bf4", "g6"],
+    pgn: `1.d4 Nf6 2.Bf4
+      (2.Nf3 {Système Londres} g6 3.Bf4
+        (3.Bg5 {Attaque Torre} Bg7 4.Nbd2 O-O 5.e3 d6 6.Be2 h6 7.Bh4 Nc6 8.O-O Qe8 9.h3 e5 10.c3 a5)
+        Bg7 4.e3 O-O 5.Be2 d6 6.O-O Nh5 7.Bg5 h6 8.Bh4 g5 9.Ne1 Nf4 10.exf4 gxh4)
+      (2.e3 {Système Colle} g6 3.Nf3 Bg7 4.Bd3 O-O 5.O-O d6 6.c3 Nbd7 7.Nbd2 e5 8.e4 Re8 9.Re1 c6 10.a4 d5)
+      (2.Bg5 {Attaque Trompowsky} g6 3.Nd2 Bg7 4.c3 O-O 5.e4 c5 6.d5 d6 7.f4 a6 8.a4 Nbd7)
+      (2.Nc3 {Attaque Jobava} d5 3.Bf4 c5 4.e3 Bg4 5.Be2 Bxe2 6.Qxe2 Nbd7)
+      g6 3.e3 Bg7 4.Nf3 O-O 5.Be2 d6 6.h3 Nbd7 7.O-O b6 8.Nbd2 Bb7 9.a4 a6 10.c3 Re8 11.Qc2 e5 12.Bh2 Qe7`,
   },
   {
     id: "english-opening",

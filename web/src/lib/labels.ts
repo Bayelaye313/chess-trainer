@@ -43,7 +43,7 @@ export const QUALITY_TEXT_CLASS: Record<MoveQuality, string> = {
   best: "text-best",
   okay: "text-okay",
   inaccuracy: "text-inaccuracy",
-  blunder: "text-blunder",
+  blunder: "text-danger",
   book: "text-book",
 };
 
@@ -273,7 +273,7 @@ export const GAME_OUTCOME_LABEL: Record<GameOutcomeForPlayer, string> = {
 /** Fond plein assorti, pour le badge d'issue de partie du flux "Parties récentes". */
 export const GAME_OUTCOME_BADGE_CLASS: Record<GameOutcomeForPlayer, string> = {
   win: "bg-best/15 text-best border border-best/30",
-  loss: "bg-blunder/15 text-blunder border border-blunder/30",
+  loss: "bg-blunder/15 text-danger border border-blunder/30",
   draw: "bg-surface-muted text-foreground-muted border border-border",
   unknown: "bg-surface-muted text-foreground-muted border border-border",
 };
@@ -288,7 +288,7 @@ export function accuracyTextClass(accuracy: number | null): string {
   if (accuracy >= 90) return "text-brilliant";
   if (accuracy >= 75) return "text-best";
   if (accuracy >= 55) return "text-inaccuracy";
-  return "text-blunder";
+  return "text-danger";
 }
 
 /** Couleur de remplissage assortie, pour les barres de progression. */
@@ -324,7 +324,7 @@ export const CURRICULUM_LEVEL_LABEL: Record<CurriculumLevel, string> = {
 export const CURRICULUM_LEVEL_TEXT_CLASS: Record<CurriculumLevel, string> = {
   beginner: "text-best",
   intermediate: "text-inaccuracy",
-  advanced: "text-blunder",
+  advanced: "text-danger",
 };
 
 export const CURRICULUM_LEVEL_BORDER_CLASS: Record<CurriculumLevel, string> = {
@@ -346,9 +346,9 @@ export const KEY_MOMENT_LABEL: Record<KeyMomentKind, string> = {
 export const KEY_MOMENT_TEXT_CLASS: Record<KeyMomentKind, string> = {
   brilliant: "text-brilliant",
   critical: "text-critical",
-  blunder: "text-blunder",
+  blunder: "text-danger",
   inaccuracy: "text-inaccuracy",
-  missed_mate: "text-blunder",
+  missed_mate: "text-danger",
   missed_tactic: "text-inaccuracy",
 };
 
@@ -420,6 +420,8 @@ function moveNumberFromEntityId(entityId: string): number | null {
   return Number.isFinite(ply) && ply > 0 ? Math.ceil(ply / 2) : null;
 }
 
+const DECISIVE_CP_LOSS = 1000;
+
 /** Filtre les parties vides puis joint par « · » — `null` si rien ne reste. */
 function joinProof(parts: readonly (string | null)[]): string | null {
   const kept = parts.filter((part): part is string => part != null && part !== "");
@@ -444,6 +446,8 @@ export function formatTrainingProof(recommendation: { entityId: string; reasonCo
   const deck = evidence.deck ? DECK_TITLE[evidence.deck] ?? null : null;
   const family = evidence.trapFamily ?? null;
   const eco = evidence.eco ? `ECO ${evidence.eco}` : null;
+  // Au-delà de 1 000 cp (mat compté comme perte énorme), le chiffre n'informe plus : « perte décisive ».
+  const decisive = evidence.avgCpLoss != null && evidence.avgCpLoss > DECISIVE_CP_LOSS;
   const cp = evidence.avgCpLoss != null && evidence.avgCpLoss > 0 ? `−${Math.round(evidence.avgCpLoss)} cp` : null;
   const overdue = evidence.daysOverdue != null && evidence.daysOverdue > 0 ? `${evidence.daysOverdue} j` : null;
 
@@ -453,6 +457,7 @@ export function formatTrainingProof(recommendation: { entityId: string; reasonCo
       // provenance (« ça vient de mes erreurs rangées »).
       return joinProof([motif, deck ? `deck ${deck}` : null]);
     case "motif-missed":
+      if (decisive) return "perte décisive";
       return cp ? `${cp} de perte moyenne` : null;
     case "opening-due":
       return joinProof([
@@ -462,6 +467,7 @@ export function formatTrainingProof(recommendation: { entityId: string; reasonCo
         evidence.accuracy != null && evidence.accuracy > 0 ? `${evidence.accuracy} % au dernier passage` : null,
       ]);
     case "theory-exit":
+      if (decisive) return "perte décisive sur le coup";
       return cp ? `${cp} sur le coup` : null;
     case "game-error": {
       // Le cp est déjà dans le titre (ou signalé « mat ou perte lourde ») :
