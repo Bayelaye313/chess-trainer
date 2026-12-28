@@ -12,3 +12,7 @@ web/data/raw/
 # ils restent uniquement en local. Seules les notes du projet sont versionnées.
 docs/*
 !docs/*.md
+
+# Fichiers « cachés » à versionner malgré la règle `.*` ci-dessus.
+!web/.dockerignore
+!.gitattributes

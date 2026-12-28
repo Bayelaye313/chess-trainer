@@ -4,6 +4,7 @@ Entraîneur d'échecs local — Next.js 16, Stockfish 18 en WebAssembly, SQLite.
 Voir [docs/01-BENCHMARK.md](../docs/01-BENCHMARK.md) et
 [docs/02-ARCHITECTURE.md](../docs/02-ARCHITECTURE.md) à la racine du dépôt
 pour le contexte et les décisions techniques.
+Pour la mise en ligne : [docs/03-DEPLOIEMENT.md](../docs/03-DEPLOIEMENT.md).
 
 ## Démarrer
 

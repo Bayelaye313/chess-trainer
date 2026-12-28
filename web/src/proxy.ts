@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const SESSION_COOKIES = ["authjs.session-token", "__Secure-authjs.session-token"];
 
-const PUBLIC_PATHS = ["/connexion", "/confidentialite"];
+const PUBLIC_PATHS = ["/connexion", "/confidentialite", "/api/health"];
 
 function isPublic(pathname: string): boolean {
   if (pathname.startsWith("/api/auth/")) return true;

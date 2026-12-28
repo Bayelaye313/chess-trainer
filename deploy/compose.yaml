@@ -1,0 +1,78 @@
+# Chess Trainer en production : application, HTTPS automatique, sauvegardes.
+# Mode d'emploi : docs/03-DEPLOIEMENT.md
+name: chess-trainer
+
+x-journaux: &journaux
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    image: chess-trainer-app
+    build: { context: ../web, target: app }
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_PATH: data/chess-trainer.db
+      AUTH_URL: https://${DOMAINE:?à remplir dans deploy/.env}
+      AUTH_TRUST_HOST: "true"
+      AUTH_SECRET: ${AUTH_SECRET:?à remplir dans deploy/.env}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:?à remplir dans deploy/.env}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:?à remplir dans deploy/.env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?à remplir dans deploy/.env}
+      SIGNUP_MODE: ${SIGNUP_MODE:-allowlist}
+      ALLOWED_EMAILS: ${ALLOWED_EMAILS:-}
+      LEGACY_CLAIM_EMAIL: ${LEGACY_CLAIM_EMAIL:-}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
+    volumes:
+      - donnees:/app/data
+      - sauvegardes:/app/backups
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *journaux
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAINE: ${DOMAINE:?à remplir dans deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificats:/data
+    logging: *journaux
+
+  sauvegarde:
+    image: chess-trainer-app
+    restart: unless-stopped
+    init: true
+    depends_on:
+      app: { condition: service_healthy }
+    command: ["node", "scripts/backup-db.mjs", "--toutes-les=24", "--garder=14"]
+    environment:
+      DATABASE_PATH: data/chess-trainer.db
+    healthcheck: { disable: true }
+    volumes:
+      - donnees:/app/data
+      - sauvegardes:/app/backups
+    logging: *journaux
+
+  # À lancer une fois, application arrêtée : docker compose run --rm --build contenu
+  contenu:
+    profiles: [outils]
+    build: { context: ../web, target: outils }
+    command: ["node", "scripts/setup-content.mjs"]
+    environment:
+      DATABASE_PATH: data/chess-trainer.db
+    volumes:
+      - donnees:/app/data
+
+volumes:
+  donnees:
+  sauvegardes:
+  certificats:
