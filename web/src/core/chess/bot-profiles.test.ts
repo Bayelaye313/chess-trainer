@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BOT_PROFILES, getBotProfile, pickMoveLimit } from "./bot-profiles";
 
 describe("getBotProfile", () => {
-  it("retrouve chacun des 4 profils par id", () => {
+  it("retrouve chacun des profils par id", () => {
     for (const profile of BOT_PROFILES) {
       expect(getBotProfile(profile.id)).toBe(profile);
     }
@@ -11,6 +11,21 @@ describe("getBotProfile", () => {
   it("rejette un id inconnu", () => {
     // @ts-expect-error id volontairement invalide
     expect(() => getBotProfile("grand-maitre")).toThrow();
+  });
+});
+
+describe("BOT_PROFILES", () => {
+  it("va du plus faible au plus fort, dès 600 environ", () => {
+    const elos = BOT_PROFILES.map((profile) => profile.nominalElo);
+    expect(elos).toEqual([...elos].sort((a, b) => a - b));
+    expect(elos[0]).toBeLessThanOrEqual(700);
+  });
+
+  it("n'utilise UCI_Elo qu'au-dessus de son plancher réel, et affaiblit autrement en dessous", () => {
+    for (const profile of BOT_PROFILES) {
+      if (profile.elo !== null) expect(profile.elo).toBeGreaterThanOrEqual(1320);
+      expect(profile.weakPlay !== null).toBe(profile.nominalElo < 1320);
+    }
   });
 });
 

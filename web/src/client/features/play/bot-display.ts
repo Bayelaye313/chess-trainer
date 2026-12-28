@@ -1,5 +1,5 @@
 import { scopedGet, scopedSet } from "@/client/storage/user-storage";
-import { ChessBishop, ChessPawn, ChessQueen, ChessRook, type LucideIcon } from "lucide-react";
+import { ChessBishop, ChessKnight, ChessPawn, ChessQueen, ChessRook, Egg, type LucideIcon } from "lucide-react";
 import type { BotProfileId } from "@/core/chess/bot-profiles";
 import { findTimeControl } from "@/core/chess/clock";
 
@@ -9,7 +9,9 @@ import { findTimeControl } from "@/core/chess/clock";
  * niveau et une icône d'une seule bibliothèque.
  */
 export const BOT_DISPLAY: Record<BotProfileId, { name: string; level: string; blurb: string; icon: LucideIcon }> = {
-  poussin: { name: "Poussin", level: "Débutant", blurb: "Commence ici ton apprentissage.", icon: ChessPawn },
+  poussin: { name: "Poussin", level: "Grand débutant", blurb: "Laisse souvent des pièces en prise. Idéal pour une première partie.", icon: Egg },
+  apprenti: { name: "Apprenti", level: "Débutant", blurb: "Connaît les règles et prend ce qui traîne, mais se trompe encore souvent.", icon: ChessPawn },
+  amateur: { name: "Amateur", level: "Occasionnel", blurb: "Joue des coups sensés, avec une erreur de temps en temps.", icon: ChessKnight },
   club: { name: "Club", level: "Intermédiaire", blurb: "Un joueur tactique et solide de club.", icon: ChessBishop },
   champion: { name: "Champion", level: "Avancé", blurb: "Calculateur redoutable de tournoi.", icon: ChessRook },
   stockfish: { name: "Stockfish", level: "Maître", blurb: "Puissance brute, sans aucune bride.", icon: ChessQueen },

@@ -34,7 +34,8 @@ import {
   type ClockState,
 } from "@/core/chess/clock";
 import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
-import { getBotProfile, pickMoveLimit, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
 import { useEngine } from "@/client/engine/engine-context";
@@ -73,6 +74,21 @@ type EngineMode = "full" | number;
 
 function engineModeFor(profile: BotProfile): EngineMode {
   return profile.elo === null ? "full" : profile.elo;
+}
+
+/**
+ * Coup d'un bot débutant : tous les coups sont notés à pleine force, puis
+ * `chooseWeakMove` en tire un. La recherche est quasi instantanée ;
+ * `thinkTimeMs` complète l'attente pour garder un rythme humain.
+ */
+async function playWeakMove(engine: ChessEngine, chess: Chess, play: WeakPlay, thinkTimeMs: number): Promise<string | null> {
+  const startedAt = Date.now();
+  const fen = chess.fen();
+  const last = chess.history({ verbose: true }).at(-1);
+  const { lines } = await engine.analyse(fen, WEAK_SEARCH);
+  const uci = chooseWeakMove(fen, lines, play, last?.captured ? last.to : null);
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, thinkTimeMs - (Date.now() - startedAt))));
+  return uci;
 }
 
 function playMoveUci(chess: Chess, uci: string): Move {
@@ -228,7 +244,9 @@ export function usePlayGame() {
       if (clockRef.current) {
         limit.movetimeMs = Math.min(limit.movetimeMs ?? Infinity, botMoveBudgetMs(clockRef.current, botColor, Date.now()));
       }
-      const uci = await botEngine.play(fenToPlay, limit);
+      const uci = profile.weakPlay
+        ? await playWeakMove(botEngine, chessRef.current, profile.weakPlay, limit.movetimeMs ?? 0)
+        : await botEngine.play(fenToPlay, limit);
       if (gameEpochRef.current === epoch) updateClock((current, now) => punchClock(current, botColor, now));
       return uci;
     },

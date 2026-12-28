@@ -17,7 +17,7 @@ const COLORS: readonly { value: "w" | "b"; label: string }[] = [
 ];
 
 /**
- * Réglage minimal d'une partie : niveau du bot (4 profils), couleur,
+ * Réglage minimal d'une partie : niveau du bot (6 profils), couleur,
  * « Commencer ». Le dernier choix est mémorisé (localStorage) ; avec
  * `autoStart`, la partie démarre seule dès que le moteur est prêt
  * (raccourci « Rejouer » de l'accueil : 1 clic).
@@ -100,7 +100,7 @@ export function SetupPanel({
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-foreground">{display.name}</span>
                   <span className="block text-xs text-foreground-muted">
-                    {display.level} · <span className="font-mono">{profile.elo ?? "Max"}</span>
+                    {display.level} · {profile.id !== "stockfish" && "≈ "}<span className="font-mono">{profile.id === "stockfish" ? "Max" : profile.nominalElo}</span>
                   </span>
                 </span>
               </button>
@@ -108,6 +108,7 @@ export function SetupPanel({
           })}
         </div>
         <p className="mt-2 text-xs text-foreground-muted">{selected.blurb}</p>
+        <p className="mt-1 text-xs text-foreground-subtle">Niveaux sur l&apos;échelle de Stockfish : ce n&apos;est pas un classement Lichess ou Chess.com.</p>
       </fieldset>
 
       <fieldset>
