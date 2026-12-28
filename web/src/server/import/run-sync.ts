@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import type { PlatformLink } from "@/server/db/schema";
 import { platformLinks, userScope } from "@/server/db/user-scope";
 import { getNodeStockfishAnalyser, type NodeStockfishAnalyser } from "@/server/engine/node-stockfish-analyser";
+import { startPuzzleAudit } from "./audit-puzzles";
 import { analyseImportedGame } from "./analyse-game";
 import { IMPORT_ANALYSIS_DEPTH } from "./constants";
 import { gameAlreadyImported, persistImportedGame } from "./persist";
@@ -144,6 +145,8 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
     for (const link of links) {
       results.push(await syncOnePlatform(userId, link, analyser));
     }
+    // À chaque synchro, même sans partie nouvelle : reprend un contrôle interrompu.
+    startPuzzleAudit(userId);
 
     return {
       results,

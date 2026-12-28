@@ -17,6 +17,7 @@ import { db } from "@/server/db";
 import { games, moves, puzzles, reviews, userScope, type UserScope } from "@/server/db/user-scope";
 import { DECKS, type DeckId } from "@/core/chess/decks";
 import { getDailyProgress } from "@/server/queries/spaced-repetition";
+import { loadPlayerMoves } from "@/server/queries/player-errors";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import { weaknessOf, type WeaknessId } from "@/core/training/error-session";
 
@@ -187,11 +188,12 @@ type PuzzleRow = Awaited<ReturnType<typeof puzzleRows>>[number];
 
 async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
   const { moveId, gameId, alternatives, playedSan, quality, phase, mateMissed, ...puzzle } = row;
-  const [setupMove, [game]] = await Promise.all([
+  const [setupMove, [game], [played]] = await Promise.all([
     findSetupMove(s, moveId, gameId),
     gameId === null
       ? []
       : db.select({ opponent: games.opponentName, playedAt: games.playedAt }).from(games).where(s.where(games, eq(games.id, gameId))).limit(1),
+    moveId === null ? [] : loadPlayerMoves(s, eq(moves.id, moveId)),
   ]);
   return {
     ...puzzle,
@@ -199,7 +201,7 @@ async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
     setupMove,
     origin: game
       ? {
-          weakness: weaknessOf({ deck: row.deck, mateMissed, motifs: row.motifs, phase }),
+          weakness: weaknessOf({ deck: row.deck, mateMissed, motifs: row.motifs, phase, detail: played?.detail }),
           opponent: game.opponent,
           playedAt: game.playedAt?.toISOString() ?? null,
           playedSan,

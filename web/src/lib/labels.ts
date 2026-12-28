@@ -137,7 +137,11 @@ export const WEAKNESS_LABEL: Record<WeaknessId, string> = {
   hanging_piece: "Pièces en prise oubliées",
   opening: "Erreurs d'ouverture",
   endgame: "Erreurs de finale",
-  positional: "Erreurs en milieu de partie",
+  allowed_mate: "Mats subis",
+  lost_material: "Matériel perdu",
+  missed_material: "Gains de matériel manqués",
+  wasted_advantage: "Avantages gaspillés",
+  positional: "Erreurs de position",
 };
 
 export const PHASE_LABEL: Record<GamePhase, string> = {

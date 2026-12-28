@@ -44,33 +44,24 @@
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { spawn } from "node:child_process";
-import { createInterface } from "node:readline";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import { Chess } from "chess.js";
 import {
-  buildGameErrorComment,
-  flipLine,
-  isAccusationRefuted,
-  isForcedMateFor,
-  isForcedReply,
-  judgeSolverPly,
-  materialSwingAlong,
-  recalibrateGamePuzzleDeck,
-  type EngineLine,
-} from "../src/core/puzzle/game-puzzle-audit";
+  analyseGamePuzzle,
+  decideGamePuzzle,
+  type AnalysisRecord,
+  type AuditedPuzzle,
+  type PuzzleVerdict,
+} from "../src/core/puzzle/game-puzzle-verdict";
+import { StockfishProcess } from "../src/server/engine/stockfish-process";
 
 const require = createRequire(import.meta.url);
 const Database = require("better-sqlite3");
 
-const DEPTH = 16;
-const SOLVER_MULTIPV = 5;
-const REPLY_MULTIPV = 3;
 const DB_PATH = resolve(process.cwd(), process.env.DATABASE_PATH ?? "data/chess-trainer.db");
 const NATIVE_SF = `${homedir()}/.local/stockfish-dl/stockfish/stockfish-linux-x86-64-universal`;
-/** Sans Stockfish natif : la build WASM du projet, lancée par Node (plus lente, aucune installation). */
-const SF_BIN = process.env.SF_BIN ?? (existsSync(NATIVE_SF) ? NATIVE_SF : require.resolve("stockfish/bin/stockfish-18-lite-single.js"));
+/** Sans Stockfish natif : la build WASM du projet (choix par défaut de `StockfishProcess`). */
+const SF_BIN = process.env.SF_BIN ?? (existsSync(NATIVE_SF) ? NATIVE_SF : undefined);
 
 interface PuzzleRow {
   id: string;
@@ -86,149 +77,16 @@ interface PuzzleRow {
   user_id: string | null;
 }
 
-interface PlyRecord {
-  i: number;
-  fen: string;
-  expected: string;
-  lines: EngineLine[];
-  /** Score du coup attendu (`searchmoves`) quand il n'est pas dans `lines`. */
-  expectedLine: EngineLine | null;
-}
-
-interface AnalysisRecord {
-  id: string;
-  error: string | null;
-  plies: PlyRecord[];
-  /** Meilleure ligne après le coup joué dans la partie (POV de l'adversaire, au trait). */
-  afterPlayed: EngineLine | null;
-  /** Le coup joué matait : impossible d'y voir une faute. */
-  playedMates: boolean;
-}
-
-function uciToMove(uci: string) {
-  return { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] };
-}
-
-function tryMove(board: Chess, uci: string): boolean {
-  try {
-    board.move(uciToMove(uci));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// ---------------------------------------------------------------- moteur UCI
-
-class Engine {
-  private proc = spawn(...((SF_BIN.endsWith(".js") ? [process.execPath, [SF_BIN]] : [SF_BIN, []]) as [string, string[]]), { stdio: ["pipe", "pipe", "inherit"] });
-  private listener: ((line: string) => void) | null = null;
-  private multiPv = 0;
-
-  constructor() {
-    createInterface({ input: this.proc.stdout }).on("line", (line) => this.listener?.(line));
-  }
-
-  private send(command: string) {
-    this.proc.stdin.write(command + "\n");
-  }
-
-  private until(predicate: (line: string) => boolean, onLine?: (line: string) => void): Promise<void> {
-    return new Promise((done) => {
-      this.listener = (line) => {
-        onLine?.(line);
-        if (predicate(line)) {
-          this.listener = null;
-          done();
-        }
-      };
-    });
-  }
-
-  async init() {
-    let wait = this.until((line) => line === "uciok");
-    this.send("uci");
-    await wait;
-    this.send("setoption name Threads value 1");
-    this.send(`setoption name Hash value ${process.env.SF_HASH ?? 64}`);
-    wait = this.until((line) => line === "readyok");
-    this.send("isready");
-    await wait;
-  }
-
-  private async setMultiPv(n: number) {
-    if (n === this.multiPv) return;
-    this.send(`setoption name MultiPV value ${n}`);
-    const wait = this.until((line) => line === "readyok");
-    this.send("isready");
-    await wait;
-    this.multiPv = n;
-  }
-
-  /** Lignes triées (MultiPV 1 d'abord), score du point de vue du camp au trait. */
-  async analyse(fen: string, multiPv: number, searchMove?: string): Promise<EngineLine[]> {
-    await this.setMultiPv(multiPv);
-    const lines = new Map<number, EngineLine>();
-    const done = this.until(
-      (line) => line.startsWith("bestmove"),
-      (line) => {
-        if (!line.startsWith("info") || line.includes("bound")) return;
-        const match = line.match(/ multipv (\d+) .*?score (cp|mate) (-?\d+).*? pv (.+)$/);
-        if (match) lines.set(Number(match[1]), { kind: match[2] as "cp" | "mate", v: Number(match[3]), pv: match[4].trim().split(/\s+/) });
-      },
-    );
-    this.send(`position fen ${fen}`);
-    this.send(`go depth ${DEPTH}${searchMove ? ` searchmoves ${searchMove}` : ""}`);
-    await done;
-    return [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, line]) => line);
-  }
-
-  quit() {
-    this.send("quit");
-  }
-}
-
 // ---------------------------------------------------------------- étape 1
 
-async function analysePuzzle(engine: Engine, row: PuzzleRow): Promise<AnalysisRecord> {
-  const record: AnalysisRecord = { id: row.id, error: null, plies: [], afterPlayed: null, playedMates: false };
-  const solution: string[] = JSON.parse(row.solution);
-  let board: Chess;
-  try {
-    board = new Chess(row.fen_before);
-  } catch {
-    return { ...record, error: "fen invalide" };
-  }
-  if (solution.length === 0) return { ...record, error: "solution vide" };
-
-  // Coup joué dans la partie : légal ? matait-il ? sinon, meilleure réponse adverse.
-  if (row.played_uci) {
-    const played = new Chess(row.fen_before);
-    if (!tryMove(played, row.played_uci)) return { ...record, error: `coup joué illégal ${row.played_uci}` };
-    if (played.isCheckmate()) record.playedMates = true;
-    else if (played.isDraw() || played.isStalemate()) record.afterPlayed = { kind: "cp", v: 0, pv: [] };
-    else record.afterPlayed = (await engine.analyse(played.fen(), 1))[0] ?? null;
-  }
-
-  for (let i = 0; i < solution.length; i += 1) {
-    const fen = board.fen();
-    const expected = solution[i];
-    const legal = board.moves({ verbose: true }).some((m) => m.from + m.to + (m.promotion ?? "") === expected);
-    if (!legal) return { ...record, error: `coup ${expected} illégal au pli ${i}` };
-
-    const solverPly = i % 2 === 0;
-    const lines = await engine.analyse(fen, solverPly ? SOLVER_MULTIPV : REPLY_MULTIPV);
-    const inLines = lines.some((line) => line.pv[0] === expected);
-    const expectedLine = inLines ? null : ((await engine.analyse(fen, 1, expected))[0] ?? null);
-    record.plies.push({ i, fen, expected, lines, expectedLine });
-
-    // Arrêt dès le premier pli non forcé : la suite serait tronquée là de toute façon.
-    const ok = solverPly ? judgeSolverPly(expected, lines, expectedLine).ok : isForcedReply(expected, lines, expectedLine);
-    if (!ok) break;
-    tryMove(board, expected);
-    if (board.isGameOver()) break;
-  }
-  return record;
+function toPuzzle(row: PuzzleRow): AuditedPuzzle {
+  return {
+    id: row.id,
+    fenBefore: row.fen_before,
+    solution: JSON.parse(row.solution),
+    solutionSan: JSON.parse(row.solution_san),
+    playedUci: row.played_uci,
+  };
 }
 
 async function runAnalyse(outPath: string) {
@@ -244,11 +102,10 @@ async function runAnalyse(outPath: string) {
     (row, index) => index % shards === shard && !already.has(row.id) && !(process.env.ONLY_UNAUDITED && row.audited_at !== null),
   );
 
-  const engine = new Engine();
-  await engine.init();
+  const engine = await StockfishProcess.start({ binary: SF_BIN, hashMb: Number(process.env.SF_HASH ?? 64) });
   const started = Date.now();
   for (const [index, row] of mine.entries()) {
-    appendFileSync(outPath, JSON.stringify(await analysePuzzle(engine, row)) + "\n");
+    appendFileSync(outPath, JSON.stringify(await analyseGamePuzzle(engine, toPuzzle(row))) + "\n");
     if ((index + 1) % 25 === 0) {
       const perPuzzle = (Date.now() - started) / (index + 1) / 1000;
       console.log(`shard ${shard}/${shards} : ${index + 1}/${mine.length} (${perPuzzle.toFixed(1)} s/puzzle)`);
@@ -260,92 +117,14 @@ async function runAnalyse(outPath: string) {
 
 // ---------------------------------------------------------------- étape 2
 
-type Decision =
-  | { id: string; action: "purge"; reason: string; deck: string; moveId: number | null; gameId: string | null; fenBefore: string; userId: string | null }
-  | {
-      id: string;
-      action: "keep";
-      deckBefore: string;
-      deck: string;
-      solution: string[];
-      solutionSan: string[];
-      truncatedFrom: number | null;
-      alternatives: string[][] | null;
-      coachComment: string | null;
-    };
+type Purge = { id: string; action: "purge"; reason: string; deck: string; moveId: number | null; gameId: string | null; fenBefore: string; userId: string | null };
+type Decision = Purge | ({ id: string; deckBefore: string } & Extract<PuzzleVerdict, { action: "keep" }>);
 
 function decide(row: PuzzleRow, record: AnalysisRecord): Decision {
-  const purge = (reason: string): Decision => ({
-    id: row.id,
-    action: "purge",
-    reason,
-    deck: row.deck,
-    moveId: row.move_id,
-    gameId: row.game_id,
-    fenBefore: row.fen_before,
-    userId: row.user_id,
-  });
-  if (record.error) return purge(`illegal: ${record.error}`);
-
-  const solution: string[] = JSON.parse(row.solution);
-  const solutionSan: string[] = JSON.parse(row.solution_san);
-  const [first] = record.plies;
-  if (!first) return purge("no-line");
-  const firstVerdict = judgeSolverPly(first.expected, first.lines, first.expectedLine);
-  if (!firstVerdict.ok) return purge(firstVerdict.reason);
-
-  // L'accusation : le coup joué dans la partie était-il vraiment une faute ?
-  if (!row.played_uci) return purge("accusation-refuted: coup joué inconnu");
-  if (row.played_uci === first.expected) return purge("accusation-refuted: coup joué = solution");
-  if (record.playedMates) return purge("accusation-refuted: le coup joué matait");
-  if (!record.afterPlayed) return purge("no-line");
-  const expectedLine0 = first.lines.find((line) => line.pv[0] === first.expected) ?? first.expectedLine!;
-  if (isAccusationRefuted(expectedLine0, record.afterPlayed)) return purge("accusation-refuted");
-
-  // Suite : tronquée au dernier coup du solveur dont tout le chemin est forcé.
-  let keep = 1;
-  const alternatives: string[][] = [firstVerdict.alternatives];
-  for (const ply of record.plies.slice(1)) {
-    if (ply.i % 2 === 1) {
-      if (!isForcedReply(ply.expected, ply.lines, ply.expectedLine)) break;
-      alternatives.push([]);
-      continue;
-    }
-    const verdict = judgeSolverPly(ply.expected, ply.lines, ply.expectedLine);
-    if (!verdict.ok) break;
-    alternatives.push(verdict.alternatives);
-    keep = ply.i + 1;
-  }
-  // Une suite qui ne se termine pas sur un coup du solveur (pli adverse orphelin) est aussi tronquée.
-  if (keep % 2 === 0) keep -= 1;
-  const keptAlternatives = alternatives.slice(0, keep);
-
-  const me = new Chess(row.fen_before).turn();
-  const deck = recalibrateGamePuzzleDeck({
-    fenBefore: row.fen_before,
-    mateMissed: isForcedMateFor(expectedLine0) && !isForcedMateFor(flipLine(record.afterPlayed)),
-    materialLostByPlayed: -materialSwingAlong(row.fen_before, [row.played_uci, ...record.afterPlayed.pv], me),
-    materialWonByBest: materialSwingAlong(row.fen_before, expectedLine0.pv, me),
-  });
-  const comment = buildGameErrorComment({
-    fenBefore: row.fen_before,
-    playedUci: row.played_uci,
-    best: expectedLine0,
-    afterPlayed: record.afterPlayed,
-    deck,
-  });
-
-  return {
-    id: row.id,
-    action: "keep",
-    deckBefore: row.deck,
-    deck,
-    solution: solution.slice(0, keep),
-    solutionSan: solutionSan.slice(0, keep),
-    truncatedFrom: keep < solution.length ? solution.length : null,
-    alternatives: keptAlternatives.some((list) => list.length > 0) ? keptAlternatives : null,
-    coachComment: comment?.raw ?? null,
-  };
+  const verdict = decideGamePuzzle(toPuzzle(row), record);
+  return verdict.action === "keep"
+    ? { id: row.id, deckBefore: row.deck, ...verdict }
+    : { id: row.id, ...verdict, deck: row.deck, moveId: row.move_id, gameId: row.game_id, fenBefore: row.fen_before, userId: row.user_id };
 }
 
 function hasColumn(db: { prepare(sql: string): { all(): unknown[] } }, table: string, column: string): boolean {

@@ -16,7 +16,7 @@ function card(over: Partial<ErrorCard> = {}): ErrorCard {
     phase: "middlegame",
     mateMissed: false,
     motifs: [],
-    audited: false,
+    audited: true,
     occurredAt: new Date(NOW.getTime() - DAY),
     state: 0,
     due: NOW,
@@ -25,7 +25,7 @@ function card(over: Partial<ErrorCard> = {}): ErrorCard {
   };
 }
 /** Points faibles si chaque carte venait d'un coup joué identique. */
-const rank = (cards: ErrorCard[]) => rankWeaknesses(cards as unknown as PlayedMove[], cards, NOW);
+const rank = (cards: ErrorCard[]) => rankWeaknesses(cards.map((c) => ({ ...c, audited: undefined })) as unknown as PlayedMove[], cards, NOW);
 const compose = (cards: ErrorCard[]) => composeErrorSession(cards, rank(cards), NOW, DAY_END);
 const many = (count: number, over: Partial<ErrorCard> = {}) => Array.from({ length: count }, () => card(over));
 
@@ -35,18 +35,19 @@ describe("weaknessOf / severityOf", () => {
     expect(weaknessOf(card({ motifs: ["fork"], phase: "endgame" }))).toBe("fork");
     expect(weaknessOf(card({ phase: "endgame" }))).toBe("endgame");
     expect(weaknessOf(card())).toBe("positional");
+    expect(weaknessOf(card({ detail: "lost_material" }))).toBe("lost_material");
   });
 
   it("un coup correct n'est pas une erreur, sauf si l'audit l'a confirmée", () => {
-    expect(severityOf(card({ quality: "okay", motifs: ["fork"] }))).toBe(0);
-    expect(severityOf(card({ quality: "okay", audited: true }))).toBe(1);
+    expect(severityOf(card({ quality: "okay", motifs: ["fork"], audited: false }))).toBe(0);
+    expect(severityOf(card({ quality: "okay", audited: true }))).toBe(0.5);
     expect(severityOf(card({ quality: "blunder" }))).toBe(3);
   });
 });
 
 describe("rankWeaknesses", () => {
   it("ignore les coups corrects et classe par coût", () => {
-    const cards = [...many(20, { quality: "okay", motifs: ["discovered_attack"] }), ...many(2, { quality: "blunder", phase: "endgame" }), ...many(3)];
+    const cards = [...many(20, { quality: "okay", motifs: ["discovered_attack"], audited: false }), ...many(2, { quality: "blunder", phase: "endgame" }), ...many(3)];
     expect(rank(cards).map((w) => [w.id, w.errors])).toEqual([["endgame", 2], ["positional", 3]]);
   });
 
@@ -98,10 +99,10 @@ describe("composeErrorSession", () => {
     expect(new Set(session).size).toBe(6);
   });
 
-  it("sert les cartes contrôlées avant les autres, même moins graves", () => {
-    const checked = [...many(2, { audited: true }), card({ audited: true, motifs: ["pin"] })];
-    const session = compose([...many(8, { quality: "blunder" }), ...checked]);
-    expect(new Set(session.slice(0, 3))).toEqual(new Set(checked.map((c) => c.id)));
+  it("ne sert jamais une nouvelle carte pas encore contrôlée", () => {
+    const checked = many(3);
+    const session = compose([...many(8, { quality: "blunder", audited: false }), ...checked]);
+    expect(new Set(session)).toEqual(new Set(checked.map((c) => c.id)));
   });
 
   it("reste vide sans carte", () => {

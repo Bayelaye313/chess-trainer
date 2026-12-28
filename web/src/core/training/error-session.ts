@@ -4,14 +4,14 @@
  * Fonctions pures, deux questions distinctes :
  *  1. quels sont les points faibles ? Réponse tirée des COUPS des parties :
  *     toutes les erreurs comptent, même celles qui ne font pas un bon exercice ;
- *  2. quels exercices servir ? Réponse tirée des CARTES de révision. Une carte
- *     n'est pas forcément une erreur (l'extraction garde aussi des coups corrects
- *     qui rataient un motif) : celles-là ne servent qu'à compléter la séance.
+ *  2. quels exercices servir ? Réponse tirée des CARTES de révision contrôlées
+ *     par Stockfish : les autres ont parfois plusieurs bonnes réponses.
  */
 import type { DeckId } from "../chess/decks";
 import type { GamePhase, Motif, MoveQuality } from "../chess/types";
+import type { MiddlegameError } from "./middlegame-error";
 
-export type WeaknessId = "missed_mate" | Motif | "opening" | "endgame" | "positional";
+export type WeaknessId = "missed_mate" | Motif | "opening" | "endgame" | MiddlegameError;
 
 /** Un coup du joueur dans une de ses parties. */
 export interface PlayedMove {
@@ -20,6 +20,8 @@ export interface PlayedMove {
   phase: GamePhase;
   mateMissed: boolean;
   motifs: readonly Motif[];
+  /** Nature d'une erreur de milieu de partie sans motif tactique. */
+  detail?: MiddlegameError;
   occurredAt: Date;
 }
 
@@ -31,6 +33,7 @@ export interface ErrorCard {
   phase: GamePhase | null;
   mateMissed: boolean;
   motifs: readonly Motif[];
+  detail?: MiddlegameError;
   /** Contrôlée par l'audit Stockfish : vraie faute, et une seule bonne réponse. */
   audited: boolean;
   /** Date de la partie (à défaut, de la carte). */
@@ -66,19 +69,27 @@ const WEAKNESS_TURNS = [0, 1, 0, 2, 0, 1];
 
 type Judged = { deck?: DeckId; mateMissed: boolean; quality: MoveQuality | null; audited?: boolean };
 
-export function weaknessOf(card: { deck?: DeckId; mateMissed: boolean; motifs: readonly Motif[]; phase: GamePhase | null }): WeaknessId {
+export function weaknessOf(card: {
+  deck?: DeckId;
+  mateMissed: boolean;
+  motifs: readonly Motif[];
+  phase: GamePhase | null;
+  detail?: MiddlegameError;
+}): WeaknessId {
   if (card.mateMissed || card.deck === "missed_checkmates") return "missed_mate";
   if (card.motifs.length > 0) return card.motifs[0];
   if (card.phase === "opening") return "opening";
   if (card.phase === "endgame") return "endgame";
-  return "positional";
+  return card.detail ?? "positional";
 }
 
 /** Gravité d'un coup ; 0 : ce n'était pas une erreur. */
 export function severityOf(card: Judged): number {
   if (card.quality === "blunder") return 3;
   if (card.mateMissed || card.deck === "missed_checkmates") return 2;
-  if (card.quality === "inaccuracy" || card.audited) return 1;
+  if (card.quality === "inaccuracy") return 1;
+  // Bien noté sur le moment, mais l'audit y a confirmé une vraie occasion manquée.
+  if (card.audited) return 0.5;
   return 0;
 }
 
@@ -116,8 +127,8 @@ export function rankWeaknesses(
 
 /**
  * Exercices du jour : d'abord les cartes déjà travaillées à revoir avant
- * `dayEnd`, puis de nouvelles erreurs réparties entre les points faibles. Les
- * cartes contrôlées passent avant les autres, qui ont parfois plusieurs réponses.
+ * `dayEnd`, puis de nouvelles erreurs réparties entre les points faibles. Une
+ * carte pas encore contrôlée attend son tour : l'audit suit chaque import.
  */
 export function composeErrorSession(
   cards: readonly ErrorCard[],
@@ -142,14 +153,13 @@ export function composeErrorSession(
   reviews.slice(0, Math.min(MAX_REVIEWS, size)).forEach(take);
 
   const fresh = cards
-    .filter((card) => card.state === 0)
+    .filter((card) => card.state === 0 && card.audited)
     .map((card) => ({ card, weight: weightOf(card, now) }))
     .sort((a, b) => b.weight - a.weight || b.card.occurredAt.getTime() - a.card.occurredAt.getTime() || a.card.id.localeCompare(b.card.id))
     .map(({ card }) => card);
   const nextFresh = (accept: (card: ErrorCard) => boolean) =>
     fresh.find((card) => !pickedIds.has(card.id) && !crowded(card) && accept(card));
 
-  const isError = (card: ErrorCard) => severityOf(card) > 0;
   const fill = (next: () => ErrorCard | undefined) => {
     while (picked.length < size) {
       const card = next();
@@ -157,19 +167,14 @@ export function composeErrorSession(
       take(card);
     }
   };
-  for (const eligible of [(card: ErrorCard) => isError(card) && card.audited, isError]) {
-    for (const turn of WEAKNESS_TURNS) {
-      if (picked.length >= size) break;
-      const weakness = weaknesses[turn];
-      const card = weakness && nextFresh((item) => eligible(item) && weaknessOf(item) === weakness.id);
-      if (card) take(card);
-    }
-    fill(() => nextFresh(eligible));
+  for (const turn of WEAKNESS_TURNS) {
+    if (picked.length >= size) break;
+    const weakness = weaknesses[turn];
+    const card = weakness && nextFresh((item) => weaknessOf(item) === weakness.id);
+    if (card) take(card);
   }
-
-  // Compléments : révisions restantes, puis occasions manquées sans gravité.
-  fill(() => reviews.find((item) => !pickedIds.has(item.id)));
   fill(() => nextFresh(() => true));
+  fill(() => reviews.find((item) => !pickedIds.has(item.id)));
   return picked.map((card) => card.id);
 }
 

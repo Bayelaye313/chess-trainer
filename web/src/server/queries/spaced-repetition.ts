@@ -38,12 +38,13 @@ import {
 import { categorizeDeck, isPuzzleWorthy } from "@/core/chess/decks";
 import {
   composeErrorSession,
+  ERROR_SESSION_SIZE,
   estimateMinutes,
   rankWeaknesses,
   type ErrorCard,
-  type PlayedMove,
   type Weakness,
 } from "@/core/training/error-session";
+import { loadPlayerMoves } from "@/server/queries/player-errors";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { IMPORT_ANALYSIS_DEPTH } from "@/server/import/constants";
 import { initialReviewFields, scheduleReview, type ReviewGrade } from "@/server/srs/fsrs";
@@ -164,6 +165,7 @@ async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
       .select({
         id: puzzles.id,
         gameId: puzzles.gameId,
+        moveId: puzzles.moveId,
         deck: puzzles.deck,
         quality: puzzles.quality,
         phase: puzzles.phase,
@@ -179,18 +181,17 @@ async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
       .innerJoin(puzzles, eq(reviews.puzzleId, puzzles.id))
       .where(s.owns(reviews, puzzles)),
     db.select({ id: games.id, playedAt: games.playedAt }).from(games).where(s.where(games)),
-    db
-      .select({ gameId: moves.gameId, quality: moves.quality, phase: moves.phase, mateMissed: moves.mateMissed, motifs: moves.motifs })
-      .from(moves)
-      .where(s.where(moves, eq(moves.byPlayer, true), or(inArray(moves.quality, ["blunder", "inaccuracy"]), eq(moves.mateMissed, true)))),
+    loadPlayerMoves(s, or(inArray(moves.quality, ["blunder", "inaccuracy"]), eq(moves.mateMissed, true))),
   ]);
   const dates = new Map(playedAt.map((game) => [game.id, game.playedAt]));
-  const cards: ErrorCard[] = rows.map(({ auditedAt, createdAt, ...row }) => ({
+  const details = new Map(played.map((move) => [move.moveId, move.detail]));
+  const cards: ErrorCard[] = rows.map(({ auditedAt, createdAt, moveId, ...row }) => ({
     ...row,
+    detail: moveId === null ? undefined : details.get(moveId),
     audited: auditedAt !== null,
     occurredAt: (row.gameId ? dates.get(row.gameId) : null) ?? createdAt,
   }));
-  const errors: PlayedMove[] = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
+  const errors = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
   return { cards, weaknesses: rankWeaknesses(errors, cards, now) };
 }
 
@@ -199,17 +200,33 @@ async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
  * VUE figée sur les autres decks, jamais une valeur de `puzzles.deck`. Le choix
  * des exercices vit dans `core/training/error-session.ts` ; ici, on le fige
  * dans `daily_sets` pour que rouvrir la page ne tire pas une autre séance.
+ * Une séance incomplète et pas commencée se remplit au fil des contrôles.
  */
 export async function ensureDailySet(userId: string, now: Date = new Date(), data?: ErrorData): Promise<string[]> {
   const s = userScope(userId);
   const day = isoDay(now);
   const [existing] = await db.select().from(dailySets).where(s.where(dailySets, eq(dailySets.day, day))).limit(1);
-  if (existing) return existing.puzzleIds;
+  const previous = existing?.puzzleIds ?? [];
+  if (previous.length >= ERROR_SESSION_SIZE) return previous;
+
+  const { start, end } = utcDayBounds(now);
+  if (previous.length > 0) {
+    const [started] = await db
+      .select({ puzzleId: reviewLogs.puzzleId })
+      .from(reviewLogs)
+      .where(s.where(reviewLogs, inArray(reviewLogs.puzzleId, previous), gte(reviewLogs.reviewedAt, start)))
+      .limit(1);
+    if (started) return previous;
+  }
 
   const { cards, weaknesses } = data ?? (await loadErrorData(userId, now));
-  const puzzleIds = composeErrorSession(cards, weaknesses, now, utcDayBounds(now).end);
-  if (puzzleIds.length > 0) {
-    await db.insert(dailySets).values(s.own({ day, puzzleIds, createdAt: now })).onConflictDoNothing();
+  const added = composeErrorSession(cards, weaknesses, now, end).filter((id) => !previous.includes(id));
+  const puzzleIds = [...previous, ...added].slice(0, ERROR_SESSION_SIZE);
+  if (added.length > 0) {
+    await db
+      .insert(dailySets)
+      .values(s.own({ day, puzzleIds, createdAt: now }))
+      .onConflictDoUpdate({ target: [dailySets.userId, dailySets.day], set: { puzzleIds } });
   }
   return puzzleIds;
 }

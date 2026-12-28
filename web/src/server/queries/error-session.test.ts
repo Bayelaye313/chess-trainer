@@ -23,7 +23,7 @@ async function seedError(userId: string, id: string, quality: "blunder" | "inacc
   });
   await db.insert(puzzles).values({
     id, userId, deck: "positional_mistakes", gameId: `g-${id}`, fenBefore: "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
-    solution: ["h1h8"], solutionSan: ["Rh8+"], playedUci: "e1e2", playedSan: "Ke2", quality, phase, source: "local", createdAt: NOW,
+    solution: ["h1h8"], solutionSan: ["Rh8+"], playedUci: "e1e2", playedSan: "Ke2", quality, phase, source: "local", createdAt: NOW, auditedAt: NOW,
   });
   await db.insert(reviews).values({ ...initialReviewFields(NOW), userId, puzzleId: id });
 }
@@ -41,8 +41,11 @@ describe("séance du jour tirée des erreurs", () => {
     expect(overview).toMatchObject({ total: 5, done: 0 });
     expect(overview.weaknesses.map((w) => [w.id, w.errors, w.games])).toEqual([["endgame", 2, 2], ["positional", 2, 2]]);
 
+    // Pas encore commencée et incomplète : une carte contrôlée entre-temps la complète.
+    await seedError("a", "tardive", "inaccuracy", "middlegame");
     const order = await ensureDailySet("a", NOW);
-    expect(order.at(-1)).toBe("correct");
+    expect(order).toHaveLength(6);
+    expect(order.slice(-2)).toEqual(["correct", "tardive"]);
     expect(order).not.toContain("autre-compte");
 
     for (const [index, id] of order.entries()) {
@@ -52,10 +55,10 @@ describe("séance du jour tirée des erreurs", () => {
       await submitPuzzleAnswer("a", { puzzleId: id, grade: index === 0 ? "again" : "good" }, NOW);
     }
     expect(await getNextDuePuzzle("a", "daily", NOW)).toBeNull();
-    expect(await getErrorSessionOverview("a", NOW)).toMatchObject({ total: 5, done: 5, minutesLeft: 0 });
+    expect(await getErrorSessionOverview("a", NOW)).toMatchObject({ total: 6, done: 6, minutesLeft: 0 });
     // Purger des cartes douteuses n'efface pas les erreurs des statistiques.
     await db.delete(puzzles);
-    expect((await getErrorSessionOverview("a", NOW)).weaknesses.map((w) => w.errors)).toEqual([2, 2]);
+    expect((await getErrorSessionOverview("a", NOW)).weaknesses.map((w) => w.errors)).toEqual([2, 3]);
     // Une autre partie importée le même jour ne change pas la séance figée.
     await seedError("a", "nouvelle", "blunder", "endgame");
     expect(await ensureDailySet("a", NOW)).toEqual(order);
