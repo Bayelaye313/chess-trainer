@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import type { MoveFxKind } from "@/core/analysis/move-fx";
 
 interface OverlayVariant {
@@ -33,6 +33,12 @@ const OVERLAY_VARIANTS: Record<Exclude<MoveFxKind, "neutral">, OverlayVariant> =
   excellent: {
     background: "radial-gradient(circle, color-mix(in srgb, var(--quality-best) 60%, transparent) 0%, transparent 75%)",
     scale: [0.85, 1.15, 1.15],
+    opacity: [0, 0.75, 0],
+  },
+  // Halo ambre, plus discret que la gaffe.
+  inaccuracy: {
+    background: "radial-gradient(circle, color-mix(in srgb, var(--quality-inaccuracy) 60%, transparent) 0%, transparent 72%)",
+    scale: [0.9, 1.15, 1.15],
     opacity: [0, 0.75, 0],
   },
   // Onde de choc : anneau rouge qui se dilate.
@@ -71,6 +77,7 @@ export function MoveFxOverlay({ kind }: { kind: MoveFxKind }) {
   const variant = OVERLAY_VARIANTS[kind];
 
   return (
+    <MotionConfig reducedMotion="user">
     <motion.span
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 rounded-sm"
@@ -79,5 +86,6 @@ export function MoveFxOverlay({ kind }: { kind: MoveFxKind }) {
       animate={{ opacity: variant.opacity, scale: variant.scale }}
       transition={{ duration: 0.6, ease: "easeOut", times: [0, 0.35, 1] }}
     />
+    </MotionConfig>
   );
 }

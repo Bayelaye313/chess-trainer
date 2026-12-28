@@ -16,3 +16,8 @@ export function kingInCheckSquare(fen: string): string | null {
   const [square] = board.findPiece({ type: "k", color: board.turn() });
   return square ?? null;
 }
+
+/** Case du roi maté, `null` tant que la position n'est pas un mat. */
+export function matedKingSquare(fen: string): string | null {
+  return new Chess(fen).isCheckmate() ? kingInCheckSquare(fen) : null;
+}

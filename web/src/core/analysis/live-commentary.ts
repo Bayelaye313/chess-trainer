@@ -44,6 +44,10 @@ const SHAPE_TEMPLATES: Record<MoveFxKind, readonly ((san: string) => string)[]> 
   brilliant: NEUTRAL_FALLBACK,
   critical: NEUTRAL_FALLBACK,
   blunder: NEUTRAL_FALLBACK,
+  inaccuracy: [
+    (san) => `${san} — jouable, mais il y avait plus précis.`,
+    (san) => `${san}, une légère imprécision : l'avantage s'effrite un peu.`,
+  ],
   excellent: [
     (san) => `${san} — précisément le coup que jouerait le moteur ici.`,
     (san) => `${san}, exécution nette : le meilleur choix disponible dans cette position.`,

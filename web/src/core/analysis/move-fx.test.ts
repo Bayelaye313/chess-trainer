@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AnalysedPly, TimelinePly } from "@/core/analysis/timeline";
-import { classifyMoveFx } from "./move-fx";
+import { classifyMoveFx, moveSound, qualityFx } from "./move-fx";
 
 function analysis(partial: Partial<AnalysedPly>): AnalysedPly {
   return {
@@ -34,6 +34,37 @@ function ply(partial: Partial<TimelinePly>): TimelinePly {
     ...partial,
   };
 }
+
+describe("moveSound", () => {
+  it("annonce le mat et l'échec avant la forme du coup", () => {
+    expect(moveSound("Qxf7#")).toBe("checkmate");
+    expect(moveSound("e8=Q#")).toBe("checkmate");
+    expect(moveSound("O-O+")).toBe("check");
+    expect(moveSound("Bxf7+")).toBe("check");
+  });
+
+  it("distingue roque, prise et coup simple", () => {
+    expect(moveSound("O-O-O")).toBe("castle");
+    expect(moveSound("exd5")).toBe("capture");
+    expect(moveSound("Nf3")).toBe("neutral");
+  });
+});
+
+describe("qualityFx", () => {
+  it("réserve un effet à chaque qualité remarquable", () => {
+    expect(qualityFx("brilliant")).toBe("brilliant");
+    expect(qualityFx("critical")).toBe("critical");
+    expect(qualityFx("best")).toBe("excellent");
+    expect(qualityFx("inaccuracy")).toBe("inaccuracy");
+    expect(qualityFx("blunder")).toBe("blunder");
+  });
+
+  it("laisse les coups ordinaires sans effet", () => {
+    expect(qualityFx("okay")).toBeNull();
+    expect(qualityFx("book")).toBeNull();
+    expect(qualityFx(undefined)).toBeNull();
+  });
+});
 
 describe("classifyMoveFx", () => {
   it("priorise la qualité analysée sur la forme du coup", () => {

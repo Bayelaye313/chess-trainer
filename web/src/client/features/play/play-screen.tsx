@@ -50,6 +50,9 @@ export function PlayScreen({
             playerColor={game.playerColor}
             outcome={game.outcome}
             squareStyles={game.squareStyles}
+            moveMark={game.moveMark}
+            muted={game.muted}
+            onToggleMuted={game.toggleMuted}
             onPieceDrop={game.onPieceDrop}
             canDragPiece={game.canDragPiece}
             onTakeback={game.handleTakeback}

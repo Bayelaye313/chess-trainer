@@ -1,8 +1,8 @@
 "use client";
 
 import { scopedGet, scopedSet } from "@/client/storage/user-storage";
-import { useCallback, useRef, useSyncExternalStore } from "react";
-import type { MoveFxKind } from "@/core/analysis/move-fx";
+import { useCallback, useSyncExternalStore } from "react";
+import type { GameSound } from "@/core/analysis/move-fx";
 import { playEsportAudioFx } from "./esport-audio-synth";
 
 const MUTE_STORAGE_KEY = "chess-trainer:move-fx-muted";
@@ -44,6 +44,9 @@ function getServerMutedSnapshot(): boolean {
   return false;
 }
 
+/** Un seul contexte pour toute l'application : les navigateurs en limitent le nombre. */
+let sharedContext: AudioContext | null = null;
+
 /**
  * Sons + coupure micro du son "Sound & Animation Canvas" de la Revue de
  * partie (§11b) — expose `playFx(kind)` (déclenché à chaque changement de
@@ -59,23 +62,25 @@ function getServerMutedSnapshot(): boolean {
  */
 export function useMoveFx() {
   const muted = useSyncExternalStore(subscribeMuted, readStoredMuted, getServerMutedSnapshot);
-  const contextRef = useRef<AudioContext | null>(null);
 
   const toggleMuted = useCallback(() => {
     writeStoredMuted(!readStoredMuted());
   }, []);
 
   const playFx = useCallback(
-    (kind: MoveFxKind) => {
-      if (muted) return;
+    (kind: GameSound) => {
       if (typeof window === "undefined") return;
+      // Lu à l'appel : couper le son agit aussi sur un coup déjà en cours d'analyse.
+      if (readStoredMuted()) return;
+      // Sans aucun geste de l'utilisateur, le contexte resterait suspendu et les sons s'accumuleraient.
+      if (navigator.userActivation?.hasBeenActive === false) return;
 
       const AudioContextCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioContextCtor) return;
 
       try {
-        const context = contextRef.current ?? new AudioContextCtor();
-        contextRef.current = context;
+        const context = sharedContext ?? new AudioContextCtor();
+        sharedContext = context;
         if (context.state === "suspended") void context.resume();
 
         playEsportAudioFx(context, kind);
@@ -84,7 +89,7 @@ export function useMoveFx() {
         // bloqué) ne doit jamais interrompre la navigation dans la Revue.
       }
     },
-    [muted],
+    [],
   );
 
   return { playFx, muted, toggleMuted };

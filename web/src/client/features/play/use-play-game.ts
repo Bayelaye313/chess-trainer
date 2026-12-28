@@ -21,11 +21,13 @@ import type { MoveInputArgs } from "@/client/features/board/playable-chessboard"
 import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import { computeAccuracy, type TimelinePly } from "@/core/analysis/timeline";
 import { estimatePerformance, type PerformanceEstimate } from "@/core/analysis/performance-rating";
+import { moveSound, qualityFx } from "@/core/analysis/move-fx";
 import { buildCoachMessage, type CoachMessage } from "@/core/analysis/coach-narrative";
 import {
   botMoveBudgetMs,
   createClock,
   findTimeControl,
+  LOW_TIME_MS,
   pauseClock,
   punchClock,
   remainingMs,
@@ -40,6 +42,7 @@ import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
 import { useEngine } from "@/client/engine/engine-context";
 import type { ChessEngine } from "@/client/engine/types";
+import { useMoveFx } from "@/client/features/games/use-move-fx";
 import { lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import {
@@ -67,6 +70,14 @@ interface MoveHighlight {
   to: string;
   /** Cercle de qualité sur la case d'arrivée — `null` pour un coup adverse (voile seul). */
   ring: string | null;
+}
+
+/** Qualité du dernier coup du joueur, posée sur sa case d'arrivée. */
+export interface MoveMark {
+  square: string;
+  quality: MoveQuality;
+  /** Demi-coup : remonte l'animation à chaque nouveau coup. */
+  ply: number;
 }
 
 /** Mode de force actuellement configuré sur le moteur partagé. */
@@ -139,6 +150,7 @@ function buildLiveCoachMessage(chess: Chess, evaluated: EvaluatedMove, side: "w"
 
 export function usePlayGame() {
   const { engine, status: engineStatus } = useEngine();
+  const { playFx, muted, toggleMuted } = useMoveFx();
 
   const chessRef = useRef(new Chess());
   const engineModeRef = useRef<EngineMode | null>(null);
@@ -160,6 +172,7 @@ export function usePlayGame() {
   const [feed, setFeed] = useState<FeedEntry[]>([]);
   const [outcome, setOutcome] = useState<GameOutcome | null>(null);
   const [highlight, setHighlight] = useState<MoveHighlight | null>(null);
+  const [moveMark, setMoveMark] = useState<MoveMark | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Bulle 🎓 du Coach en direct — le dernier coup DU JOUEUR mis en mots, voir `buildLiveCoachMessage`. */
   const [coachMessage, setCoachMessage] = useState<CoachMessage | null>(null);
@@ -176,6 +189,9 @@ export function usePlayGame() {
   /** Pendule de la partie, `null` sans cadence. La ref fait foi, l'état sert au rendu. */
   const clockRef = useRef<ClockState | null>(null);
   const [clock, setClock] = useState<ClockState | null>(null);
+
+  /** L'alerte de temps ne sonne qu'une fois par partie, même si l'incrément fait repasser au-dessus du seuil. */
+  const lowTimeAlertedRef = useRef(false);
 
   const updateClock = useCallback((change: (clock: ClockState, now: number) => ClockState) => {
     if (!clockRef.current) return;
@@ -289,6 +305,17 @@ export function usePlayGame() {
     return () => window.clearTimeout(timer);
   }, [clock, playerColor, handleFlag]);
 
+  // Alerte sonore quand le JOUEUR passe sous le seuil (celle du bot serait un bruit inutile).
+  useEffect(() => {
+    if (!clock || clock.running !== playerColor || lowTimeAlertedRef.current) return;
+    const delay = Math.max(0, remainingMs(clock, playerColor, Date.now()) - LOW_TIME_MS);
+    const timer = window.setTimeout(() => {
+      lowTimeAlertedRef.current = true;
+      playFx("lowTime");
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [clock, playerColor, playFx]);
+
   /**
    * Surbrillance du dernier coup du bot DIFFÉRÉE jusqu'à la fin de
    * l'animation de la pièce (feuille de route Zone 2, micro-animations) :
@@ -299,14 +326,17 @@ export function usePlayGame() {
    * Minutageur tracké par ref et nettoyé au démontage — jamais de `setState`
    * synchrone en tête d'effet (`react-hooks/set-state-in-effect`).
    */
-  const scheduleOpponentHighlight = useCallback((next: MoveHighlight, epoch: number) => {
+  const scheduleOpponentHighlight = useCallback((next: MoveHighlight, san: string, epoch: number) => {
     if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
     highlightTimerRef.current = window.setTimeout(() => {
       highlightTimerRef.current = null;
       if (gameEpochRef.current !== epoch) return;
       setHighlight(next);
+      // La pastille du joueur reste visible, sauf si le bot vient de prendre sur cette case.
+      setMoveMark((mark) => (mark?.square === next.to ? null : mark));
+      playFx(moveSound(san));
     }, OPPONENT_MOVE_ANIMATION_MS);
-  }, []);
+  }, [playFx]);
 
   // Cleanup exclusif (aucun setState en tête d'effet) : le minuteur de
   // surbrillance différée ne doit jamais survivre au démontage du hook.
@@ -340,6 +370,8 @@ export function usePlayGame() {
         highlightTimerRef.current = null;
       }
       setHighlight(null);
+      setMoveMark(null);
+      lowTimeAlertedRef.current = false;
       setCoachMessage(null);
       setAccuracy(null);
       setPerformance(null);
@@ -399,7 +431,7 @@ export function usePlayGame() {
             appendFeed({ by: "ai", san: move.san });
             // Surbrillance différée : la pièce anime d'abord (Zone 2), le
             // statut des cases la suit à la fin de la transition.
-            scheduleOpponentHighlight({ from: move.from, to: move.to, ring: null }, epoch);
+            scheduleOpponentHighlight({ from: move.from, to: move.to, ring: null }, move.san, epoch);
           }
         }
 
@@ -461,6 +493,10 @@ export function usePlayGame() {
           motifs: evaluated.motifs,
         });
         setHighlight({ from: move.from, to: move.to, ring: qualityRingColor(evaluated.quality) });
+        setMoveMark({ square: move.to, quality: evaluated.quality, ply: chess.history().length });
+        // Le mat a déjà son propre son, joué au dépôt du coup.
+        const fx = qualityFx(evaluated.quality);
+        if (fx && !chess.isCheckmate()) playFx(fx);
         setCoachMessage(buildLiveCoachMessage(chess, evaluated, playerColor));
 
         await recordPlayerMove({
@@ -490,7 +526,7 @@ export function usePlayGame() {
         appendFeed({ by: "ai", san: aiMove.san });
         // Même différé que le coup d'ouverture du bot : animation de la pièce
         // d'abord, surbrillance des cases ensuite (Zone 2).
-        scheduleOpponentHighlight({ from: aiMove.from, to: aiMove.to, ring: null }, epoch);
+        scheduleOpponentHighlight({ from: aiMove.from, to: aiMove.to, ring: null }, aiMove.san, epoch);
 
         const afterAi = gameOutcome(chess);
         if (afterAi) {
@@ -506,7 +542,7 @@ export function usePlayGame() {
         handOver(playerColor);
       }
     },
-    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight],
+    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight, playFx],
   );
 
   const onPieceDrop = useCallback(
@@ -528,11 +564,13 @@ export function usePlayGame() {
       }
 
       setFen(chess.fen());
+      setMoveMark(null);
+      playFx(moveSound(move.san));
       updateClock((current, now) => punchClock(current, playerColor, now));
       void commitPlayerMove(fenBeforeMove, move);
       return true;
     },
-    [status, playerColor, commitPlayerMove, handleFlag, updateClock],
+    [status, playerColor, commitPlayerMove, handleFlag, updateClock, playFx],
   );
 
   const canDragPiece = useCallback(
@@ -565,6 +603,7 @@ export function usePlayGame() {
 
     setFen(chess.fen());
     setHighlight(null);
+    setMoveMark(null);
     setCoachMessage(null);
     setError(null);
     setFeed((prev) => prev.slice(0, -2));
@@ -611,6 +650,9 @@ export function usePlayGame() {
     bookPlies,
     clock,
     squareStyles,
+    moveMark,
+    muted,
+    toggleMuted,
     startNewGame,
     onPieceDrop,
     canDragPiece,

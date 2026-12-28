@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kingInCheckSquare } from "./check";
+import { kingInCheckSquare, matedKingSquare } from "./check";
 
 describe("kingInCheckSquare", () => {
   it("renvoie null quand le camp au trait n'est pas en échec", () => {
@@ -24,5 +24,13 @@ describe("kingInCheckSquare", () => {
     // échec et c'est à eux de jouer — le roi noir, lui, n'est pas menacé.
     const whiteInCheck = "4k3/8/8/8/8/8/4q3/4K3 w - - 0 1";
     expect(kingInCheckSquare(whiteInCheck)).toBe("e1");
+  });
+});
+
+describe("matedKingSquare", () => {
+  it("ne désigne le roi qu'en cas de mat", () => {
+    expect(matedKingSquare("6k1/6R1/6K1/8/8/8/8/8 b - - 0 1")).toBeNull();
+    expect(matedKingSquare("R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1")).toBe("g8");
+    expect(matedKingSquare("4k3/8/8/8/8/8/4Q3/4K3 b - - 0 1")).toBeNull();
   });
 });

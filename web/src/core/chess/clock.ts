@@ -22,6 +22,9 @@ export function findTimeControl(id: string | null): TimeControl | null {
   return TIME_CONTROLS.find((control) => control.id === id) ?? null;
 }
 
+/** En dessous, la pendule passe au rouge et le joueur est alerté. */
+export const LOW_TIME_MS = 10_000;
+
 export interface ClockState {
   /** Temps restant de chaque camp au moment `since`. */
   w: number;

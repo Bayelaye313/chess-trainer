@@ -281,6 +281,100 @@ h3 {
   animation: trap-alert-flash 1.4s ease-out both;
 }
 
+/** Pendule sous dix secondes : le fond rouge bat chaque seconde. */
+@keyframes clock-low {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--quality-blunder) 40%, transparent);
+  }
+}
+
+.animate-clock-low {
+  animation: clock-low 1s ease-in-out infinite;
+}
+
+/** Pastille de qualité d'un coup joué en direct (`board-panel.tsx`). */
+@keyframes quality-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-quality-pop {
+  animation: quality-pop 0.35s ease-out both;
+}
+
+/**
+ * Échec et mat : le roi vacille puis tombe, sur une case qui rougit. Le délai
+ * laisse la pièce qui mate finir son glissement. L'état final reste affiché.
+ */
+@keyframes king-fall {
+  0% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  85% {
+    transform: rotate(96deg);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+.animate-king-fall {
+  animation: king-fall 0.9s ease-in 0.2s both;
+}
+
+@keyframes mate-glow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mate-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--quality-blunder) 20%, color-mix(in srgb, var(--quality-blunder) 45%, transparent) 100%);
+  animation: mate-glow 0.4s ease-out 0.2s both;
+}
+
+@keyframes mate-shockwave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+.mate-shockwave {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 3px solid var(--quality-blunder);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  animation: mate-shockwave 0.8s ease-out 0.9s 2 backwards;
+}
+
 /**
  * `react-chessboard` pose `transition: transform` en style inline sur la pièce
  * en mouvement : on ne force que la courbe (voir `move-animation.ts`).

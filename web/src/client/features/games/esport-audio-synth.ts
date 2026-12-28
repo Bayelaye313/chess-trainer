@@ -17,7 +17,7 @@
  * que `"move"` plus bas — ni l'une ni l'autre ne mérite sa propre texture,
  * la différenciation vit dans les six autres catégories.
  */
-import type { MoveFxKind } from "@/core/analysis/move-fx";
+import type { GameSound } from "@/core/analysis/move-fx";
 
 /** Amorce une rampe depuis 0 avant l'attaque — évite le clic/pop d'un `setValueAtTime` non précédé d'un ramp depuis silence. */
 function attackThenDecay(
@@ -32,7 +32,26 @@ function attackThenDecay(
   gainParam.exponentialRampToValueAtTime(0.001, decayEnd);
 }
 
-export function playEsportAudioFx(ctx: AudioContext, kind: MoveFxKind): void {
+/** Une note simple, à `delay` secondes du déclenchement. */
+function playNote(
+  ctx: AudioContext,
+  output: AudioNode,
+  { type, freq, toFreq, delay = 0, duration, peak }: { type: OscillatorType; freq: number; toFreq?: number; delay?: number; duration: number; peak: number },
+): void {
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  if (toFreq !== undefined) osc.frequency.exponentialRampToValueAtTime(toFreq, start + duration);
+  attackThenDecay(gain.gain, start, peak, start + 0.01, start + duration);
+  osc.connect(gain);
+  gain.connect(output);
+  osc.start(start);
+  osc.stop(start + duration);
+}
+
+export function playEsportAudioFx(ctx: AudioContext, kind: GameSound): void {
   const now = ctx.currentTime;
 
   // Master Gain pour éviter les distorsions/saturations globales.
@@ -190,6 +209,35 @@ export function playEsportAudioFx(ctx: AudioContext, kind: MoveFxKind): void {
         osc.start(start);
         osc.stop(start + 0.06);
       });
+      break;
+    }
+
+    case "inaccuracy": {
+      // Hésitation : deux notes feutrées qui descendent, bien plus légères que la gaffe.
+      playNote(ctx, lowpass, { type: "triangle", freq: 329.63, duration: 0.14, peak: 0.6 }); // E4
+      playNote(ctx, lowpass, { type: "triangle", freq: 277.18, delay: 0.11, duration: 0.22, peak: 0.6 }); // C#4
+      break;
+    }
+
+    case "check": {
+      // Avertissement bref : deux notes montantes.
+      playNote(ctx, lowpass, { type: "triangle", freq: 440, duration: 0.09, peak: 0.8 }); // A4
+      playNote(ctx, lowpass, { type: "triangle", freq: 659.25, delay: 0.08, duration: 0.18, peak: 0.8 }); // E5
+      break;
+    }
+
+    case "checkmate": {
+      // Le roi tombe : impact grave, puis accord final qui résonne.
+      playNote(ctx, masterGain, { type: "sine", freq: 140, toFreq: 38, duration: 0.7, peak: 1.2 });
+      [220, 261.63, 329.63, 440].forEach((freq, index) => {
+        playNote(ctx, lowpass, { type: "triangle", freq, delay: 0.22 + index * 0.07, duration: 1.3, peak: 0.45 });
+      });
+      break;
+    }
+
+    case "lowTime": {
+      // Alerte de pendule : trois bips secs, distincts de tous les sons de coup.
+      [0, 0.16, 0.32].forEach((delay) => playNote(ctx, masterGain, { type: "square", freq: 880, delay, duration: 0.09, peak: 0.45 }));
       break;
     }
 
