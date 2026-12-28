@@ -20,11 +20,12 @@ import { Chess } from "chess.js";
  * `extractPuzzlesFromGame` — une partie détectée en tâche de fond doit
  * alimenter les decks sans action supplémentaire de l'utilisateur.
  */
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/server/db";
 import type { MoveRow, NewPuzzle } from "@/server/db/schema";
 import {
   dailySets,
+  games,
   moves,
   puzzlePurges,
   puzzles,
@@ -35,6 +36,14 @@ import {
   userScope,
 } from "@/server/db/user-scope";
 import { categorizeDeck, isPuzzleWorthy } from "@/core/chess/decks";
+import {
+  composeErrorSession,
+  estimateMinutes,
+  rankWeaknesses,
+  type ErrorCard,
+  type PlayedMove,
+  type Weakness,
+} from "@/core/training/error-session";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { IMPORT_ANALYSIS_DEPTH } from "@/server/import/constants";
 import { initialReviewFields, scheduleReview, type ReviewGrade } from "@/server/srs/fsrs";
@@ -142,50 +151,88 @@ function utcDayBounds(now: Date): { start: Date; end: Date } {
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 }
 
-/** Nombre de puzzles proposés chaque jour dans le deck "Puzzles du jour" — voir `ensureDailySet`. */
-const DAILY_SET_SIZE = 5;
+interface ErrorData {
+  cards: ErrorCard[];
+  weaknesses: Weakness[];
+}
+
+/** Les cartes de révision, et les points faibles tirés des coups des parties. */
+async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
+  const s = userScope(userId);
+  const [rows, playedAt, played] = await Promise.all([
+    db
+      .select({
+        id: puzzles.id,
+        gameId: puzzles.gameId,
+        deck: puzzles.deck,
+        quality: puzzles.quality,
+        phase: puzzles.phase,
+        mateMissed: puzzles.mateMissed,
+        motifs: puzzles.motifs,
+        auditedAt: puzzles.auditedAt,
+        createdAt: puzzles.createdAt,
+        state: reviews.state,
+        due: reviews.due,
+        lapses: reviews.lapses,
+      })
+      .from(reviews)
+      .innerJoin(puzzles, eq(reviews.puzzleId, puzzles.id))
+      .where(s.owns(reviews, puzzles)),
+    db.select({ id: games.id, playedAt: games.playedAt }).from(games).where(s.where(games)),
+    db
+      .select({ gameId: moves.gameId, quality: moves.quality, phase: moves.phase, mateMissed: moves.mateMissed, motifs: moves.motifs })
+      .from(moves)
+      .where(s.where(moves, eq(moves.byPlayer, true), or(inArray(moves.quality, ["blunder", "inaccuracy"]), eq(moves.mateMissed, true)))),
+  ]);
+  const dates = new Map(playedAt.map((game) => [game.id, game.playedAt]));
+  const cards: ErrorCard[] = rows.map(({ auditedAt, createdAt, ...row }) => ({
+    ...row,
+    audited: auditedAt !== null,
+    occurredAt: (row.gameId ? dates.get(row.gameId) : null) ?? createdAt,
+  }));
+  const errors: PlayedMove[] = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
+  return { cards, weaknesses: rankWeaknesses(errors, cards, now) };
+}
 
 /**
- * Compose (ou relit) la sélection figée du jour pour le deck « Puzzles du
- * jour » (`core/chess/decks.ts`, `DECK_IDS[0] === "daily"`) — le seul deck qui
- * ne vient pas d'une catégorisation d'erreur (voir son docstring), et qui
- * jusqu'ici n'était JAMAIS alimenté : `puzzles.deck` ne vaut jamais `"daily"`
- * (voir `categorizeDeck`, qui ne renvoie que les 6 autres decks), donc
- * `listDeckOverviews`/`getNextDuePuzzle` (`server/queries/reviews.ts`)
- * affichaient un onglet structurellement vide — bug utilisateur corrigé ici,
- * SANS ajouter de nouveau deck sur les puzzles eux-mêmes : ce deck reste une
- * VUE composée chaque matin sur les 6 autres, jamais une catégorie propre.
- *
- * Échantillonne, tous les autres decks confondus, les cartes « échouées » (au
- * moins un repli FSRS, `lapses > 0`) ou « jamais révisées » (`state` New) —
- * priorité décroissante au nombre d'échecs, puis à l'échéance la plus
- * ancienne — et fige le résultat dans `daily_sets` pour la journée ISO
- * courante : rouvrir la page ne tire jamais un nouvel échantillon avant le
- * lendemain (voir le docstring de `dailySets`, `schema/reviews.ts`, « pour ne
- * jamais reproposer les mêmes »).
+ * Compose (ou relit) la séance du jour : le deck « Puzzles du jour » est une
+ * VUE figée sur les autres decks, jamais une valeur de `puzzles.deck`. Le choix
+ * des exercices vit dans `core/training/error-session.ts` ; ici, on le fige
+ * dans `daily_sets` pour que rouvrir la page ne tire pas une autre séance.
  */
-export async function ensureDailySet(userId: string, now: Date = new Date(), size = DAILY_SET_SIZE): Promise<string[]> {
+export async function ensureDailySet(userId: string, now: Date = new Date(), data?: ErrorData): Promise<string[]> {
   const s = userScope(userId);
   const day = isoDay(now);
   const [existing] = await db.select().from(dailySets).where(s.where(dailySets, eq(dailySets.day, day))).limit(1);
   if (existing) return existing.puzzleIds;
 
-  // Seulement les cartes réellement dues d'ici la fin du jour : un puzzle
-  // réussi hier (échéance FSRS repoussée) ne revient pas le lendemain juste
-  // parce qu'il cumule le plus d'échecs historiques.
-  const { end } = utcDayBounds(now);
-  const candidates = await db
-    .select({ puzzleId: reviews.puzzleId })
-    .from(reviews)
-    .where(s.where(reviews, or(gt(reviews.lapses, 0), eq(reviews.state, 0)), lt(reviews.due, end)))
-    .orderBy(desc(reviews.lapses), asc(reviews.due))
-    .limit(size);
-
-  const puzzleIds = candidates.map((row) => row.puzzleId);
+  const { cards, weaknesses } = data ?? (await loadErrorData(userId, now));
+  const puzzleIds = composeErrorSession(cards, weaknesses, now, utcDayBounds(now).end);
   if (puzzleIds.length > 0) {
     await db.insert(dailySets).values(s.own({ day, puzzleIds, createdAt: now })).onConflictDoNothing();
   }
   return puzzleIds;
+}
+
+export interface ErrorSessionOverview {
+  /** Exercices de la séance du jour ; 0 : aucune carte à travailler. */
+  total: number;
+  done: number;
+  /** Durée estimée de ce qui reste. */
+  minutesLeft: number;
+  weaknesses: Weakness[];
+}
+
+/** La carte « Séance du jour » de l'accueil. */
+export async function getErrorSessionOverview(userId: string, now: Date = new Date()): Promise<ErrorSessionOverview> {
+  const data = await loadErrorData(userId, now);
+  const progress = await getDailyProgress(userId, now, data);
+  return {
+    total: progress.puzzleIds.length,
+    done: progress.doneIds.length,
+    minutesLeft: estimateMinutes(progress.remainingIds.length),
+    weaknesses: data.weaknesses,
+  };
 }
 
 export interface DailyProgress {
@@ -203,9 +250,9 @@ export interface DailyProgress {
  * avant demain — sans ce filtre, la file tournait en boucle sur les mêmes
  * puzzles et son compteur ne baissait jamais.
  */
-export async function getDailyProgress(userId: string, now: Date = new Date()): Promise<DailyProgress> {
+export async function getDailyProgress(userId: string, now: Date = new Date(), data?: ErrorData): Promise<DailyProgress> {
   const s = userScope(userId);
-  const puzzleIds = await ensureDailySet(userId, now);
+  const puzzleIds = await ensureDailySet(userId, now, data);
   if (puzzleIds.length === 0) return { puzzleIds, doneIds: [], remainingIds: [] };
   const { start } = utcDayBounds(now);
   const logged = await db

@@ -11,7 +11,7 @@ import type { DeckId } from "@/core/chess/decks";
 import { requireUser } from "@/server/auth/session";
 import type { GameResult } from "@/core/chess/types";
 import { listRepertoireDeviationGames, type DeviationGameSummary } from "@/server/queries/opening-mistakes";
-import { getNextDuePuzzle, getPuzzleById, listDeckOverviews, type DeckOverview, type DeckPuzzle } from "@/server/queries/reviews";
+import { getNextDuePuzzle, listDeckOverviews, type DeckOverview, type DeckPuzzle } from "@/server/queries/reviews";
 import {
   submitPuzzleAnswer as submitPuzzleAnswerQuery,
   type SubmitPuzzleAnswerInput,
@@ -22,17 +22,11 @@ export async function getDeckOverviews(): Promise<DeckOverview[]> {
 }
 
 /**
- * `deckId` omis : n'importe quel puzzle dû, tous decks confondus — la Séance
- * recommandée de l'accueil (`RecommendedPuzzleSession`) n'est pas scopée à un
- * deck précis, voir `getNextDuePuzzle`.
+ * `"daily"` : prochain exercice de la Séance du jour. `deckId` omis : n'importe
+ * quel puzzle dû, tous decks confondus, voir `getNextDuePuzzle`.
  */
 export async function getNextPuzzle(deckId?: DeckId): Promise<DeckPuzzle | null> {
   return getNextDuePuzzle((await requireUser()).id, deckId);
-}
-
-/** La carte cliquée de la Séance du jour — `RecommendedPuzzleSession` l'ouvre en premier. */
-export async function getPuzzle(puzzleId: string): Promise<DeckPuzzle | null> {
-  return getPuzzleById((await requireUser()).id, puzzleId);
 }
 
 export async function submitPuzzleAnswer(input: SubmitPuzzleAnswerInput): Promise<boolean> {

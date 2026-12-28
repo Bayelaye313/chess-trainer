@@ -1,19 +1,15 @@
 "use client";
 
-import { useState } from "react";
-
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarCheck, ChessKnight, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, CalendarCheck, SlidersHorizontal } from "lucide-react";
 import { groupRecommendationCards } from "@/core/training/recommendations";
 import type { TrainingPreferences } from "@/core/training/preferences";
 import type { TrainingRecommendationDto } from "@/server/queries/training";
 import type { DailySessionState } from "@/server/queries/daily-plan";
 import { formatTrainingHeadline, formatTrainingProof } from "@/lib/labels";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { advanceSeance, writeSeanceQueue, type SeanceItem } from "@/client/features/home/seance-queue";
-import { RecommendedPuzzleSession } from "./recommended-puzzle-session";
+import { writeSeanceQueue, type SeanceItem } from "@/client/features/home/seance-queue";
 import { TrainingPlanSettings } from "./training-plan-settings";
 
 /**
@@ -29,9 +25,8 @@ function openingHref(entityId: string): string {
   return `/ouvertures/${openingId}?drill=${encodeURIComponent(variationKey)}`;
 }
 
-/** Lien d'une action de la séance. Les puzzles s'ouvrent sur l'accueil (`/?puzzle=<id>`). */
+/** Lien d'une action. Les exercices passent par la Séance du jour, jamais par cette liste. */
 export function recommendationHref(recommendation: TrainingRecommendationDto): string {
-  if (recommendation.entityType === "puzzle") return `/?puzzle=${encodeURIComponent(recommendation.entityId)}`;
   if (recommendation.entityType === "review") {
     const [gameId, ply] = recommendation.entityId.split(":");
     return `/analyse/${gameId}?reviewPly=${ply}`;
@@ -44,66 +39,39 @@ export function recommendationHref(recommendation: TrainingRecommendationDto): s
 const PRIORITY_TITLE = "Priorité locale : échéance, fréquence et ampleur de tes propres erreurs — pas un score moteur.";
 
 /**
- * Séance du jour de l'accueil : UNE action principale (« Continuer » =
- * prochaine action), les suivantes en liste, le plan dans un tiroir.
- * « Continuer » enregistre la file de la séance : la barre `SeanceBar`
- * enchaîne ensuite les actions sans repasser par l'accueil.
+ * « Pour aller plus loin » : ouvertures, pièges et parties à revoir, après la
+ * Séance du jour (`home/today-session.tsx`). « Continuer » enregistre la file :
+ * la barre `SeanceBar` enchaîne ensuite les actions sans repasser par l'accueil.
  */
-export function TodaySession({
+export function TrainingPlan({
   recommendations,
   preferences,
   sessionState,
-  initialPuzzleId,
 }: {
   recommendations: TrainingRecommendationDto[];
   preferences: TrainingPreferences;
   sessionState: DailySessionState | null;
-  initialPuzzleId?: string;
 }) {
   const router = useRouter();
-  /** `null` : liste d'actions ; sinon l'id du puzzle en cours de résolution. */
-  const [puzzleSession, setPuzzleSession] = useState<string | null>(initialPuzzleId ?? null);
   const cards = groupRecommendationCards(recommendations);
   const items: SeanceItem[] = cards.map(({ item }) => ({
     href: recommendationHref(item),
     label: formatTrainingHeadline(item.reasonCode),
   }));
 
-  function go(href: string) {
-    const puzzle = href.startsWith("/?puzzle=") ? decodeURIComponent(href.slice("/?puzzle=".length)) : null;
-    if (puzzle) setPuzzleSession(puzzle);
-    else router.push(href);
-  }
-
-  function startSeance() {
+  function start() {
     writeSeanceQueue({ items, index: 0 });
-    go(items[0].href);
-  }
-
-  if (puzzleSession !== null) {
-    return (
-      <RecommendedPuzzleSession
-        initialPuzzleId={puzzleSession}
-        onExit={() => {
-          setPuzzleSession(null);
-          const next = advanceSeance();
-          if (next) go(next);
-          else router.replace("/");
-          // Cartes fermées + complétion du plan : relues côté serveur.
-          router.refresh();
-        }}
-      />
-    );
+    router.push(items[0].href);
   }
 
   const [first, ...rest] = cards;
   const completion = sessionState?.completion;
 
   return (
-    <section aria-labelledby="seance-titre">
+    <section aria-labelledby="plan-titre">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="seance-titre" className="font-display text-lg font-semibold">
-          Séance du jour
+        <h2 id="plan-titre" className="font-display text-lg font-semibold">
+          Pour aller plus loin
         </h2>
         <Sheet
           title="Régler mon plan"
@@ -126,13 +94,13 @@ export function TodaySession({
           </p>
           <p className="mt-1 text-lg font-medium text-foreground">{formatTrainingHeadline(first.item.reasonCode)}</p>
           {formatTrainingProof(first.item) && <p className="mt-0.5 text-sm text-foreground-muted">{formatTrainingProof(first.item)}</p>}
-          <Button variant="primary" data-primary-action className="mt-4 w-full sm:w-auto sm:min-w-44" onClick={startSeance}>
+          <Button variant="secondary" className="mt-4 w-full sm:w-auto sm:min-w-44" onClick={start}>
             Continuer
             <ArrowRight aria-hidden="true" />
           </Button>
 
           {rest.length > 0 && (
-            <ol aria-label="Actions suivantes de la séance" className="mt-4 divide-y divide-border border-t border-border">
+            <ol aria-label="Actions suivantes" className="mt-4 divide-y divide-border border-t border-border">
               {rest.map(({ item, count }, index) => (
                 <li key={item.id} className="flex min-h-12 items-center gap-3 py-2 text-sm">
                   <span className="w-6 shrink-0 font-mono text-foreground-subtle">{index + 2}</span>
@@ -169,18 +137,9 @@ export function TodaySession({
           )}
         </div>
       ) : (
-        <EmptyState
-          icon={CalendarCheck}
-          title="Rien de dû dans ta séance"
-          action={
-            <ButtonLink href="/jouer" variant="primary" data-primary-action>
-              <ChessKnight aria-hidden="true" />
-              Jouer une partie
-            </ButtonLink>
-          }
-        >
-          Joue une partie, lie ton compte dans les Réglages, ou élargis ton plan ({preferences.dailyLimit} actions par séance).
-        </EmptyState>
+        <p className="rounded-lg border border-border bg-surface p-4 text-sm text-foreground-muted">
+          Rien d&apos;urgent côté ouvertures, pièges et parties à revoir.
+        </p>
       )}
     </section>
   );

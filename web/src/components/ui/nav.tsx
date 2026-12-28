@@ -31,7 +31,7 @@ interface NavItem {
 
 /** Les 5 destinations (docs/redesign/direction.md §1) + le Programme 1000 heures. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Aujourd'hui", icon: Sun, match: [] },
+  { href: "/", label: "Aujourd'hui", icon: Sun, match: ["/seance"] },
   { href: "/jouer", label: "Jouer", icon: ChessKnight, match: ["/jouer"] },
   { href: "/ouvertures", label: "Ouvertures", icon: BookOpen, match: ["/ouvertures"] },
   { href: "/entrainer", label: "S'entraîner", icon: Target, match: ["/entrainer", "/apprendre", "/pieges"] },
@@ -40,7 +40,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 function isActive(item: NavItem, pathname: string): boolean {
-  if (item.href === "/") return pathname === "/";
+  if (item.href === "/" && pathname === "/") return true;
   return item.match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
@@ -73,6 +73,8 @@ function SyncPill() {
 
   let icon: LucideIcon = CloudCheck;
   let label: string;
+  /** Début du libellé, masqué sur téléphone où il ferait déborder l'en-tête. */
+  let prefix = "";
   let tone = "text-foreground-muted";
   if (state.status === "error") {
     icon = CloudAlert;
@@ -84,7 +86,8 @@ function SyncPill() {
     icon = Loader2;
     label = "Synchronisation…";
   } else if (lastSynced && lastSynced.getTime() > 0) {
-    label = `Synchronisé le ${SHORT_DATE.format(lastSynced)}`;
+    prefix = "Synchronisé le ";
+    label = SHORT_DATE.format(lastSynced);
   } else {
     label = "Pas encore synchronisé";
   }
@@ -97,7 +100,10 @@ function SyncPill() {
       className={cx("inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-surface-muted hover:text-foreground", tone)}
     >
       <Icon aria-hidden="true" className={cx("size-4 shrink-0", Icon === Loader2 && "animate-spin")} />
-      <span className="max-w-[46vw] truncate">{label}</span>
+      <span className="max-w-[46vw] truncate">
+        {prefix && <span className="sr-only sm:not-sr-only">{prefix}</span>}
+        {label}
+      </span>
     </Link>
   );
 }

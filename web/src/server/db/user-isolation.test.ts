@@ -185,7 +185,6 @@ describe("chaque table personnelle est cloisonnée", () => {
 describe("un identifiant d'un autre compte ne donne accès à rien", () => {
   it("server actions : lire la carte de B, la noter, écrire dans sa partie", async () => {
     as(A);
-    expect(await practiceActions.getPuzzle(dataB.puzzleId)).toBeNull();
     expect(await practiceActions.submitPuzzleAnswer({ puzzleId: dataB.puzzleId, grade: "again", playedUci: null })).toBe(false);
     const [reviewB] = await db.select().from(schema.reviews).where(userScope(B).where(schema.reviews));
     expect(reviewB.lapses).toBe(2);

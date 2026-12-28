@@ -5,6 +5,7 @@
  * finissent en base et dans les URL. Tout le français est ici : changer un
  * libellé ne touche jamais aux données.
  */
+import type { WeaknessId } from "@/core/training/error-session";
 import type { EngineLine } from "@/core/analysis/types";
 import type { KeyMomentKind, TimelinePly } from "@/core/analysis/timeline";
 import { DECKS } from "@/core/chess/decks";
@@ -123,6 +124,20 @@ export const MOTIF_LABEL: Record<Motif, string> = {
   discovered_attack: "Attaque à la découverte",
   back_rank_mate: "Mat du couloir",
   hanging_piece: "Pièce en prise",
+};
+
+/** Points faibles de la séance du jour (`core/training/error-session.ts`). */
+export const WEAKNESS_LABEL: Record<WeaknessId, string> = {
+  missed_mate: "Mats manqués",
+  fork: "Fourchettes manquées",
+  pin: "Clouages manqués",
+  skewer: "Enfilades manquées",
+  discovered_attack: "Attaques à la découverte manquées",
+  back_rank_mate: "Mats du couloir manqués",
+  hanging_piece: "Pièces en prise oubliées",
+  opening: "Erreurs d'ouverture",
+  endgame: "Erreurs de finale",
+  positional: "Erreurs en milieu de partie",
 };
 
 export const PHASE_LABEL: Record<GamePhase, string> = {

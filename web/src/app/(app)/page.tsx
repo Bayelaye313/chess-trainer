@@ -6,12 +6,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
 import { RecentGamesList } from "@/client/features/home/recent-games-list";
-import { TodaySession } from "@/client/features/reviews/training-recommendations-card";
+import { TodaySession } from "@/client/features/home/today-session";
+import { TrainingPlan } from "@/client/features/reviews/training-recommendations-card";
 import { listGamesSummary } from "@/server/queries/games";
 import { listDeckOverviews } from "@/server/queries/reviews";
 import { listTrainingRecommendations } from "@/server/queries/training";
 import { getTrainingPreferences } from "@/server/queries/settings";
 import { getDailySessionState } from "@/server/queries/daily-plan";
+import { getErrorSessionOverview } from "@/server/queries/spaced-repetition";
 
 // Séance du jour, cartes dues et parties récentes évoluent en continu
 // (synchro en tâche de fond) : jamais de rendu figé au build.
@@ -20,31 +22,37 @@ export const dynamic = "force-dynamic";
 const RECENT_GAMES = 3;
 
 /**
- * Aujourd'hui : « Continuer » (prochaine action de la séance), les cartes à
- * réviser, deux raccourcis et les 3 dernières parties. Le plan se règle dans
+ * Aujourd'hui : la séance construite à partir des erreurs, deux raccourcis,
+ * le reste du plan et les 3 dernières parties. Le plan se règle dans
  * un tiroir ; la synchro des comptes n'a plus qu'une pastille d'en-tête.
  * `/?page=<n>` (ancienne pagination des parties) redirige vers `/parties`.
  */
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ page?: string; puzzle?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { id: userId } = await requireUser();
-  const { page, puzzle } = await searchParams;
+  const { page } = await searchParams;
   if (page !== undefined) redirect(`/parties?page=${encodeURIComponent(page)}`);
 
-  const [{ games }, decks, recommendations, preferences, sessionState] = await Promise.all([
+  // D'abord : fige la séance du jour, que `listDeckOverviews` relit.
+  const overview = await getErrorSessionOverview(userId);
+  const preferences = await getTrainingPreferences(userId);
+  // Les exercices tactiques sont dans la séance ; la liste ne garde que le reste.
+  const goals = preferences.goals.filter((goal) => goal !== "tactics");
+  const [{ games }, decks, recommendations, sessionState] = await Promise.all([
     listGamesSummary(userId, 1),
     listDeckOverviews(userId),
-    listTrainingRecommendations(userId),
-    getTrainingPreferences(userId),
+    goals.length > 0 ? listTrainingRecommendations(userId, undefined, undefined, { ...preferences, goals }) : [],
     getDailySessionState(userId),
   ]);
-  const dueTotal = decks.reduce((sum, deck) => sum + deck.dueCount + deck.newCount, 0);
+  // Seulement ce qui est à REVOIR : les cartes jamais ouvertes arrivent par la séance.
+  const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+    <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
       <div className="space-y-6">
         <PageHeader title="Aujourd'hui" description="Ta séance, tes révisions et tes dernières parties." className="pb-0" />
-        <TodaySession recommendations={recommendations} preferences={preferences} sessionState={sessionState} initialPuzzleId={puzzle} />
+        <TodaySession overview={overview} />
         <HomeShortcuts dueTotal={dueTotal} />
+        <TrainingPlan recommendations={recommendations} preferences={preferences} sessionState={sessionState} />
         <ResumeCourse />
       </div>
 

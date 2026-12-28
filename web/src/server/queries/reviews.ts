@@ -14,10 +14,11 @@ import "server-only";
  */
 import { and, asc, eq, inArray, lte, type SQL } from "drizzle-orm";
 import { db } from "@/server/db";
-import { moves, puzzles, reviews, userScope, type UserScope } from "@/server/db/user-scope";
+import { games, moves, puzzles, reviews, userScope, type UserScope } from "@/server/db/user-scope";
 import { DECKS, type DeckId } from "@/core/chess/decks";
 import { getDailyProgress } from "@/server/queries/spaced-repetition";
-import type { Motif } from "@/core/chess/types";
+import type { Motif, MoveQuality } from "@/core/chess/types";
+import { weaknessOf, type WeaknessId } from "@/core/training/error-session";
 
 export interface DeckOverview {
   id: DeckId;
@@ -105,6 +106,17 @@ export interface DeckPuzzle {
    * été audité.
    */
   coachComment: string | null;
+  /** D'où vient l'erreur, rappelé pendant la séance du jour. */
+  origin: PuzzleOrigin | null;
+}
+
+export interface PuzzleOrigin {
+  weakness: WeaknessId;
+  opponent: string | null;
+  /** ISO : traverse la frontière client. */
+  playedAt: string | null;
+  playedSan: string | null;
+  quality: MoveQuality | null;
 }
 
 /**
@@ -136,10 +148,8 @@ async function findSetupMove(
  * Prochain puzzle à présenter : le plus en retard d'abord (cartes dues avant
  * cartes neuves — même ordre que `listDeckOverviews` laisserait deviner), à
  * `now` près. Restreint à `deckId` pour une séance de deck (`PuzzleSession`,
- * onglet Entraîner) ; `deckId` omis pour la Séance recommandée de l'accueil
- * (`RecommendedPuzzleSession`, `training-recommendations-card.tsx`), qui
- * enchaîne les puzzles dus tous decks confondus, sans jamais rediriger vers
- * l'onglet Entraîner (cahier des charges : flux continu en place).
+ * onglet Entraîner) ou pour la Séance du jour de l'accueil (`"daily"`) ;
+ * `deckId` omis : tous decks confondus.
  *
  * `deckId === "daily"` est un cas à part : ce deck n'existe jamais dans
  * `puzzles.deck` (voir `ensureDailySet`) — la restriction se fait donc par
@@ -149,7 +159,7 @@ async function findSetupMove(
  * « à faire aujourd'hui », qu'une carte choisie pour son échec récent ait ou
  * non déjà un `due` strictement passé.
  */
-function nextPuzzleRow(s: UserScope, where: SQL) {
+function puzzleRows(s: UserScope, where: SQL) {
   return db
     .select({
       id: puzzles.id,
@@ -162,21 +172,48 @@ function nextPuzzleRow(s: UserScope, where: SQL) {
       gameId: puzzles.gameId,
       alternatives: puzzles.alternatives,
       coachComment: puzzles.coachComment,
+      playedSan: puzzles.playedSan,
+      quality: puzzles.quality,
+      phase: puzzles.phase,
+      mateMissed: puzzles.mateMissed,
     })
     .from(reviews)
     .innerJoin(puzzles, eq(reviews.puzzleId, puzzles.id))
     .where(and(s.owns(reviews, puzzles), where))
-    .orderBy(asc(reviews.due))
-    .limit(1);
+    .orderBy(asc(reviews.due));
 }
 
-/** Un puzzle précis — la carte cliquée de la Séance du jour ouvre CE puzzle d'abord. */
+type PuzzleRow = Awaited<ReturnType<typeof puzzleRows>>[number];
+
+async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
+  const { moveId, gameId, alternatives, playedSan, quality, phase, mateMissed, ...puzzle } = row;
+  const [setupMove, [game]] = await Promise.all([
+    findSetupMove(s, moveId, gameId),
+    gameId === null
+      ? []
+      : db.select({ opponent: games.opponentName, playedAt: games.playedAt }).from(games).where(s.where(games, eq(games.id, gameId))).limit(1),
+  ]);
+  return {
+    ...puzzle,
+    alternatives: alternatives ?? undefined,
+    setupMove,
+    origin: game
+      ? {
+          weakness: weaknessOf({ deck: row.deck, mateMissed, motifs: row.motifs, phase }),
+          opponent: game.opponent,
+          playedAt: game.playedAt?.toISOString() ?? null,
+          playedSan,
+          quality,
+        }
+      : null,
+  };
+}
+
+/** Un puzzle précis, ou `null` s'il n'appartient pas à ce compte. */
 export async function getPuzzleById(userId: string, puzzleId: string): Promise<DeckPuzzle | null> {
   const s = userScope(userId);
-  const [row] = await nextPuzzleRow(s, eq(puzzles.id, puzzleId));
-  if (!row) return null;
-  const { moveId, gameId, alternatives, ...puzzle } = row;
-  return { ...puzzle, alternatives: alternatives ?? undefined, setupMove: await findSetupMove(s, moveId, gameId) };
+  const [row] = await puzzleRows(s, eq(puzzles.id, puzzleId)).limit(1);
+  return row ? toDeckPuzzle(s, row) : null;
 }
 
 export async function getNextDuePuzzle(userId: string, deckId?: DeckId, now: Date = new Date()): Promise<DeckPuzzle | null> {
@@ -184,13 +221,11 @@ export async function getNextDuePuzzle(userId: string, deckId?: DeckId, now: Dat
   let row;
   if (deckId === "daily") {
     const { remainingIds } = await getDailyProgress(userId, now);
-    [row] = remainingIds.length === 0 ? [] : await nextPuzzleRow(s, inArray(puzzles.id, remainingIds));
+    // L'ordre de la séance, pas celui des échéances.
+    const rows = remainingIds.length === 0 ? [] : await puzzleRows(s, inArray(puzzles.id, remainingIds));
+    row = rows.sort((a, b) => remainingIds.indexOf(a.id) - remainingIds.indexOf(b.id))[0];
   } else {
-    [row] = await nextPuzzleRow(s, deckId ? and(eq(puzzles.deck, deckId), lte(reviews.due, now))! : lte(reviews.due, now));
+    [row] = await puzzleRows(s, deckId ? and(eq(puzzles.deck, deckId), lte(reviews.due, now))! : lte(reviews.due, now)).limit(1);
   }
-
-  if (!row) return null;
-
-  const { moveId, gameId, alternatives, ...puzzle } = row;
-  return { ...puzzle, alternatives: alternatives ?? undefined, setupMove: await findSetupMove(s, moveId, gameId) };
+  return row ? toDeckPuzzle(s, row) : null;
 }

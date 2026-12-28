@@ -38,7 +38,8 @@
  * Base : `DATABASE_PATH` (défaut `data/chess-trainer.db`). L'application exige
  * la migration 0015 (`puzzle_purges`, `puzzles.coach_comment`…) : sur une base
  * antérieure au 2026-11-04, lancer d'abord `node scripts/db-align.mjs`.
- * Moteur : `SF_BIN` (défaut : Stockfish 19 de ~/.local/stockfish-dl), `SF_HASH`.
+ * Moteur : `SF_BIN` (défaut : Stockfish 19 de ~/.local/stockfish-dl s'il existe,
+ * sinon la build WASM du paquet npm `stockfish`), `SF_HASH`.
  * `ONLY_UNAUDITED=1` : ne reprend que les puzzles jamais audités (nouvelles parties).
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -67,7 +68,9 @@ const DEPTH = 16;
 const SOLVER_MULTIPV = 5;
 const REPLY_MULTIPV = 3;
 const DB_PATH = resolve(process.cwd(), process.env.DATABASE_PATH ?? "data/chess-trainer.db");
-const SF_BIN = process.env.SF_BIN ?? `${homedir()}/.local/stockfish-dl/stockfish/stockfish-linux-x86-64-universal`;
+const NATIVE_SF = `${homedir()}/.local/stockfish-dl/stockfish/stockfish-linux-x86-64-universal`;
+/** Sans Stockfish natif : la build WASM du projet, lancée par Node (plus lente, aucune installation). */
+const SF_BIN = process.env.SF_BIN ?? (existsSync(NATIVE_SF) ? NATIVE_SF : require.resolve("stockfish/bin/stockfish-18-lite-single.js"));
 
 interface PuzzleRow {
   id: string;
@@ -118,7 +121,7 @@ function tryMove(board: Chess, uci: string): boolean {
 // ---------------------------------------------------------------- moteur UCI
 
 class Engine {
-  private proc = spawn(SF_BIN, [], { stdio: ["pipe", "pipe", "inherit"] });
+  private proc = spawn(...((SF_BIN.endsWith(".js") ? [process.execPath, [SF_BIN]] : [SF_BIN, []]) as [string, string[]]), { stdio: ["pipe", "pipe", "inherit"] });
   private listener: ((line: string) => void) | null = null;
   private multiPv = 0;
 

@@ -38,7 +38,7 @@ export function HomeShortcuts({ dueTotal }: { dueTotal: number }) {
         href="/entrainer"
         icon={Layers}
         title="Réviser"
-        detail={dueTotal > 0 ? `${dueTotal} carte${dueTotal > 1 ? "s" : ""}` : "Tout est à jour"}
+        detail={dueTotal > 0 ? `${dueTotal} carte${dueTotal > 1 ? "s" : ""} à revoir` : "Toutes tes cartes"}
       />
     </div>
   );
