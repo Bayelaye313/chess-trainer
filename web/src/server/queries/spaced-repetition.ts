@@ -42,6 +42,7 @@ import {
   estimateMinutes,
   rankWeaknesses,
   type ErrorCard,
+  type PlayedMove,
   type Weakness,
 } from "@/core/training/error-session";
 import { loadPlayerMoves } from "@/server/queries/player-errors";
@@ -154,11 +155,13 @@ function utcDayBounds(now: Date): { start: Date; end: Date } {
 
 interface ErrorData {
   cards: ErrorCard[];
+  /** Erreurs du joueur, toutes parties confondues. */
+  errors: PlayedMove[];
   weaknesses: Weakness[];
 }
 
 /** Les cartes de révision, et les points faibles tirés des coups des parties. */
-async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
+export async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
   const s = userScope(userId);
   const [rows, playedAt, played] = await Promise.all([
     db
@@ -192,7 +195,7 @@ async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
     occurredAt: (row.gameId ? dates.get(row.gameId) : null) ?? createdAt,
   }));
   const errors = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
-  return { cards, weaknesses: rankWeaknesses(errors, cards, now) };
+  return { cards, errors, weaknesses: rankWeaknesses(errors, cards, now) };
 }
 
 /**

@@ -1,6 +1,12 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
+// Sous Windows, un dossier courant en « c: » minuscule charge Vitest en double :
+// `vi.mock` n'agit plus et les tests écrivent dans la vraie base.
+if (/^[a-z]:/.test(process.cwd())) {
+  throw new Error(`Lance les tests depuis un chemin en majuscule : cd "${process.cwd()[0].toUpperCase()}${process.cwd().slice(1)}"`);
+}
+
 export default defineConfig({
   resolve: {
     // Résout l'alias @/* depuis tsconfig.json, nativement.

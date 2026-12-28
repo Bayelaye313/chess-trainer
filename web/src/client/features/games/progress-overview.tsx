@@ -141,10 +141,11 @@ function StrugglingOpeningBanner({ opening }: { opening: PlayerProgressOverview[
 }
 
 /**
- * Progrès : 3 chiffres, précision par phase et motifs, puis `courseGames`
+ * Progrès : 3 chiffres, `trends` (tendance des points faibles), précision par
+ * phase et motifs, puis `courseGames`
  * (« Mes ouvertures face au cours ») AVANT le tableau par ouverture.
  */
-export function ProgressOverview({ overview, courseGames }: { overview: PlayerProgressOverview; courseGames?: ReactNode }) {
+export function ProgressOverview({ overview, trends, courseGames }: { overview: PlayerProgressOverview; trends?: ReactNode; courseGames?: ReactNode }) {
   if (overview.gamesAnalysed === 0) {
     return (
       <EmptyState title="Aucune partie analysée pour l'instant">
@@ -169,6 +170,8 @@ export function ProgressOverview({ overview, courseGames }: { overview: PlayerPr
           hint={totalBlunders > 0 ? `${blunderCount} sur ${totalBlunders} gaffe${totalBlunders > 1 ? "s" : ""}` : "Aucune gaffe analysée"}
         />
       </div>
+
+      {trends}
 
       <div className="grid gap-8 md:grid-cols-2">
         <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
