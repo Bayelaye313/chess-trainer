@@ -1,33 +1,67 @@
 import { describe, expect, it } from "vitest";
-import { estimatePerformanceElo } from "./performance-rating";
+import { eloFromAccuracy, estimatePerformance, type PerformanceInput } from "./performance-rating";
 
-describe("estimatePerformanceElo", () => {
-  it("retombe sur le niveau du bot sans coup analysé", () => {
-    expect(estimatePerformanceElo(1500, null, null, "w")).toBe(1500);
+const game = (change: Partial<PerformanceInput>): PerformanceInput => ({
+  botElo: 1500,
+  accuracy: 85,
+  moveCount: 40,
+  result: "1/2-1/2",
+  playerColor: "w",
+  ...change,
+});
+const elo = (change: Partial<PerformanceInput>) => estimatePerformance(game(change))!.elo;
+
+describe("eloFromAccuracy", () => {
+  it("croît avec la précision et reste borné", () => {
+    let previous = 0;
+    for (let accuracy = 0; accuracy <= 100; accuracy += 1) {
+      const value = eloFromAccuracy(accuracy);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      previous = value;
+    }
+    expect(eloFromAccuracy(0)).toBe(400);
+    expect(eloFromAccuracy(100)).toBeLessThanOrEqual(2800);
+  });
+});
+
+describe("estimatePerformance", () => {
+  it("n'annonce rien sans coup analysé", () => {
+    expect(estimatePerformance(game({ accuracy: null, moveCount: 0 }))).toBeNull();
   });
 
-  it("reste au niveau du bot à 50% de précision, partie nulle", () => {
-    expect(estimatePerformanceElo(1500, 50, "1/2-1/2", "w")).toBe(1500);
+  it("perdre contre Stockfish à 90 % ne vaut plus 3580", () => {
+    const performance = elo({ botElo: 3200, accuracy: 90, result: "0-1" });
+    expect(performance).toBeGreaterThan(1000);
+    expect(performance).toBeLessThan(2400);
   });
 
-  it("monte au-dessus du niveau du bot avec une grosse précision et une victoire", () => {
-    const perf = estimatePerformanceElo(1500, 95, "1-0", "w");
-    expect(perf).toBeGreaterThan(1500);
+  it("une défaite ne dépasse jamais le vainqueur, une victoire ne descend jamais sous le vaincu", () => {
+    for (const botElo of [1500, 2000, 3200]) {
+      for (const accuracy of [50, 70, 90, 100]) {
+        expect(elo({ botElo, accuracy, result: "0-1" })).toBeLessThanOrEqual(botElo);
+        expect(elo({ botElo, accuracy, result: "1-0" })).toBeGreaterThanOrEqual(botElo);
+      }
+    }
   });
 
-  it("descend sous le niveau du bot avec une faible précision et une défaite", () => {
-    const perf = estimatePerformanceElo(1500, 20, "0-1", "w");
-    expect(perf).toBeLessThan(1500);
+  it("à précision égale, victoire > nulle > défaite", () => {
+    const [win, draw, loss] = (["1-0", "1/2-1/2", "0-1"] as const).map((result) => elo({ result }));
+    expect(win).toBeGreaterThan(draw);
+    expect(draw).toBeGreaterThan(loss);
+  });
+
+  it("battre plus fort rapporte plus", () => {
+    expect(elo({ botElo: 2000, result: "1-0" })).toBeGreaterThan(elo({ botElo: 600, result: "1-0" }));
   });
 
   it("juge le résultat du point de vue du joueur, pas des Blancs", () => {
-    // Le joueur a les Noirs et gagne (résultat "0-1") : bonus, pas malus.
-    const asBlackWin = estimatePerformanceElo(1500, 70, "0-1", "b");
-    const asBlackLoss = estimatePerformanceElo(1500, 70, "1-0", "b");
-    expect(asBlackWin).toBeGreaterThan(asBlackLoss);
+    expect(elo({ result: "0-1", playerColor: "b" })).toBe(elo({ result: "1-0", playerColor: "w" }));
   });
 
-  it("ne descend jamais sous le plancher pédagogique", () => {
-    expect(estimatePerformanceElo(500, 0, "0-1", "w")).toBeGreaterThanOrEqual(400);
+  it("une partie courte pèse moins et reste plus incertaine", () => {
+    const short = estimatePerformance(game({ accuracy: 100, moveCount: 4 }))!;
+    const long = estimatePerformance(game({ accuracy: 100, moveCount: 60 }))!;
+    expect(short.elo).toBeLessThan(long.elo);
+    expect(short.margin).toBeGreaterThan(long.margin);
   });
 });

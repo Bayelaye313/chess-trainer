@@ -11,7 +11,7 @@ import { users } from "./auth";
  * distincte de `games`/`moves` (qui portent la partie et ses coups analysés)
  * — ici seulement le résumé affiché à l'écran de bilan (précision, ELO de
  * performance estimé), pour ne pas recalculer `computeAccuracy` +
- * `estimatePerformanceElo` à chaque lecture ultérieure.
+ * `estimatePerformance` à chaque lecture ultérieure.
  */
 export const botGameResults = sqliteTable(
   "bot_game_results",
@@ -29,7 +29,7 @@ export const botGameResults = sqliteTable(
 
     /** `computeAccuracy` sur les coups du joueur, `null` si la partie s'est terminée avant le premier coup. */
     accuracy: integer("accuracy"),
-    /** `estimatePerformanceElo` — voir `core/analysis/performance-rating.ts`. */
+    /** `estimatePerformance` (repli : niveau du bot si `accuracy` est nul) — voir `core/analysis/performance-rating.ts`. */
     performanceElo: integer("performance_elo").notNull(),
 
     result: text("result").$type<GameResult>(),

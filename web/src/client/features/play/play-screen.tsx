@@ -90,7 +90,7 @@ export function PlayScreen({
             outcome={game.outcome}
             botProfile={game.botProfile}
             accuracy={game.accuracy}
-            performanceElo={game.performanceElo ?? game.botProfile.nominalElo}
+            performance={game.performance}
             playerColor={game.playerColor}
           />
         )}

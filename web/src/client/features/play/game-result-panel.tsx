@@ -3,6 +3,7 @@
 /** Écran de bilan affiché dès que la partie se termine — Mat, Pat, ou Abandon (voir `use-play-game.ts#finalize`). */
 import { CircleX, Handshake, Trophy } from "lucide-react";
 import type { BotProfile } from "@/core/chess/bot-profiles";
+import type { PerformanceEstimate } from "@/core/analysis/performance-rating";
 import { BOT_DISPLAY } from "./bot-display";
 import type { GameOutcome } from "@/core/chess/termination";
 import { accuracyTextClass, describeGameResult, TERMINATION_LABEL } from "@/lib/labels";
@@ -13,13 +14,14 @@ export function GameResultPanel({
   outcome,
   botProfile,
   accuracy,
-  performanceElo,
+  performance,
   playerColor,
 }: {
   outcome: GameOutcome | null;
   botProfile: BotProfile;
   accuracy: number | null;
-  performanceElo: number;
+  /** `null` si aucun coup du joueur n'a été analysé. */
+  performance: PerformanceEstimate | null;
   playerColor: "w" | "b";
 }) {
   const playerWon = outcome ? (outcome.result === "1-0") === (playerColor === "w") : false;
@@ -52,8 +54,9 @@ export function GameResultPanel({
           <dd className={`font-mono text-2xl font-medium ${accuracyTextClass(accuracy)}`}>{accuracy !== null ? `${accuracy}%` : "—"}</dd>
         </div>
         <div>
-          <dt className="text-sm text-foreground-muted">Performance démontrée</dt>
-          <dd className="font-mono text-2xl font-medium">{performanceElo} Elo</dd>
+          <dt className="text-sm text-foreground-muted">Performance estimée</dt>
+          <dd className="font-mono text-2xl font-medium">{performance ? `${performance.elo} Elo` : "—"}</dd>
+          {performance && <dd className="mt-0.5 text-xs text-foreground-muted">à ± {performance.margin} près, sur cette seule partie</dd>}
         </div>
       </dl>
     </section>

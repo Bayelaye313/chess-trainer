@@ -20,7 +20,7 @@ import type { PieceHandlerArgs } from "react-chessboard";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import { computeAccuracy, type TimelinePly } from "@/core/analysis/timeline";
-import { estimatePerformanceElo } from "@/core/analysis/performance-rating";
+import { estimatePerformance, type PerformanceEstimate } from "@/core/analysis/performance-rating";
 import { buildCoachMessage, type CoachMessage } from "@/core/analysis/coach-narrative";
 import {
   botMoveBudgetMs,
@@ -164,7 +164,7 @@ export function usePlayGame() {
   /** Bulle 🎓 du Coach en direct — le dernier coup DU JOUEUR mis en mots, voir `buildLiveCoachMessage`. */
   const [coachMessage, setCoachMessage] = useState<CoachMessage | null>(null);
   const [accuracy, setAccuracy] = useState<number | null>(null);
-  const [performanceElo, setPerformanceElo] = useState<number | null>(null);
+  const [performance, setPerformance] = useState<PerformanceEstimate | null>(null);
   // Miroir React de `botProfileRef`, pour le rendu uniquement (lire un ref
   // pendant le rendu est interdit — voir la règle `react-hooks/refs`) ; les
   // callbacks internes (`finalize`, `commitPlayerMove`) continuent de lire la
@@ -207,10 +207,16 @@ export function usePlayGame() {
       updateClock(pauseClock);
       const acc = computeAccuracy(playerQualitiesRef.current.map((quality) => ({ quality })));
       const profile = botProfileRef.current;
-      const perf = estimatePerformanceElo(profile.nominalElo, acc, result.result, color);
+      const perf = estimatePerformance({
+        botElo: profile.nominalElo,
+        accuracy: acc,
+        moveCount: playerQualitiesRef.current.length,
+        result: result.result,
+        playerColor: color,
+      });
 
       setAccuracy(acc);
-      setPerformanceElo(perf);
+      setPerformance(perf);
       setOutcome(result);
       setStatus("over");
 
@@ -221,7 +227,8 @@ export function usePlayGame() {
           botProfile: profile.id,
           botElo: profile.nominalElo,
           accuracy: acc,
-          performanceElo: perf,
+          // Colonne obligatoire : sans coup analysé (`accuracy` nul), le niveau du bot sert de repère.
+          performanceElo: perf?.elo ?? profile.nominalElo,
           outcome: result,
         });
       } catch (cause) {
@@ -335,7 +342,7 @@ export function usePlayGame() {
       setHighlight(null);
       setCoachMessage(null);
       setAccuracy(null);
-      setPerformanceElo(null);
+      setPerformance(null);
       setPlayerColor(color);
       const timeControl = findTimeControl(timeControlId);
       clockRef.current = timeControl ? createClock(timeControl) : null;
@@ -598,7 +605,7 @@ export function usePlayGame() {
     error,
     coachMessage,
     accuracy,
-    performanceElo,
+    performance,
     botProfile,
     startLine,
     bookPlies,
