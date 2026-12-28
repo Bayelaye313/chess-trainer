@@ -8,7 +8,9 @@ export type Termination =
   | "threefold_repetition"
   | "fifty_move_rule"
   /** Le joueur a capitulé — jamais renvoyé par `gameOutcome` (voir `use-play-game.ts#handleResign`). */
-  | "resignation";
+  | "resignation"
+  /** Temps écoulé — jamais renvoyé par `gameOutcome` (voir `clock.ts#timeoutOutcome`). */
+  | "timeout";
 
 export interface GameOutcome {
   result: GameResult;

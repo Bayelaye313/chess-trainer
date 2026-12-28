@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Route, TriangleAlert } from "lucide-react";
 import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
+import { TIME_CONTROLS } from "@/core/chess/clock";
+import { formatTimeControl } from "@/lib/time-control";
 import type { BotStartLine } from "@/core/training/daily-plan";
 import { ENGINE_FAILURE_TEXT, useEngineDisplayStatus } from "@/client/features/engine-check/use-engine-timeout";
 import { Button } from "@/components/ui/button";
@@ -31,10 +33,11 @@ export function SetupPanel({
   loading: boolean;
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
-  onStart: (color: "w" | "b", profileId: BotProfileId) => void;
+  onStart: (color: "w" | "b", profileId: BotProfileId, timeControl: string | null) => void;
 }) {
   const [color, setColor] = useState<"w" | "b">("w");
   const [profileId, setProfileId] = useState<BotProfileId>("club");
+  const [timeControl, setTimeControl] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const autoStarted = useRef(false);
   const { status: engineStatus } = useEngineDisplayStatus();
@@ -48,22 +51,23 @@ export function SetupPanel({
     if (last) {
       setProfileId(last.profileId);
       setColor(last.color);
+      setTimeControl(last.timeControl);
     }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   function start() {
-    writeLastSetup({ profileId, color });
-    onStart(color, profileId);
+    writeLastSetup({ profileId, color, timeControl });
+    onStart(color, profileId, timeControl);
   }
 
   useEffect(() => {
     if (!autoStart || autoStarted.current || !restored || !engineReady || loading) return;
     autoStarted.current = true;
-    writeLastSetup({ profileId, color });
-    onStart(color, profileId);
-  }, [autoStart, restored, engineReady, loading, color, profileId, onStart]);
+    writeLastSetup({ profileId, color, timeControl });
+    onStart(color, profileId, timeControl);
+  }, [autoStart, restored, engineReady, loading, color, profileId, timeControl, onStart]);
 
   const selected = BOT_DISPLAY[profileId];
 
@@ -126,6 +130,30 @@ export function SetupPanel({
             </button>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 text-sm text-foreground-muted">Pendule</legend>
+        <div role="radiogroup" aria-label="Pendule" className="flex flex-wrap gap-2">
+          {[null, ...TIME_CONTROLS.map((control) => control.id)].map((id) => (
+            <button
+              key={id ?? "sans"}
+              type="button"
+              role="radio"
+              aria-checked={timeControl === id}
+              onClick={() => setTimeControl(id)}
+              className={cx(
+                "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-medium transition-colors",
+                timeControl === id ? "border-accent bg-surface-raised text-foreground" : "border-border bg-surface text-foreground-muted hover:text-foreground",
+              )}
+            >
+              {id === null ? "Sans" : formatTimeControl(id)}
+            </button>
+          ))}
+        </div>
+        {timeControl !== null && (
+          <p className="mt-2 text-xs text-foreground-muted">La pendule s&apos;arrête pendant l&apos;analyse de ton coup. Pas de reprise de coup.</p>
+        )}
       </fieldset>
 
       {startLines.length > 0 && (

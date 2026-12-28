@@ -23,6 +23,8 @@ export interface CreateGameInput {
   initialFen: string;
   /** Étiquette du profil de bot affronté (voir `core/chess/bot-profiles.ts`), pour `games.opponentName`. */
   opponentName: string;
+  /** Cadence « 600+5 » (`core/chess/clock.ts`), `null` sans pendule. */
+  timeControl: string | null;
 }
 
 export async function createGame(userId: string, input: CreateGameInput): Promise<{ gameId: string }> {
@@ -37,6 +39,7 @@ export async function createGame(userId: string, input: CreateGameInput): Promis
     playerColor: input.playerColor,
     engineElo: input.engineElo,
     opponentName: input.opponentName,
+    timeControl: input.timeControl,
     playedAt: now,
     createdAt: now,
   }));

@@ -81,7 +81,8 @@ export function PlayableChessboard({ options }: { options: PlayableChessboardOpt
   }
 
   // Une sélection ou une promotion demandée dans une AUTRE position est périmée.
-  const activePending = pending?.position === position ? pending : null;
+  // Idem si le coup n'est plus permis (partie finie pendant le choix de la pièce).
+  const activePending = pending?.position === position && isMovable(pending.args.sourceSquare) ? pending : null;
   const selected = selection?.position === position && isMovable(selection.square) ? selection.square : null;
   const targets = selected ? legalTargets(position, selected) : [];
   const cursorSquare = cursor ?? (boardOrientation === "white" ? "e2" : "e7");
@@ -160,8 +161,13 @@ export function PlayableChessboard({ options }: { options: PlayableChessboardOpt
     const isCursor = keyboardActive && square === cursorSquare;
     return (
       <>
-        {square === selected && <span aria-hidden="true" data-selected-square style={{ position: "absolute", inset: 0, backgroundColor: LAST_MOVE_TINT }} />}
-        {content}
+        {square === selected ? (
+          <div data-selected-square style={{ width: "100%", height: "100%", backgroundColor: LAST_MOVE_TINT }}>
+            {content}
+          </div>
+        ) : (
+          content
+        )}
         {targets.includes(square) && <TargetMark capture={piece !== null} />}
         {isCursor && (
           <span

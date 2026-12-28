@@ -307,6 +307,7 @@ export const TERMINATION_LABEL: Record<Termination, string> = {
   threefold_repetition: "répétition",
   fifty_move_rule: "règle des 50 coups",
   resignation: "abandon",
+  timeout: "temps écoulé",
 };
 
 export const IMPORT_SOURCE_LABEL: Record<Exclude<GameSource, "local">, string> = {

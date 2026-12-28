@@ -22,11 +22,23 @@ import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluat
 import { computeAccuracy, type TimelinePly } from "@/core/analysis/timeline";
 import { estimatePerformanceElo } from "@/core/analysis/performance-rating";
 import { buildCoachMessage, type CoachMessage } from "@/core/analysis/coach-narrative";
+import {
+  botMoveBudgetMs,
+  createClock,
+  findTimeControl,
+  pauseClock,
+  punchClock,
+  remainingMs,
+  runClock,
+  timeoutOutcome,
+  type ClockState,
+} from "@/core/chess/clock";
 import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
 import { getBotProfile, pickMoveLimit, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
 import { useEngine } from "@/client/engine/engine-context";
+import type { ChessEngine } from "@/client/engine/types";
 import { lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import {
@@ -145,6 +157,15 @@ export function usePlayGame() {
   /** Ligne du Plan du jour sur laquelle la partie en cours a démarré (`null` : position initiale). */
   const [startLine, setStartLine] = useState<BotStartLine | null>(null);
   const [bookPlies, setBookPlies] = useState(0);
+  /** Pendule de la partie, `null` sans cadence. La ref fait foi, l'état sert au rendu. */
+  const clockRef = useRef<ClockState | null>(null);
+  const [clock, setClock] = useState<ClockState | null>(null);
+
+  const updateClock = useCallback((change: (clock: ClockState, now: number) => ClockState) => {
+    if (!clockRef.current) return;
+    clockRef.current = change(clockRef.current, Date.now());
+    setClock(clockRef.current);
+  }, []);
 
   const appendFeed = useCallback((entry: FeedEntry) => {
     setFeed((prev) => [...prev, entry]);
@@ -167,6 +188,7 @@ export function usePlayGame() {
    */
   const finalize = useCallback(
     async (chess: Chess, gameId: string, result: GameOutcome, color: "w" | "b") => {
+      updateClock(pauseClock);
       const acc = computeAccuracy(playerQualitiesRef.current.map((quality) => ({ quality })));
       const profile = botProfileRef.current;
       const perf = estimatePerformanceElo(profile.nominalElo, acc, result.result, color);
@@ -192,8 +214,55 @@ export function usePlayGame() {
         setError(cause instanceof Error ? cause.message : String(cause));
       }
     },
-    [],
+    [updateClock],
   );
+
+  /** Coup du bot : sa pendule tourne pendant qu'il cherche, et borne son temps de réflexion. */
+  const playBotMove = useCallback(
+    async (botEngine: ChessEngine, fenToPlay: string, botColor: "w" | "b", epoch: number): Promise<string | null> => {
+      const profile = botProfileRef.current;
+      await ensureEngineMode(engineModeFor(profile));
+      if (gameEpochRef.current !== epoch) return null;
+      updateClock((current, now) => runClock(current, botColor, now));
+      const limit = pickMoveLimit(profile);
+      if (clockRef.current) {
+        limit.movetimeMs = Math.min(limit.movetimeMs ?? Infinity, botMoveBudgetMs(clockRef.current, botColor, Date.now()));
+      }
+      const uci = await botEngine.play(fenToPlay, limit);
+      if (gameEpochRef.current === epoch) updateClock((current, now) => punchClock(current, botColor, now));
+      return uci;
+    },
+    [ensureEngineMode, updateClock],
+  );
+
+  /** Rend la main au joueur ; sa pendule repart. */
+  const handOver = useCallback(
+    (color: "w" | "b") => {
+      if (chessRef.current.turn() === color) updateClock((current, now) => runClock(current, color, now));
+      setStatus("playing");
+    },
+    [updateClock],
+  );
+
+  /** Drapeau tombé : même coupure que l'abandon (recherche arrêtée, suites en vol invalidées). */
+  const handleFlag = useCallback(
+    (flagged: "w" | "b", color: "w" | "b") => {
+      const gameId = gameIdRef.current;
+      if (!gameId || !clockRef.current || clockRef.current.running !== flagged) return;
+      engine?.stop();
+      gameEpochRef.current += 1;
+      void finalize(chessRef.current, gameId, timeoutOutcome(chessRef.current, flagged), color);
+    },
+    [engine, finalize],
+  );
+
+  // Un seul minuteur, armé pour l'instant exact où le camp qui réfléchit tombe.
+  useEffect(() => {
+    const running = clock?.running;
+    if (!clock || !running) return;
+    const timer = window.setTimeout(() => handleFlag(running, playerColor), remainingMs(clock, running, Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [clock, playerColor, handleFlag]);
 
   /**
    * Surbrillance du dernier coup du bot DIFFÉRÉE jusqu'à la fin de
@@ -231,7 +300,7 @@ export function usePlayGame() {
    * journal comme coups de théorie (`book`) et ne sont jamais évalués.
    */
   const startNewGame = useCallback(
-    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null) => {
+    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null) => {
       if (!engine) return;
       const epoch = ++gameEpochRef.current;
       const profile = getBotProfile(profileId);
@@ -250,6 +319,9 @@ export function usePlayGame() {
       setAccuracy(null);
       setPerformanceElo(null);
       setPlayerColor(color);
+      const timeControl = findTimeControl(timeControlId);
+      clockRef.current = timeControl ? createClock(timeControl) : null;
+      setClock(clockRef.current);
 
       const chess = chessRef.current;
       chess.reset();
@@ -282,6 +354,7 @@ export function usePlayGame() {
           engineElo: profile.nominalElo,
           initialFen,
           opponentName: profile.label,
+          timeControl: timeControl?.id ?? null,
         });
         if (gameEpochRef.current !== epoch) return;
         gameIdRef.current = gameId;
@@ -293,8 +366,7 @@ export function usePlayGame() {
         // ligne imposée qui s'arrête sur un coup du joueur.
         if (chess.turn() !== color) {
           setStatus("thinking");
-          await ensureEngineMode(engineModeFor(profile));
-          const aiUci = await engine.play(chess.fen(), pickMoveLimit(profile));
+          const aiUci = await playBotMove(engine, chess.fen(), chess.turn(), epoch);
           if (gameEpochRef.current !== epoch) return;
           if (aiUci) {
             const move = playMoveUci(chess, aiUci);
@@ -306,16 +378,17 @@ export function usePlayGame() {
           }
         }
 
-        setStatus("playing");
+        handOver(color);
       } catch (cause) {
         if (gameEpochRef.current !== epoch) return;
         // Repasser par "setup" plutôt que de rester bloqué sur "loading"/"thinking" :
         // l'utilisateur peut relancer une partie sans recharger la page.
         setError(cause instanceof Error ? cause.message : String(cause));
+        updateClock(pauseClock);
         setStatus("setup");
       }
     },
-    [engine, appendFeed, ensureEngineMode, scheduleOpponentHighlight],
+    [engine, appendFeed, playBotMove, handOver, updateClock, scheduleOpponentHighlight],
   );
 
   /**
@@ -379,13 +452,11 @@ export function usePlayGame() {
         }
 
         setStatus("thinking");
-        const profile = botProfileRef.current;
-        await ensureEngineMode(engineModeFor(profile));
-        const aiUci = await engine.play(chess.fen(), pickMoveLimit(profile));
+        const aiUci = await playBotMove(engine, chess.fen(), chess.turn(), epoch);
         if (gameEpochRef.current !== epoch) return;
         if (!aiUci) {
           setError("Le moteur n'a proposé aucun coup.");
-          setStatus("playing");
+          handOver(playerColor);
           return;
         }
 
@@ -402,19 +473,25 @@ export function usePlayGame() {
           return;
         }
 
-        setStatus("playing");
+        handOver(playerColor);
       } catch (cause) {
         if (gameEpochRef.current !== epoch) return;
         setError(cause instanceof Error ? cause.message : String(cause));
-        setStatus("playing");
+        updateClock(pauseClock);
+        handOver(playerColor);
       }
     },
-    [engine, playerColor, appendFeed, ensureEngineMode, finalize, scheduleOpponentHighlight],
+    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight],
   );
 
   const onPieceDrop = useCallback(
     ({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean => {
       if (status !== "playing" || !targetSquare) return false;
+      // Minuteur ralenti (onglet en arrière-plan) : le temps réel fait foi.
+      if (clockRef.current && remainingMs(clockRef.current, playerColor, Date.now()) <= 0) {
+        handleFlag(playerColor, playerColor);
+        return false;
+      }
 
       const chess = chessRef.current;
       const fenBeforeMove = chess.fen();
@@ -426,10 +503,11 @@ export function usePlayGame() {
       }
 
       setFen(chess.fen());
+      updateClock((current, now) => punchClock(current, playerColor, now));
       void commitPlayerMove(fenBeforeMove, move);
       return true;
     },
-    [status, commitPlayerMove],
+    [status, playerColor, commitPlayerMove, handleFlag, updateClock],
   );
 
   const canDragPiece = useCallback(
@@ -450,7 +528,7 @@ export function usePlayGame() {
   const handleTakeback = useCallback(() => {
     const chess = chessRef.current;
     const gameId = gameIdRef.current;
-    if (status !== "playing" || !gameId || chess.history().length < bookPliesRef.current + 2) return;
+    if (status !== "playing" || !gameId || clockRef.current || chess.history().length < bookPliesRef.current + 2) return;
 
     // Le coup du joueur enregistré en base est celui juste avant la réplique
     // du bot qu'on annule aussi — voir `recordPlayerMove` dans `commitPlayerMove`,
@@ -506,6 +584,7 @@ export function usePlayGame() {
     botProfile,
     startLine,
     bookPlies,
+    clock,
     squareStyles,
     startNewGame,
     onPieceDrop,

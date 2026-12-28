@@ -6,6 +6,8 @@ import { PlayableChessboard, type PlayableChessboardOptions } from "@/client/fea
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { describeGameResult, TERMINATION_LABEL } from "@/lib/labels";
+import type { ClockState } from "@/core/chess/clock";
+import { GameClock } from "./game-clock";
 import type { PlayStatus } from "./use-play-game";
 import { Flag, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,8 @@ export function BoardPanel({
   onTakeback,
   onResign,
   canTakeback,
+  clock,
+  opponentName,
 }: {
   fen: string;
   status: PlayStatus;
@@ -39,6 +43,9 @@ export function BoardPanel({
   onTakeback: () => void;
   onResign: () => void;
   canTakeback: boolean;
+  /** `null` : partie sans pendule. */
+  clock: ClockState | null;
+  opponentName: string;
 }) {
   let statusText = "";
   if (status === "over") {
@@ -46,7 +53,7 @@ export function BoardPanel({
       ? `Partie terminée — ${describeGameResult(outcome.result)} (${TERMINATION_LABEL[outcome.termination]})`
       : "Partie terminée";
   } else if (status !== "setup") {
-    statusText = STATUS_LABEL[status];
+    statusText = status === "evaluating" && clock ? "Analyse du coup… (pendule arrêtée)" : STATUS_LABEL[status];
   }
 
   const gameActive = status !== "setup" && status !== "over" && status !== "loading";
@@ -54,6 +61,7 @@ export function BoardPanel({
   return (
     <section aria-label="Échiquier de la partie">
       <div className="mx-auto w-full max-w-[560px]">
+        {clock && <GameClock clock={clock} color={playerColor === "w" ? "b" : "w"} label={opponentName} />}
         <PlayableChessboard
           options={{ ...ESPORT_BOARD_OPTIONS,
             id: "play-board",
@@ -66,6 +74,7 @@ export function BoardPanel({
             animationDurationInMs: OPPONENT_MOVE_ANIMATION_MS,
           }}
         />
+        {clock && <GameClock clock={clock} color={playerColor} label="Toi" />}
       </div>
       <p role="status" aria-live="polite" className="mx-auto mt-3 min-h-5 max-w-[560px] text-sm text-foreground-muted">
         {statusText}
@@ -73,10 +82,12 @@ export function BoardPanel({
 
       {gameActive && (
         <div className="mx-auto mt-3 grid max-w-[560px] grid-cols-2 gap-2">
-          <Button onClick={onTakeback} disabled={!canTakeback}>
-            <Undo2 aria-hidden="true" />
-            Annuler le coup
-          </Button>
+          {!clock && (
+            <Button onClick={onTakeback} disabled={!canTakeback}>
+              <Undo2 aria-hidden="true" />
+              Annuler le coup
+            </Button>
+          )}
           <Button variant="danger" onClick={onResign}>
             <Flag aria-hidden="true" />
             Abandonner

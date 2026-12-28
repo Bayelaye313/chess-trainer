@@ -6,6 +6,7 @@ import { ListOrdered, Route } from "lucide-react";
 import { pickBotStartLine, type BotStartLine } from "@/core/training/daily-plan";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { BoardPanel } from "./board-panel";
+import { BOT_DISPLAY } from "./bot-display";
 import { PlayCoachBubble } from "./coach-bubble";
 import { GameResultPanel } from "./game-result-panel";
 import { MoveFeed } from "./move-feed";
@@ -37,7 +38,7 @@ export function PlayScreen({
   // Reste affiché après la fin d'une partie : relancer ne demande qu'un clic.
   const showSetup = game.status === "setup" || game.status === "over";
   // Les demi-coups imposés par le Plan du jour (`bookPlies`) ne s'annulent jamais.
-  const canTakeback = game.status === "playing" && game.feed.length >= game.bookPlies + 2;
+  const canTakeback = game.clock === null && game.status === "playing" && game.feed.length >= game.bookPlies + 2;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_minmax(300px,1fr)] lg:items-start">
@@ -54,6 +55,8 @@ export function PlayScreen({
             onTakeback={game.handleTakeback}
             onResign={game.handleResign}
             canTakeback={canTakeback}
+            clock={game.clock}
+            opponentName={BOT_DISPLAY[game.botProfile.id].name}
           />
         ) : (
           // Échiquier au repos : la position de départ, sans interaction.
@@ -100,7 +103,7 @@ export function PlayScreen({
             loading={game.status === "loading"}
             startLines={startLines}
             autoStart={autoStart}
-            onStart={(color, profileId) => game.startNewGame(color, profileId, pickBotStartLine(startLines, color))}
+            onStart={(color, profileId, timeControl) => game.startNewGame(color, profileId, pickBotStartLine(startLines, color), timeControl)}
           />
         )}
 

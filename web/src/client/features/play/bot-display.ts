@@ -1,6 +1,7 @@
 import { scopedGet, scopedSet } from "@/client/storage/user-storage";
 import { ChessBishop, ChessPawn, ChessQueen, ChessRook, type LucideIcon } from "lucide-react";
 import type { BotProfileId } from "@/core/chess/bot-profiles";
+import { findTimeControl } from "@/core/chess/clock";
 
 /**
  * Table d'affichage des bots (couche UI) : `core/chess/bot-profiles.ts`
@@ -20,6 +21,8 @@ export const LAST_SETUP_KEY = "chess-trainer:last-bot-setup";
 export interface BotSetup {
   profileId: BotProfileId;
   color: "w" | "b";
+  /** Cadence « 600+5 », `null` sans pendule. */
+  timeControl: string | null;
 }
 
 export function readLastSetup(): BotSetup | null {
@@ -28,7 +31,9 @@ export function readLastSetup(): BotSetup | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<BotSetup>;
     if (!parsed.profileId || !(parsed.profileId in BOT_DISPLAY) || (parsed.color !== "w" && parsed.color !== "b")) return null;
-    return { profileId: parsed.profileId, color: parsed.color };
+    // Réglage enregistré avant l'arrivée de la pendule : pas de cadence.
+    const timeControl = findTimeControl(parsed.timeControl ?? null)?.id ?? null;
+    return { profileId: parsed.profileId, color: parsed.color, timeControl };
   } catch {
     return null;
   }
