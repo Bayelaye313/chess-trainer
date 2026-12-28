@@ -161,13 +161,13 @@ export function PlayableChessboard({ options }: { options: PlayableChessboardOpt
     const isCursor = keyboardActive && square === cursorSquare;
     return (
       <>
-        {square === selected ? (
-          <div data-selected-square style={{ width: "100%", height: "100%", backgroundColor: LAST_MOVE_TINT }}>
-            {content}
-          </div>
-        ) : (
-          content
-        )}
+        {/* Toujours présent, teinté ou non : sélectionner ne doit pas remonter la pièce. */}
+        <div
+          data-selected-square={square === selected || undefined}
+          style={{ width: "100%", height: "100%", backgroundColor: square === selected ? LAST_MOVE_TINT : undefined }}
+        >
+          {content}
+        </div>
         {targets.includes(square) && <TargetMark capture={piece !== null} />}
         {isCursor && (
           <span
