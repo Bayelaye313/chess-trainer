@@ -102,6 +102,7 @@ import "server-only";
  *   npm run db:seed-academy -- --audit-only [--no-stockfish]
  */
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -803,7 +804,8 @@ interface AuditJsonlRow {
 }
 
 function loadVerdicts(): { verdicts: Map<string, string>; auditedThemes: Set<string> } {
-  const rows = [...(readRows(AUDIT_DIR) as AuditJsonlRow[]), ...readRowsIfAny(REAUDIT_DIR)];
+  // Installation neuve : aucun audit local. Un dossier présent mais illisible reste une erreur.
+  const rows = [...(existsSync(AUDIT_DIR) ? (readRows(AUDIT_DIR) as AuditJsonlRow[]) : []), ...readRowsIfAny(REAUDIT_DIR)];
   const verdicts = new Map<string, string>();
   const auditedThemes = new Set<string>();
   for (const row of rows) {

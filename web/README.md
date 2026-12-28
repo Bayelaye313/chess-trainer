@@ -9,11 +9,17 @@ pour le contexte et les décisions techniques.
 
 ```bash
 npm install       # copie aussi les binaires Stockfish dans public/engine/
-npm run db:migrate
+npm run setup     # base + contenu (télécharge ~310 Mo de puzzles Lichess)
 npm run dev
 ```
 
 Ouvre [http://localhost:3000](http://localhost:3000).
+
+`npm run setup` se relance sans risque : ce qui est déjà importé est sauté, la
+progression est conservée. `npm run setup -- --sans-puzzles` évite le gros
+téléchargement ; `--forcer` réimporte les ouvertures et les puzzles. Il faut Node 22.15 ou plus.
+Les sources téléchargées sont en CC0 (lichess-org/chess-openings et
+database.lichess.org). Les pièges Bill Wall ne sont pas inclus.
 
 ## Structure
 

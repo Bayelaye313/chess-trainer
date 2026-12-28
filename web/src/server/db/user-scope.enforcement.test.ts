@@ -99,7 +99,7 @@ describe("cloisonnement des données personnelles (contrôle statique)", () => {
   it("chaque accès à une table personnelle passe par userScope", () => {
     const problems: string[] = [];
     for (const path of sourceFiles(ROOT)) {
-      const file = relative(ROOT, path);
+      const file = relative(ROOT, path).replaceAll("\\", "/");
       if (EXCLUDED.has(file) || file.startsWith("server/db/schema/") || file.startsWith("test/")) continue;
       problems.push(...violations(file, readFileSync(path, "utf8")));
     }
