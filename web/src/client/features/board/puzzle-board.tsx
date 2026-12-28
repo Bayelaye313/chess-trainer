@@ -36,7 +36,8 @@
 import { BookOpen, Eye, GraduationCap, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Chessboard, type SquareRenderer } from "react-chessboard";
+import type { SquareRenderer } from "react-chessboard";
+import { PlayableChessboard } from "./playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, LAST_MOVE_TINT, LICHESS_BRUSH, qualityRingColor, SquareCircle } from "@/client/features/board/board-theme";
 import { useEngine } from "@/client/engine/engine-context";
 import { kingInCheckSquare } from "@/core/chess/check";
@@ -376,7 +377,7 @@ export function PuzzleBoard({
           <div className="flex items-stretch gap-2">
             <EvaluationBar score={boardScore} size="lg" />
             <div className="min-w-0 flex-1">
-              <Chessboard
+              <PlayableChessboard
                 options={{ ...ESPORT_BOARD_OPTIONS,
                   id: "puzzle-review-board",
                   position: boardFen,

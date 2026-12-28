@@ -14,11 +14,8 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import type {
-  PieceDropHandlerArgs,
-  PieceHandlerArgs,
-  SquareHandlerArgs,
-} from "react-chessboard";
+import type { PieceHandlerArgs, SquareHandlerArgs } from "react-chessboard";
+import type { MoveInputArgs } from "./playable-chessboard";
 import { moveInputFromUci, uciOf } from "@/core/analysis/evaluate-move";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { classifyWrongMove } from "@/core/chess/coach-hints";
@@ -224,12 +221,12 @@ export function usePuzzleSolver({
       : [];
 
   const onPieceDrop = useCallback(
-    ({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean => {
+    ({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean => {
       if (introPlaying || state.phase !== "solving" || !targetSquare) return false;
       const fenBefore = chess.fen();
       let move: Move;
       try {
-        move = chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+        move = chess.move({ from: sourceSquare, to: targetSquare, promotion });
       } catch {
         return false;
       }

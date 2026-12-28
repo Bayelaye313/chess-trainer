@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import { Chessboard, type PieceDropHandlerArgs, type PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { useEngine } from "@/client/engine/engine-context";
 import { BookOpponentPolicy } from "@/core/engine/opponent-policy";
@@ -119,13 +120,13 @@ export function OpeningSparring({
     setStatus("idle");
   }
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
+  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
     if (!targetSquare || !active || status !== "playing" || boardRef.current.turn() !== playerColor) return false;
     const board = boardRef.current;
     const before = board.fen();
     let move: Move;
     try {
-      move = board.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+      move = board.move({ from: sourceSquare, to: targetSquare, promotion });
     } catch {
       return false;
     }
@@ -167,7 +168,7 @@ export function OpeningSparring({
       {active && (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
           <div className="mx-auto w-full max-w-[600px]">
-            <Chessboard options={{ ...ESPORT_BOARD_OPTIONS, id: "opening-sparring-board", position: fen, boardOrientation: playerColor === "w" ? "white" : "black", onPieceDrop, canDragPiece }} />
+            <PlayableChessboard options={{ ...ESPORT_BOARD_OPTIONS, id: "opening-sparring-board", position: fen, boardOrientation: playerColor === "w" ? "white" : "black", onPieceDrop, canDragPiece }} />
           </div>
           <div className="flex flex-col justify-center gap-3 text-sm">
             <p className="font-medium text-foreground">{openingName}</p>

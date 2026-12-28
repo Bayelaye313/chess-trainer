@@ -1,7 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Chessboard, type ChessboardOptions } from "react-chessboard";
+import type { ChessboardOptions } from "react-chessboard";
+import { PlayableChessboard, type PlayableChessboardOptions } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { describeGameResult, TERMINATION_LABEL } from "@/lib/labels";
@@ -33,7 +34,7 @@ export function BoardPanel({
   playerColor: "w" | "b";
   outcome: { result: "1-0" | "0-1" | "1/2-1/2"; termination: keyof typeof TERMINATION_LABEL } | null;
   squareStyles: Record<string, CSSProperties>;
-  onPieceDrop: ChessboardOptions["onPieceDrop"];
+  onPieceDrop: PlayableChessboardOptions["onPieceDrop"];
   canDragPiece: ChessboardOptions["canDragPiece"];
   onTakeback: () => void;
   onResign: () => void;
@@ -53,7 +54,7 @@ export function BoardPanel({
   return (
     <section aria-label="Échiquier de la partie">
       <div className="mx-auto w-full max-w-[560px]">
-        <Chessboard
+        <PlayableChessboard
           options={{ ...ESPORT_BOARD_OPTIONS,
             id: "play-board",
             position: fen,

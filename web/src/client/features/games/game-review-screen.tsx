@@ -6,7 +6,8 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Chessboard, type SquareRenderer } from "react-chessboard";
+import type { SquareRenderer } from "react-chessboard";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import { useEngine } from "@/client/engine/engine-context";
 import { buildCoachMessage, buildGameCoachFindings } from "@/core/analysis/coach-narrative";
@@ -414,7 +415,7 @@ export function GameReviewScreen({
               <div className="mx-auto flex max-w-[600px] items-stretch gap-2">
                 <EvaluationBar score={currentScore} />
                 <div className="min-w-0 flex-1">
-                  <Chessboard
+                  <PlayableChessboard
                     options={{ ...ESPORT_BOARD_OPTIONS,
                       id: "review-board",
                       position: explore.fen,

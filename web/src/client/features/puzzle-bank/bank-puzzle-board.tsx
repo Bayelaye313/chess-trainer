@@ -9,7 +9,8 @@
  */
 import { type CSSProperties, useEffect, useState } from "react";
 import { Chess } from "chess.js";
-import { Chessboard, type PieceDropHandlerArgs, type PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { circledSquareStyles, ESPORT_BOARD_OPTIONS, lastMoveSquareStyles } from "@/client/features/board/board-theme";
 import type { BankPuzzle } from "@/server/actions/puzzle-bank";
 
@@ -46,13 +47,13 @@ export function BankPuzzleBoard({ puzzle, onNext }: { puzzle: BankPuzzle; onNext
     return () => clearTimeout(timer);
   }, [pendingOpponentIndex, chess, puzzle.solutionUci]);
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
+  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
     if (status === "solved" || pendingOpponentIndex !== null || !targetSquare) return false;
 
     const attempt = new Chess(chess.fen());
     let move;
     try {
-      move = attempt.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+      move = attempt.move({ from: sourceSquare, to: targetSquare, promotion });
     } catch {
       return false;
     }
@@ -63,7 +64,7 @@ export function BankPuzzleBoard({ puzzle, onNext }: { puzzle: BankPuzzle; onNext
       return false; // laisse react-chessboard remettre la pièce en place
     }
 
-    chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+    chess.move({ from: sourceSquare, to: targetSquare, promotion });
     setFen(chess.fen());
     setLastMoveSquares({});
     setStatus("playing");
@@ -90,7 +91,7 @@ export function BankPuzzleBoard({ puzzle, onNext }: { puzzle: BankPuzzle; onNext
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
       <div className="mx-auto max-w-[600px]">
-        <Chessboard
+        <PlayableChessboard
           options={{ ...ESPORT_BOARD_OPTIONS,
             id: "bank-puzzle-board",
             position: fen,

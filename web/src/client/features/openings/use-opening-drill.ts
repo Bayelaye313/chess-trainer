@@ -84,7 +84,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import type { PieceDropHandlerArgs, PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import type { DrillRound } from "./build-final-test";
 import {
   computeHintArrow,
@@ -1023,24 +1024,15 @@ export function useOpeningDrill({
   }, []);
 
   const onPieceDrop = useCallback(
-    ({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean => {
+    ({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean => {
       if (!targetSquare || status !== "playing" || !selection || trapPunishment !== null) return false;
       const board = boardRef.current;
       if (board.turn() !== userColor) return false;
 
-      // Promotion attendue par le script (ex. "e7e8n" pour un coup de trap
-      // qui promeut en cavalier) plutôt que "q" en dur — sinon un coup de
-      // script sous-promu était structurellement IMPOSSIBLE à retrouver via
-      // glisser-déposer (`attempt.move` échouait toujours à comparer à
-      // `expectedUci`), bloquant net certaines variantes avancées sur leur
-      // dernier coup. Hors sélection scriptée (ou une fois `diverged`), "q"
-      // reste le repli standard du jeu libre.
-      const scriptedPromotion =
-        useScript && !diverged && expectedUci && expectedUci.length === 5 ? expectedUci.slice(4, 5) : "q";
       const attempt = new Chess(board.fen());
       let move: Move;
       try {
-        move = attempt.move({ from: sourceSquare, to: targetSquare, promotion: scriptedPromotion });
+        move = attempt.move({ from: sourceSquare, to: targetSquare, promotion });
       } catch {
         rejectMove(roundStartPly + plyIndex + 1);
         return false;

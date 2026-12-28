@@ -1,5 +1,6 @@
 import type { ChessMoveNode } from "@/core/chess/move-tree";
 import type { CoachContext } from "@/core/curriculum/coach-feedbacks";
+import type { PromotionPiece } from "@/core/chess/promotion";
 
 /**
  * État de navigation de `CourseTreeViewer` — module PUR (aucun React), testé
@@ -177,15 +178,14 @@ export function turnOfFen(fen: string): "w" | "b" {
 
 /**
  * L'enfant de `node` joué par le glisser-déposer `from`→`to`, ou `null` si ce
- * coup n'est pas dans l'arbre. Comparaison UCI : une promotion sans pièce
- * précisée vaut dame (l'échiquier ne propose pas de sélecteur, voir
- * `docs/02-ARCHITECTURE.md`, « Promotion toujours dame »). La ligne principale
+ * coup n'est pas dans l'arbre. Comparaison UCI, pièce de promotion
+ * comprise : une sous-promotion de l'étude se joue vraiment comme telle. La ligne principale
  * est testée en premier, puis les variantes — un coup de variante réel est
  * accepté et ouvre sa branche, comme dans une étude Lichess.
  */
-export function childForDrop(node: ChessMoveNode, from: string, to: string): ChessMoveNode | null {
-  const base = from + to;
-  return node.children.find((child) => child.uci === base || child.uci === `${base}q`) ?? null;
+export function childForDrop(node: ChessMoveNode, from: string, to: string, promotion?: PromotionPiece): ChessMoveNode | null {
+  const uci = from + to + (promotion ?? "");
+  return node.children.find((child) => child.uci === uci) ?? null;
 }
 
 /** `true` si c'est au lecteur de jouer sur `node` en mode `play` : il reste un coup ET le trait est au camp du lecteur. */

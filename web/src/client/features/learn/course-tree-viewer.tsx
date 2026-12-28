@@ -48,7 +48,8 @@ import { ArrowRight, MapPin, ChevronDown, ChevronLeft, ChevronRight, CircleCheck
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import { Chessboard, type PieceDropHandlerArgs, type PieceHandlerArgs, type SquareRenderer } from "react-chessboard";
+import type { PieceHandlerArgs, SquareRenderer } from "react-chessboard";
+import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, LICHESS_BRUSH, SquareCircle } from "@/client/features/board/board-theme";
 import { findNode, pathTo, plyOffsetOf, type ChessMoveNode } from "@/core/chess/move-tree";
 import { buildCoachFeedback } from "@/core/curriculum/coach-feedback";
@@ -111,9 +112,9 @@ function useLiveEvaluation(fen: string): EvalScore | null {
 }
 
 /** SAN d'un glisser-déposer hors de l'arbre, pour que le coach le cite — `null` si le coup est illégal. */
-function sanOfDrop(fen: string, from: string, to: string): string | null {
+function sanOfDrop(fen: string, from: string, to: string, promotion: MoveInputArgs["promotion"]): string | null {
   try {
-    return new Chess(fen).move({ from, to, promotion: "q" }).san;
+    return new Chess(fen).move({ from, to, promotion }).san;
   } catch {
     return null;
   }
@@ -308,11 +309,11 @@ export function CourseTreeViewer({
     return playerToMove && piece.pieceType.startsWith(playerColor);
   }
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
+  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
     if (!playerToMove || !targetSquare) return false;
-    const child = childForDrop(currentNode, sourceSquare, targetSquare);
+    const child = childForDrop(currentNode, sourceSquare, targetSquare, promotion);
     if (!child) {
-      dispatch({ type: "wrong", ply: currentNode.ply + 1 + plyOffset, san: sanOfDrop(currentNode.fen, sourceSquare, targetSquare) });
+      dispatch({ type: "wrong", ply: currentNode.ply + 1 + plyOffset, san: sanOfDrop(currentNode.fen, sourceSquare, targetSquare, promotion) });
       return false;
     }
     playForPlayer(child);
@@ -442,7 +443,7 @@ export function CourseTreeViewer({
           <div className="flex gap-2">
             <EvaluationBar score={evalScore} size="lg" checkmatedBy={checkmatedBy} />
             <div className="min-w-0 flex-1">
-              <Chessboard
+              <PlayableChessboard
                 options={{ ...ESPORT_BOARD_OPTIONS,
                   id: "course-tree-board",
                   position: currentNode.fen,

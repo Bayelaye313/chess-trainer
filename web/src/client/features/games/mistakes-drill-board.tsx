@@ -22,7 +22,8 @@
  */
 import { useRef, useState } from "react";
 import { Chess } from "chess.js";
-import { Chessboard, type PieceDropHandlerArgs, type PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { circledSquareStyles, ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { uciOf } from "@/core/analysis/evaluate-move";
 
@@ -117,12 +118,12 @@ function DrillAttempt({
     setResult(null);
   }
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
+  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
     if (result || !targetSquare) return false;
     const chess = new Chess(mistake.fenBefore);
     let move;
     try {
-      move = chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+      move = chess.move({ from: sourceSquare, to: targetSquare, promotion });
     } catch {
       return false;
     }
@@ -158,7 +159,7 @@ function DrillAttempt({
       </div>
 
       <div className="mx-auto max-w-[480px]">
-        <Chessboard
+        <PlayableChessboard
           options={{ ...ESPORT_BOARD_OPTIONS,
             id: "mistakes-drill-board",
             position: fen,

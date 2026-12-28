@@ -17,7 +17,8 @@
  */
 import { useCallback, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import type { PieceDropHandlerArgs, PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import type { MoveInputArgs } from "./playable-chessboard";
 import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { ENGINE_ARROW_LINE_COUNT } from "@/lib/labels";
@@ -102,7 +103,7 @@ export function useExploreMode({
   );
 
   const onPieceDrop = useCallback(
-    ({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean => {
+    ({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean => {
       if (!targetSquare) return false;
 
       // En exploration, on empile sur la ligne déjà en cours ; sinon on part
@@ -112,7 +113,7 @@ export function useExploreMode({
 
       let move: Move;
       try {
-        move = chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+        move = chess.move({ from: sourceSquare, to: targetSquare, promotion });
       } catch {
         return false;
       }

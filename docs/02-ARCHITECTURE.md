@@ -212,8 +212,7 @@ sous `src/client/features/play/`, mutations sous `src/server/actions/play.ts`.
 - **Seuls les coups du joueur sont analysés.** Cohérent avec le prototype et
   avec l'étape 3 (import) : ce qui compte pour Insights, c'est la précision du
   joueur, pas celle de l'adversaire.
-- **Promotion toujours dame.** Pas de sélecteur de pièce — comme le prototype.
-  Un vrai sélecteur reste à faire si le besoin se confirme à l'usage.
+- **Promotion au choix.** Tout plateau jouable passe par `PlayableChessboard`, qui demande la pièce (dame, tour, fou, cavalier) avant de jouer le coup.
 - **`EvaluatedMove` porte désormais `cpBefore`/`mateBefore`/`cpAfter`/`mateAfter`**
   (POV Blancs, valeurs déjà normalisées par `PositionAnalyser`) — ajouté pour
   remplir ces colonnes de `moves`, utiles au graphe d'évaluation de l'étape 4.

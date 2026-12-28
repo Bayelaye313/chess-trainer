@@ -14,6 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard, type SquareRenderer } from "react-chessboard";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { LAST_MOVE_TINT, LICHESS_BRUSH, SquareCircle } from "@/client/features/board/board-theme";
 import { usePuzzleSolver } from "@/client/features/board/use-puzzle-solver";
 import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
@@ -222,7 +223,7 @@ function SolutionStage({ item, hack, onFinished }: { item: SessionPuzzle; hack: 
   return (
     <div className="flex flex-col gap-5 md:flex-row md:items-start">
       <div className="w-full shrink-0 md:w-[440px]" style={board.wrapperStyle}>
-        <Chessboard
+        <PlayableChessboard
           options={{
             ...BASE_BOARD_OPTIONS,
             ...board.options,

@@ -8,7 +8,8 @@
  */
 import { useState } from "react";
 import { Chess } from "chess.js";
-import { Chessboard, type PieceDropHandlerArgs, type PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { circledSquareStyles, ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 
 export function RetryBoard({
@@ -38,11 +39,11 @@ export function RetryBoard({
     setResult(null);
   }
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean {
+  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
     if (result || !targetSquare) return false;
     let move;
     try {
-      move = chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+      move = chess.move({ from: sourceSquare, to: targetSquare, promotion });
     } catch {
       return false;
     }
@@ -67,7 +68,7 @@ export function RetryBoard({
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
       <div className="mx-auto max-w-[600px]">
-        <Chessboard
+        <PlayableChessboard
           options={{ ...ESPORT_BOARD_OPTIONS,
             id: "retry-board",
             position: fen,

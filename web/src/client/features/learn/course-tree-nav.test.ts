@@ -67,9 +67,14 @@ describe("childForDrop / isPlayerTurn", () => {
     expect(childForDrop(e4, "d7", "d5")).toBeNull();
   });
 
-  it("accepte une promotion déposée sans pièce précisée comme une dame", () => {
-    const promo = parseMoveTree("1. a8=Q", "8/P6k/8/8/8/8/8/K7 w - - 0 1");
-    expect(childForDrop(promo, "a7", "a8")?.san).toBe("a8=Q");
+  it("distingue la pièce de promotion choisie", () => {
+    const fen = "8/P6k/8/8/8/8/8/K7 w - - 0 1";
+    const queen = parseMoveTree("1. a8=Q", fen);
+    expect(childForDrop(queen, "a7", "a8", "q")?.san).toBe("a8=Q");
+    expect(childForDrop(queen, "a7", "a8", "n")).toBeNull();
+    const knight = parseMoveTree("1. a8=N", fen);
+    expect(childForDrop(knight, "a7", "a8", "n")?.san).toBe("a8=N");
+    expect(childForDrop(knight, "a7", "a8", "q")).toBeNull();
   });
 
   it("le lecteur joue seulement quand il a le trait et qu'il reste un coup", () => {

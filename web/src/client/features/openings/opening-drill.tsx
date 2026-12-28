@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Chessboard } from "react-chessboard";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { useHasWidth } from "@/client/features/board/use-has-width";
 import { buildFinalTestRounds, MIN_ROUND_PLIES, resolvePracticedEntries } from "./build-final-test";
@@ -467,7 +467,7 @@ export function OpeningDrill({
               )}
 
               <div ref={boardRef} className={`w-full max-w-[600px] ${shaking ? "animate-shake-error" : ""}`}>
-                <Chessboard
+                <PlayableChessboard
                   options={{ ...ESPORT_BOARD_OPTIONS,
                     id: "opening-drill-board",
                     showAnimations: boardHasWidth,

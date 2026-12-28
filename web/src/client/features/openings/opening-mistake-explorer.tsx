@@ -24,7 +24,8 @@
 import { ArrowLeft } from "lucide-react";
 import { displayOpeningName } from "./opening-display";
 import { useEngine } from "@/client/engine/engine-context";
-import { Chessboard, type SquareRenderer } from "react-chessboard";
+import type { SquareRenderer } from "react-chessboard";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import { useExploreMode } from "@/client/features/board/use-explore-mode";
 import { EvaluationBar } from "@/client/features/board/evaluation-bar";
@@ -128,7 +129,7 @@ export function OpeningMistakeExplorer({
         <div className="mx-auto flex w-full max-w-[600px] items-stretch gap-2">
           <EvaluationBar score={explore.isExploring && explore.evaluation.status === "ready" ? { cp: explore.evaluation.evaluated.cpAfter, mate: explore.evaluation.evaluated.mateAfter } : null} />
           <div className="min-w-0 flex-1">
-            <Chessboard
+            <PlayableChessboard
               options={{ ...ESPORT_BOARD_OPTIONS,
                 id: "opening-mistake-explorer-board",
                 position: explore.fen,

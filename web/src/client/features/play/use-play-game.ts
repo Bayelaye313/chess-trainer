@@ -16,7 +16,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess, DEFAULT_POSITION, type Move } from "chess.js";
-import type { PieceDropHandlerArgs, PieceHandlerArgs } from "react-chessboard";
+import type { PieceHandlerArgs } from "react-chessboard";
+import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import { computeAccuracy, type TimelinePly } from "@/core/analysis/timeline";
 import { estimatePerformanceElo } from "@/core/analysis/performance-rating";
@@ -412,14 +413,14 @@ export function usePlayGame() {
   );
 
   const onPieceDrop = useCallback(
-    ({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean => {
+    ({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean => {
       if (status !== "playing" || !targetSquare) return false;
 
       const chess = chessRef.current;
       const fenBeforeMove = chess.fen();
       let move: Move;
       try {
-        move = chess.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+        move = chess.move({ from: sourceSquare, to: targetSquare, promotion });
       } catch {
         return false;
       }

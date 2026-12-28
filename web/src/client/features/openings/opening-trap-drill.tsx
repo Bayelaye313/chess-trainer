@@ -36,7 +36,7 @@
  * suivant de la même série.
  */
 import { useEffect, useRef, useState } from "react";
-import { Chessboard } from "react-chessboard";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import type { OpeningTrap } from "@/core/curriculum/traps";
 import { useErrorShake } from "./error-feedback";
@@ -200,7 +200,7 @@ export function OpeningTrapDrill({
 
       <div className="mt-5 flex flex-col items-center">
         <div className={`w-full max-w-[600px] ${shaking ? "animate-shake-error" : ""}`}>
-          <Chessboard
+          <PlayableChessboard
             options={{ ...ESPORT_BOARD_OPTIONS,
               id: "opening-trap-board",
               position: drill.fen,
