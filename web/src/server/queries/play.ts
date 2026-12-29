@@ -9,10 +9,11 @@ import "server-only";
  * prototype Python, qui n'analysait jamais les coups de l'adversaire. Le PGN
  * complet sur `games.pgn` suffit à reconstituer la partie entière.
  */
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
 import { evaluatedMoveToRow } from "@/server/db/mappers";
-import { botGameResults, games, moves, userScope } from "@/server/db/user-scope";
+import { botGameResults, games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import type { MoveTime } from "@/core/chess/move-times";
 import type { BotProfileId } from "@/core/chess/bot-profiles";
 import type { GameOutcome } from "@/core/chess/termination";
 import type { EvaluatedMove } from "@/core/analysis/evaluate-move";
@@ -25,12 +26,15 @@ export interface CreateGameInput {
   opponentName: string;
   /** Cadence « 600+5 » (`core/chess/clock.ts`), `null` sans pendule. */
   timeControl: string | null;
+  /** « Termine ta partie » : la partie d'origine (voir `replay-positions.ts`). */
+  replayOf?: string;
 }
 
 export async function createGame(userId: string, input: CreateGameInput): Promise<{ gameId: string }> {
   const s = userScope(userId);
   const id = crypto.randomUUID();
   const now = new Date();
+  if (input.replayOf && !(await ownsGame(userId, input.replayOf))) throw new Error("Partie d'origine introuvable.");
 
   await db.insert(games).values(s.own({
     id,
@@ -43,6 +47,10 @@ export async function createGame(userId: string, input: CreateGameInput): Promis
     playedAt: now,
     createdAt: now,
   }));
+  if (input.replayOf) {
+    // Noté dès le départ, sans score : une reprise quittée en route reste reconnaissable.
+    await db.insert(trainingEvents).values(s.own({ id: crypto.randomUUID(), kind: "game" as const, entityId: id, sourceGameId: input.replayOf, occurredAt: now }));
+  }
 
   return { gameId: id };
 }
@@ -52,6 +60,8 @@ export interface RecordPlayerMoveInput {
   ply: number;
   side: "w" | "b";
   evaluated: EvaluatedMove;
+  /** `null` sans pendule. */
+  time?: MoveTime | null;
 }
 
 /** Vrai si la partie existe ET appartient à cet utilisateur : les `gameId` viennent du client. */
@@ -64,7 +74,11 @@ async function ownsGame(userId: string, gameId: string): Promise<boolean> {
 export async function recordPlayerMove(userId: string, input: RecordPlayerMoveInput): Promise<boolean> {
   if (!(await ownsGame(userId, input.gameId))) return false;
   await db.insert(moves).values(
-    userScope(userId).own(evaluatedMoveToRow(input.gameId, input.ply, input.side, input.evaluated)),
+    userScope(userId).own({
+      ...evaluatedMoveToRow(input.gameId, input.ply, input.side, input.evaluated),
+      clockMs: input.time?.clockMs,
+      thinkSeconds: input.time?.thinkSeconds,
+    }),
   );
   return true;
 }
@@ -95,7 +109,7 @@ export interface FinishGameInput {
 
 export async function finishGame(userId: string, input: FinishGameInput): Promise<void> {
   const s = userScope(userId);
-  await db
+  const [game] = await db
     .update(games)
     .set({
       finalFen: input.finalFen,
@@ -103,7 +117,17 @@ export async function finishGame(userId: string, input: FinishGameInput): Promis
       result: input.outcome?.result,
       termination: input.outcome?.termination,
     })
-    .where(s.where(games, eq(games.id, input.gameId)));
+    .where(s.where(games, eq(games.id, input.gameId)))
+    .returning({ playerColor: games.playerColor });
+  if (!game || !input.outcome) return;
+
+  const { result } = input.outcome;
+  const score = result === "1/2-1/2" ? 0.5 : (result === "1-0") === (game.playerColor === "w") ? 1 : 0;
+  // Seules les reprises ont une ligne à compléter.
+  await db
+    .update(trainingEvents)
+    .set({ score })
+    .where(s.where(trainingEvents, eq(trainingEvents.kind, "game"), eq(trainingEvents.entityId, input.gameId), isNotNull(trainingEvents.sourceGameId)));
 }
 
 export interface SaveBotGameResultInput {

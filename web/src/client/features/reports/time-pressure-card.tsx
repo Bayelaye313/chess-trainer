@@ -1,4 +1,5 @@
-import { CircleCheck, Minus, TriangleAlert, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CircleCheck, Minus, TriangleAlert, type LucideIcon } from "lucide-react";
 import { FAST_MOVE_SECONDS, LONG_THINK_SECONDS, TIMING_MIN_GAMES, type BlunderShare, type TimeFactor, type TimeFactorId, type TimeVerdict } from "@/core/training/time-pressure";
 import type { TimePressure } from "@/server/queries/time-pressure";
 
@@ -74,6 +75,10 @@ export function TimePressureCard({ data: { speeds, lostOnTime } }: { data: TimeP
               </div>
             ))}
           </div>
+          <Link href="/jouer/terminer" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
+            Reprendre tes positions gagnantes, pendule comprise
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </>
       )}
     </section>

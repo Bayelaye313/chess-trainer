@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, RotateCcw } from "lucide-react";
 import { requireUser } from "@/server/auth/session";
 import { PlayScreen } from "@/client/features/play/play-screen";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDailySessionState, listBotStartLines } from "@/server/queries/daily-plan";
+import { listReplayPositions } from "@/server/queries/replay-positions";
 import { getTrainingPreferences } from "@/server/queries/settings";
 import { DailyPlanPanel } from "@/client/features/play/daily-plan-panel";
 
@@ -17,7 +20,8 @@ export const dynamic = "force-dynamic";
 export default async function JouerPage({ searchParams }: { searchParams: Promise<{ rejouer?: string }> }) {
   const { id: userId } = await requireUser();
   const { rejouer } = await searchParams;
-  const [preferences, sessionState] = await Promise.all([getTrainingPreferences(userId), getDailySessionState(userId)]);
+  const [preferences, sessionState, positions] = await Promise.all([getTrainingPreferences(userId), getDailySessionState(userId), listReplayPositions(userId)]);
+  const toWin = positions.filter((position) => !position.converted).length;
   // Plan du jour appliqué → lignes que le bot imposera (vide hors session ou sans « Ouvertures »/« Pièges »).
   const startLines = listBotStartLines(sessionState?.session ?? null);
 
@@ -27,6 +31,20 @@ export default async function JouerPage({ searchParams }: { searchParams: Promis
       <PlayScreen
         startLines={startLines}
         autoStart={rejouer === "1"}
+        replayLink={
+          positions.length > 0 && (
+            <Link href="/jouer/terminer" className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
+              <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-accent" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Termine ta partie</span>
+                <span className="block text-sm text-foreground-muted">
+                  {toWin > 0 ? `${toWin} position${toWin > 1 ? "s" : ""} où tu étais gagnant sans gagner` : "Toutes tes positions sont gagnées : rejoue-les quand tu veux"}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+            </Link>
+          )
+        }
         planPanel={<DailyPlanPanel preferences={preferences} sessionState={sessionState} />}
       />
     </div>

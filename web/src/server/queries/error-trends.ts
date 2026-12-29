@@ -11,11 +11,12 @@ import { games, moves, reviewLogs, userScope } from "@/server/db/user-scope";
 import { weaknessOf } from "@/core/training/error-session";
 import { computeErrorTrends, type ErrorTrends } from "@/core/training/error-trend";
 import { formatTimeControl } from "@/lib/time-control";
+import { listReplayGameIds } from "@/server/queries/replay-positions";
 import { loadErrorData } from "@/server/queries/spaced-repetition";
 
 export async function getErrorTrends(userId: string, now: Date = new Date()): Promise<ErrorTrends> {
   const s = userScope(userId);
-  const [{ cards, errors, weaknesses }, gameRows, moveCounts, firstLogs] = await Promise.all([
+  const [{ cards, errors, weaknesses }, gameRows, moveCounts, firstLogs, replayIds] = await Promise.all([
     loadErrorData(userId, now),
     db.select({ id: games.id, playedAt: games.playedAt, source: games.source, timeControl: games.timeControl }).from(games).where(s.where(games)),
     db
@@ -28,6 +29,7 @@ export async function getErrorTrends(userId: string, now: Date = new Date()): Pr
       .from(reviewLogs)
       .where(s.where(reviewLogs))
       .groupBy(reviewLogs.puzzleId),
+    listReplayGameIds(userId),
   ]);
   const playerMoves = new Map(moveCounts.map((row) => [row.gameId, row.total]));
   const firstPractice = new Map(firstLogs.map((row) => [row.puzzleId, row.firstAt]));
@@ -35,7 +37,7 @@ export async function getErrorTrends(userId: string, now: Date = new Date()): Pr
   return computeErrorTrends(
     // Une partie sans coup en base attend encore son analyse.
     gameRows
-      .filter((game) => playerMoves.has(game.id))
+      .filter((game) => playerMoves.has(game.id) && !replayIds.has(game.id))
       .map((game) => ({
         id: game.id,
         playedAt: game.playedAt,

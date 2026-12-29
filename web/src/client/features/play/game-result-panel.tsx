@@ -16,6 +16,7 @@ export function GameResultPanel({
   accuracy,
   performance,
   playerColor,
+  replay = false,
 }: {
   outcome: GameOutcome | null;
   botProfile: BotProfile;
@@ -23,14 +24,22 @@ export function GameResultPanel({
   /** `null` si aucun coup du joueur n'a été analysé. */
   performance: PerformanceEstimate | null;
   playerColor: "w" | "b";
+  /** « Termine ta partie » : la performance ne voudrait rien dire depuis une position gagnante. */
+  replay?: boolean;
 }) {
-  const playerWon = outcome ? (outcome.result === "1-0") === (playerColor === "w") : false;
+  const playerWon = outcome && outcome.result !== "1/2-1/2" ? (outcome.result === "1-0") === (playerColor === "w") : false;
   const isDraw = outcome?.result === "1/2-1/2";
 
   const display = BOT_DISPLAY[botProfile.id];
   const Icon = outcome ? (isDraw ? Handshake : playerWon ? Trophy : CircleX) : display.icon;
   const title = outcome ? (isDraw ? "Partie nulle" : playerWon ? "Victoire" : "Défaite") : "Partie terminée";
   const opponent = `${display.name} (${display.level})`;
+
+  const replayVerdict = playerWon
+    ? "Cette fois, tu as gagné la partie que tu avais laissée filer."
+    : outcome?.termination === "timeout" && !isDraw
+      ? "La pendule est tombée avant la fin. Réessaie en jouant plus vite les coups évidents."
+      : "L'avantage a encore filé. Réessaie.";
 
   return (
     <section aria-labelledby="bilan-partie" className="border-b border-border pb-5">
@@ -48,16 +57,24 @@ export function GameResultPanel({
         </div>
       </div>
 
+      {replay && outcome && (
+        <p className="mt-3 text-sm">
+          {replayVerdict}
+        </p>
+      )}
+
       <dl className="mt-4 grid grid-cols-2 gap-4">
         <div>
           <dt className="text-sm text-foreground-muted">Précision</dt>
           <dd className={`font-mono text-2xl font-medium ${accuracyTextClass(accuracy)}`}>{accuracy !== null ? `${accuracy}%` : "—"}</dd>
         </div>
-        <div>
-          <dt className="text-sm text-foreground-muted">Performance estimée</dt>
-          <dd className="font-mono text-2xl font-medium">{performance ? `${performance.elo} Elo` : "—"}</dd>
-          {performance && <dd className="mt-0.5 text-xs text-foreground-muted">à ± {performance.margin} près, sur cette seule partie</dd>}
-        </div>
+        {!replay && (
+          <div>
+            <dt className="text-sm text-foreground-muted">Performance estimée</dt>
+            <dd className="font-mono text-2xl font-medium">{performance ? `${performance.elo} Elo` : "—"}</dd>
+            {performance && <dd className="mt-0.5 text-xs text-foreground-muted">à ± {performance.margin} près, sur cette seule partie</dd>}
+          </div>
+        )}
       </dl>
     </section>
   );

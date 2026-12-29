@@ -40,6 +40,9 @@ import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotPro
 import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
+import { createReplayClock } from "@/core/training/replay-position";
+import type { ReplayPosition } from "@/server/queries/replay-positions";
+import type { MoveTime } from "@/core/chess/move-times";
 import { useEngine } from "@/client/engine/engine-context";
 import type { ChessEngine } from "@/client/engine/types";
 import { useMoveFx } from "@/client/features/games/use-move-fx";
@@ -186,6 +189,11 @@ export function usePlayGame() {
   /** Ligne du Plan du jour sur laquelle la partie en cours a démarré (`null` : position initiale). */
   const [startLine, setStartLine] = useState<BotStartLine | null>(null);
   const [bookPlies, setBookPlies] = useState(0);
+  /** Partie d'origine quand on « termine » une ancienne partie. */
+  const [replay, setReplay] = useState<ReplayPosition | null>(null);
+  const replayRef = useRef(false);
+  /** Le résultat de la partie terminée est en base. */
+  const [saved, setSaved] = useState(false);
   /** Pendule de la partie, `null` sans cadence. La ref fait foi, l'état sert au rendu. */
   const clockRef = useRef<ClockState | null>(null);
   const [clock, setClock] = useState<ClockState | null>(null);
@@ -238,6 +246,9 @@ export function usePlayGame() {
 
       try {
         await finishGame({ gameId, finalFen: chess.fen(), pgn: chess.pgn(), outcome: result });
+        setSaved(true);
+        // Une reprise part d'une position gagnante : sa performance ne voudrait rien dire.
+        if (replayRef.current) return;
         await saveBotGameResult({
           gameId,
           botProfile: profile.id,
@@ -353,9 +364,12 @@ export function usePlayGame() {
    * garde ainsi un historique et un PGN complets (`initialFen` reste la
    * position de départ standard), les coups imposés apparaissent dans le
    * journal comme coups de théorie (`book`) et ne sont jamais évalués.
+   *
+   * `replay` (« Termine ta partie ») : même mécanique avec les coups de la
+   * partie d'origine, absents du journal, et ses pendules à cet instant.
    */
   const startNewGame = useCallback(
-    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null) => {
+    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null, replay: ReplayPosition | null = null) => {
       if (!engine) return;
       const epoch = ++gameEpochRef.current;
       const profile = getBotProfile(profileId);
@@ -376,15 +390,29 @@ export function usePlayGame() {
       setAccuracy(null);
       setPerformance(null);
       setPlayerColor(color);
+      setSaved(false);
+      setReplay(replay);
+      replayRef.current = replay !== null;
       const timeControl = findTimeControl(timeControlId);
-      clockRef.current = timeControl ? createClock(timeControl) : null;
+      if (replay) clockRef.current = replay.clock && createReplayClock(replay.clock, color);
+      else clockRef.current = timeControl ? createClock(timeControl) : null;
       setClock(clockRef.current);
 
       const chess = chessRef.current;
       chess.reset();
       const initialFen = chess.fen();
       const bookFeed: FeedEntry[] = [];
-      if (line) {
+      if (replay) {
+        try {
+          for (const san of replay.moves) chess.move(san);
+        } catch {
+          setError("Cette partie n'a pas pu être relue : choisis une autre position.");
+          setStatus("setup");
+          return;
+        }
+        const last = chess.history({ verbose: true }).at(-1);
+        if (last) setHighlight({ from: last.from, to: last.to, ring: null });
+      } else if (line) {
         try {
           for (const san of line.moves) {
             const move = chess.move(san);
@@ -398,7 +426,7 @@ export function usePlayGame() {
         }
       }
       const appliedLine = bookFeed.length > 0 ? line : null;
-      bookPliesRef.current = bookFeed.length;
+      bookPliesRef.current = replay ? replay.moves.length : bookFeed.length;
       setBookPlies(bookFeed.length);
       setStartLine(appliedLine);
       setFeed(bookFeed);
@@ -411,7 +439,8 @@ export function usePlayGame() {
           engineElo: profile.nominalElo,
           initialFen,
           opponentName: profile.label,
-          timeControl: timeControl?.id ?? null,
+          timeControl: replay ? replay.clock && replay.timeControl : (timeControl?.id ?? null),
+          replayOf: replay?.gameId,
         });
         if (gameEpochRef.current !== epoch) return;
         gameIdRef.current = gameId;
@@ -454,7 +483,7 @@ export function usePlayGame() {
    * partie continue.
    */
   const commitPlayerMove = useCallback(
-    async (fenBeforeMove: string, move: Move) => {
+    async (fenBeforeMove: string, move: Move, time: MoveTime | null) => {
       const chess = chessRef.current;
       const gameId = gameIdRef.current;
       const epoch = gameEpochRef.current;
@@ -504,6 +533,7 @@ export function usePlayGame() {
           ply: chess.history().length,
           side: playerColor,
           evaluated,
+          time,
         });
 
         const afterPlayer = gameOutcome(chess);
@@ -566,8 +596,15 @@ export function usePlayGame() {
       setFen(chess.fen());
       setMoveMark(null);
       playFx(moveSound(move.san));
+      const thinking = clockRef.current;
       updateClock((current, now) => punchClock(current, playerColor, now));
-      void commitPlayerMove(fenBeforeMove, move);
+      const punched = clockRef.current;
+      const time = thinking && punched && {
+        clockMs: Math.round(punched[playerColor]),
+        // Incrément déjà ajouté par `punchClock` : on le retire pour retrouver la réflexion.
+        thinkSeconds: Math.round((thinking[playerColor] + punched.incrementMs - punched[playerColor]) / 100) / 10,
+      };
+      void commitPlayerMove(fenBeforeMove, move, time);
       return true;
     },
     [status, playerColor, commitPlayerMove, handleFlag, updateClock, playFx],
@@ -648,6 +685,8 @@ export function usePlayGame() {
     botProfile,
     startLine,
     bookPlies,
+    replay,
+    saved,
     clock,
     squareStyles,
     moveMark,

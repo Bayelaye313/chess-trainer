@@ -28,10 +28,13 @@ export function PlayScreen({
   startLines = [],
   autoStart = false,
   planPanel,
+  replayLink,
 }: {
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
   planPanel?: ReactNode;
+  /** Accès à « Termine ta partie », au-dessus du réglage. */
+  replayLink?: ReactNode;
 }) {
   const game = usePlayGame();
   const hasGame = game.status !== "setup";
@@ -99,6 +102,8 @@ export function PlayScreen({
         )}
 
         {game.coachMessage && <PlayCoachBubble message={game.coachMessage} />}
+
+        {showSetup && replayLink}
 
         {showSetup && (
           <SetupPanel
