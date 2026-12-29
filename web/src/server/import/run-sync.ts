@@ -7,6 +7,7 @@ import { getNodeStockfishAnalyser, type NodeStockfishAnalyser } from "@/server/e
 import { startPuzzleAudit } from "./audit-puzzles";
 import { analyseImportedGame } from "./analyse-game";
 import { IMPORT_ANALYSIS_DEPTH } from "./constants";
+import { fillMissingMoveTimes } from "./move-times";
 import { gameAlreadyImported, persistImportedGame } from "./persist";
 import { extractPuzzlesFromGame } from "@/server/queries/spaced-repetition";
 import { fetchNewGamesSince, INITIAL_SYNC_MAX_GAMES, SYNC_MAX_GAMES } from "./sync-platforms";
@@ -136,6 +137,8 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
     if (links.length === 0) {
       return { results: [], totalGamesImported: 0, totalPuzzlesCreated: 0 };
     }
+
+    await fillMissingMoveTimes(userId);
 
     // Instance partagée, jamais recréée — voir node-stockfish-analyser.ts.
     const analyser = getNodeStockfishAnalyser();

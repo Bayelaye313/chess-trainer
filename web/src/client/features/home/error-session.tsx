@@ -11,6 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { PuzzleBoard } from "@/client/features/board/puzzle-board";
 import { formatRelativeDate } from "@/lib/relative-time";
 import { QUALITY_LABEL, WEAKNESS_LABEL } from "@/lib/labels";
+import { describeMoveClock } from "@/lib/time-control";
 import { getNextPuzzle, submitPuzzleAnswer } from "@/server/actions/practice";
 import type { DeckPuzzle } from "@/server/queries/reviews";
 import type { ReviewGrade } from "@/server/srs/fsrs";
@@ -28,7 +29,7 @@ function PuzzleOrigin({ puzzle }: { puzzle: DeckPuzzle }) {
       {origin.playedSan && (
         <>
           {" · "}Tu avais joué <span className="font-mono text-foreground">{origin.playedSan}</span>
-          {mistake}. Trouve mieux.
+          {mistake}. {origin.clock && `${describeMoveClock(origin.clock)}. `}Trouve mieux.
         </>
       )}
     </p>

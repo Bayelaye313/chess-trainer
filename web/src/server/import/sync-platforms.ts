@@ -112,7 +112,7 @@ export async function fetchNewLichessGames(
   const url = new URL(`https://lichess.org/api/games/user/${encodeURIComponent(username)}`);
   url.searchParams.set("max", String(maxGames));
   url.searchParams.set("perfType", STANDARD_PERF_TYPES);
-  url.searchParams.set("clocks", "false");
+  url.searchParams.set("clocks", "true");
   url.searchParams.set("evals", "false");
   url.searchParams.set("opening", "false");
   // +1ms : `since` est inclusif côté Lichess, la partie à la frontière est déjà importée.

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, RotateCcw, Volume2, VolumeX, Wrench } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Timer, Volume2, VolumeX, Wrench } from "lucide-react";
 import { BackLink } from "@/components/ui/back-link";
 import { Disclosure } from "@/components/ui/disclosure";
 import { displayOpponentName } from "@/client/features/play/bot-display";
@@ -34,6 +34,7 @@ import { MoveList } from "./move-list";
 import { PostGameReport } from "./post-game-report";
 import { RetryBoard } from "./retry-board";
 import { useMoveFx } from "./use-move-fx";
+import { describeMoveClock } from "@/lib/time-control";
 import { logTrainingEvent } from "@/server/actions/training";
 
 /**
@@ -82,7 +83,9 @@ export function GameReviewScreen({
   const courseMatch = /[?&]course=([^&]+)/.exec(navigationQuery);
   const backHref = courseMatch ? `/rapport/ouvertures/${decodeURIComponent(courseMatch[1])}` : "/parties";
   const backLabel = courseMatch ? "Mes parties dans le cours" : "Mes parties";
-  const [currentPly, setCurrentPly] = useState(initialPly ?? 0);
+  // Le coup demandé par le lien (`reviewPly`), sinon la sortie de théorie. Lu une seule
+  // fois : un rafraîchissement serveur ne doit pas déplacer le joueur en pleine lecture.
+  const [currentPly, setCurrentPly] = useState(initialPly ?? deviation?.ply ?? 0);
   const [retryPly, setRetryPly] = useState<number | null>(null);
   const [drillActive, setDrillActive] = useState(false);
   // `true` pendant l'exercice « Corriger ce coup » lancé depuis le bandeau de
@@ -90,6 +93,9 @@ export function GameReviewScreen({
   // `mistakes` ci-dessous) : ici le coup à retrouver est le coup THÉORIQUE
   // attendu, pas forcément le meilleur coup au sens Stockfish.
   const [repertoireCorrection, setRepertoireCorrection] = useState(false);
+
+  const currentAnalysis = currentPly > 0 ? timeline[currentPly - 1]?.analysis : null;
+  const currentClock = currentAnalysis?.clock ? { clock: currentAnalysis.clock, byPlayer: currentAnalysis.byPlayer } : null;
 
   const keyMoments = useMemo(() => findKeyMoments(timeline), [timeline]);
 
@@ -150,17 +156,6 @@ export function GameReviewScreen({
   useEffect(() => {
     goToPlyRef.current = goToPly;
   }, [goToPly]);
-
-  // Atterrit directement au coup de la déviation quand on arrive depuis le
-  // journal « Erreurs d'ouverture » (`?openingId=&ply=`) — une seule fois au
-  // montage, jamais si le joueur navigue ensuite ailleurs dans la partie.
-  // Passe par `goToPlyRef` (déjà à jour, voir l'effet précédent) plutôt que
-  // par `goToPly` directement : évite d'en faire une dépendance qui
-  // redéclencherait ce saut à chaque re-rendu (même rationale que le
-  // docstring de `goToPlyRef` plus haut).
-  useEffect(() => {
-    if (deviation) goToPlyRef.current(deviation.ply);
-  }, [deviation]);
 
   const startDrill = useCallback(() => {
     explore.exit();
@@ -460,6 +455,12 @@ export function GameReviewScreen({
                   {moveFx.muted ? <VolumeX aria-hidden="true" className="size-5" /> : <Volume2 aria-hidden="true" className="size-5" />}
                 </button>
               </div>
+              {currentClock && !explore.isExploring && (
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-foreground-muted">
+                  <Timer aria-hidden="true" className="size-4 shrink-0" />
+                  {describeMoveClock(currentClock.clock, currentClock.byPlayer)}
+                </p>
+              )}
             </div>
           )}
 

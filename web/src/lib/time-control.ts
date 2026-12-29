@@ -1,3 +1,12 @@
+import { formatClock } from "@/core/chess/clock";
+import type { MoveClock } from "@/core/chess/move-times";
+
+/** « 3 s de réflexion, il te restait 0:42 » */
+export function describeMoveClock({ beforeMs, thinkSeconds }: MoveClock, byPlayer = true): string {
+  const think = thinkSeconds < 1 ? "Joué aussitôt" : `${Math.round(thinkSeconds)} s de réflexion`;
+  return `${think}, il ${byPlayer ? "te" : "lui"} restait ${formatClock(beforeMs)}`;
+}
+
 /**
  * Cadence lisible depuis le tag PGN `TimeControl` ("600+5" = 600 s de base,
  * 5 s d'incrément — format standard PGN, commun à Lichess et Chess.com).

@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { evaluatedMoveToRow } from "@/server/db/mappers";
 import type { GameSource } from "@/server/db/schema";
 import { games, moves, userScope } from "@/server/db/user-scope";
+import { readMoveTimes } from "@/core/chess/move-times";
 import { isReviewable } from "@/core/chess/types";
 import type { ImportedGameResult } from "./analyse-game";
 
@@ -52,9 +53,10 @@ export async function persistImportedGame(
   );
 
   if (result.moves.length > 0) {
+    const times = readMoveTimes(result.pgn, result.timeControl);
     await db
       .insert(moves)
-      .values(s.ownAll(result.moves.map((m) => evaluatedMoveToRow(gameId, m.ply, m.side, m.evaluated, m.byPlayer))));
+      .values(s.ownAll(result.moves.map((m) => ({ ...evaluatedMoveToRow(gameId, m.ply, m.side, m.evaluated, m.byPlayer), ...times[m.ply - 1] }))));
   }
 
   // Le compteur affiché à l'import ("erreurs trouvées") ne parle que du

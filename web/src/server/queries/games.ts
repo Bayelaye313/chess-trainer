@@ -9,6 +9,7 @@ import "server-only";
 import { Chess } from "chess.js";
 import { and, asc, desc, eq, gt, inArray, isNotNull, like, lt } from "drizzle-orm";
 import { db } from "@/server/db";
+import { moveClock } from "@/core/chess/move-times";
 import { moveRowToAnalysedPly } from "@/server/db/mappers";
 import type { Game, GameResult, MoveRow } from "@/server/db/schema";
 import { games, moves, userScope, type UserScope } from "@/server/db/user-scope";
@@ -162,7 +163,7 @@ export async function getGameDetail(userId: string, gameId: string): Promise<Gam
   if (!game || !game.pgn) return null;
 
   const moveRows = await db.select().from(moves).where(s.where(moves, eq(moves.gameId, gameId)));
-  const analysed = moveRows.map(moveRowToAnalysedPly);
+  const analysed = moveRows.map((row) => ({ ...moveRowToAnalysedPly(row), clock: moveClock(row, game.timeControl) }));
   const playerMoves = analysed.filter((a) => a.byPlayer);
   const opponentMoves = analysed.filter((a) => !a.byPlayer);
 

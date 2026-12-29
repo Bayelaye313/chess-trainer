@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import type { MoveClock } from "../chess/move-times";
 import type { GamePhase, Motif, MoveQuality } from "../chess/types";
 
 /**
@@ -22,6 +23,8 @@ export interface AnalysedPly {
   motifs: Motif[];
   motifFound: boolean;
   phase: GamePhase;
+  /** Absent sans pendule. */
+  clock?: MoveClock | null;
 }
 
 /** Un demi-coup de la partie reconstituée depuis le PGN, les deux camps confondus. */

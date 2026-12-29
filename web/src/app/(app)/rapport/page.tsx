@@ -6,10 +6,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressOverview } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
+import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
+import { getTimePressure } from "@/server/queries/time-pressure";
 
 export const metadata: Metadata = { title: "Progrès" };
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
@@ -17,11 +19,12 @@ export const dynamic = "force-dynamic";
 
 export default async function RapportPage() {
   const { id: userId } = await requireUser();
-  const [overview, qualityTally, courseGames, trends] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
     getErrorTrends(userId),
+    getTimePressure(userId),
   ]);
 
   return (
@@ -47,7 +50,7 @@ export default async function RapportPage() {
           </nav>
         }
       />
-      <ProgressOverview overview={overview} trends={<ErrorTrendsCard data={trends} />} courseGames={<CourseGamesCard rows={courseGames} />} />
+      <ProgressOverview overview={overview} trends={<ErrorTrendsCard data={trends} />} timing={<TimePressureCard data={timing} />} courseGames={<CourseGamesCard rows={courseGames} />} />
       <QualitySummaryTable tally={qualityTally} />
     </div>
   );

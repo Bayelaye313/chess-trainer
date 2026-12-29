@@ -1,4 +1,5 @@
 import "server-only";
+import { moveClock, type MoveClock } from "@/core/chess/move-times";
 
 /**
  * Lectures pour l'onglet « Entraîner » : dénombrement des cartes dues/nouvelles
@@ -118,6 +119,8 @@ export interface PuzzleOrigin {
   playedAt: string | null;
   playedSan: string | null;
   quality: MoveQuality | null;
+  /** Temps restant et réflexion au moment de l'erreur ; `null` sans pendule. */
+  clock: MoveClock | null;
 }
 
 /**
@@ -188,12 +191,15 @@ type PuzzleRow = Awaited<ReturnType<typeof puzzleRows>>[number];
 
 async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
   const { moveId, gameId, alternatives, playedSan, quality, phase, mateMissed, ...puzzle } = row;
-  const [setupMove, [game], [played]] = await Promise.all([
+  const [setupMove, [game], [played], [time]] = await Promise.all([
     findSetupMove(s, moveId, gameId),
     gameId === null
       ? []
-      : db.select({ opponent: games.opponentName, playedAt: games.playedAt }).from(games).where(s.where(games, eq(games.id, gameId))).limit(1),
+      : db.select({ opponent: games.opponentName, playedAt: games.playedAt, timeControl: games.timeControl }).from(games).where(s.where(games, eq(games.id, gameId))).limit(1),
     moveId === null ? [] : loadPlayerMoves(s, eq(moves.id, moveId)),
+    moveId === null
+      ? []
+      : db.select({ clockMs: moves.clockMs, thinkSeconds: moves.thinkSeconds }).from(moves).where(s.where(moves, eq(moves.id, moveId))).limit(1),
   ]);
   return {
     ...puzzle,
@@ -206,6 +212,7 @@ async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
           playedAt: game.playedAt?.toISOString() ?? null,
           playedSan,
           quality,
+          clock: time ? moveClock(time, game.timeControl) : null,
         }
       : null,
   };
