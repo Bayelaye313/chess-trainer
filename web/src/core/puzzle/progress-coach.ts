@@ -94,9 +94,10 @@ export function buildProgressCoachMessage(input: ProgressCoachInput): string | n
 
   const materialSwing = materialBalance(after, playerColor) - materialBalance(before, playerColor);
   if (materialSwing >= 2) {
+    // Aucune évaluation ici : on peut prendre une pièce et rester moins bien, ne jamais annoncer un gain.
     return movesRemaining > 0
-      ? "💰 Matériel gagné ! Continue la séquence, ta position est désormais gagnante."
-      : "💰 Matériel gagné ! La position est complètement gagnante.";
+      ? "💰 Tu prends du matériel ! Continue la séquence."
+      : "💰 Tu prends du matériel : c'était le dernier coup de la séquence.";
   }
 
   return genericEncouragement(movesRemaining);

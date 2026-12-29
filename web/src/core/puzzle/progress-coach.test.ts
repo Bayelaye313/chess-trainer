@@ -35,7 +35,7 @@ describe("buildProgressCoachMessage", () => {
       playerColor: "w",
       movesRemaining: 0,
     });
-    expect(message).toContain("gagn");
+    expect(message).toContain("Tu prends du matériel");
   });
 
   it("signale l'objectif de nulle atteint (pat)", () => {
@@ -70,5 +70,19 @@ describe("buildProgressCoachMessage", () => {
       movesRemaining: 0,
     });
     expect(message).toBeNull();
+  });
+
+  it("n'annonce pas une position gagnante quand le joueur prend du matériel", () => {
+    for (const movesRemaining of [0, 2]) {
+      const message = buildProgressCoachMessage({
+        fenBefore: "4r1k1/7p/5N2/8/8/8/8/6K1 w - - 0 1",
+        fenAfter: "4N1k1/7p/8/8/8/8/8/6K1 b - - 0 1",
+        lastMoveUci: "f6e8",
+        playerColor: "w",
+        movesRemaining,
+      });
+      expect(message).toContain("Tu prends du matériel");
+      expect(message).not.toContain("gagnante");
+    }
   });
 });
