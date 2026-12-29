@@ -14,6 +14,7 @@ import { OpportunityProgressCard } from "@/client/features/reports/opportunity-p
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
 import { ProgressTabs } from "@/client/features/reports/progress-tabs";
+import { ThinkingTimeCard } from "@/client/features/reports/thinking-time-card";
 import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { WarmUpCard } from "@/client/features/reports/warm-up-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
@@ -24,6 +25,7 @@ import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
 import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
+import { getThinkingTime } from "@/server/queries/thinking-time";
 import { getTimePressure } from "@/server/queries/time-pressure";
 import { getWarmUpEffect } from "@/server/queries/warm-up";
 
@@ -35,7 +37,7 @@ export const dynamic = "force-dynamic";
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, diagnosis] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -45,6 +47,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getOpportunityProgress(userId),
     getWarmUpEffect(userId),
     getOpeningTimeProgress(userId),
+    getThinkingTime(userId),
     getDiagnosis(userId),
   ]);
 
@@ -88,6 +91,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               pendule: (
                 <>
                   <TimePressureCard data={timing} />
+                  <ThinkingTimeCard data={thinkingTime} />
                   <OpeningTimeCard data={openingTime} />
                   <PressureProgressCard data={pressure} />
                 </>
