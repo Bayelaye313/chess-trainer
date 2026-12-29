@@ -70,7 +70,7 @@ export function PressureProgressCard({ data }: { data: PressureProgressReport })
   const { finished, won } = data.replays;
   return (
     <section aria-labelledby="reprises-titre">
-      <h2 id="reprises-titre" className="font-display text-lg font-semibold">
+      <h2 id="reprises-titre" className="font-display text-xl font-bold tracking-tight">
         Tes reprises changent-elles tes vraies parties ?
       </h2>
       <p className="mt-0.5 text-sm text-foreground-muted">{intro(data)}</p>
