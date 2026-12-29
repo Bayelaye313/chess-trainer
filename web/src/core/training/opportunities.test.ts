@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyReply, drawSession, judgeAnswer, type Candidate, type LastAnswer, type ReplyRow } from "./opportunities";
+import { classifyReply, drawSession, judgeAnswer, WARM_UP_SIZE, type Candidate, type LastAnswer, type ReplyRow } from "./opportunities";
 
 const before = (cp: number) => ({ cpBefore: cp, mateBefore: null });
 const reply = (over: Partial<ReplyRow> = {}): ReplyRow => ({ cpBefore: 0, mateBefore: null, cpAfter: 0, mateAfter: null, quality: "okay", phase: "middlegame", motifs: [], ...over });
@@ -42,6 +42,16 @@ describe("drawSession", () => {
       counts.add(ids(session, "m"));
     }
     expect([...counts].sort()).toEqual([4, 5, 6]);
+  });
+
+  it("raccourcit la série pour l'échauffement, sans la rendre prévisible", () => {
+    const counts = new Set<number>();
+    for (let i = 0; i < 100; i += 1) {
+      const session = drawSession([...make("m", 20, { missed: true }), ...quiet], new Map(), WARM_UP_SIZE);
+      expect(session).toHaveLength(5);
+      counts.add(ids(session, "m"));
+    }
+    expect([...counts].sort()).toEqual([2, 3]);
   });
 
   it("commence par les occasions manquées jamais vues, puis celles ratées à l'exercice", () => {

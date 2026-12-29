@@ -73,6 +73,7 @@ function Explanation({ result: { position, outcome, playedSan } }: { result: Ans
   );
 }
 
+/** Sans `report` : échauffement, la suite est d'aller jouer. */
 function Summary({ results, report, onAgain, loading, failed }: { results: readonly AnswerResult[]; report: ReactNode; onAgain: () => void; loading: boolean; failed: boolean }) {
   const count = (...outcomes: AnswerOutcome[]) => results.filter(({ outcome }) => outcome !== null && outcomes.includes(outcome)).length;
   const mistakes = count("found", "seen", "missed");
@@ -80,7 +81,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
   return (
     <section aria-labelledby="bilan-titre" className="mx-auto max-w-[720px] space-y-5">
       <h2 id="bilan-titre" className="font-display text-xl font-bold tracking-tight">
-        Bilan de la série
+        {report ? "Bilan de la série" : "Tu es échauffé, va jouer"}
       </h2>
       <dl className="grid grid-cols-2 gap-4 border-y border-border py-4">
         <div>
@@ -126,20 +127,25 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" onClick={onAgain} disabled={loading}>
+        {!report && (
+          <ButtonLink href="/jouer" variant="primary">
+            Jouer contre un bot
+          </ButtonLink>
+        )}
+        <Button variant={report ? "primary" : undefined} onClick={onAgain} disabled={loading}>
           {loading && <Loader2 aria-hidden="true" className="animate-spin" />}
-          Nouvelle série
+          {report ? "Nouvelle série" : "Encore une série"}
         </Button>
-        <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>
+        {report && <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>}
       </div>
-      <div className="border-t border-border pt-6">{report}</div>
+      {report ? <div className="border-t border-border pt-6">{report}</div> : <p className="text-sm text-foreground-muted">Tu joues sur Chess.com ou Lichess ? Lance ta partie là-bas, elle sera importée ici.</p>}
     </section>
   );
 }
 
 interface SessionProps {
   positions: readonly OpportunityPosition[];
-  /** Bilan cumulé, affiché avant et après la série. */
+  /** Bilan cumulé, affiché avant et après la série ; `null` à l'échauffement. */
   report: ReactNode;
   onFinish: () => void;
   onAgain: () => void;
@@ -267,21 +273,23 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
           </>
         )}
       </div>
-      {phase === "start" && <div className="max-w-[720px] border-t border-border pt-6 lg:col-span-2">{report}</div>}
+      {phase === "start" && report && <div className="max-w-[720px] border-t border-border pt-6 lg:col-span-2">{report}</div>}
     </div>
   );
 }
 
-/** « Y a-t-il quelque chose ? » (`/entrainer/occasions`). */
-export function OpportunityScreen({ initialPositions, initialReport }: { initialPositions: OpportunityPosition[]; initialReport: OpportunityReport }) {
+/** « Y a-t-il quelque chose ? » (`/entrainer/occasions`). Sans `initialReport` : échauffement (`/jouer/echauffement`). */
+export function OpportunityScreen({ initialPositions, initialReport }: { initialPositions: OpportunityPosition[]; initialReport?: OpportunityReport }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [series, setSeries] = useState({ id: 0, positions: initialPositions });
   const [loading, startLoading] = useTransition();
   const [failed, setFailed] = useState(false);
-  const [report, setReport] = useState<OpportunityReport | "loading" | "failed">(initialReport);
+  const isWarmUp = initialReport === undefined;
+  const [report, setReport] = useState<OpportunityReport | "loading" | "failed" | undefined>(initialReport);
 
   // Les actions serveur partent l'une après l'autre : la dernière réponse est déjà enregistrée.
   function refreshReport() {
+    if (isWarmUp) return;
     setReport("loading");
     loadOpportunityReport().then(setReport, () => setReport("failed"));
   }
@@ -289,7 +297,7 @@ export function OpportunityScreen({ initialPositions, initialReport }: { initial
   function again() {
     startLoading(async () => {
       try {
-        const positions = await drawOpportunities();
+        const positions = await drawOpportunities(isWarmUp);
         setFailed(positions.length === 0);
         if (positions.length > 0) setSeries(({ id }) => ({ id: id + 1, positions }));
       } catch {
@@ -299,7 +307,7 @@ export function OpportunityScreen({ initialPositions, initialReport }: { initial
   }
 
   const reportPanel =
-    typeof report === "object" ? (
+    report === undefined ? null : typeof report === "object" ? (
       <OpportunityReportPanel report={report} />
     ) : (
       <p role="status" className="text-sm text-foreground-muted">

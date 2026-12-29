@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, Flame, RotateCcw } from "lucide-react";
 import { requireUser } from "@/server/auth/session";
 import { PlayScreen } from "@/client/features/play/play-screen";
 import { PageHeader } from "@/components/ui/page-header";
@@ -29,19 +29,29 @@ export default async function JouerPage({ searchParams }: { searchParams: Promis
       <PlayScreen
         startLines={startLines}
         autoStart={rejouer === "1"}
-        replayLink={
-          positions.length > 0 && (
-            <Link href="/jouer/terminer" className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
-              <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-accent" />
+        links={
+          <>
+            <Link href="/jouer/echauffement" className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
+              <Flame aria-hidden="true" className="size-5 shrink-0 text-accent" />
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">Termine ta partie</span>
-                <span className="block text-sm text-foreground-muted">
-                  {toWin > 0 ? `${toWin} position${toWin > 1 ? "s" : ""} où tu étais gagnant sans gagner` : "Toutes tes positions sont gagnées : rejoue-les quand tu veux"}
-                </span>
+                <span className="block font-medium">Échauffement</span>
+                <span className="block text-sm text-foreground-muted">5 positions avant ta première partie</span>
               </span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
             </Link>
-          )
+            {positions.length > 0 && (
+              <Link href="/jouer/terminer" className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
+                <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">Termine ta partie</span>
+                  <span className="block text-sm text-foreground-muted">
+                    {toWin > 0 ? `${toWin} position${toWin > 1 ? "s" : ""} où tu étais gagnant sans gagner` : "Toutes tes positions sont gagnées : rejoue-les quand tu veux"}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+              </Link>
+            )}
+          </>
         }
       />
     </div>

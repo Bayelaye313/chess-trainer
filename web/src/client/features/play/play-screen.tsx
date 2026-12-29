@@ -26,12 +26,12 @@ import { usePlayGame } from "./use-play-game";
 export function PlayScreen({
   startLines = [],
   autoStart = false,
-  replayLink,
+  links,
 }: {
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
-  /** Accès à « Termine ta partie », au-dessus du réglage. */
-  replayLink?: ReactNode;
+  /** Accès à l'échauffement et à « Termine ta partie », au-dessus du réglage. */
+  links?: ReactNode;
 }) {
   const game = usePlayGame();
   const hasGame = game.status !== "setup";
@@ -100,7 +100,7 @@ export function PlayScreen({
 
         {game.coachMessage && <PlayCoachBubble message={game.coachMessage} />}
 
-        {showSetup && replayLink}
+        {showSetup && links && <div className="space-y-3">{links}</div>}
 
         {showSetup && (
           <SetupPanel

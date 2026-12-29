@@ -15,6 +15,8 @@ const QUIET_MAX_GAIN = 3;
 const QUIET_BALANCE: readonly [number, number] = [35, 65];
 
 export const SESSION_SIZE = 10;
+/** Version courte, avant une première partie. */
+export const WARM_UP_SIZE = 5;
 export const ANSWER_SECONDS = 30;
 
 interface Scored {
@@ -100,7 +102,7 @@ function rank({ kind, missed }: Candidate, last: LastAnswer | undefined): number
  * Une série mélangée, une position par partie. Le nombre d'occasions varie
  * d'une série à l'autre : on ne peut pas le deviner en comptant.
  */
-export function drawSession(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random: () => number = Math.random): Candidate[] {
+export function drawSession(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, size = SESSION_SIZE, random: () => number = Math.random): Candidate[] {
   const ordered = shuffle(candidates, random).sort((a, b) => {
     const [lastA, lastB] = [answers.get(a.id), answers.get(b.id)];
     return rank(a, lastA) - rank(b, lastB) || (lastA?.at ?? 0) - (lastB?.at ?? 0);
@@ -117,10 +119,12 @@ export function drawSession(candidates: readonly Candidate[], answers: ReadonlyM
     return picked;
   };
 
-  const wanted = SESSION_SIZE / 2 - 1 + Math.floor(random() * 3);
+  // De 40 à 60 % d'occasions.
+  const least = Math.ceil(size * 0.4);
+  const wanted = least + Math.floor(random() * (size - 2 * least + 1));
   const opportunities = take("opportunity", wanted);
   if (opportunities.length === 0) return [];
-  return shuffle([...opportunities, ...take("quiet", SESSION_SIZE - wanted)], random);
+  return shuffle([...opportunities, ...take("quiet", size - wanted)], random);
 }
 
 export type AnswerOutcome =

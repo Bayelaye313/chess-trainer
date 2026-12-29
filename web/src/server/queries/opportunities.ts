@@ -137,12 +137,12 @@ export async function getOpportunityProgress(userId: string): Promise<Opportunit
 }
 
 /** Une série ; vide si aucune erreur adverse n'est connue. */
-export async function drawOpportunities(userId: string, random?: () => number): Promise<OpportunityPosition[]> {
+export async function drawOpportunities(userId: string, size?: number): Promise<OpportunityPosition[]> {
   const s = userScope(userId);
   const [candidates, answers] = await Promise.all([loadCandidates(userId), loadAnswers(userId)]);
   // Le dernier essai sur une position l'emporte.
   const lastAnswers = new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score, at: at.getTime() }]));
-  const session = drawSession(candidates, lastAnswers, random);
+  const session = drawSession(candidates, lastAnswers, size);
   if (session.length === 0) return [];
 
   const keys = session.map(({ id, gameId }) => ({ gameId, ply: Number(id.slice(gameId.length + 1)) }));
