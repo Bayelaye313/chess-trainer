@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/server/db";
+import type { Game } from "@/server/db/schema";
 import { games, moves, userScope } from "@/server/db/user-scope";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { moveClock } from "@/core/chess/move-times";
@@ -8,7 +9,12 @@ import { computeTiming, type SpeedTiming } from "@/core/training/time-pressure";
 import { formatTimeControl } from "@/lib/time-control";
 
 /** Position déjà perdue (environ 3 pions de retard) : une gaffe n'y change presque plus rien. */
-const LOST_WIN_PERCENT = 25;
+export const LOST_WIN_PERCENT = 25;
+
+/** Chess.com : « X won on time » ; Lichess : « Time forfeit ». */
+export function isLostOnTime({ result, termination, playerColor }: Pick<Game, "result" | "termination" | "playerColor">): boolean {
+  return result === (playerColor === "w" ? "0-1" : "1-0") && /\btime\b/i.test(termination ?? "");
+}
 
 export interface TimePressure {
   speeds: SpeedTiming[];
@@ -49,7 +55,6 @@ export async function getTimePressure(userId: string): Promise<TimePressure> {
   );
   return {
     speeds,
-    // Chess.com : « X won on time » ; Lichess : « Time forfeit ».
-    lostOnTime: finished.filter(({ result, termination, playerColor }) => result === (playerColor === "w" ? "0-1" : "1-0") && /\btime\b/i.test(termination ?? "")).length,
+    lostOnTime: finished.filter(isLostOnTime).length,
   };
 }

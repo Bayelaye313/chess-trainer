@@ -34,6 +34,12 @@ export interface ReplayStart {
   clock: { playerMs: number; opponentMs: number; incrementMs: number } | null;
 }
 
+/** Net avantage du joueur avant ce coup. */
+export function isWinning({ cpBefore, mateBefore }: Pick<ReplayPly, "cpBefore" | "mateBefore">, playerColor: "w" | "b"): boolean {
+  const sign = playerColor === "w" ? 1 : -1;
+  return mateBefore !== null ? mateBefore * sign > 0 : (cpBefore ?? 0) * sign >= WINNING_CP;
+}
+
 /**
  * La DERNIÈRE position gagnante au trait du joueur, là où l'avantage s'est
  * joué, pourvu qu'il lui reste de quoi réfléchir. À défaut, celle où il avait
@@ -45,7 +51,7 @@ export function findReplayStart(plies: readonly ReplayPly[], playerColor: "w" | 
   const control = parseTimeControl(timeControl);
 
   const winning = sorted
-    .filter((move) => move.byPlayer && (move.mateBefore !== null ? move.mateBefore * sign > 0 : (move.cpBefore ?? 0) * sign >= WINNING_CP))
+    .filter((move) => move.byPlayer && isWinning(move, playerColor))
     .map((move) => ({ move, playerMs: moveClock(move, timeControl)?.beforeMs ?? null }));
   if (winning.length === 0) return null;
 
