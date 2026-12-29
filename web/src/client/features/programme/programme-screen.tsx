@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import { EsportHeader } from "@/components/ui/esport-page";
 import { startProgrammeSession } from "@/server/actions/programme";
@@ -63,7 +64,10 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
             <div>
               <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">Aujourd&apos;hui</p>
               <h2 className="text-xl font-semibold">{overview.today?.theme_metaphore}</h2>
-              <p className="text-sm text-foreground-muted">{overview.today?.concept_echiquéen}</p>
+              <p className="text-sm text-foreground-muted">
+                {overview.today?.concept_echiquéen}
+                {overview.today && ` · puzzles ~${overview.today.elo_cible + overview.ratingOffset}`}
+              </p>
             </div>
             <Button variant="primary" data-primary-action onClick={start} disabled={pending} className="w-full sm:w-auto">
               {pending ? "Préparation…" : overview.inProgressSessionId ? "Reprendre la séance" : "Commencer la séance (4 h)"}
@@ -73,16 +77,31 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
         {error && <p className="mt-2 text-sm text-blunder">{error}</p>}
       </section>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Tile label="Position" value={`Sem. ${overview.semaine} · J${overview.jour}`} hint={overview.repetition > 0 ? `semaine rejouée ×${overview.repetition}` : "sur 36 semaines"} />
-        <Tile label="Difficulté des puzzles du jour" value={overview.today ? `~${overview.today.elo_cible + overview.ratingOffset}` : "—"} hint={`décalage adaptatif ${overview.ratingOffset >= 0 ? "+" : ""}${overview.ratingOffset}`} />
         <Tile label="Réussite glissante" value={pct(overview.stats.rollingSuccess)} hint="10 dernières séances" />
         <Tile label="Heures" value={`${overview.stats.hoursDone} / 1000`} hint={`${overview.stats.completedSessions} séances`} />
-        <Tile label="Elo actuel" value={overview.stats.currentElo ? String(overview.stats.currentElo) : "—"} hint="dernière partie importée" />
       </div>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Les 5 phases</h3>
+        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Semaine {overview.semaine}</h3>
+        <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-7">
+          {overview.week.map((d) => (
+            <li
+              key={d.jour}
+              className={`rounded-md border p-2 text-xs ${d.jour === overview.jour ? "border-accent" : "border-border"} ${d.done ? "bg-surface-muted" : "bg-surface"}`}
+            >
+              <p className="font-mono text-foreground-muted">
+                J{d.jour} {d.done ? "✓" : ""}
+              </p>
+              <p className="text-sm font-semibold">{d.concept || d.theme}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div>
+        <Disclosure summary="Les 5 phases" meta={`Phase ${overview.phases.find((p) => p.status === "en_cours")?.index ?? overview.phaseId} en cours`}>
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {overview.phases.map((p) => (
             <li
@@ -106,28 +125,10 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
         </ol>
         <p className="mt-1 text-xs text-foreground-muted">
           Une phase se débloque au jour 7 de la dernière semaine de la précédente : test de rétention réussi et réussite complète de la semaine au-dessus du seuil.
+          {overview.stats.currentElo ? ` Ton Elo actuel, d'après ta dernière partie importée : ${overview.stats.currentElo}.` : ""}
         </p>
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Semaine {overview.semaine}</h3>
-        <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-7">
-          {overview.week.map((d) => (
-            <li
-              key={d.jour}
-              className={`rounded-md border p-2 text-xs ${d.jour === overview.jour ? "border-accent" : "border-border"} ${d.done ? "bg-surface-muted" : "bg-surface"}`}
-            >
-              <p className="font-mono text-foreground-muted">
-                J{d.jour} {d.done ? "✓" : ""}
-              </p>
-              <p className="text-sm font-semibold">{d.concept || d.theme}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Mon palais de mémoire</h3>
+        </Disclosure>
+        <Disclosure summary="Mon palais de mémoire" meta={overview.library.length} className="border-b">
         {overview.library.length === 0 ? (
           <p className="text-sm text-foreground-muted">Aucun lieu visité pour l&apos;instant : la Cathédrale t&apos;attend.</p>
         ) : (
@@ -143,7 +144,8 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
             ))}
           </ul>
         )}
-      </section>
+        </Disclosure>
+      </div>
     </div>
   );
 }

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
-import { History, ListOrdered, Sparkles } from "lucide-react";
+import { ListOrdered } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { ProgressOverview } from "@/client/features/games/progress-overview";
+import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
+import { parseProgressTab } from "@/client/features/reports/progress-tab";
+import { ProgressTabs } from "@/client/features/reports/progress-tabs";
 import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
@@ -19,8 +23,10 @@ export const metadata: Metadata = { title: "Progrès" };
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
 export const dynamic = "force-dynamic";
 
-export default async function RapportPage() {
+/** Progrès : 3 chiffres, puis un onglet par question (mon jeu, la pendule, mes ouvertures). */
+export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
+  const { onglet } = await searchParams;
   const [overview, qualityTally, courseGames, trends, timing, pressure] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
@@ -31,40 +37,58 @@ export default async function RapportPage() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-8">
+    <div className="mx-auto w-full max-w-[1100px] space-y-6">
       <PageHeader
         title="Progrès"
         description="Ce que disent tes parties analysées."
         className="pb-0"
         action={
-          <nav aria-label="Accès Progrès" className="flex flex-wrap gap-1">
-            <ButtonLink href="/parties" variant="ghost">
-              <ListOrdered aria-hidden="true" />
-              Mes parties
-            </ButtonLink>
-            <ButtonLink href="/rapport/brillants" variant="ghost">
-              <Sparkles aria-hidden="true" />
-              Coups brillants
-            </ButtonLink>
-            <ButtonLink href="/ouvertures/historique-endurance" variant="ghost">
-              <History aria-hidden="true" />
-              Endurance
-            </ButtonLink>
-          </nav>
+          // Les grands écrans ont déjà « Mes parties » dans le menu latéral.
+          <ButtonLink href="/parties" className="xl:hidden">
+            <ListOrdered aria-hidden="true" />
+            Mes parties
+          </ButtonLink>
         }
       />
-      <ProgressOverview
-        overview={overview}
-        trends={<ErrorTrendsCard data={trends} />}
-        timing={
-          <>
-            <TimePressureCard data={timing} />
-            <PressureProgressCard data={pressure} />
-          </>
-        }
-        courseGames={<CourseGamesCard rows={courseGames} />}
-      />
-      <QualitySummaryTable tally={qualityTally} />
+      {overview.gamesAnalysed === 0 ? (
+        <EmptyState title="Aucune partie analysée pour l'instant">
+          Joue une partie ou lie ton compte Chess.com / Lichess dans les Réglages pour voir ton profil de progression.
+        </EmptyState>
+      ) : (
+        <>
+          <ProgressStats overview={overview} />
+          <ProgressTabs
+            initial={parseProgressTab(onglet)}
+            panels={{
+              jeu: (
+                <>
+                  <ErrorTrendsCard data={trends} />
+                  <div className="grid gap-8 md:grid-cols-2">
+                    <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
+                    <TacticalMotifs tacticalMotifs={overview.tacticalMotifs} />
+                  </div>
+                  <QualitySummaryTable tally={qualityTally} />
+                </>
+              ),
+              pendule: (
+                <>
+                  <TimePressureCard data={timing} />
+                  <PressureProgressCard data={pressure} />
+                </>
+              ),
+              ouvertures: (
+                <>
+                  <StrugglingOpeningBanner opening={overview.strugglingOpening} />
+                  <CourseGamesCard rows={courseGames} />
+                  <Disclosure summary="Toutes mes ouvertures en chiffres" meta={overview.openingPerformance.length} className="border-b">
+                    <OpeningPerformanceTable openingPerformance={overview.openingPerformance} />
+                  </Disclosure>
+                </>
+              ),
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }

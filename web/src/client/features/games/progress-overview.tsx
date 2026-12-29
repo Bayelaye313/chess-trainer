@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
 import { Dumbbell, TriangleAlert } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ShowMore } from "@/components/ui/show-more";
 import { Stat } from "@/components/ui/stat";
 import { displayOpeningName } from "@/client/features/openings/opening-display";
@@ -38,7 +36,7 @@ function PercentRow({ label, value, detail }: { label: string; value: number | n
   );
 }
 
-function PhaseAccuracy({ phaseAccuracy }: { phaseAccuracy: PlayerProgressOverview["phaseAccuracy"] }) {
+export function PhaseAccuracy({ phaseAccuracy }: { phaseAccuracy: PlayerProgressOverview["phaseAccuracy"] }) {
   return (
     <section aria-labelledby="phases-titre">
       <h2 id="phases-titre" className="mb-3 font-display text-xl font-bold tracking-tight">
@@ -54,7 +52,7 @@ function PhaseAccuracy({ phaseAccuracy }: { phaseAccuracy: PlayerProgressOvervie
   );
 }
 
-function TacticalMotifs({ tacticalMotifs }: { tacticalMotifs: PlayerProgressOverview["tacticalMotifs"] }) {
+export function TacticalMotifs({ tacticalMotifs }: { tacticalMotifs: PlayerProgressOverview["tacticalMotifs"] }) {
   return (
     <section aria-labelledby="motifs-titre">
       <h2 id="motifs-titre" className="font-display text-xl font-bold tracking-tight">
@@ -75,12 +73,10 @@ function TacticalMotifs({ tacticalMotifs }: { tacticalMotifs: PlayerProgressOver
 /** Lignes du tableau visibles avant « Voir tout ». */
 const OPENING_ROWS = 8;
 
+/** Parties, victoires et précision par code ECO. Le titre vient du bloc repliable qui la contient. */
 export function OpeningPerformanceTable({ openingPerformance }: { openingPerformance: PlayerProgressOverview["openingPerformance"] }) {
   return (
-    <section aria-labelledby="perf-ouvertures-titre">
-      <h2 id="perf-ouvertures-titre" className="mb-3 font-display text-xl font-bold tracking-tight">
-        Performance par ouverture
-      </h2>
+    <div>
       {openingPerformance.length === 0 ? (
         <p className="text-sm text-foreground-muted">Aucune ouverture identifiée pour l&apos;instant : les parties importées n&apos;ont pas encore de code ECO.</p>
       ) : (
@@ -114,11 +110,11 @@ export function OpeningPerformanceTable({ openingPerformance }: { openingPerform
           ))}
         </ShowMore>
       )}
-    </section>
+    </div>
   );
 }
 
-function StrugglingOpeningBanner({ opening }: { opening: PlayerProgressOverview["strugglingOpening"] }) {
+export function StrugglingOpeningBanner({ opening }: { opening: PlayerProgressOverview["strugglingOpening"] }) {
   if (!opening) return null;
   const plySentence = opening.avgMistakePly !== null ? ` Tu as tendance à faire des gaffes au coup ${opening.avgMistakePly}.` : "";
   return (
@@ -140,49 +136,19 @@ function StrugglingOpeningBanner({ opening }: { opening: PlayerProgressOverview[
   );
 }
 
-/**
- * Progrès : 3 chiffres, `trends` (tendance des points faibles), `timing` (gaffes et pendule), précision par
- * phase et motifs, puis `courseGames`
- * (« Mes ouvertures face au cours ») AVANT le tableau par ouverture.
- */
-export function ProgressOverview({ overview, trends, timing, courseGames }: { overview: PlayerProgressOverview; trends?: ReactNode; timing?: ReactNode; courseGames?: ReactNode }) {
-  if (overview.gamesAnalysed === 0) {
-    return (
-      <EmptyState title="Aucune partie analysée pour l'instant">
-        Joue une partie ou lie ton compte Chess.com / Lichess dans les Réglages pour voir ton profil de progression.
-      </EmptyState>
-    );
-  }
-
+/** Les 3 chiffres de Progrès, au-dessus des onglets. */
+export function ProgressStats({ overview }: { overview: PlayerProgressOverview }) {
   const { blunderCount, totalBlunders } = overview.hangingPieces;
   const hangingRate = totalBlunders > 0 ? Math.round((blunderCount / totalBlunders) * 100) : null;
-
   return (
-    <div className="space-y-8">
-      <StrugglingOpeningBanner opening={overview.strugglingOpening} />
-
-      <div className="grid grid-cols-3 gap-4 border-y border-border py-4">
-        <Stat label="Précision globale" value={overview.overallAccuracy !== null ? `${overview.overallAccuracy} %` : "—"} valueClassName={accuracyTextClass(overview.overallAccuracy)} />
-        <Stat label="Parties analysées" value={overview.gamesAnalysed} />
-        <Stat
-          label="Pièces laissées en prise"
-          value={hangingRate !== null ? `${hangingRate} %` : "—"}
-          hint={totalBlunders > 0 ? `${blunderCount} sur ${totalBlunders} gaffe${totalBlunders > 1 ? "s" : ""}` : "Aucune gaffe analysée"}
-        />
-      </div>
-
-      {trends}
-
-      {timing}
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
-        <TacticalMotifs tacticalMotifs={overview.tacticalMotifs} />
-      </div>
-
-      {courseGames}
-
-      <OpeningPerformanceTable openingPerformance={overview.openingPerformance} />
+    <div className="grid grid-cols-3 gap-4 border-y border-border py-4">
+      <Stat label="Précision globale" value={overview.overallAccuracy !== null ? `${overview.overallAccuracy} %` : "—"} valueClassName={accuracyTextClass(overview.overallAccuracy)} />
+      <Stat label="Parties analysées" value={overview.gamesAnalysed} />
+      <Stat
+        label="Pièces laissées en prise"
+        value={hangingRate !== null ? `${hangingRate} %` : "—"}
+        hint={totalBlunders > 0 ? `${blunderCount} sur ${totalBlunders} gaffe${totalBlunders > 1 ? "s" : ""}` : "Aucune gaffe analysée"}
+      />
     </div>
   );
 }

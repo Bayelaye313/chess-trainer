@@ -1,22 +1,11 @@
 /**
- * Flux de commentaires « Grand Maître » coup par coup (cahier des charges
- * §12a) — un "Live Broadcast" qui commente LES DEUX camps, contrairement à
- * `coach-narrative.ts#buildCoachMessage` qui reste volontairement sélectif
- * (`null` pour un coup adverse ou un coup sain du joueur, voir son
- * docstring) : cette sélectivité est le bon comportement pour la bulle 🎓
- * actionnable, mais pas pour un flux qui doit avancer coup après coup sans
- * jamais rester silencieux.
- *
- * `buildLiveCommentaryLine` ne retourne donc JAMAIS `null` :
- *  - un coup au tag notable (déviation/brillant/critique/mat manqué/gaffe/
- *    imprécision) réutilise directement le texte de `buildCoachMessage`
- *    (aucune duplication de logique), sans son filtre `byPlayer` ;
- *  - sinon (coup sain, des deux côtés), retombe sur `classifyMoveFx`
- *    (`move-fx.ts`, déjà pur) pour une phrase courte variée par catégorie de
- *    forme (roque/capture/développement/neutre) — plusieurs formulations par
- *    catégorie, choisies par un index dérivé du `ply` pour rester
- *    déterministe (aucun `Math.random`, cohérent avec le reste du repo :
- *    aucun test flaky).
+ * Une phrase pour CHAQUE coup affiché en revue, les deux camps : la bulle du
+ * coach (`game-review-screen.tsx`) s'en sert quand `buildCoachMessage` n'a
+ * rien à corriger, pour ne jamais rester vide.
+ *  - coup notable du joueur : le texte de `buildCoachMessage` ;
+ *  - coup notable de l'adversaire : une phrase à la troisième personne ;
+ *  - sinon : une phrase selon la forme du coup (`classifyMoveFx`), choisie par
+ *    un index tiré du `ply` pour rester déterministe.
  */
 import { buildCoachMessage, type DeviationHint } from "./coach-narrative";
 import { classifyMoveFx, type MoveFxKind } from "./move-fx";
@@ -76,27 +65,29 @@ function shapeLine(entry: TimelinePly): string {
 }
 
 /**
+ * Coup adverse à retenir, dit du point de vue du joueur : les phrases de
+ * `buildCoachMessage` (« Tu as laissé… ») lui attribueraient l'erreur de
+ * l'adversaire. `null` pour un coup adverse sans relief.
+ */
+function opponentLine(entry: TimelinePly): string | null {
+  const analysis = entry.analysis!;
+  const better = analysis.bestSan ? ` ${analysis.bestSan} était plus fort.` : "";
+  if (analysis.quality === "brilliant") return `${entry.san}, un coup brillant de ton adversaire.`;
+  if (analysis.quality === "critical") return `${entry.san}, le seul coup qui tenait la position.`;
+  if (analysis.mateMissed) return `${entry.san}, ton adversaire laisse filer un mat forcé.`;
+  if (analysis.quality === "blunder") return `${entry.san}, une gaffe de ton adversaire.${better}`;
+  if (analysis.quality === "inaccuracy") return `${entry.san}, une imprécision de ton adversaire.${better}`;
+  return null;
+}
+
+/**
  * Une ligne de commentaire pour CE demi-coup — jamais `null` (voir le
  * docstring du fichier). `deviation` : même signal que `buildCoachMessage`,
  * pour annoncer une sortie de répertoire dans le flux aussi.
  */
 export function buildLiveCommentaryLine(entry: TimelinePly, deviation: DeviationHint | null = null): LiveCommentaryLine {
-  // `buildCoachMessage` filtre sur `byPlayer` en interne — on le contourne en
-  // se faisant passer pour "le joueur" le temps de l'appel : sa classification
-  // (quality/mateMissed/deviation) ne dépend jamais de `byPlayer` lui-même,
-  // seul son garde-fou d'entrée le fait.
-  const asPlayerEntry: TimelinePly = entry.analysis ? { ...entry, analysis: { ...entry.analysis, byPlayer: true } } : entry;
-  const notable = buildCoachMessage(asPlayerEntry, deviation);
+  const notable = entry.analysis && !entry.analysis.byPlayer ? opponentLine(entry) : buildCoachMessage(entry, deviation)?.text;
 
-  const text = notable ? `${PLAYER_LABEL[entry.side]} : ${notable.text}` : shapeLine(entry);
+  const text = notable ? `${PLAYER_LABEL[entry.side]} : ${notable}` : shapeLine(entry);
   return { ply: entry.ply, side: entry.side, text };
-}
-
-/** Le flux entier jusqu'à `uptoPly` inclus (Revue de partie : n'avance qu'avec la navigation, jamais toute la partie d'un coup). */
-export function buildLiveCommentaryFeed(
-  timeline: readonly TimelinePly[],
-  uptoPly: number,
-  deviation: DeviationHint | null = null,
-): LiveCommentaryLine[] {
-  return timeline.slice(0, uptoPly).map((entry) => buildLiveCommentaryLine(entry, deviation));
 }

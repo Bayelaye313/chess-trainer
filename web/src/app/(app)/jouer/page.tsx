@@ -6,8 +6,6 @@ import { PlayScreen } from "@/client/features/play/play-screen";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDailySessionState, listBotStartLines } from "@/server/queries/daily-plan";
 import { listReplayPositions } from "@/server/queries/replay-positions";
-import { getTrainingPreferences } from "@/server/queries/settings";
-import { DailyPlanPanel } from "@/client/features/play/daily-plan-panel";
 
 export const metadata: Metadata = { title: "Jouer" };
 // Le plan du jour appliqué change les lignes imposées : jamais figé au build.
@@ -20,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function JouerPage({ searchParams }: { searchParams: Promise<{ rejouer?: string }> }) {
   const { id: userId } = await requireUser();
   const { rejouer } = await searchParams;
-  const [preferences, sessionState, positions] = await Promise.all([getTrainingPreferences(userId), getDailySessionState(userId), listReplayPositions(userId)]);
+  const [sessionState, positions] = await Promise.all([getDailySessionState(userId), listReplayPositions(userId)]);
   const toWin = positions.filter((position) => !position.converted).length;
   // Plan du jour appliqué → lignes que le bot imposera (vide hors session ou sans « Ouvertures »/« Pièges »).
   const startLines = listBotStartLines(sessionState?.session ?? null);
@@ -45,7 +43,6 @@ export default async function JouerPage({ searchParams }: { searchParams: Promis
             </Link>
           )
         }
-        planPanel={<DailyPlanPanel preferences={preferences} sessionState={sessionState} />}
       />
     </div>
   );

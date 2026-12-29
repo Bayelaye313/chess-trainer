@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, CircleCheck, CircleDot } from "lucide-react";
-import { QUALITY_LABEL, QUALITY_SYMBOL, QUALITY_TEXT_CLASS } from "@/lib/labels";
 import type { CurriculumCategoryOverview } from "@/server/queries/curriculum";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -12,8 +11,6 @@ import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-swit
 import { takeBudget } from "@/components/ui/take-budget";
 import { categoryLabel, ModuleIcon } from "./module-icon";
 import { buildPlaybookModel, formatThemeProgress, LEVEL_LABEL, type PlaybookCategorySection, type PlaybookThemeRow } from "./playbook-model";
-
-const LEGEND = ["brilliant", "best", "inaccuracy", "blunder"] as const;
 
 function ProgressBar({ percent, label }: { percent: number; label: string }) {
   return (
@@ -47,14 +44,13 @@ function ThemeRow({ theme, onOpen }: { theme: PlaybookThemeRow; onOpen: (theme: 
 /** Thèmes visibles par catégorie avant « Voir tout ». */
 const VISIBLE_THEMES = 10;
 
-function CategorySection({ section, open, onOpen }: { section: PlaybookCategorySection; open: boolean; onOpen: (theme: PlaybookThemeRow) => void }) {
+function CategorySection({ section, onOpen }: { section: PlaybookCategorySection; onOpen: (theme: PlaybookThemeRow) => void }) {
   const [showAll, setShowAll] = useState(false);
   const visible = takeBudget(section.levels, (group) => group.themes, showAll ? Number.POSITIVE_INFINITY : VISIBLE_THEMES);
   const hidden = Math.max(0, section.themes.length - VISIBLE_THEMES);
   return (
     <Disclosure
       id={`categorie-${section.id}`}
-      defaultOpen={open}
       summary={
         <span className="flex items-center gap-2">
           <ModuleIcon category={section.id} className="size-4" />
@@ -96,7 +92,7 @@ function CategorySection({ section, open, onOpen }: { section: PlaybookCategoryS
 
 /**
  * Académie : « Mission en cours » + « Reprendre », puis les catégories,
- * toutes repliées sauf celle de la mission. Le niveau affiché est calculé
+ * toutes repliées (la mission se reprend juste au-dessus). Le niveau affiché est calculé
  * (XP des thèmes maîtrisés), jamais une valeur fixe.
  */
 export function PlaybookLearnScreen({
@@ -109,7 +105,6 @@ export function PlaybookLearnScreen({
   const model = useMemo(() => buildPlaybookModel(categories), [categories]);
   const mission = model.activeTheme;
   const openTheme = (theme: PlaybookThemeRow) => onOpenTheme(theme.categoryId, theme.id);
-  const openId = mission?.categoryId ?? model.sections[0]?.id;
 
   return (
     <div className="mx-auto w-full max-w-[1100px]">
@@ -151,13 +146,6 @@ export function PlaybookLearnScreen({
         <span>
           <span className="font-mono text-foreground">{model.masteredThemes}</span>/{model.totalThemes} thèmes maîtrisés
         </span>
-        <span className="flex flex-wrap gap-x-3" aria-label="Légende des qualités de coup">
-          {LEGEND.map((key) => (
-            <span key={key}>
-              <b className={`font-mono ${QUALITY_TEXT_CLASS[key]}`}>{QUALITY_SYMBOL[key]}</b> {QUALITY_LABEL[key]}
-            </span>
-          ))}
-        </span>
       </div>
 
       <SectionTitle>Catégories</SectionTitle>
@@ -166,7 +154,7 @@ export function PlaybookLearnScreen({
       ) : (
         <div className="border-b border-border">
           {model.sections.map((section) => (
-            <CategorySection key={section.id} section={section} open={section.id === openId} onOpen={openTheme} />
+            <CategorySection key={section.id} section={section} onOpen={openTheme} />
           ))}
         </div>
       )}

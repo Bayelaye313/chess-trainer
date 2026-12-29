@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Route, TriangleAlert } from "lucide-react";
 import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
@@ -107,8 +108,7 @@ export function SetupPanel({
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-foreground-muted">{selected.blurb}</p>
-        <p className="mt-1 text-xs text-foreground-subtle">Niveaux sur l&apos;échelle de Stockfish : ce n&apos;est pas un classement Lichess ou Chess.com.</p>
+        <p className="mt-2 text-xs text-foreground-muted">{selected.blurb} Niveau sur l&apos;échelle de Stockfish, pas celle de Lichess ou Chess.com.</p>
       </fieldset>
 
       <fieldset>
@@ -167,6 +167,9 @@ export function SetupPanel({
                 ? `Avec les ${color === "w" ? "Blancs" : "Noirs"}, départ tiré parmi : ${[...new Set(linesForColor.map((line) => line.label))].join(", ")}.`
                 : `Aucune ligne de ton répertoire avec les ${color === "w" ? "Blancs" : "Noirs"} : départ classique.`}
             </p>
+            <Link href="/plus#plan" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+              Changer le plan
+            </Link>
           </div>
         </div>
       )}

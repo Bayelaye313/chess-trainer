@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLiveCommentaryFeed, buildLiveCommentaryLine } from "./live-commentary";
+import { buildLiveCommentaryLine } from "./live-commentary";
 import type { AnalysedPly, TimelinePly } from "./timeline";
 
 function analysis(partial: Partial<AnalysedPly>): AnalysedPly {
@@ -41,12 +41,19 @@ describe("buildLiveCommentaryLine", () => {
     expect(line.text.length).toBeGreaterThan(0);
   });
 
-  it("réutilise le texte de buildCoachMessage pour un coup notable, même côté adversaire", () => {
+  it("annonce un coup notable de l'adversaire", () => {
     const line = buildLiveCommentaryLine(
       ply({ side: "b", san: "Qxd8+", analysis: analysis({ byPlayer: false, quality: "brilliant" }) }),
     );
-    expect(line.text).toContain("Coup brillant");
+    expect(line.text).toContain("coup brillant de ton adversaire");
     expect(line.text).toContain("Les Noirs");
+  });
+
+  it("n'attribue jamais au joueur la gaffe de l'adversaire", () => {
+    const line = buildLiveCommentaryLine(
+      ply({ side: "b", san: "Qh4", analysis: analysis({ byPlayer: false, quality: "blunder", bestSan: "Nf6" }) }),
+    );
+    expect(line.text).toBe("Les Noirs : Qh4, une gaffe de ton adversaire. Nf6 était plus fort.");
   });
 
   it("gaffe du joueur : reprend le message de buildCoachMessage", () => {
@@ -76,13 +83,5 @@ describe("buildLiveCommentaryLine", () => {
       { ply: 5, expectedSan: "Bxc6", openingName: "Ruy Lopez" },
     );
     expect(line.text).toContain("dévié");
-  });
-});
-
-describe("buildLiveCommentaryFeed", () => {
-  it("s'arrête pile à uptoPly, jamais au-delà", () => {
-    const timeline = [ply({ ply: 1 }), ply({ ply: 2, side: "b" }), ply({ ply: 3 })];
-    expect(buildLiveCommentaryFeed(timeline, 2)).toHaveLength(2);
-    expect(buildLiveCommentaryFeed(timeline, 0)).toHaveLength(0);
   });
 });

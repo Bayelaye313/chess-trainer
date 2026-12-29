@@ -38,7 +38,7 @@ export function ErrorTrendsCard({ data }: { data: ErrorTrends }) {
           <p className="mt-0.5 text-sm text-foreground-muted">
             Tes {gamesPerGroup} parties récentes contre {gamesPerGroup} plus anciennes, aux mêmes cadences. Un écart que le hasard peut expliquer n&apos;est pas compté comme un progrès.
           </p>
-          <ShowMore limit={5} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
+          <ShowMore limit={3} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
             {trends.map((trend) => {
               const { label, icon: Icon, className } = VERDICT[trend.verdict];
               return (

@@ -26,11 +26,12 @@ const GUIDE: readonly GuideEntry[] = [
   { goal: "Apprendre un thème nouveau", href: "/apprendre", place: "Académie", detail: "Un cours court, puis des exercices sur ce thème.", icon: GraduationCap },
   { goal: "Éviter les pièges d'ouverture", href: "/pieges", place: "Pièges", detail: "La position piégée arrive : à toi de trouver la réponse.", icon: Shield },
   { goal: "Suivre un plan de longue durée", href: "/programme", place: "Programme", detail: "36 semaines, 4 h par jour. Pour un engagement intensif.", icon: CalendarClock },
-  { goal: "Voir si je progresse", href: "/rapport", place: "Progrès", detail: "Ta précision, tes erreurs fréquentes, tes ouvertures.", icon: ChartLine },
+  { goal: "Voir si je progresse", href: "/rapport", place: "Progrès", detail: "Trois onglets : ton jeu, la pendule, tes ouvertures.", icon: ChartLine },
 ];
 
 const CONFUSIONS: readonly { terms: string; answer: string }[] = [
   { terms: "Réviser ou Académie ?", answer: "Réviser reprend tes erreurs. L'Académie t'apprend quelque chose de nouveau." },
+  { terms: "Séance du jour ou Réviser ?", answer: "La séance choisit pour toi quelques exercices. Réviser te laisse choisir le type d'erreur." },
   { terms: "Cours ou Drill ?", answer: "Le cours explique une ouverture. Le drill te la fait rejouer de mémoire." },
   { terms: "Séance du jour ou Programme ?", answer: "La séance dure quelques minutes et s'adapte à tes parties. Le Programme est un plan fixe de 36 semaines." },
 ];

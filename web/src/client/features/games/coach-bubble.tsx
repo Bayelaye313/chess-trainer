@@ -25,10 +25,10 @@ const TAG_TONE: Record<CoachMessageTag, CoachTone> = {
   inaccuracy: "warning",
 };
 
-/** Bulle du coach en revue de partie — mêmes jetons que les autres bulles (`components/ui/coach.ts`). */
-export function CoachBubble({ message }: { message: CoachMessage }) {
+/** Bulle du coach en revue de partie (sans `tag` : résumé ou simple commentaire, ton neutre) — mêmes jetons que les autres bulles (`components/ui/coach.ts`). */
+export function CoachBubble({ message }: { message: Pick<CoachMessage, "text"> & { tag?: CoachMessageTag } }) {
   return (
-    <div className={`${COACH_BUBBLE_CLASS} ${COACH_TONE_CLASS[TAG_TONE[message.tag]]}`}>
+    <div className={`${COACH_BUBBLE_CLASS} ${COACH_TONE_CLASS[message.tag ? TAG_TONE[message.tag] : "neutral"]}`}>
       <GraduationCap aria-hidden="true" className={COACH_ICON_CLASS} />
       <p className="text-foreground">{message.text}</p>
     </div>

@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight, RotateCcw, Timer, Volume2, VolumeX, Wrench } from "lucide-react";
 import { BackLink } from "@/components/ui/back-link";
-import { Disclosure } from "@/components/ui/disclosure";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,7 +10,8 @@ import { PlayableChessboard } from "@/client/features/board/playable-chessboard"
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import { useEngine } from "@/client/engine/engine-context";
 import { buildCoachMessage, buildGameCoachFindings } from "@/core/analysis/coach-narrative";
-import { buildLiveCommentaryFeed } from "@/core/analysis/live-commentary";
+import { buildGameSummary } from "@/core/analysis/game-summary";
+import { buildLiveCommentaryLine } from "@/core/analysis/live-commentary";
 import { findKeyMoments, type TimelinePly } from "@/core/analysis/timeline";
 import { isReviewable } from "@/core/chess/types";
 import { arrowsFromEngineLines, playedVsBestArrows } from "@/lib/labels";
@@ -26,12 +26,10 @@ import { CoachReportPanel } from "./coach-report";
 import { EvalGraph } from "./eval-graph";
 import { GameOverview } from "./game-overview";
 import { KeyMomentsNav } from "./key-moments-nav";
-import { LiveBroadcastPanel } from "./live-broadcast-panel";
 import { type DrillMistake, MistakesDrillBoard } from "./mistakes-drill-board";
 import { classifyMoveFx, type MoveFxKind } from "@/core/analysis/move-fx";
 import { MoveFxOverlay } from "./move-fx-overlay";
 import { MoveList } from "./move-list";
-import { PostGameReport } from "./post-game-report";
 import { RetryBoard } from "./retry-board";
 import { useMoveFx } from "./use-move-fx";
 import { describeMoveClock } from "@/lib/time-control";
@@ -58,7 +56,6 @@ export interface GameDeviation {
 export function GameReviewScreen({
   game,
   timeline,
-  accuracy,
   overview,
   deviation = null,
   initialPly = null,
@@ -68,7 +65,6 @@ export function GameReviewScreen({
 }: {
   game: Game;
   timeline: TimelinePly[];
-  accuracy: number | null;
   overview: GameOverviewData;
   deviation?: GameDeviation | null;
   initialPly?: number | null;
@@ -221,13 +217,15 @@ export function GameReviewScreen({
     [currentEntry, deviation],
   );
   const coachFindings = useMemo(() => buildGameCoachFindings(timeline), [timeline]);
-  // Live Broadcast (§12a) : avance avec `currentPly`, jamais toute la partie
-  // d'un coup — mêmes deux camps que le journal des coups (`MoveList`), pas
-  // que ceux du joueur.
-  const liveCommentaryLines = useMemo(
-    () => buildLiveCommentaryFeed(timeline, currentPly, deviation),
-    [timeline, currentPly, deviation],
-  );
+  // Une seule voix, toujours au même endroit : le résumé de la partie avant le
+  // premier coup, la correction du coach sur un coup à retenir, sinon une
+  // phrase courte sur le coup affiché (les deux camps).
+  const coachLine = useMemo(() => {
+    if (coachMessage) return coachMessage;
+    if (currentEntry) return buildLiveCommentaryLine(currentEntry, deviation);
+    const { accuracy, tally } = overview.player;
+    return { text: buildGameSummary({ accuracy, brilliants: tally.brilliant, criticals: tally.critical, blunders: tally.blunder, keyMoments }) };
+  }, [coachMessage, currentEntry, deviation, overview, keyMoments]);
   const lastExplorerMove = explore.explorerMoves[explore.explorerMoves.length - 1] ?? null;
   const exploreQuality = explore.evaluation.status === "ready" ? explore.evaluation.evaluated.quality : null;
 
@@ -297,7 +295,6 @@ export function GameReviewScreen({
           </h1>
           <p className="text-sm text-foreground-muted">
             {game.playedAt.toLocaleDateString("fr-FR")}
-            {accuracy !== null ? ` · précision approximative ${accuracy} %` : ""}
           </p>
         </div>
         <nav aria-label="Parties voisines" className="flex shrink-0 items-center gap-2">
@@ -383,9 +380,9 @@ export function GameReviewScreen({
             />
           ) : (
             <div>
-              {coachMessage && (
+              {!explore.isExploring && (
                 <div className="mb-4">
-                  <CoachBubble message={coachMessage} />
+                  <CoachBubble message={coachLine} />
                   {deviation && currentPly === deviation.ply && (
                     <button
                       type="button"
@@ -476,10 +473,6 @@ export function GameReviewScreen({
           <KeyMomentsNav moments={keyMoments} onSelect={goToPly} />
 
           <CoachReportPanel findings={coachFindings} />
-
-          <Disclosure summary="Bilan du commentateur" className="border-b">
-            <PostGameReport overview={overview} keyMoments={keyMoments} />
-          </Disclosure>
         </div>
 
         <div className="space-y-6">
@@ -496,8 +489,6 @@ export function GameReviewScreen({
               />
             </div>
           </div>
-
-          <LiveBroadcastPanel lines={liveCommentaryLines} />
 
           <GameOverview overview={overview} />
         </div>

@@ -13,7 +13,6 @@ import { listGamesSummary } from "@/server/queries/games";
 import { listDeckOverviews } from "@/server/queries/reviews";
 import { listTrainingRecommendations } from "@/server/queries/training";
 import { getTrainingPreferences } from "@/server/queries/settings";
-import { getDailySessionState } from "@/server/queries/daily-plan";
 import { getErrorSessionOverview } from "@/server/queries/spaced-repetition";
 
 // Séance du jour, cartes dues et parties récentes évoluent en continu
@@ -25,7 +24,7 @@ const RECENT_GAMES = 3;
 /**
  * Aujourd'hui : la séance construite à partir des erreurs, deux raccourcis,
  * le reste du plan et les 3 dernières parties. Le plan se règle dans
- * un tiroir ; la synchro des comptes n'a plus qu'une pastille d'en-tête.
+ * les Réglages ; la synchro des comptes n'a plus qu'une pastille d'en-tête.
  * `/?page=<n>` (ancienne pagination des parties) redirige vers `/parties`.
  */
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -38,11 +37,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const preferences = await getTrainingPreferences(userId);
   // Les exercices tactiques sont dans la séance ; la liste ne garde que le reste.
   const goals = preferences.goals.filter((goal) => goal !== "tactics");
-  const [{ games }, decks, recommendations, sessionState] = await Promise.all([
+  const [{ games }, decks, recommendations] = await Promise.all([
     listGamesSummary(userId, 1),
     listDeckOverviews(userId),
     goals.length > 0 ? listTrainingRecommendations(userId, undefined, undefined, { ...preferences, goals }) : [],
-    getDailySessionState(userId),
   ]);
   // Seulement ce qui est à REVOIR : les cartes jamais ouvertes arrivent par la séance.
   const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
@@ -55,7 +53,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <TodaySession overview={overview} />
         <WelcomeCard />
         <HomeShortcuts dueTotal={dueTotal} />
-        <TrainingPlan recommendations={recommendations} preferences={preferences} sessionState={sessionState} />
+        <TrainingPlan recommendations={recommendations} />
         <ResumeCourse />
       </div>
 

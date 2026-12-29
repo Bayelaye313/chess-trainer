@@ -55,7 +55,6 @@ export default async function GameDetailPage({
     <GameReviewScreen
       game={detail.game}
       timeline={detail.timeline}
-      accuracy={detail.accuracy}
       overview={detail.overview}
       deviation={deviation}
       initialPly={parseReviewPly(reviewPly, detail.timeline.length)}

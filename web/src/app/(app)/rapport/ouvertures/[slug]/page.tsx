@@ -22,7 +22,7 @@ export default async function RapportOpeningPage({ params }: { params: Promise<{
   return (
     <div className="mx-auto w-full max-w-[1100px]">
       <PageHeader
-        back={<BackLink href="/rapport">Progrès</BackLink>}
+        back={<BackLink href="/rapport?onglet=ouvertures">Progrès</BackLink>}
         title={displayOpeningName(report.openingName)}
         description={`Tes parties rejouées dans le cours (écrit pour les ${report.side === "white" ? "Blancs" : "Noirs"}) : où tu le quittes, et ce que tu y joues.`}
         action={

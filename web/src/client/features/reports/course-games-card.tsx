@@ -23,7 +23,7 @@ export function CourseGamesCard({ rows }: { rows: readonly CourseGamesOverviewRo
       {played.length === 0 ? (
         <p className="mt-3 text-sm text-foreground-muted">Aucune de tes parties n&apos;entre encore dans un cours d&apos;ouverture.</p>
       ) : (
-        <ShowMore limit={8} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
+        <ShowMore limit={5} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
           {played.map((row) => (
             <li key={row.openingId}>
               <Link

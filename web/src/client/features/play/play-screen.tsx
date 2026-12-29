@@ -22,17 +22,14 @@ import { usePlayGame } from "./use-play-game";
  * `startLines` : lignes imposées par le Plan du jour appliqué (voir
  * `server/queries/daily-plan.ts#listBotStartLines`), tirées au lancement
  * selon la couleur. `autoStart` : lancement immédiat avec le dernier réglage.
- * `planPanel` : formulaire du Plan du jour, affiché avec le réglage (hors partie).
  */
 export function PlayScreen({
   startLines = [],
   autoStart = false,
-  planPanel,
   replayLink,
 }: {
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
-  planPanel?: ReactNode;
   /** Accès à « Termine ta partie », au-dessus du réglage. */
   replayLink?: ReactNode;
 }) {
@@ -114,8 +111,6 @@ export function PlayScreen({
             onStart={(color, profileId, timeControl) => game.startNewGame(color, profileId, pickBotStartLine(startLines, color), timeControl)}
           />
         )}
-
-        {showSetup && planPanel}
 
         {hasGame && game.feed.length === 0 && game.status !== "over" && (
           <p className="text-sm text-foreground-muted">Le coach commente chacun de tes coups ici, et le fil de la partie s&apos;affiche dessous.</p>

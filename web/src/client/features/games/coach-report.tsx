@@ -8,6 +8,7 @@
  */
 import { GraduationCap, Target } from "lucide-react";
 import Link from "next/link";
+import { ShowMore } from "@/components/ui/show-more";
 import type { CoachFinding } from "@/core/analysis/coach-narrative";
 import { themeForMotif } from "@/core/curriculum/motif-theme";
 import type { Motif } from "@/core/chess/types";
@@ -33,9 +34,9 @@ export function CoachReportPanel({ findings }: { findings: readonly CoachFinding
     <section>
       <h2 className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"><GraduationCap aria-hidden="true" className="size-5 text-foreground-muted" />Rapport du coach</h2>
       <p className="mt-0.5 text-sm text-foreground-muted">
-        Les lacunes détectées dans cette partie, avec l&apos;exercice de l&apos;Académie qui les corrige.
+        Ce que cette partie t&apos;apprend, avec l&apos;exercice qui corrige.
       </p>
-      <ul className="mt-3 space-y-2">
+      <ShowMore limit={3} className="mt-3 space-y-2">
         {findings.map((finding) => {
           const theme = finding.message.motif ? themeForMotif(finding.message.motif) : null;
           // Un mat manqué sans motif nommé (`mateMissed` sans figure reconnue
@@ -49,7 +50,7 @@ export function CoachReportPanel({ findings }: { findings: readonly CoachFinding
               key={findingKey(finding)}
               className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-l-4 border-border border-l-inaccuracy bg-surface px-3 py-2"
             >
-              <span className="text-sm text-foreground"><span className="font-medium">Lacune détectée :</span> {finding.message.text}</span>
+              <span className="text-sm text-foreground">{finding.message.text}</span>
               {theme && (
                 <Link
                   href={`/apprendre?themeId=${theme.themeId}`}
@@ -71,7 +72,7 @@ export function CoachReportPanel({ findings }: { findings: readonly CoachFinding
             </li>
           );
         })}
-      </ul>
+      </ShowMore>
     </section>
   );
 }

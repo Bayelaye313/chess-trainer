@@ -45,7 +45,7 @@ export function SettingsScreen({
         <EngineCheck />
       </SettingsSection>
 
-      <SettingsSection id="plan" title="Plan du jour" description="Les objectifs qui composent ta séance quotidienne.">
+      <SettingsSection id="plan" title="Plan du jour" description="Les objectifs de ta journée. Avec Ouvertures ou Pièges, le bot lance aussi tes parties sur ton répertoire.">
         <TrainingPlanSettings preferences={preferences} sessionState={sessionState} />
       </SettingsSection>
 
