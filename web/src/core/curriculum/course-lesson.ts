@@ -1586,19 +1586,19 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Deux tours : la même idée, en pratique",
         fen: "8/8/8/8/8/4k3/6R1/6RK w - - 0 1",
-        text: "Le même mat à l'escalier, cette fois avec deux tours : gardez-les toujours aussi loin que possible du roi adverse pendant qu'elles se relaient pour lui retirer une colonne, puis une rangée. Ce n'est pas la voie la plus rapide vers le mat, mais la plus simple à retenir : 1.Te1+! interdit d'emblée la colonne e, puis chaque tour, l'une après l'autre, chasse le roi noir vers le bord jusqu'au mat final.",
+        text: "Le même mat à l'escalier, cette fois avec deux tours : garde-les toujours aussi loin que possible du roi adverse pendant qu'elles se relaient pour lui retirer une colonne, puis une rangée. Ce n'est pas la voie la plus rapide vers le mat, mais la plus simple à retenir : 1.Te1+! interdit d'emblée la colonne e, puis chaque tour, l'une après l'autre, chasse le roi noir vers le bord jusqu'au mat final.",
         moveSan: ["Re1+", "Kd3", "Rg8", "Kd2", "Re7", "Kd3"],
       },
       {
         title: "Mat à la dame seule",
         fen: "8/8/8/3k4/8/8/8/6QK w - - 0 1",
-        text: "Seule contre un roi, la dame peut l'enfermer toute seule en se plaçant comme si elle était un cavalier à distance de mat : 1.Qe3! Kc4 2.Qd2! Kc5 3.Qd3! Kc6 4.Qd4! — à chaque coup, elle restreint un peu plus la boîte. Attention au piège classique : resserrer l'étau une case de trop mène au pat, pas au mat. Une fois le roi acculé sur le bord, c'est votre propre roi qu'il faut amener pour porter le coup de grâce.",
+        text: "Seule contre un roi, la dame peut l'enfermer toute seule en se plaçant comme si elle était un cavalier à distance de mat : 1.Qe3! Kc4 2.Qd2! Kc5 3.Qd3! Kc6 4.Qd4! — à chaque coup, elle restreint un peu plus la boîte. Attention au piège classique : resserrer l'étau une case de trop mène au pat, pas au mat. Une fois le roi acculé sur le bord, c'est ton propre roi qu'il faut amener pour porter le coup de grâce.",
         moveSan: ["Qe3", "Kc4", "Qd2", "Kc5", "Qd3", "Kc6", "Qd4"],
       },
       {
         title: "Mat à la tour seule",
         fen: "8/8/2k5/8/8/5R2/6K1/8 w - - 0 1",
-        text: "Avec la tour, la méthode est différente : elle seule referme la boîte en tenant une rangée ou une colonne à distance du roi adverse, pendant que votre roi s'avance faire tout le travail de rapprochement. 1.Tf5! Kd6 2.Rf3! Kc6 3.Re4! — la tour retire une ligne au roi noir, puis c'est au tour du roi blanc de s'approcher, jusqu'à ce que le roi noir soit en zugzwang et forcé de reculer jusqu'au mat.",
+        text: "Avec la tour, la méthode est différente : elle seule referme la boîte en tenant une rangée ou une colonne à distance du roi adverse, pendant que ton roi s'avance faire tout le travail de rapprochement. 1.Tf5! Kd6 2.Rf3! Kc6 3.Re4! — la tour retire une ligne au roi noir, puis c'est au tour du roi blanc de s'approcher, jusqu'à ce que le roi noir soit en zugzwang et forcé de reculer jusqu'au mat.",
         moveSan: ["Rf5", "Kd6", "Kf3", "Kc6", "Ke4", "Kd6", "Rh5"],
       },
       {
@@ -1610,7 +1610,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Fou et cavalier : la manœuvre en W",
         fen: "7k/8/8/8/8/8/8/3NKB2 w - - 0 1",
-        text: "Le mat du fou et du cavalier est réputé le plus dur des mats de base : il faut piéger le roi adverse dans LE bon coin, celui de la couleur de votre fou (ici les cases claires, donc h8) — le pousser vers l'autre coin ne mène à rien. La méthode classique s'appelle la « manœuvre en W » : cavalier et roi avancent en zigzag pour repousser méthodiquement le roi adverse, pendant que le fou verrouille une diagonale à la fois. Ici le roi noir part déjà du bon côté : 1.Re2! Rg7 2.Re3! Rf6 3.Rf4! Rg6 4.Ce3! — toute la suite, jusqu'au mat final Cb7#, est un exemple réel et intégral de cette manœuvre.",
+        text: "Le mat du fou et du cavalier est réputé le plus dur des mats de base : il faut piéger le roi adverse dans LE bon coin, celui de la couleur de ton fou (ici les cases claires, donc h8) — le pousser vers l'autre coin ne mène à rien. La méthode classique s'appelle la « manœuvre en W » : cavalier et roi avancent en zigzag pour repousser méthodiquement le roi adverse, pendant que le fou verrouille une diagonale à la fois. Ici le roi noir part déjà du bon côté : 1.Re2! Rg7 2.Re3! Rf6 3.Rf4! Rg6 4.Ce3! — toute la suite, jusqu'au mat final Cb7#, est un exemple réel et intégral de cette manœuvre.",
         moveSan: ["Ke2", "Kg7", "Ke3", "Kf6", "Kf4", "Kg6", "Ne3", "Kf6"],
       },
     ],
@@ -1620,13 +1620,13 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Dame et roi contre roi seul",
         fen: "8/8/8/8/3k4/8/8/2QK4 w - - 0 1",
-        text: "Le mat au roi et à la dame contre un roi seul est le plus simple de tous : imaginez la dame comme un cavalier géant qui donne échec à distance et grignote une rangée ou une colonne à chaque coup, jusqu'à repousser le roi adverse au bord de l'échiquier. 1.Dc2! Rd5 2.Dc3! Re4 3.Dd2! Re5 — la dame reste toujours à distance de cavalier du roi noir pour ne jamais lui laisser de repos. Une fois le roi acculé sur la dernière rangée, résistez à la tentation de resserrer encore l'étau : ce serait le pat. Amenez plutôt votre propre roi, et matez avec la dame juste à côté du vôtre.",
+        text: "Le mat au roi et à la dame contre un roi seul est le plus simple de tous : imagine la dame comme un cavalier géant qui donne échec à distance et grignote une rangée ou une colonne à chaque coup, jusqu'à repousser le roi adverse au bord de l'échiquier. 1.Dc2! Rd5 2.Dc3! Re4 3.Dd2! Re5 — la dame reste toujours à distance de cavalier du roi noir pour ne jamais lui laisser de repos. Une fois le roi acculé sur la dernière rangée, résiste à la tentation de resserrer encore l'étau : ce serait le pat. Amène plutôt ton propre roi, et mate avec la dame juste à côté du tien.",
         moveSan: ["Qc2", "Kd5", "Qc3", "Ke4", "Qd2", "Ke5"],
       },
       {
         title: "Tour et roi contre roi seul",
         fen: "8/8/8/8/8/3k4/8/2RK4 w - - 0 1",
-        text: "Avec la tour, la méthode est différente : elle seule referme la boîte en tenant une rangée ou une colonne à distance du roi adverse, pendant que votre roi s'avance faire tout le travail de rapprochement. 1.Tc2! Re3 2.Td2! Re4 3.Re2! — la tour retire une ligne au roi noir, puis c'est au tour du roi blanc de s'approcher. Une fois que la tour ne peut plus resserrer l'étau sans se faire attaquer, jouez un coup d'attente qui la garde protégée, jusqu'à ce que le roi noir soit forcé de reculer jusqu'au mat.",
+        text: "Avec la tour, la méthode est différente : elle seule referme la boîte en tenant une rangée ou une colonne à distance du roi adverse, pendant que ton roi s'avance faire tout le travail de rapprochement. 1.Tc2! Re3 2.Td2! Re4 3.Re2! — la tour retire une ligne au roi noir, puis c'est au tour du roi blanc de s'approcher. Une fois que la tour ne peut plus resserrer l'étau sans se faire attaquer, joue un coup d'attente qui la garde protégée, jusqu'à ce que le roi noir soit forcé de reculer jusqu'au mat.",
         moveSan: ["Rc2", "Ke3", "Rd2", "Ke4", "Ke2", "Kf4"],
       },
       {
@@ -1638,13 +1638,13 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Fou et cavalier : le mat le plus dur",
         fen: "4k3/8/8/8/8/8/3B4/4KN2 w - - 0 1",
-        text: "Le mat du fou et du cavalier est le plus difficile des quatre mats de base — jusqu'à 33 coups sont parfois nécessaires, et il faut connaître une règle précise : le roi adverse ne peut être maté QUE dans le coin de la couleur de votre fou (ici les cases claires : h8 ou a1), jamais dans l'autre coin. La technique de référence, la « manœuvre en W », consiste à faire avancer le cavalier et le roi en zigzag pour repousser méthodiquement le roi adverse vers le bon coin, pendant que le fou verrouille une diagonale à la fois. Dès que le roi tombe dans le mauvais coin, il faut le repousser patiemment vers l'autre — c'est précisément ce que montre cette partie, jusqu'au mat Fg7#.",
+        text: "Le mat du fou et du cavalier est le plus difficile des quatre mats de base — jusqu'à 33 coups sont parfois nécessaires, et il faut connaître une règle précise : le roi adverse ne peut être maté QUE dans le coin de la couleur de ton fou (ici les cases claires : h8 ou a1), jamais dans l'autre coin. La technique de référence, la « manœuvre en W », consiste à faire avancer le cavalier et le roi en zigzag pour repousser méthodiquement le roi adverse vers le bon coin, pendant que le fou verrouille une diagonale à la fois. Dès que le roi tombe dans le mauvais coin, il faut le repousser patiemment vers l'autre — c'est précisément ce que montre cette partie, jusqu'au mat Fg7#.",
         moveSan: ["Ke2", "Kd7", "Kd3", "Kd6", "Kd4", "Kc6"],
       },
       {
         title: "Deux cavaliers ne matent pas",
         fen: "7k/8/4N1K1/5N2/8/8/8/8 w - - 0 1",
-        text: "Deux cavaliers ne peuvent PAS forcer le mat contre un roi seul qui se défend bien — si vous obtenez cette position en partie, c'est une nulle automatique. Le mat n'arrive que si l'adversaire se trompe : ici, après l'erreur noire ...Rh8??, 1.Cf6! suivi de 2.Cf7 mate. Retenez surtout la leçon inverse : ne comptez jamais sur deux cavaliers seuls pour gagner une finale, ce matériel ne suffit pas à forcer quoi que ce soit.",
+        text: "Deux cavaliers ne peuvent PAS forcer le mat contre un roi seul qui se défend bien — si tu obtiens cette position en partie, c'est une nulle automatique. Le mat n'arrive que si l'adversaire se trompe : ici, après l'erreur noire ...Rh8??, 1.Cf6! suivi de 2.Cf7 mate. Retiens surtout la leçon inverse : ne compte jamais sur deux cavaliers seuls pour gagner une finale, ce matériel ne suffit pas à forcer quoi que ce soit.",
         moveSan: ["Nf8", "Kg8", "Nd7", "Kh8", "Nd6", "Kg8", "Nf6+", "Kh8", "Nf7#"],
       },
       {
@@ -1656,7 +1656,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "L'opposition et les cases clés",
         fen: "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
-        text: "L'opposition, c'est deux rois face à face avec une case (ou trois, ou même en diagonale) qui les sépare : si c'est à l'ADVERSAIRE de jouer dans cette position, il doit reculer — c'est vous qui « avez » l'opposition. Pour gagner une finale de roi et pion, il faut amener son roi devant son propre pion et y contrôler les « cases clés » (ici d6/e6/f6, à une rangée du pion) AVEC l'opposition : 1.Re5! Rd7 2.Rf6! Re8 3.e5! Rf8 4.e6! — le roi blanc garde toujours l'opposition, ce qui force le roi noir à céder du terrain jusqu'à la promotion. Sans l'opposition au bon moment, la même position ne serait que nulle.",
+        text: "L'opposition, c'est deux rois face à face avec une case (ou trois, ou même en diagonale) qui les sépare : si c'est à l'ADVERSAIRE de jouer dans cette position, il doit reculer — c'est toi qui « as » l'opposition. Pour gagner une finale de roi et pion, il faut amener son roi devant son propre pion et y contrôler les « cases clés » (ici d6/e6/f6, à une rangée du pion) AVEC l'opposition : 1.Re5! Rd7 2.Rf6! Re8 3.e5! Rf8 4.e6! — le roi blanc garde toujours l'opposition, ce qui force le roi noir à céder du terrain jusqu'à la promotion. Sans l'opposition au bon moment, la même position ne serait que nulle.",
         moveSan: ["Ke5", "Kd7", "Kf6", "Ke8", "e5", "Kf8", "e6"],
         highlights: [
           { square: "d6", color: "green" },
@@ -1667,7 +1667,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "La triangulation : perdre un temps exprès",
         fen: "2k5/8/p1P5/P2K4/8/8/8/8 w - - 1 2",
-        text: "Parfois vous êtes déjà en position gagnante... sauf que c'est à VOUS de jouer, alors que la même position serait gagnante au trait adverse. La « triangulation » consiste à faire un détour avec le roi — trois cases qui forment un triangle — pour revenir exactement à la même position, mais en ayant « perdu un temps » : c'est alors à l'adversaire de bouger. Ici 1.Rd4! Rd8 2.Rc4! Rc8 3.Rd5! Rd8 4.Rd6! — après ce détour, on retombe sur la position de départ, mais cette fois c'est Noir qui doit céder du terrain.",
+        text: "Parfois tu es déjà en position gagnante... sauf que c'est à TOI de jouer, alors que la même position serait gagnante au trait adverse. La « triangulation » consiste à faire un détour avec le roi — trois cases qui forment un triangle — pour revenir exactement à la même position, mais en ayant « perdu un temps » : c'est alors à l'adversaire de bouger. Ici 1.Rd4! Rd8 2.Rc4! Rc8 3.Rd5! Rd8 4.Rd6! — après ce détour, on retombe sur la position de départ, mais cette fois c'est Noir qui doit céder du terrain.",
         moveSan: ["Kd4", "Kd8", "Kc4", "Kc8", "Kd5", "Kd8", "Kd6"],
       },
     ],
@@ -1677,7 +1677,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Roi et pion : la nulle par l'opposition",
         fen: "8/8/5k2/8/8/8/5P2/5K2 w - - 0 1",
-        text: "La finale la plus fondamentale : roi et pion contre roi seul. Ici, le trait n'a AUCUNE importance — la position est nulle quel que soit qui doit jouer, car le roi noir contrôle déjà les cases clés devant le pion. Retenez la règle de survie si vous défendez une telle position : dès que le pion avance, allez TOUJOURS dans sa direction avec votre roi, jamais à l'opposé — c'est exactement ce que fait Noir ici, coup après coup, pour tenir la nulle jusqu'au bout.",
+        text: "La finale la plus fondamentale : roi et pion contre roi seul. Ici, le trait n'a AUCUNE importance — la position est nulle quel que soit qui doit jouer, car le roi noir contrôle déjà les cases clés devant le pion. Retiens la règle de survie si tu défends une telle position : dès que le pion avance, va TOUJOURS dans sa direction avec ton roi, jamais à l'opposé — c'est exactement ce que fait Noir ici, coup après coup, pour tenir la nulle jusqu'au bout.",
         moveSan: ["Kg2", "Kg6", "Kg3", "Kg5", "Kf3", "Kf5", "Ke3", "Ke5"],
         highlights: [
           { square: "e4", color: "green" },
@@ -1698,7 +1698,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
         moveSan: ["Kc5", "Kg6", "b4", "Kf7", "b5", "Ke7", "Kc6"],
       },
       {
-        title: "Le pion isolé : ne le poussez pas trop tôt",
+        title: "Le pion isolé : ne le pousse pas trop tôt",
         fen: "8/8/8/k1p5/2P5/1K6/P7/8 w - - 0 1",
         text: "Un pion isolé et passé (ici le pion a2) donne un avantage, mais il ne faut surtout pas se précipiter : le pousser trop tôt fermerait la porte au roi. La technique consiste à utiliser ce pion comme réserve de « coups de tempo » pendant que le roi va chercher une autre entrée dans le camp adverse, à l'opposé : 1.Ra3! Rb6 2.Rb2! Ra5 3.Rb3! Rb6 4.Rc3! — le roi blanc manœuvre patiemment vers l'aile roi, forçant le roi noir à faire des allers-retours, jusqu'à percer et gagner le pion c5.",
         moveSan: ["Ka3", "Kb6", "Kb2", "Ka5", "Kb3", "Kb6", "Kc3"],
@@ -1718,19 +1718,19 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Pions connectés : le roi passe de l'autre côté",
         fen: "8/8/5pk1/8/4PPK1/8/8/8 w - - 0 1",
-        text: "Deux pions connectés valent bien plus que la somme de leurs cases : ils se couvrent l'un l'autre. La bonne idée est d'amener le roi de l'AUTRE côté, là où il y a le plus d'espace, plutôt que de pousser les pions tout de suite : 1.Rf3! Rf7 2.Re3! Re6 3.Rd4! Rd6 4.f5! — dès que le roi noir doit céder l'opposition, un des deux pions se sacrifie au bon moment pour ouvrir la voie à l'autre, qui promeut. Règle générale à retenir : avancez toujours votre roi et soutenez vos pions — c'est la pièce la plus précieuse de la finale.",
+        text: "Deux pions connectés valent bien plus que la somme de leurs cases : ils se couvrent l'un l'autre. La bonne idée est d'amener le roi de l'AUTRE côté, là où il y a le plus d'espace, plutôt que de pousser les pions tout de suite : 1.Rf3! Rf7 2.Re3! Re6 3.Rd4! Rd6 4.f5! — dès que le roi noir doit céder l'opposition, un des deux pions se sacrifie au bon moment pour ouvrir la voie à l'autre, qui promeut. Règle générale à retenir : avance toujours ton roi et soutiens tes pions — c'est la pièce la plus précieuse de la finale.",
         moveSan: ["Kf3", "Kf7", "Ke3", "Ke6", "Kd4", "Kd6", "f5"],
       },
       {
         title: "Deux pions contre un roi : le sacrifice qui gagne",
         fen: "8/1k6/8/8/8/8/PPK5/8 w - - 0 1",
-        text: "Deux pions contre un roi seul : le gain est facile si on connaît la bonne méthode. Poussez d'abord les pions ensemble, puis laissez le roi prendre le relais : 1.b4! Rb6 2.a4! Ra6 3.Rb3! Rb6 4.Rc4! — dès que le roi noir bloque l'avance directe, la technique clé consiste à SACRIFIER un des deux pions au bon moment pour dégager la case de promotion de l'autre. Beaucoup de joueurs croient à tort que la position se referme sur une nulle, alors qu'un simple sacrifice de pion suffit à forcer le passage.",
+        text: "Deux pions contre un roi seul : le gain est facile si on connaît la bonne méthode. Pousse d'abord les pions ensemble, puis laisse le roi prendre le relais : 1.b4! Rb6 2.a4! Ra6 3.Rb3! Rb6 4.Rc4! — dès que le roi noir bloque l'avance directe, la technique clé consiste à SACRIFIER un des deux pions au bon moment pour dégager la case de promotion de l'autre. Beaucoup de joueurs croient à tort que la position se referme sur une nulle, alors qu'un simple sacrifice de pion suffit à forcer le passage.",
         moveSan: ["b4", "Kb6", "a4", "Ka6", "Kb3", "Kb6", "Kc4"],
       },
       {
         title: "Empêcher le pion passé extérieur adverse",
         fen: "8/8/2p5/1p3k2/5P2/5K2/1P6/8 w - - 0 1",
-        text: "Avec des pions des deux côtés, le premier réflexe adverse — créer un pion passé extérieur avec ...c5 pour détourner le roi blanc — doit être empêché immédiatement : 1.b4! (le seul coup gagnant : il verrouille la case c5 une fois pour toutes) Re6 2.Re4! Rf6 3.f5! — la finale se ramène ensuite à un simple roi et pion contre roi que vous savez déjà gagner.",
+        text: "Avec des pions des deux côtés, le premier réflexe adverse — créer un pion passé extérieur avec ...c5 pour détourner le roi blanc — doit être empêché immédiatement : 1.b4! (le seul coup gagnant : il verrouille la case c5 une fois pour toutes) Re6 2.Re4! Rf6 3.f5! — la finale se ramène ensuite à un simple roi et pion contre roi que tu sais déjà gagner.",
         moveSan: ["b4", "Ke6", "Ke4", "Kf6", "f5", "Kf7", "Ke5"],
       },
     ],
@@ -1845,7 +1845,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Vasily Smyslov – Iosif Rudakovsky, USSR Championship 1945",
         fen: "r1b2rk1/ppq1bppp/2nppn2/8/3NPP2/2N1B3/PPP1B1PP/R3QRK1 b - - 2 10",
-        text: "Position typique de la Sicilienne Scheveningen. Notez déjà la case d5 : elle ne pourra plus jamais être défendue par un pion noir, puisque les pions c et e ont quitté leur colonne d'origine (c5 a disparu, et e6-e5 est le seul plan naturel pour Noir, ce qui abandonnerait définitivement d5). C'est la naissance potentielle d'un avant-poste pour le Cavalier blanc.",
+        text: "Position typique de la Sicilienne Scheveningen. Note déjà la case d5 : elle ne pourra plus jamais être défendue par un pion noir, puisque les pions c et e ont quitté leur colonne d'origine (c5 a disparu, et e6-e5 est le seul plan naturel pour Noir, ce qui abandonnerait définitivement d5). C'est la naissance potentielle d'un avant-poste pour le Cavalier blanc.",
         moveSan: ["Nxd4", "Bxd4", "e5"],
       },
       {
@@ -2250,7 +2250,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Rubinstein – Salwe : coup 8 — une symétrie trompeuse",
         fen: "rnbqkbnr/pp3ppp/8/2pp4/3P4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 5",
-        text: "PRO TIP : regardez mieux. Blanc n'a plus qu'UN seul pion central (d4, sur une colonne d ouverte pour sa Dame), tandis que Noir traîne DEUX pions centraux (c5 ET d5) sur la même zone — la colonne c, déjà privée de son pion blanc, appartient virtuellement à Rubinstein depuis ce coup. La symétrie n'est qu'apparente : l'asymétrie réelle, invisible au premier regard, se cache dans ce déséquilibre de colonnes.",
+        text: "PRO TIP : regarde mieux. Blanc n'a plus qu'UN seul pion central (d4, sur une colonne d ouverte pour sa Dame), tandis que Noir traîne DEUX pions centraux (c5 ET d5) sur la même zone — la colonne c, déjà privée de son pion blanc, appartient virtuellement à Rubinstein depuis ce coup. La symétrie n'est qu'apparente : l'asymétrie réelle, invisible au premier regard, se cache dans ce déséquilibre de colonnes.",
         highlights: [
           { square: "d4", color: "green" },
           { square: "c5", color: "red" },
@@ -2271,7 +2271,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Rubinstein – Salwe : coup 23 — centraliser les pièces lourdes sur la colonne c",
         fen: "r5k1/pqr2ppp/2p1b3/2Rp4/3Q4/4PPP1/PP3R1P/5BK1 w - - 1 23",
-        text: "PRO TIP de Jesper Hall : dans une position devenue asymétrique, doublez vos pièces lourdes sur LA colonne qui compte — ici la colonne c, ouverte depuis le coup 8. Rfc2 amène la seconde Tour derrière la première, et la Dame blanche contrôle déjà d4 : trois pièces lourdes convergent vers les deux mêmes cibles, c6 et d5.",
+        text: "PRO TIP de Jesper Hall : dans une position devenue asymétrique, double tes pièces lourdes sur LA colonne qui compte — ici la colonne c, ouverte depuis le coup 8. Rfc2 amène la seconde Tour derrière la première, et la Dame blanche contrôle déjà d4 : trois pièces lourdes convergent vers les deux mêmes cibles, c6 et d5.",
         moveSan: ["Rfc2", "Qb6"],
         highlights: [
           { square: "c6", color: "red" },
@@ -2396,7 +2396,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Le plan blanc : b4, jamais le pion c",
         fen: "r1bq1rk1/ppp1npbp/6p1/3p4/3P4/2NBPN2/PP3PPP/R2Q1RK1 w - - 5 12",
-        text: "PRO TIP de Jesper Hall sur l'attaque de minorité : le camp attaquant pousse SES pions a et b vers l'aile dame adverse — mais ne touche JAMAIS à son propre pion c. C'est l'échange qui doit venir de l'adversaire, pas de vous.",
+        text: "PRO TIP de Jesper Hall sur l'attaque de minorité : le camp attaquant pousse SES pions a et b vers l'aile dame adverse — mais ne touche JAMAIS à son propre pion c. C'est l'échange qui doit venir de l'adversaire, pas de toi.",
         moveSan: ["b4"],
         highlights: [{ square: "b4", color: "green" }, { square: "c6", color: "red" }],
       },
@@ -2851,7 +2851,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Noir applique aussitôt la règle d'or",
         fen: "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
-        text: "...c5 ! Noir n'attend pas une seconde pour appliquer le principe fondamental : viser la BASE de la chaîne adverse (d4), jamais sa tête. C'est exactement ce réflexe — canonisé depuis par Nimzowitsch lui-même dans « Mon Système » à partir de CETTE partie précise — que ce module veut vous transmettre.",
+        text: "...c5 ! Noir n'attend pas une seconde pour appliquer le principe fondamental : viser la BASE de la chaîne adverse (d4), jamais sa tête. C'est exactement ce réflexe — canonisé depuis par Nimzowitsch lui-même dans « Mon Système » à partir de CETTE partie précise — que ce module veut te transmettre.",
         moveSan: ["c5"],
         highlights: [{ square: "d4", color: "red" }],
         arrows: [{ from: "c5", to: "d4", color: "red" }],
@@ -3434,7 +3434,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Capablanca – Yates : coup 23 — Qxb1!, LE moment de transition",
         fen: "5rk1/3n1ppp/p3p1q1/1p1b4/1P2N3/4PB2/P4PPP/1Q1R2K1 w - - 6 23",
-        text: "Après Nc3, c'est Yates lui-même qui choisit d'échanger les Dames (23...Qxb1! 24.Nxb1), pensant sans doute la finale résultante au moins équilibrée. PRO TIP de Jesper Hall — le cœur de ce module : AVANT d'échanger les Dames, comptez toujours pions ET cases faibles pour juger QUI la finale favorise réellement. Ici, la structure (pion d5 bientôt isolé) et l'activité future du Roi blanc rendent cette finale de Tours nettement meilleure pour Blanc — un jugement que Yates n'a pas fait à temps.",
+        text: "Après Nc3, c'est Yates lui-même qui choisit d'échanger les Dames (23...Qxb1! 24.Nxb1), pensant sans doute la finale résultante au moins équilibrée. PRO TIP de Jesper Hall — le cœur de ce module : AVANT d'échanger les Dames, compte toujours pions ET cases faibles pour juger QUI la finale favorise réellement. Ici, la structure (pion d5 bientôt isolé) et l'activité future du Roi blanc rendent cette finale de Tours nettement meilleure pour Blanc — un jugement que Yates n'a pas fait à temps.",
         moveSan: ["Nc3", "Qxb1", "Nxb1"],
         highlights: [{ square: "b1", color: "red" }, { square: "d5", color: "green" }],
       },
@@ -3454,7 +3454,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Capablanca – Yates : coups 80 à 87, le Roi termine seul le travail",
         fen: "7k/r4pR1/2K2P1p/4P3/6P1/8/8/8 w - - 9 80",
-        text: "Après près de cinquante coups de manœuvres patientes (non détaillées ici), le Roi blanc traverse méthodiquement tout l'échiquier — b6, c5, d6, e7 — pendant que ses pions avancent en soutien, jusqu'à la combinaison finale (e6! Ra6+ Ke7 Rxe6+ Kxf7!) qui gagne un pion décisif. PRO TIP de conclusion : en finale, gardez les pièces qui aident VOTRE plan (ici la Tour, pour convertir) et laissez le Roi faire lui-même, sur la durée, le travail qu'aucune autre pièce ne peut faire aussi discrètement.",
+        text: "Après près de cinquante coups de manœuvres patientes (non détaillées ici), le Roi blanc traverse méthodiquement tout l'échiquier — b6, c5, d6, e7 — pendant que ses pions avancent en soutien, jusqu'à la combinaison finale (e6! Ra6+ Ke7 Rxe6+ Kxf7!) qui gagne un pion décisif. PRO TIP de conclusion : en finale, garde les pièces qui aident TON plan (ici la Tour, pour convertir) et laisse le Roi faire lui-même, sur la durée, le travail qu'aucune autre pièce ne peut faire aussi discrètement.",
         moveSan: ["Kb6", "Rd7", "Kc5", "Rc7+", "Kd6", "Ra7", "e6", "Ra6+", "Ke7", "Rxe6+", "Kxf7", "Re4", "g5", "hxg5", "Kg6"],
       },
     ],
@@ -3507,7 +3507,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Fischer – Taimanov : coup 45, la finale pure Fou contre Cavalier est atteinte",
         fen: "8/8/1pnk2p1/pBp2p1p/P4P1P/2P3P1/1P2K3/8 w - - 0 45",
-        text: "Après l'échange des dernières Tours (44.Rxd6 Kxd6), il ne reste plus que Roi, Fou et pions blancs contre Roi, Cavalier et pions noirs — exactement la finale que Fischer avait jugée gagnante vingt-huit coups plus tôt. PRO TIP : regardez le réseau de cases que le Fou va maintenant tisser (e8-f7-b3-d1-f3) pour forcer le Roi noir en zugzwang, pendant que le Cavalier noir, simple spectateur, ne peut jamais couvrir les deux ailes à la fois.",
+        text: "Après l'échange des dernières Tours (44.Rxd6 Kxd6), il ne reste plus que Roi, Fou et pions blancs contre Roi, Cavalier et pions noirs — exactement la finale que Fischer avait jugée gagnante vingt-huit coups plus tôt. PRO TIP : regarde le réseau de cases que le Fou va maintenant tisser (e8-f7-b3-d1-f3) pour forcer le Roi noir en zugzwang, pendant que le Cavalier noir, simple spectateur, ne peut jamais couvrir les deux ailes à la fois.",
         moveSan: ["Kd3", "Ne7", "Be8", "Kd5", "Bf7+", "Kd6", "Kc4", "Kc6", "Be8+", "Kb7", "Kb5"],
         arrows: [
           { from: "e8", to: "f7", color: "green" },
@@ -4663,7 +4663,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "La méthode : améliorer chaque pièce, puis le Roi",
         fen: "5r1k/2R5/p4p1p/np1Bp3/4P3/1P2PP2/5K1P/8 b - - 0 14",
-        text: "Remarquez la méthode : les Blancs ont d'abord rendu leur Tour meilleure que celle des Noirs, puis leur Fou meilleur que le Cavalier. Maintenant, avec 15.Kg3, ils tournent tranquillement leur attention vers leur propre Roi. Chaque pièce blanche est amenée à donner le meilleur d'elle-même. 16.Kh4 amène le Roi dans l'attaque — les Noirs sont totalement démunis, la victoire n'est plus qu'une question de temps.",
+        text: "Remarque la méthode : les Blancs ont d'abord rendu leur Tour meilleure que celle des Noirs, puis leur Fou meilleur que le Cavalier. Maintenant, avec 15.Kg3, ils tournent tranquillement leur attention vers leur propre Roi. Chaque pièce blanche est amenée à donner le meilleur d'elle-même. 16.Kh4 amène le Roi dans l'attaque — les Noirs sont totalement démunis, la victoire n'est plus qu'une question de temps.",
         moveSan: ["Rd8", "Kg3", "f5", "Kh4", "fxe4", "fxe4"],
       },
       {
@@ -5119,7 +5119,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Aron Nimzowitsch – Akiba Rubinstein, Dresde 1926 (meilleure partie du tournoi)",
         fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Anglaise symétrique : après les échanges du centre (4.cxd5 Cxd5 5.e4 Cb4), la position semble presque banale. PRO TIP de Jesper Hall pour tout ce module : NE JOUEZ JAMAIS un plan à long terme sans avoir d'abord identifié une cible durable — ici, Nimzowitsch a repéré dès l'ouverture que le Cavalier noir b4, repoussé un jour ou l'autre, laissera des cases affaiblies autour du roi noir. Tout le reste de la partie n'est que l'exécution patiente de ce diagnostic initial.",
+        text: "Anglaise symétrique : après les échanges du centre (4.cxd5 Cxd5 5.e4 Cb4), la position semble presque banale. PRO TIP de Jesper Hall pour tout ce module : NE JOUE JAMAIS un plan à long terme sans avoir d'abord identifié une cible durable — ici, Nimzowitsch a repéré dès l'ouverture que le Cavalier noir b4, repoussé un jour ou l'autre, laissera des cases affaiblies autour du roi noir. Tout le reste de la partie n'est que l'exécution patiente de ce diagnostic initial.",
         moveSan: ["c4", "c5", "Nf3", "Nf6", "Nc3", "d5", "cxd5", "Nxd5", "e4", "Nb4", "Bc4", "e6", "O-O", "N8c6"],
       },
       {
@@ -5131,7 +5131,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Nimzowitsch – Rubinstein : coup 18, Ch1 !? — le point culminant du regroupement",
         fen: "r1b2r1k/1pq3pp/p1nb4/5p2/2Bp1P2/3P1QN1/PP1BR1PP/5RK1 w - - 0 18",
-        text: "LE coup que Nimzowitsch lui-même considérait comme la clé de toute la partie : le Cavalier retourne sur la pire case théorique de l'échiquier — mais c'est le seul chemin vers f2, puis h3, puis enfin g5, une case qu'aucune pièce mineure noire ne pourra jamais contester. PRO TIP : ne craignez jamais un coup qui semble affreux À COURT TERME s'il sert un plan clairement identifié à long terme — jugez un coup par sa destination finale, pas par l'apparence de la case qu'il traverse.",
+        text: "LE coup que Nimzowitsch lui-même considérait comme la clé de toute la partie : le Cavalier retourne sur la pire case théorique de l'échiquier — mais c'est le seul chemin vers f2, puis h3, puis enfin g5, une case qu'aucune pièce mineure noire ne pourra jamais contester. PRO TIP : ne crains jamais un coup qui semble affreux À COURT TERME s'il sert un plan clairement identifié à long terme — juge un coup par sa destination finale, pas par l'apparence de la case qu'il traverse.",
         moveSan: ["Nh1", "Bd7", "Nf2", "Rae8"],
         arrows: [{ from: "g3", to: "h1", color: "green" }, { from: "h1", to: "f2", color: "green" }],
         highlights: [{ square: "g5", color: "green" }],
@@ -5182,13 +5182,13 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Robert James Fischer – Lhamsuren Myagmarsuren, Interzonal de Sousse 1967",
         fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Attaque Indienne du Roi : structure calme, développement naturel, rien de forcé pour l'instant. PRO TIP de Jesper Hall pour tout ce module : dans une position calme comme celle-ci, jugez par l'INTUITION — espace, sécurité du roi, activité des pièces — jamais par un calcul en profondeur qui serait ici une pure perte de temps.",
+        text: "Attaque Indienne du Roi : structure calme, développement naturel, rien de forcé pour l'instant. PRO TIP de Jesper Hall pour tout ce module : dans une position calme comme celle-ci, juge par l'INTUITION — espace, sécurité du roi, activité des pièces — jamais par un calcul en profondeur qui serait ici une pure perte de temps.",
         moveSan: ["e4", "e6", "d3", "d5", "Nd2", "Nf6", "g3", "c5", "Bg2", "Nc6", "Ngf3", "Be7", "O-O", "O-O"],
       },
       {
         title: "Fischer – Myagmarsuren : coup 8, e5! — décision intuitive qui fixe les plans",
         fen: "r1bq1rk1/pp2bppp/2n1pn2/2pp4/4P3/3P1NP1/PPPN1PBP/R1BQ1RK1 w - - 6 8",
-        text: "e5! ferme le centre et fixe durablement les plans des deux camps — Blanc jouera à l'aile roi (h4-h5, Cf1-e3-g5 ou h3), Noir à l'aile dame (b5-b4-a4). Ce choix ne se calcule pas, il se JUGE par expérience et par principes : quel plan votre structure favorise-t-elle ?",
+        text: "e5! ferme le centre et fixe durablement les plans des deux camps — Blanc jouera à l'aile roi (h4-h5, Cf1-e3-g5 ou h3), Noir à l'aile dame (b5-b4-a4). Ce choix ne se calcule pas, il se JUGE par expérience et par principes : quel plan ta structure favorise-t-elle ?",
         moveSan: ["e5", "Nd7", "Re1", "b5"],
       },
       {
@@ -5200,7 +5200,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Fischer – Myagmarsuren : coup 18, Cg5! — le signal du passage au calcul",
         fen: "r2q1rk1/4bppp/bn2p3/n1p1P3/p2p1B1P/P2P1NPB/2P2P2/R2QRNK1 w - - 2 18",
-        text: "Ng5! change tout : le Cavalier menace des prises concrètes (Bxg5 forcé, sinon Cxe6 ou Cxh7). PRO TIP essentiel : DÈS QU'un coup crée une menace directe, un échec ou une prise possible, arrêtez d'évaluer par intuition et commencez à CALCULER chaque ligne jusqu'au bout — se tromper de registre ici coûte la partie.",
+        text: "Ng5! change tout : le Cavalier menace des prises concrètes (Bxg5 forcé, sinon Cxe6 ou Cxh7). PRO TIP essentiel : DÈS QU'un coup crée une menace directe, un échec ou une prise possible, arrête d'évaluer par intuition et commence à CALCULER chaque ligne jusqu'au bout — se tromper de registre ici coûte la partie.",
         moveSan: ["Ng5", "Nd5", "Bd2", "Bxg5", "Bxg5", "Qd7"],
         arrows: [{ from: "f3", to: "g5", color: "green" }],
         highlights: [{ square: "d5", color: "red" }],
@@ -5214,7 +5214,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Fischer – Myagmarsuren : coups 26-27, la course des pions passés — calcul pur des tempos",
         fen: "r1r1q1k1/5p1p/b3pBp1/n1p1P1Q1/p2pn2P/P2P2PB/2P2P2/R3R1K1 w - - 0 26",
-        text: "Rxe4! c4 h5 cxd3 : Noir pousse son pion c vers la promotion pendant que Fischer avance son attaque de mat à l'aile roi — une pure course de vitesse où seul un compte EXACT des tempos permet de savoir qui arrive le premier. PRO TIP : dans une course calculée, comptez toujours les coups des DEUX côtés avant de choisir votre propre coup, jamais un seul camp à la fois.",
+        text: "Rxe4! c4 h5 cxd3 : Noir pousse son pion c vers la promotion pendant que Fischer avance son attaque de mat à l'aile roi — une pure course de vitesse où seul un compte EXACT des tempos permet de savoir qui arrive le premier. PRO TIP : dans une course calculée, compte toujours les coups des DEUX côtés avant de choisir ton propre coup, jamais un seul camp à la fois.",
         moveSan: ["Rxe4", "c4", "h5", "cxd3", "Rh4", "Ra7"],
       },
       {
@@ -5262,7 +5262,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Deep Blue – Kasparov : coup 25, b3 — consolider avant d'encaisser",
         fen: "2r3k1/1p3p1p/1pn2q2/1N1p1p2/8/P3Q2P/1P3PP1/2R3K1 w - - 0 25",
-        text: "b3, coup tranquille de prophylaxie : Deep Blue sécurise sa propre position avant de continuer à convertir son avantage dynamique. PRO TIP : une fois l'initiative acquise, ne vous précipitez pas — consolidez d'abord tout ce qui pourrait basculer contre vous, PUIS continuez à pousser l'avantage.",
+        text: "b3, coup tranquille de prophylaxie : Deep Blue sécurise sa propre position avant de continuer à convertir son avantage dynamique. PRO TIP : une fois l'initiative acquise, ne te précipite pas — consolide d'abord tout ce qui pourrait basculer contre toi, PUIS continue à pousser l'avantage.",
         moveSan: ["b3", "Kh8", "Qxb6", "Rg8"],
       },
       {
@@ -5300,13 +5300,13 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Anatoly Karpov – Garry Kasparov, Championnat du Monde Moscou 1985, Partie 16",
         fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Sicilienne Taimanov : les dix premiers coups reprennent exactement la Partie 12 du même match, mais Kasparov avait préparé une nouveauté en profondeur pour cette position précise. PRO TIP de Jesper Hall pour tout ce module : voyez le milieu de partie en DEUX couches de cases, claires et sombres — chaque échange de pièces mineures modifie l'équilibre entre les deux, souvent bien avant que la conséquence ne devienne visible.",
+        text: "Sicilienne Taimanov : les dix premiers coups reprennent exactement la Partie 12 du même match, mais Kasparov avait préparé une nouveauté en profondeur pour cette position précise. PRO TIP de Jesper Hall pour tout ce module : vois le milieu de partie en DEUX couches de cases, claires et sombres — chaque échange de pièces mineures modifie l'équilibre entre les deux, souvent bien avant que la conséquence ne devienne visible.",
         moveSan: ["e4", "c5", "Nf3", "e6", "d4", "cxd4", "Nxd4", "Nc6", "Nb5", "d6", "c4", "Nf6", "N1c3", "a6", "Na3", "d5"],
       },
       {
         title: "Karpov – Kasparov : coups 9-10, la série d'échanges qui fixe déjà les cases faibles",
         fen: "r1bqkb1r/1p3ppp/p1n1pn2/3p4/2P1P3/N1N5/PP3PPP/R1BQKB1R w KQkq - 0 9",
-        text: "cxd5 exd5 exd5 Nb4 : cette séquence d'échanges centraux, en apparence anodine, détermine déjà quelles cases resteront faibles pour chaque camp. PRO TIP : AVANT de jouer une série d'échanges, demandez-vous toujours quel complexe de cases restera affaibli pour chacun des deux camps une fois la poussière retombée — c'est précisément ce diagnostic que Kasparov a fait avant même de s'asseoir à la table.",
+        text: "cxd5 exd5 exd5 Nb4 : cette séquence d'échanges centraux, en apparence anodine, détermine déjà quelles cases resteront faibles pour chaque camp. PRO TIP : AVANT de jouer une série d'échanges, demande-toi toujours quel complexe de cases restera affaibli pour chacun des deux camps une fois la poussière retombée — c'est précisément ce diagnostic que Kasparov a fait avant même de s'asseoir à la table.",
         moveSan: ["cxd5", "exd5", "exd5", "Nb4"],
       },
       {
@@ -5368,7 +5368,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Alexander Alekhine – Frederick Yates, Londres 1922 (« chef-d'œuvre positionnel »)",
         fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Dame Refusée, ligne Orthodoxe classique. PRO TIP de Jesper Hall pour tout ce module : dès que les Dames quittent l'échiquier et qu'aucune attaque de mat n'est plus possible, réévaluez IMMÉDIATEMENT la sécurité de votre roi — il cesse d'être une faiblesse à protéger pour devenir une pièce à faire progresser.",
+        text: "Dame Refusée, ligne Orthodoxe classique. PRO TIP de Jesper Hall pour tout ce module : dès que les Dames quittent l'échiquier et qu'aucune attaque de mat n'est plus possible, réévalue IMMÉDIATEMENT la sécurité de ton roi — il cesse d'être une faiblesse à protéger pour devenir une pièce à faire progresser.",
         moveSan: ["d4", "Nf6", "c4", "e6", "Nf3", "d5", "Nc3", "Be7", "Bg5", "O-O", "e3", "Nbd7", "Rc1", "c6", "Qc2", "Re8", "Bd3"],
       },
       {
@@ -5388,7 +5388,7 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       {
         title: "Alekhine – Yates : coup 24, Rf2! — la marche du roi commence",
         fen: "rr4k1/6p1/b3p2p/2RpNp2/p2P4/Pp2PP2/1P4PP/2R3K1 w - - 0 24",
-        text: "Kf2! Kh7 h4 Rf8 : plus aucun échec noir n'est possible, plus aucune attaque de mat ne menace — Alekhine commence donc IMMÉDIATEMENT à marcher son roi vers le centre. PRO TIP majeur : dès que le danger direct s'éloigne, le roi devient une pièce de combat à part entière — ne le laissez jamais passif au bord de l'échiquier une fois ce moment venu.",
+        text: "Kf2! Kh7 h4 Rf8 : plus aucun échec noir n'est possible, plus aucune attaque de mat ne menace — Alekhine commence donc IMMÉDIATEMENT à marcher son roi vers le centre. PRO TIP majeur : dès que le danger direct s'éloigne, le roi devient une pièce de combat à part entière — ne le laisse jamais passif au bord de l'échiquier une fois ce moment venu.",
         moveSan: ["Kf2", "Kh7", "h4", "Rf8"],
         arrows: [{ from: "g1", to: "f2", color: "green" }],
       },

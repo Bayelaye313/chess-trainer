@@ -466,7 +466,7 @@ export function buildTrapFromGame(game: RawPgnGame, options: BuildTrapOptions): 
     trapMove,
     trapExplanation:
       tags.TrapExplanation ?? game.variationComment ?? `${trapMove} semble naturel mais pose un problème concret pour les ${victimLabel.toLowerCase()}.`,
-    hint: tags.Hint ?? `Avant de jouer ${trapMove}, vérifiez ce que cette case ouvre ou laisse en prise.`,
+    hint: tags.Hint ?? `Avant de jouer ${trapMove}, vérifie ce que cette case ouvre ou laisse en prise.`,
     refutationMoves,
     outcome: tags.Outcome ?? `${refutationMoves[0]} évite le piège. ${trapMove}?? au contraire pose problème aux ${victimLabel.toLowerCase()}.`,
     comments: tags.Commentary ?? tags.Commentaire ?? "Importé automatiquement — voir le fichier PGN source pour le contexte complet.",
@@ -562,7 +562,7 @@ export function defaultHintForTrapMove(trapMove: string): string {
 }
 
 /** Commentaire par défaut faute de `[Commentary]`/`[Commentaire]` pour un piège en masse — le contenu écrit à la main a toujours le sien. */
-export const DEFAULT_BULK_TRAP_COMMENTARY = "Réfutation théorique de la ligne. Utilisez le mode Explorer avec Stockfish pour approfondir les variantes.";
+export const DEFAULT_BULK_TRAP_COMMENTARY = "Réfutation théorique de la ligne. Utilise le mode Explorer avec Stockfish pour approfondir les variantes.";
 
 export interface BuildBulkTrapOptions extends BuildTrapOptions {
   /**

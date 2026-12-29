@@ -40,20 +40,20 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Reconnaître une case avancée que l'adversaire ne peut plus jamais chasser avec un pion, et y installer un cavalier qui vaudra durablement plus qu'un fou.",
     keyIdeas: [
-      "Un avant-poste est une case (souvent au milieu de l'échiquier, sur la 4e/5e rangée pour vous) qu'aucun pion adverse ne peut plus attaquer — vérifiez toujours les deux pions voisins avant de vous y installer.",
-      "Un cavalier centralisé sur un avant-poste rayonne sur 8 cases à la fois et devient quasiment impossible à déloger sans un échange favorable pour vous.",
-      "Préparez l'avant-poste avant de vous y précipiter : échangez d'abord le fou ou le cavalier adverse qui pourrait le contester.",
+      "Un avant-poste est une case (souvent au milieu de l'échiquier, sur la 4e/5e rangée pour toi) qu'aucun pion adverse ne peut plus attaquer — vérifie toujours les deux pions voisins avant de t'y installer.",
+      "Un cavalier centralisé sur un avant-poste rayonne sur 8 cases à la fois et devient quasiment impossible à déloger sans un échange favorable pour toi.",
+      "Prépare l'avant-poste avant de t'y précipiter : échange d'abord le fou ou le cavalier adverse qui pourrait le contester.",
       "Un avant-poste sans plan derrière (attaque, pression sur une faiblesse) reste un joli meuble — la case doit servir un objectif concret.",
     ],
   },
   "pm-la-case-faible-dans-le-camp-adverse": {
     objective:
-      "Repérer une case que l'adversaire ne peut plus défendre avec un pion, et transformer ce trou durable en cible pour vos pièces.",
+      "Repérer une case que l'adversaire ne peut plus défendre avec un pion, et transformer ce trou durable en cible pour tes pièces.",
     keyIdeas: [
       "Une case faible naît presque toujours d'un coup de pion irréversible (poussée, échange) — les pions ne reculent jamais, une faiblesse qu'ils laissent derrière eux est donc permanente.",
-      "La case elle-même ne vaut rien si aucune pièce ne peut s'y poser durablement : cherchez toujours QUI va occuper ce trou, pas seulement OÙ il se trouve.",
+      "La case elle-même ne vaut rien si aucune pièce ne peut s'y poser durablement : cherche toujours QUI va occuper ce trou, pas seulement OÙ il se trouve.",
       "Une case faible près du roi adverse est la plus dangereuse de toutes — elle sert souvent de tremplin à une attaque directe.",
-      "Provoquez la faiblesse plutôt que d'attendre qu'elle apparaisse : une poussée de pion à propos peut forcer l'adversaire à affaiblir lui-même une case clé.",
+      "Provoque la faiblesse plutôt que d'attendre qu'elle apparaisse : une poussée de pion à propos peut forcer l'adversaire à affaiblir lui-même une case clé.",
     ],
   },
   "pm-le-mauvais-fou": {
@@ -63,7 +63,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Un fou est « mauvais » quand la majorité de ses propres pions sont fixés sur la couleur de sa diagonale — il leur tourne le dos plus qu'il ne les soutient.",
       "Un mauvais fou n'est pas condamné : le rediriger vers l'autre diagonale, ou le sortir de la chaîne de pions avant qu'elle ne se referme, sauve souvent la pièce.",
       "Face à un mauvais fou adverse, la meilleure stratégie est souvent de fixer encore plus de pions sur SA couleur, pas de l'attaquer directement.",
-      "Un mauvais fou reste une pièce défensive précieuse (il peut couvrir des cases que le cavalier ne couvre jamais) — ne l'échangez pas par réflexe, seulement si l'échange sert un plan.",
+      "Un mauvais fou reste une pièce défensive précieuse (il peut couvrir des cases que le cavalier ne couvre jamais) — ne l'échange pas par réflexe, seulement si l'échange sert un plan.",
     ],
   },
   "pm-cavalier-contre-fou-qui-domine": {
@@ -73,7 +73,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Position fermée, pions bloqués sur les deux couleurs : le cavalier (qui saute par-dessus les pions) prend l'avantage sur le fou (qui reste bloqué derrière eux).",
       "Position ouverte, avec des colonnes et diagonales dégagées : le fou (qui agit à distance) domine généralement le cavalier (qui doit avancer case par case).",
       "Deux fous valent presque toujours plus que fou+cavalier ou deux cavaliers — ils couvrent ensemble les deux couleurs de cases, un avantage stratégique durable (voir « La paire de fous »).",
-      "Avant d'échanger l'une de ces pièces, demandez-vous quelle structure de pions va résulter de l'échange — c'est elle qui décide qui aurait gagné le duel.",
+      "Avant d'échanger l'une de ces pièces, demande-toi quelle structure de pions va résulter de l'échange — c'est elle qui décide qui aurait gagné le duel.",
     ],
   },
   "pm-le-pion-isole-de-la-dame": {
@@ -102,7 +102,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Des pions doublés perdent leur capacité à se défendre mutuellement et contrôlent moins de cases qu'un pion isolé de même nombre — une vraie faiblesse structurelle, surtout en finale.",
       "Doubler les pions adverses en échangeant une pièce contre une autre (souvent fou contre cavalier) doit toujours se juger au cas par cas : l'échange lui-même est-il favorable indépendamment des pions doublés ?",
-      "Des pions doublés qui ouvrent une colonne pour une tour, ou renforcent le contrôle du centre, peuvent en réalité AIDER l'adversaire — ne les provoquez jamais par automatisme.",
+      "Des pions doublés qui ouvrent une colonne pour une tour, ou renforcent le contrôle du centre, peuvent en réalité AIDER l'adversaire — ne les provoque jamais par automatisme.",
       "Des pions doublés isolés (sans AUCUN pion ami sur les colonnes voisines) sont la pire configuration possible — c'est la cible à viser en priorité.",
     ],
   },
@@ -112,7 +112,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Un pion passé (aucun pion adverse ne peut plus l'arrêter sur sa colonne ou les colonnes voisines) devient « protégé » quand un pion ami le défend directement — l'adversaire ne peut plus jamais le capturer gratuitement.",
       "Un pion passé protégé grandit en valeur à mesure que les pièces disparaissent : en finale, il immobilise souvent une pièce entière adverse à lui seul rien que pour le surveiller.",
-      "Ne le poussez pas trop tôt : un pion passé protégé bien soutenu vaut souvent mieux comme MENACE permanente que comme pion sacrifié prématurément pour l'avancer.",
+      "Ne le pousse pas trop tôt : un pion passé protégé bien soutenu vaut souvent mieux comme MENACE permanente que comme pion sacrifié prématurément pour l'avancer.",
       "Le camp adverse doit le bloquer avec une pièce (jamais le laisser avancer librement) et chercher à échanger le pion qui le protège.",
     ],
   },
@@ -120,17 +120,17 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Prendre le contrôle d'une colonne sans aucun pion dessus et transformer cette possession en pénétration décisive.",
     keyIdeas: [
-      "Une tour sur une colonne ouverte contrôle toute sa longueur — placez toujours vos tours AVANT d'ouvrir la colonne vous-même si possible, pour être le premier à l'occuper.",
+      "Une tour sur une colonne ouverte contrôle toute sa longueur — place toujours tes tours AVANT d'ouvrir la colonne toi-même si possible, pour être le premier à l'occuper.",
       "Doubler les tours sur la colonne ouverte (« batterie ») multiplie la pression et prépare une pénétration à la 7e/8e rangée que rien ne peut arrêter à temps.",
       "Contrôler une colonne ne suffit pas : il faut ensuite l'utiliser pour pénétrer (7e rangée) ou créer une menace concrète — une tour qui reste en bout de colonne sans plan ne gagne rien seule.",
-      "Si vous ne pouvez pas contester une colonne ouverte adverse, bloquez-la avec une pièce plutôt qu'un pion (le pion, lui, ne peut jamais reculer pour se dégager).",
+      "Si tu ne peux pas contester une colonne ouverte adverse, bloque-la avec une pièce plutôt qu'un pion (le pion, lui, ne peut jamais reculer pour se dégager).",
     ],
   },
   "pm-la-colonne-semi-ouverte": {
     objective:
-      "Exploiter une colonne où seul votre camp n'a plus de pion — un outil plus subtil que la colonne totalement ouverte, mais tout aussi puissant.",
+      "Exploiter une colonne où seul ton camp n'a plus de pion — un outil plus subtil que la colonne totalement ouverte, mais tout aussi puissant.",
     keyIdeas: [
-      "Sur une colonne semi-ouverte, votre tour n'a plus de pion ami pour la gêner mais affronte toujours un pion adverse : la cible est ce pion lui-même, ou la case juste derrière lui.",
+      "Sur une colonne semi-ouverte, ta tour n'a plus de pion ami pour la gêner mais affronte toujours un pion adverse : la cible est ce pion lui-même, ou la case juste derrière lui.",
       "Une colonne semi-ouverte pointée vers le roi adverse est souvent l'ingrédient principal d'une attaque — même sans l'ouvrir complètement, la pression suffit à immobiliser la défense.",
       "Le camp adverse peut neutraliser la colonne en la fermant définitivement (avancer le pion cible hors de portée) ou en plaçant une pièce devant pour bloquer.",
       "Une colonne semi-ouverte se transforme souvent en colonne ouverte plus tard dans la partie — l'occuper tôt prépare cette transformation.",
@@ -148,19 +148,19 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
   },
   "pm-prophylaxie-anticiper-le-plan-adverse": {
     objective:
-      "Adopter le réflexe de Nimzowitsch : avant de jouer VOTRE meilleur coup, demandez-vous ce que l'adversaire aurait joué si c'était son tour — et empêchez-le.",
+      "Adopter le réflexe de Nimzowitsch : avant de jouer TON meilleur coup, demande-toi ce que l'adversaire aurait joué si c'était son tour — et empêche-le.",
     keyIdeas: [
       "Un coup prophylactique ne fait souvent rien d'actif en apparence — sa force est entièrement négative : il retire à l'adversaire une ressource qu'il attendait.",
       "La question à se poser à chaque coup : « si je passais mon tour, quel serait le meilleur coup adverse ? » — c'est souvent CE plan qu'il faut freiner en premier.",
       "La prophylaxie est particulièrement puissante contre un plan LENT (manœuvre, réorganisation) : un coup qui le rend impossible peut valoir plus qu'un gain de temps apparent ailleurs.",
-      "Ne pas confondre prophylaxie et passivité : le meilleur coup prophylactique reste souvent un coup qui progresse aussi VOTRE propre position.",
+      "Ne pas confondre prophylaxie et passivité : le meilleur coup prophylactique reste souvent un coup qui progresse aussi TA propre position.",
     ],
   },
   "pm-l-avantage-d-espace": {
     objective:
-      "Comprendre pourquoi contrôler plus de terrain donne plus d'options à vos pièces — et pourquoi cet avantage doit rester une force dynamique, pas un simple confort.",
+      "Comprendre pourquoi contrôler plus de terrain donne plus d'options à tes pièces — et pourquoi cet avantage doit rester une force dynamique, pas un simple confort.",
     keyIdeas: [
-      "Plus de terrain contrôlé signifie plus de cases disponibles pour manœuvrer vos pièces, et moins pour celles de l'adversaire, souvent à l'étroit derrière ses propres pions.",
+      "Plus de terrain contrôlé signifie plus de cases disponibles pour manœuvrer tes pièces, et moins pour celles de l'adversaire, souvent à l'étroit derrière ses propres pions.",
       "Le camp en manque d'espace doit chercher à échanger des pièces (moins de pièces à loger dans un espace réduit) — le camp qui a l'avantage doit au contraire ÉVITER les échanges massifs.",
       "Un avantage d'espace n'est utile que s'il peut se transformer en attaque ou en pénétration — de l'espace inutilisé pendant 20 coups finit par s'éroder tout seul.",
       "Attention aux coups de rupture adverses (voir « Les coups de rupture ») : un excès d'espace peut cacher des cases affaiblies derrière la ligne de pions avancée.",
@@ -173,14 +173,14 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Un complexe de cases faibles apparaît typiquement quand un camp a perdu (échangé, ou jamais eu) son fou d'une couleur donnée — plus rien ne peut alors contester ces cases.",
       "Ces complexes sont particulièrement dangereux près du roi : un fou ou une dame adverse s'y installe et le camp affaibli ne peut structurellement pas le chasser.",
       "Provoquer un complexe de cases faibles justifie souvent, à lui seul, l'échange d'un fou qui semblait actif — la faiblesse durable vaut plus que l'activité momentanée perdue.",
-      "Pour compenser un complexe de cases faibles, gardez les pièces qui PEUVENT encore les défendre (l'autre fou, un cavalier) et évitez de les échanger.",
+      "Pour compenser un complexe de cases faibles, garde les pièces qui PEUVENT encore les défendre (l'autre fou, un cavalier) et évite de les échanger.",
     ],
   },
   "pm-la-securite-du-roi-en-milieu-de-partie": {
     objective:
       "Évaluer objectivement la sécurité de chaque roi avant de choisir un plan — attaquer sans compter les défenseurs, ou défendre sans compter les attaquants, mène droit à la catastrophe.",
     keyIdeas: [
-      "Comptez systématiquement le nombre d'attaquants ET de défenseurs autour du roi avant de vous lancer dans un assaut — une attaque avec moins de pièces que de défenseurs adverses échoue presque toujours.",
+      "Compte systématiquement le nombre d'attaquants ET de défenseurs autour du roi avant de te lancer dans un assaut — une attaque avec moins de pièces que de défenseurs adverses échoue presque toujours.",
       "Un roque affaibli par un pion avancé (g3-g4, h3-h4…) crée des cases permanentes que l'adversaire peut cibler — chaque coup de pion devant son propre roi doit se justifier.",
       "L'échange des pièces défensives (souvent le fou du roque) est souvent le PREMIER objectif d'un plan d'attaque, avant même de toucher aux pions du roque adverse.",
       "Un roi « en sécurité » au milieu de partie peut devenir vulnérable en finale (moins de pièces pour l'entourer) — et inversement, un roi exposé en milieu de partie devient souvent une force active en finale.",
@@ -192,7 +192,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Une pièce active (mobile, centralisée, qui menace des choses concrètes) vaut souvent plus que sa valeur matérielle nominale — une tour passive enfermée derrière ses propres pions ne vaut presque rien.",
       "Le sacrifice positionnel (rendre un pion, parfois une qualité) pour obtenir une activité durable est une arme classique — mais seulement si la compensation est CONCRÈTE (colonnes, cases, initiative), pas juste « esthétique ».",
-      "Face à un adversaire matériellement supérieur mais passif, cherchez à ouvrir la position : plus il y a d'espace libre, plus l'activité pèse par rapport au matériel brut.",
+      "Face à un adversaire matériellement supérieur mais passif, cherche à ouvrir la position : plus il y a d'espace libre, plus l'activité pèse par rapport au matériel brut.",
       "Un avantage matériel se défend en simplifiant (échanger les pièces actives adverses) — un avantage d'activité se défend en évitant justement ces échanges.",
     ],
   },
@@ -201,18 +201,18 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Comprendre pourquoi conserver ses deux fous (contre fou+cavalier ou deux cavaliers adverses) est un avantage stratégique durable, surtout en position ouverte.",
     keyIdeas: [
       "Deux fous couvrent ensemble les deux couleurs de cases — aucune case de l'échiquier ne leur échappe, contrairement à n'importe quelle autre paire de pièces mineures.",
-      "L'avantage de la paire de fous grandit à mesure que la position s'ouvre : gardez les colonnes/diagonales dégagées si vous la possédez, fermez la position si vous l'affrontez.",
+      "L'avantage de la paire de fous grandit à mesure que la position s'ouvre : garde les colonnes/diagonales dégagées si tu la possèdes, ferme la position si tu l'affrontes.",
       "Céder l'un de ses deux fous pour un cavalier n'est justifié que si l'échange règle un problème concret (case faible, pièce mal placée) — sinon la paire vaut presque toujours la peine d'être conservée.",
-      "Face à la paire de fous adverse, fixez un maximum de pions sur UNE seule couleur : cela neutralise la moitié de leur pouvoir en rendant un des deux fous « mauvais ».",
+      "Face à la paire de fous adverse, fixe un maximum de pions sur UNE seule couleur : cela neutralise la moitié de leur pouvoir en rendant un des deux fous « mauvais ».",
     ],
   },
   "pm-evaluer-un-echange-de-pieces": {
     objective:
       "Dépasser le simple calcul matériel (« qui prend quoi ») et juger chaque échange par ce qu'il change structurellement pour les DEUX camps.",
     keyIdeas: [
-      "Avant d'échanger, demandez-vous : qui garde la meilleure pièce restante, quelle structure de pions en résulte, et quel camp profite de la simplification ?",
-      "Échangez la pièce ACTIVE de l'adversaire contre votre pièce PASSIVE si possible — l'inverse (rendre votre bonne pièce contre sa mauvaise) est presque toujours une erreur.",
-      "En avantage matériel ou positionnel, simplifiez ; en désavantage, évitez les échanges et cherchez la complication — un principe simple, mais trop souvent oublié en pleine partie.",
+      "Avant d'échanger, demande-toi : qui garde la meilleure pièce restante, quelle structure de pions en résulte, et quel camp profite de la simplification ?",
+      "Échange la pièce ACTIVE de l'adversaire contre ta pièce PASSIVE si possible — l'inverse (rendre ta bonne pièce contre sa mauvaise) est presque toujours une erreur.",
+      "En avantage matériel ou positionnel, simplifie ; en désavantage, évite les échanges et cherche la complication — un principe simple, mais trop souvent oublié en pleine partie.",
       "Un échange qui semble neutre matériellement peut décider durablement d'une structure de pions (doublés, isolés, ouverture de colonne) — c'est souvent CETTE conséquence qui compte le plus, pas la pièce échangée elle-même.",
     ],
   },
@@ -223,15 +223,15 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Une chaîne de pions diagonale se défend à sa BASE (le pion le plus en arrière) — c'est structurellement le seul maillon qu'un pion adverse peut attaquer directement.",
       "Le camp qui affronte la chaîne cherche à faire pression sur cette base, souvent en préparant un coup de rupture (f6, c5 selon le camp) pour la fissurer.",
       "Le camp qui possède la chaîne joue généralement sur l'aile OPPOSÉE à sa pointe — la chaîne elle-même indique où chercher l'espace (voir « Jouer les structures fermées »).",
-      "Une chaîne de pions bloque les diagonales de certains fous (souvent le vôtre) — anticipez ce problème avant de fermer la position, pas après.",
+      "Une chaîne de pions bloque les diagonales de certains fous (souvent le tien) — anticipe ce problème avant de fermer la position, pas après.",
     ],
   },
   "pm-les-coups-de-rupture": {
     objective:
       "Reconnaître le moment où un coup de pion apparemment anodin va faire exploser toute une structure fermée — et calculer s'il est temps de le jouer.",
     keyIdeas: [
-      "Un coup de rupture (souvent ...f5, ...c5, d4-d5, f4-f5 selon la structure) cherche à ouvrir des lignes là où votre camp a l'avantage — jamais où l'adversaire est le plus fort.",
-      "Une rupture réussie doit se préparer : pièces déjà positionnées pour exploiter les colonnes/diagonales qui vont s'ouvrir, sinon elle profite autant à l'adversaire qu'à vous.",
+      "Un coup de rupture (souvent ...f5, ...c5, d4-d5, f4-f5 selon la structure) cherche à ouvrir des lignes là où ton camp a l'avantage — jamais où l'adversaire est le plus fort.",
+      "Une rupture réussie doit se préparer : pièces déjà positionnées pour exploiter les colonnes/diagonales qui vont s'ouvrir, sinon elle profite autant à l'adversaire qu'à toi.",
       "Le bon moment pour une rupture se reconnaît souvent à un avantage de développement ou d'espace local — rompre trop tôt donne gratuitement des cases à l'adversaire.",
       "Face à une rupture adverse qui se prépare, la contre-mesure la plus fiable est souvent de la prévenir prophylactiquement (voir « Prophylaxie ») plutôt que de la subir.",
     ],
@@ -242,7 +242,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Une pièce restreinte (privée de cases utiles) pèse dans l'évaluation même si elle n'a jamais été attaquée directement — la mobilité compte autant que la survie.",
       "Fixer les pions adverses sur des cases qui bloquent leurs propres pièces (souvent le fou de leur propre camp) est une façon indirecte, mais très efficace, de restreindre sans confrontation.",
-      "La restriction se joue souvent AVANT l'attaque : neutralisez d'abord la pièce qui pourrait défendre ou contre-attaquer, puis seulement lancez l'offensive.",
+      "La restriction se joue souvent AVANT l'attaque : neutralise d'abord la pièce qui pourrait défendre ou contre-attaquer, puis seulement lance l'offensive.",
       "Une position où toutes les pièces adverses sont restreintes sauf une (le roi) prépare typiquement le zugzwang — l'adversaire finit par devoir bouger quelque chose et se dégrader lui-même.",
     ],
   },
@@ -253,7 +253,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Surprotéger un point stratégique (souvent une case centrale ou un pion clé) signifie le défendre au-delà du strict nécessaire — l'excédent de défenseurs reste alors libre d'intervenir ailleurs sans jamais laisser le point exposé.",
       "L'idée fonctionne surtout sur les points qui SOUTIENNENT toute une stratégie (un pion central avancé, une case d'avant-poste) — surprotéger un point sans importance n'apporte rien.",
       "Une pièce « surprotectrice » gagne en flexibilité : elle peut menacer, manœuvrer, ou changer de rôle sans jamais avoir à revenir en urgence défendre le point qu'elle couvrait déjà en trop.",
-      "Concept subtil et parfois critiqué comme trop rigide — à utiliser quand le point central est vraiment la clé de voûte de votre position, pas systématiquement.",
+      "Concept subtil et parfois critiqué comme trop rigide — à utiliser quand le point central est vraiment la clé de voûte de ta position, pas systématiquement.",
     ],
   },
   "pm-le-blocus-du-pion-passe": {
@@ -263,7 +263,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Bloquer un pion passé juste devant lui l'empêche définitivement d'avancer — la meilleure défense contre un pion passé n'est presque jamais de l'attaquer par les côtés.",
       "Le cavalier est le bloqueur idéal : il n'est pas gêné par le pion (contrairement au fou, qui perd une diagonale) et peut même profiter de la case pour rayonner ailleurs.",
       "Un pion passé bloqué cesse d'être une menace mais garde une valeur : il immobilise la pièce qui le bloque — un « pat » silencieux qu'il faut compenser par ailleurs.",
-      "Ne bloquez jamais un pion passé avec un pion : contrairement à une pièce, un pion bloqueur ne peut plus jamais bouger ni participer activement au jeu.",
+      "Ne bloque jamais un pion passé avec un pion : contrairement à une pièce, un pion bloqueur ne peut plus jamais bouger ni participer activement au jeu.",
     ],
   },
   "pm-la-centralisation-des-pieces": {
@@ -283,7 +283,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Un avantage transitoire (temps, initiative) doit se transformer en avantage permanent (matériel, structure, position de mat) avant que l'adversaire n'ait le temps de se réorganiser.",
       "Les avantages ne sont pas tous interchangeables au même moment : un avantage de développement se transforme tôt (attaque directe), un avantage structurel se transforme tard (finale).",
       "Refuser de transformer un avantage « par prudence » le laisse s'éroder coup après coup — la passivité est souvent plus risquée que l'action qui concrétise l'avantage.",
-      "Après transformation, réévaluez : un avantage matériel fraîchement acquis appelle souvent une nouvelle phase (simplification, sécurité du roi) plutôt qu'une poursuite immédiate de l'attaque.",
+      "Après transformation, réévalue : un avantage matériel fraîchement acquis appelle souvent une nouvelle phase (simplification, sécurité du roi) plutôt qu'une poursuite immédiate de l'attaque.",
     ],
   },
   "pm-la-technique-de-simplification": {
@@ -291,8 +291,8 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Convertir un avantage en victoire en réduisant méthodiquement le nombre de pièces sur l'échiquier — sans jamais relâcher la précision au passage.",
     keyIdeas: [
       "En avantage matériel ou positionnel, chaque échange de pièces (pas de pions) profite structurellement au camp le plus fort — moins de pièces signifie moins de contre-jeu possible pour l'adversaire.",
-      "Simplifier ne veut pas dire échanger n'importe quoi : préférez toujours échanger les pièces les plus ACTIVES de l'adversaire, celles qui pourraient encore générer des complications.",
-      "Gardez sur l'échiquier les pièces qui vous aident à CONVERTIR l'avantage (souvent les tours en finale) — simplifier à l'excès peut parfois rendre la conversion plus difficile, pas plus facile.",
+      "Simplifier ne veut pas dire échanger n'importe quoi : préfère toujours échanger les pièces les plus ACTIVES de l'adversaire, celles qui pourraient encore générer des complications.",
+      "Garde sur l'échiquier les pièces qui t'aident à CONVERTIR l'avantage (souvent les tours en finale) — simplifier à l'excès peut parfois rendre la conversion plus difficile, pas plus facile.",
       "La simplification s'accompagne d'une vigilance accrue sur les pions : une finale de pions mal jouée peut annuler un avantage de pièces entièrement gagné en amont.",
     ],
   },
@@ -302,7 +302,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Un « complexe de couleur » désigne une zone entière de l'échiquier où un camp contrôle mieux une couleur de cases que l'autre — souvent lié à la perte d'un fou (voir « Le complexe de cases faibles »).",
       "Les fous de couleurs opposées amplifient ce phénomène : chaque camp domine naturellement SA propre couleur, ce qui explique pourquoi ces finales sont si souvent nulles malgré un déséquilibre matériel.",
-      "Attaquer sur la couleur où vous dominez, défendre sur celle où l'adversaire domine — un principe simple qui guide énormément de décisions de plan en milieu de partie.",
+      "Attaquer sur la couleur où tu domines, défendre sur celle où l'adversaire domine — un principe simple qui guide énormément de décisions de plan en milieu de partie.",
       "Un roi peut être structurellement vulnérable sur une seule couleur de cases (souvent après h3/h6 ou g3/g6) — c'est précisément cette couleur qu'un assaillant doit cibler.",
     ],
   },
@@ -313,7 +313,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Une forteresse repose sur une configuration où les pièces défensives contrôlent EXACTEMENT les cases par lesquelles l'adversaire devrait percer — un seul coup imprécis peut la faire s'effondrer entièrement.",
       "Le matériel importe peu une fois la forteresse établie : un fou seul peut parfois neutraliser une tour, un cavalier bien placé peut bloquer un pion passé roi+dame.",
       "Construire une forteresse exige souvent de SACRIFIER du matériel volontairement pour figer la structure — mieux vaut une forteresse nette à trois pions de moins qu'une lutte perdue d'avance à matériel égal.",
-      "Contre une forteresse adverse, cherchez toujours une PERCÉE (sacrifice, zugzwang, changement de structure) plutôt que d'espérer une erreur — une vraie forteresse ne cède jamais toute seule.",
+      "Contre une forteresse adverse, cherche toujours une PERCÉE (sacrifice, zugzwang, changement de structure) plutôt que d'espérer une erreur — une vraie forteresse ne cède jamais toute seule.",
     ],
   },
   "pm-le-fou-contre-trois-pions": {
@@ -321,7 +321,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Évaluer un déséquilibre matériel précis (une pièce mineure contre trois pions) qui revient souvent en finale, et savoir dans quels contextes chaque camp doit se sentir bien.",
     keyIdeas: [
       "Trois pions valent, en théorie des échanges, à peu près une pièce mineure — mais leur force RÉELLE dépend entièrement de leur mobilité et de leur connexion, jamais de leur seul nombre.",
-      "Des pions connectés et passés valent largement plus que trois pions dispersés et arrêtables un par un — comptez toujours leur potentiel de promotion, pas juste leur nombre.",
+      "Des pions connectés et passés valent largement plus que trois pions dispersés et arrêtables un par un — compte toujours leur potentiel de promotion, pas juste leur nombre.",
       "Le camp du fou cherche à bloquer les pions AVANT qu'ils ne deviennent mobiles et à activer son roi vers eux — attendre les laisse grandir en force à chaque coup.",
       "Le camp des pions cherche à les faire avancer en groupe, soutenus par le roi, plutôt qu'isolément — un pion isolé de ce trio tombe presque toujours à un fou actif.",
     ],
@@ -343,7 +343,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Avec deux pièces lourdes (dame + tour, ou deux tours), la méthode la plus simple est l'« escalier » : chacune coupe le roi une ligne après l'autre jusqu'à le pousser au bord.",
       "Une dame seule mate un roi seul en se plaçant comme un cavalier géant qui restreint la boîte à chaque coup — mais resserrer une case de trop, une fois le roi au bord, mène au pat, pas au mat.",
       "Une dame bat aussi n'importe quelle pièce mineure seule (fou ou cavalier) avec exactement la même technique patiente : couper, réduire, puis mater à l'aide de son propre roi.",
-      "Le mat du fou et du cavalier est le plus dur des mats de base : le roi adverse ne peut être maté QUE dans le coin de la couleur de votre fou — jamais dans l'autre coin.",
+      "Le mat du fou et du cavalier est le plus dur des mats de base : le roi adverse ne peut être maté QUE dans le coin de la couleur de ton fou — jamais dans l'autre coin.",
     ],
   },
   "eg-face-au-roi-seul": {
@@ -361,8 +361,8 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Distinguer, parmi neuf types de finales de rois et pions très proches en apparence, celles qui se gagnent de celles qui ne tiennent que la nulle — et la technique précise pour chaque cas.",
     keyIdeas: [
       "Une même structure de pions peut être gagnante ou nulle selon un seul détail — la rangée où le roi capture le pion adverse, ou qui a l'opposition au bon moment.",
-      "Un pion isolé et passé ne doit JAMAIS être poussé trop tôt : gardez-le comme réserve de coups de tempo pendant que votre roi va chercher une autre entrée, à l'opposé.",
-      "Des pions connectés se couvrent l'un l'autre et valent plus que la somme de leurs cases : amenez d'abord le roi du côté le plus spacieux, puis sacrifiez un pion au bon moment pour ouvrir la voie à l'autre.",
+      "Un pion isolé et passé ne doit JAMAIS être poussé trop tôt : garde-le comme réserve de coups de tempo pendant que ton roi va chercher une autre entrée, à l'opposé.",
+      "Des pions connectés se couvrent l'un l'autre et valent plus que la somme de leurs cases : amène d'abord le roi du côté le plus spacieux, puis sacrifie un pion au bon moment pour ouvrir la voie à l'autre.",
       "Face à un pion passé extérieur adverse en préparation, la priorité absolue est de l'empêcher de naître (verrouiller la case clé) — pas de courir après une fois qu'il existe déjà.",
     ],
   },
@@ -373,7 +373,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Reconnaître qu'une structure de pions symétrique ne décide RIEN à elle seule — c'est l'activité relative des pièces, le premier joueur à trouver un plan concret, qui fait la différence.",
     keyIdeas: [
       "Symétrie de pions ne veut jamais dire position nulle : le trait, un léger avantage de développement, ou une case faible cachée derrière l'apparente symétrie suffisent à déséquilibrer la partie.",
-      "Cherchez la première asymétrie disponible (une pièce mieux placée, une case que vous seul contrôlez) plutôt que d'attendre que l'adversaire rompe la symétrie le premier.",
+      "Cherche la première asymétrie disponible (une pièce mieux placée, une case que toi seul contrôles) plutôt que d'attendre que l'adversaire rompe la symétrie le premier.",
       "En cas de vraie égalité totale, le camp qui a le trait doit chercher activement une rupture de pions à son avantage plutôt que de développer passivement.",
     ],
   },
@@ -381,8 +381,8 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Maîtriser les deux camps du pion isolé : bloqueur méthodique contre lui, dynamiseur agressif avec lui — deux plans radicalement opposés pour la même structure.",
     keyIdeas: [
-      "Contre l'isolani, bloquez-le d'abord avec un cavalier (jamais un fou) sur la case juste devant lui, puis échangez les pièces qui l'attaquent — la faiblesse pèse de plus en plus lourd à mesure que les pièces disparaissent.",
-      "Avec l'isolani, évitez les échanges et cherchez l'attaque pendant que les dames sont encore sur l'échiquier — la case d'avant-poste juste devant votre pion (d5/d4) est votre meilleur atout dynamique.",
+      "Contre l'isolani, bloque-le d'abord avec un cavalier (jamais un fou) sur la case juste devant lui, puis échange les pièces qui l'attaquent — la faiblesse pèse de plus en plus lourd à mesure que les pièces disparaissent.",
+      "Avec l'isolani, évite les échanges et cherche l'attaque pendant que les dames sont encore sur l'échiquier — la case d'avant-poste juste devant ton pion (d5/d4) est ton meilleur atout dynamique.",
       "La bataille se joue autant sur LE MOMENT des échanges que sur leur nature : chaque camp doit imposer son tempo (simplifier vite pour le bloqueur, retarder pour le dynamiseur).",
     ],
   },
@@ -391,7 +391,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Exécuter le plan structurel le plus codifié des échecs : l'attaque de minorité b4-b5 contre la structure Carlsbad, pour infliger une faiblesse permanente sur c6 ou b7.",
     keyIdeas: [
       "La structure se reconnaît à ses quatre pions caractéristiques (blancs c3/d4, noirs c6/d5) et à l'absence de pion e4 — c'est cette absence qui ouvre la voie à b4-b5 sans jamais craindre ...dxc4.",
-      "Le camp qui attaque pousse SES pions b et a vers l'aile dame adverse (b4-b5) sans jamais avancer son propre pion c — c'est l'échange qui doit venir de l'adversaire, pas de vous.",
+      "Le camp qui attaque pousse SES pions b et a vers l'aile dame adverse (b4-b5) sans jamais avancer son propre pion c — c'est l'échange qui doit venir de l'adversaire, pas de toi.",
       "Le camp qui défend cherche la contre-attaque au centre ou à l'aile roi (souvent ...e5 ou une manœuvre de cavalier vers e4) avant que la minorité n'ait fini son travail.",
       "En pratique la poussée prend plusieurs coups à préparer (a3, Qb3/Rb1 avant b4) : Wojtaszek–Khairullin (2011) montre l'exécution complète — 10.b4 a6 11.Qb3 ... 13.a4 Rfb8 14.b5 axb5 15.axb5, le pion c6 devient alors une cible fixe pour le reste de la partie.",
     ],
@@ -410,7 +410,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Jouer le Hérisson sans céder à la tentation de la passivité : une structure comprimée à dessein qui prépare une rupture explosive ...b5 ou ...d5 au moment choisi.",
     keyIdeas: [
       "Les pions noirs sur la 6e rangée (a6-b6-d6-e6) semblent passifs mais contrôlent un réseau dense de cases (b5, c5, d5, e5) qu'aucune pièce blanche ne peut occuper durablement.",
-      "Ne jouez PAS la rupture ...b5 ou ...d5 dès qu'elle est possible — attendez que vos pièces soient parfaitement placées pour l'exploiter, une rupture prématurée retombe à plat.",
+      "Ne joue PAS la rupture ...b5 ou ...d5 dès qu'elle est possible — attends que tes pièces soient parfaitement placées pour l'exploiter, une rupture prématurée retombe à plat.",
       "Blanc doit éviter de sur-étendre ses propres pions (souvent tentant à l'aile roi) : chaque avancée blanche crée une nouvelle case que le Hérisson pourra viser plus tard.",
     ],
   },
@@ -436,17 +436,17 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Mener une attaque de pions contre un roque opposé en comprenant que c'est une course : chaque coup lent est un coup offert à l'assaut adverse.",
     keyIdeas: [
-      "Poussez vos propres pions d'aile roque vers le roi adverse SANS crainte pour la sécurité de votre propre roi — dans une course, la vitesse prime sur la prudence classique.",
-      "N'échangez jamais les pièces lourdes qui mènent votre propre attaque : chaque échange retire un attaquant à votre assaut sans ralentir celui de l'adversaire.",
-      "Comptez les coups des DEUX côtés avant de vous lancer — une attaque un tempo en retard perd la course, même si elle semble structurellement plus rapide sur le papier.",
+      "Pousse tes propres pions d'aile roque vers le roi adverse SANS crainte pour la sécurité de ton propre roi — dans une course, la vitesse prime sur la prudence classique.",
+      "N'échange jamais les pièces lourdes qui mènent ta propre attaque : chaque échange retire un attaquant à ton assaut sans ralentir celui de l'adversaire.",
+      "Compte les coups des DEUX côtés avant de te lancer — une attaque un tempo en retard perd la course, même si elle semble structurellement plus rapide sur le papier.",
     ],
   },
   "jh-module-9-la-minorite-d-attaque": {
     objective:
-      "Exécuter une minorité d'attaque (deux pions contre trois) pour infliger une faiblesse permanente à l'adversaire, sans jamais chercher à faire passer vos propres pions.",
+      "Exécuter une minorité d'attaque (deux pions contre trois) pour infliger une faiblesse permanente à l'adversaire, sans jamais chercher à faire passer tes propres pions.",
     keyIdeas: [
       "Les pions de la minorité (souvent a et b) avancent vers la majorité adverse (b4-b5 typiquement) pour PROVOQUER un échange ou une faiblesse, jamais pour promouvoir eux-mêmes.",
-      "Une fois l'échange forcé, la case ou le pion laissé faible (souvent c6 ou c3) devient la cible permanente de vos pièces lourdes pour le reste de la partie.",
+      "Une fois l'échange forcé, la case ou le pion laissé faible (souvent c6 ou c3) devient la cible permanente de tes pièces lourdes pour le reste de la partie.",
       "Le camp qui affronte la minorité doit décider tôt s'il capture, avance, ou tient sa structure — chaque choix mène à un type de faiblesse différent qu'il faut anticiper avant de jouer.",
     ],
   },
@@ -456,16 +456,16 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "La compensation doit être CONCRÈTE : une structure de pions saine et durable, une case forte inattaquable, ou l'élimination d'une pièce défensive clé — jamais une simple impression d'activité.",
       "Le sacrifice de qualité positionnel se joue le plus souvent tôt, avant que les défenses adverses ne se consolident — plus il attend, moins la compensation structurelle pèse.",
-      "Après le sacrifice, jouez SANS chercher à récupérer le matériel : le but est la position durable qu'il a achetée, pas un retour comptable immédiat.",
+      "Après le sacrifice, joue SANS chercher à récupérer le matériel : le but est la position durable qu'il a achetée, pas un retour comptable immédiat.",
     ],
   },
   "jh-module-11-les-finales-de-tours-pratiques": {
     objective:
       "Adopter le réflexe numéro un des finales de tours : l'activité de la tour prime presque toujours sur le matériel brut.",
     keyIdeas: [
-      "Une tour passive, coincée à défendre un seul pion faible, perd souvent contre une tour active à un pion de moins — activez votre tour AVANT de compter le matériel.",
-      "Placez votre tour DERRIÈRE le pion passé, qu'il soit à vous (elle le pousse) ou à l'adversaire (elle le bloque) — la règle de Tarrasch reste vraie dans l'immense majorité des cas.",
-      "En cas de doute sur un coup de tour, préférez toujours celui qui la rend plus active, quitte à céder un pion secondaire — la passivité se paie plus cher qu'un pion en finale de tours.",
+      "Une tour passive, coincée à défendre un seul pion faible, perd souvent contre une tour active à un pion de moins — active ta tour AVANT de compter le matériel.",
+      "Place ta tour DERRIÈRE le pion passé, qu'il soit à toi (elle le pousse) ou à l'adversaire (elle le bloque) — la règle de Tarrasch reste vraie dans l'immense majorité des cas.",
+      "En cas de doute sur un coup de tour, préfère toujours celui qui la rend plus active, quitte à céder un pion secondaire — la passivité se paie plus cher qu'un pion en finale de tours.",
     ],
   },
   "jh-module-12-les-finales-de-fous-de-couleurs-opposees": {
@@ -474,34 +474,34 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Sans les tours, un déséquilibre de deux pions ou moins est très souvent nul : le fou défenseur bloque indéfiniment les pions passés sur SA couleur, aussi nombreux soient-ils.",
       "Avec les tours sur l'échiquier, c'est l'inverse : le camp attaquant peut viser les cases que le fou adverse ne contrôle PAS, rendant ces finales très dangereuses pour le camp en retard.",
-      "Avant de simplifier vers une finale de fous opposés, évaluez si vous voulez la nulle (gardez les tours hors du jeu) ou l'attaque (gardez-les activement sur l'échiquier).",
+      "Avant de simplifier vers une finale de fous opposés, évalue si tu veux la nulle (garde les tours hors du jeu) ou l'attaque (garde-les activement sur l'échiquier).",
     ],
   },
   "jh-module-13-transition-milieu-de-partie-vers-finale": {
     objective:
-      "Ne jamais entrer en finale par réflexe : comptez pions ET cases faibles avant chaque échange de dames, une transition mal jugée ne se rejoue jamais.",
+      "Ne jamais entrer en finale par réflexe : compte pions ET cases faibles avant chaque échange de dames, une transition mal jugée ne se rejoue jamais.",
     keyIdeas: [
-      "Avant d'échanger les dames, demandez-vous si LA finale qui en résulte vous favorise réellement — une position meilleure au milieu de partie peut devenir pire, ou l'inverse, une fois les dames parties.",
-      "Les priorités changent radicalement en finale : la sécurité du roi devient secondaire, son activité devient primordiale — commencez à le centraliser dès que la transition s'amorce.",
-      "Gardez les pièces qui aident VOTRE plan de finale (souvent les tours pour convertir, un cavalier pour bloquer) et échangez celles qui aideraient le plan adverse.",
+      "Avant d'échanger les dames, demande-toi si LA finale qui en résulte te favorise réellement — une position meilleure au milieu de partie peut devenir pire, ou l'inverse, une fois les dames parties.",
+      "Les priorités changent radicalement en finale : la sécurité du roi devient secondaire, son activité devient primordiale — commence à le centraliser dès que la transition s'amorce.",
+      "Garde les pièces qui aident TON plan de finale (souvent les tours pour convertir, un cavalier pour bloquer) et échange celles qui aideraient le plan adverse.",
     ],
   },
   "jh-module-14-l-art-de-la-conversion": {
     objective:
       "Traiter la conversion d'un avantage comme une compétence à part entière — la partie la plus gagnée peut encore se perdre par excès de confiance.",
     keyIdeas: [
-      "Simplifiez méthodiquement dès que l'avantage est net : moins de pièces sur l'échiquier signifie moins de contre-jeu possible pour l'adversaire en difficulté.",
-      "Ne relâchez jamais la précision de calcul sous prétexte que la position est gagnante — c'est précisément dans les positions gagnées que les gaffes coûtent le plus cher (tout est à perdre).",
-      "Fixez-vous un plan de conversion clair (quel pion promouvoir, quel mat viser) plutôt que d'accumuler des petits gains sans direction — la conversion réclame un objectif final précis.",
+      "Simplifie méthodiquement dès que l'avantage est net : moins de pièces sur l'échiquier signifie moins de contre-jeu possible pour l'adversaire en difficulté.",
+      "Ne relâche jamais la précision de calcul sous prétexte que la position est gagnante — c'est précisément dans les positions gagnées que les gaffes coûtent le plus cher (tout est à perdre).",
+      "Fixe-toi un plan de conversion clair (quel pion promouvoir, quel mat viser) plutôt que d'accumuler des petits gains sans direction — la conversion réclame un objectif final précis.",
     ],
   },
   "jh-module-15-fou-contre-cavalier-mode-d-emploi": {
     objective:
       "Décider, structure par structure, si le fou ou le cavalier doit dominer — puis fixer les pions pour forcer cette domination plutôt que de la subir.",
     keyIdeas: [
-      "Position ouverte : gardez le fou et fixez les pions adverses sur SA couleur pour maximiser sa portée à distance.",
-      "Position fermée : gardez le cavalier, qui saute par-dessus les pions bloqués là où le fou reste condamné à l'inaction.",
-      "N'attendez jamais que la structure se décide toute seule : c'est souvent VOUS qui, par un coup de pion, fermez ou ouvrez la position pour favoriser la pièce que vous voulez garder.",
+      "Position ouverte : garde le fou et fixe les pions adverses sur SA couleur pour maximiser sa portée à distance.",
+      "Position fermée : garde le cavalier, qui saute par-dessus les pions bloqués là où le fou reste condamné à l'inaction.",
+      "N'attends jamais que la structure se décide toute seule : c'est souvent TOI qui, par un coup de pion, fermes ou ouvres la position pour favoriser la pièce que tu veux garder.",
     ],
   },
   "jh-module-16-construire-un-plan-a-long-terme": {
@@ -509,8 +509,8 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Identifier la faiblesse permanente de l'adversaire — case, pion ou pièce — AVANT de jouer le moindre coup : un plan sans cible durable n'est qu'une suite de coups isolés.",
     keyIdeas: [
       "Un bon plan à long terme part toujours d'une faiblesse qui ne peut PAS disparaître d'elle-même (case faible, pion arriéré, mauvais fou) — jamais d'un avantage temporaire déjà en train de s'évaporer.",
-      "Décomposez le plan en étapes concrètes (quelle pièce va où, dans quel ordre) plutôt que de garder un objectif vague en tête — chaque coup doit rapprocher d'une étape précise.",
-      "Réévaluez le plan à chaque échange de pièces : la faiblesse ciblée peut avoir changé de nature, ou un nouveau plan plus urgent peut être apparu entre-temps.",
+      "Décompose le plan en étapes concrètes (quelle pièce va où, dans quel ordre) plutôt que de garder un objectif vague en tête — chaque coup doit rapprocher d'une étape précise.",
+      "Réévalue le plan à chaque échange de pièces : la faiblesse ciblée peut avoir changé de nature, ou un nouveau plan plus urgent peut être apparu entre-temps.",
     ],
   },
   "jh-module-17-calcul-et-intuition-positionnelle": {
@@ -519,7 +519,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Une position tactique (échecs, prises, menaces directes) exige un calcul complet jusqu'au bout — l'intuition seule y est dangereuse, l'erreur s'y paie immédiatement.",
       "Une position calme (manœuvre, plan à long terme) se juge d'abord par l'intuition (structure, activité des pièces) — calculer quinze coups à l'avance y est une perte de temps.",
-      "Le signal pour basculer d'un registre à l'autre : dès qu'un échec, une prise ou une menace concrète apparaît sur l'échiquier, arrêtez d'évaluer et commencez à calculer.",
+      "Le signal pour basculer d'un registre à l'autre : dès qu'un échec, une prise ou une menace concrète apparaît sur l'échiquier, arrête d'évaluer et commence à calculer.",
     ],
   },
   "jh-module-18-evaluation-dynamique-contre-statique": {
@@ -533,10 +533,10 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
   },
   "jh-module-19-les-cases-de-couleur-au-milieu-de-partie": {
     objective:
-      "Voir le milieu de partie en deux couches de cases (claires/foncées) et faire correspondre chaque plan à la couleur où vous dominez.",
+      "Voir le milieu de partie en deux couches de cases (claires/foncées) et faire correspondre chaque plan à la couleur où tu domines.",
     keyIdeas: [
       "La perte d'un fou (échangé ou jamais développé) abandonne mécaniquement la moitié des cases de l'échiquier à l'adversaire sur cette couleur — un déséquilibre à repérer dès qu'il apparaît.",
-      "Attaquez systématiquement sur la couleur où vous dominez, défendez-vous sur celle où l'adversaire domine — mélanger les deux dilue l'effort sur les deux fronts.",
+      "Attaque systématiquement sur la couleur où tu domines, défends-toi sur celle où l'adversaire domine — mélanger les deux dilue l'effort sur les deux fronts.",
       "Un roque affaibli sur une seule couleur de cases (souvent après h3/h6 ou g3/g6) devient une cible durable pour l'adversaire qui contrôle cette couleur.",
     ],
   },
@@ -544,17 +544,17 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Faire du roi une pièce offensive dès que le danger de mat s'éloigne — un roi actif au centre vaut souvent un pion entier en conversion.",
     keyIdeas: [
-      "La règle empirique : dès que les pièces les plus dangereuses (dames, pièces mineures actives adverses) ont quitté l'échiquier, marchez votre roi vers le centre avant même de pousser vos pions.",
+      "La règle empirique : dès que les pièces les plus dangereuses (dames, pièces mineures actives adverses) ont quitté l'échiquier, marche ton roi vers le centre avant même de pousser tes pions.",
       "Un roi actif remplit deux rôles à la fois — soutenir ses propres pions passés ET attaquer les pions faibles adverses — qu'un roi resté au bord ne peut jamais remplir.",
-      "Comparez toujours l'activité des DEUX rois avant d'accepter une simplification vers une finale — un roi en retard d'un seul coup peut suffire à perdre la course.",
+      "Compare toujours l'activité des DEUX rois avant d'accepter une simplification vers une finale — un roi en retard d'un seul coup peut suffire à perdre la course.",
     ],
   },
   "jh-module-21-jouer-les-structures-fermees": {
     objective:
-      "Dans une position fermée, préférer systématiquement la manœuvre patiente d'une pièce à une rupture prématurée qui n'ouvrirait rien en votre faveur.",
+      "Dans une position fermée, préférer systématiquement la manœuvre patiente d'une pièce à une rupture prématurée qui n'ouvrirait rien en ta faveur.",
     keyIdeas: [
-      "Une position fermée récompense la lenteur méthodique : repositionnez vos pièces sur leurs meilleures cases AVANT de chercher la moindre ouverture de lignes.",
-      "N'ouvrez la position que lorsque VOS pièces sont mieux placées que celles de l'adversaire pour en profiter — une ouverture prématurée profite à qui est prêt, pas à qui l'a jouée.",
+      "Une position fermée récompense la lenteur méthodique : repositionne tes pièces sur leurs meilleures cases AVANT de chercher la moindre ouverture de lignes.",
+      "N'ouvre la position que lorsque TES pièces sont mieux placées que celles de l'adversaire pour en profiter — une ouverture prématurée profite à qui est prêt, pas à qui l'a jouée.",
       "Le cavalier gagne en valeur relative dans une structure fermée (il saute par-dessus les pions bloqués) — c'est souvent la pièce à conserver en priorité dans ce type de position.",
     ],
   },
@@ -562,9 +562,9 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     objective:
       "Neutraliser un fou fianchetto — qui contrôle une diagonale entière depuis le coin — par l'un des deux seuls vrais antidotes : l'échanger, ou fermer sa diagonale.",
     keyIdeas: [
-      "Fermer la diagonale du fianchetto (souvent par un pion en d4/d5 ou e4/e5 bien planté) neutralise sa portée sans avoir à l'échanger — utile si vous voulez garder votre propre fou de cette couleur.",
-      "L'échanger contre votre propre fou ou cavalier affaiblit durablement les cases de SA couleur autour du roi adverse (souvent h6/f6 ou h3/f3) — un complexe de cases faibles à cibler ensuite.",
-      "Ne jouez jamais un coup de pion (souvent h4-h5 ou h5-h4) qui attaque le fianchetto sans avoir d'abord vérifié que votre propre roque ne s'en trouve pas affaibli en retour.",
+      "Fermer la diagonale du fianchetto (souvent par un pion en d4/d5 ou e4/e5 bien planté) neutralise sa portée sans avoir à l'échanger — utile si tu veux garder ton propre fou de cette couleur.",
+      "L'échanger contre ton propre fou ou cavalier affaiblit durablement les cases de SA couleur autour du roi adverse (souvent h6/f6 ou h3/f3) — un complexe de cases faibles à cibler ensuite.",
+      "Ne joue jamais un coup de pion (souvent h4-h5 ou h5-h4) qui attaque le fianchetto sans avoir d'abord vérifié que ton propre roque ne s'en trouve pas affaibli en retour.",
     ],
   },
   "jh-module-23-le-controle-du-centre": {
@@ -573,7 +573,7 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
     keyIdeas: [
       "Un centre occupé par des pions (souvent d4+e4) est puissant mais rigide — vulnérable à un coup de rupture bien préparé (...c5, ...e5) qui le fissure d'un coup.",
       "Un centre contrôlé à distance par les pièces (fous, cavaliers, dame) reste flexible : rien à défendre matériellement, mais toute la pression centrale reste intacte.",
-      "Avant de pousser un pion central, demandez-vous s'il vaut mieux le garder en réserve (contrôle) ou l'avancer (occupation) — l'avancer prématurément peut offrir une cible à l'adversaire.",
+      "Avant de pousser un pion central, demande-toi s'il vaut mieux le garder en réserve (contrôle) ou l'avancer (occupation) — l'avancer prématurément peut offrir une cible à l'adversaire.",
     ],
   },
   "jh-module-24-le-zugzwang-positionnel": {
@@ -581,17 +581,17 @@ export const CURATED_LESSONS: Record<string, LessonContent> = {
       "Immobiliser méthodiquement toutes les pièces adverses sauf une, jusqu'à ce que l'adversaire soit forcé de dégrader sa propre position rien qu'en jouant.",
     keyIdeas: [
       "Le zugzwang positionnel (par opposition au zugzwang de finale pure) se prépare en plusieurs coups : chaque pièce adverse doit perdre, une à une, tout coup utile disponible.",
-      "La pièce laissée volontairement libre par l'adversaire à la fin de cette restriction (souvent le roi) devient le seul candidat à jouer — c'est CE coup, forcé, qui doit vous profiter.",
-      "N'accélérez jamais artificiellement cette restriction : un coup joué un tour trop tôt peut redonner à l'adversaire une ressource qu'une attente supplémentaire aurait éliminée.",
+      "La pièce laissée volontairement libre par l'adversaire à la fin de cette restriction (souvent le roi) devient le seul candidat à jouer — c'est CE coup, forcé, qui doit te profiter.",
+      "N'accélère jamais artificiellement cette restriction : un coup joué un tour trop tôt peut redonner à l'adversaire une ressource qu'une attente supplémentaire aurait éliminée.",
     ],
   },
   "jh-module-25-synthese-parties-commentees": {
     objective:
       "Retrouver, dans des parties complètes annotées coup par coup, la combinaison réelle de structure, plan et calcul enseignée par les 24 modules précédents.",
     keyIdeas: [
-      "À chaque coup clé, identifiez D'ABORD quel module il illustre (structure ? plan à long terme ? calcul tactique ?) avant de lire l'annotation — l'exercice de reconnaissance compte autant que la solution.",
-      "Une partie de maître mélange rarement un seul thème pur : repérez les MOMENTS DE BASCULE où le plan change de nature (du positionnel au tactique, ou l'inverse).",
-      "Une fois la partie terminée, résumez-la en une phrase de plan général — c'est cette capacité de synthèse, plus que le détail de chaque coup, que ce module final entraîne.",
+      "À chaque coup clé, identifie D'ABORD quel module il illustre (structure ? plan à long terme ? calcul tactique ?) avant de lire l'annotation — l'exercice de reconnaissance compte autant que la solution.",
+      "Une partie de maître mélange rarement un seul thème pur : repère les MOMENTS DE BASCULE où le plan change de nature (du positionnel au tactique, ou l'inverse).",
+      "Une fois la partie terminée, résume-la en une phrase de plan général — c'est cette capacité de synthèse, plus que le détail de chaque coup, que ce module final entraîne.",
     ],
   },
   "ps-formation-caro-kann": {

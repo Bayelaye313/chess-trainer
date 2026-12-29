@@ -85,7 +85,7 @@ Règle d'or du chapitre : chaque coup noir a un rôle précis, dessiné par une 
 18. Bxg6 { [%txt "L'échange."] [%eval 0.67] }
 18... hxg6 { [%txt "On reprend vers le centre. Position finale : Blancs a3-b2-c3-d4, Noirs a6-b5-d5-e6. Le plan reste ...a5, ...b4 et le cavalier vers c4 par a5.
 
-PRO TIP : dans l'Échange, c'est vous qui attaquez à l'aile dame."] [%eval 0.66] [%csl Gc4] [%cal Gc6a5,Ga5c4,Gb5b4] } *
+PRO TIP : dans l'Échange, c'est toi qui attaques à l'aile dame."] [%eval 0.66] [%csl Gc4] [%cal Gc6a5,Ga5c4,Gb5b4] } *
 
 [Event "Variante d'Avance : 3.e5 Bf5 4.Nf3 e6 5.Be2 c5, le levier thématique"]
 [Result "*"]

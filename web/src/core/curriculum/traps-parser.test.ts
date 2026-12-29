@@ -242,7 +242,7 @@ describe("buildBulkTrapFromGame", () => {
     expect(trap.gambit).toBe("Smith-Morra Gambit");
     expect(trap.difficulty).toBe(estimateDifficultyFromRefutationLength(trap.refutationMoves));
     expect(trap.hint.length).toBeGreaterThan(0);
-    expect(trap.comments).toBe("Réfutation théorique de la ligne. Utilisez le mode Explorer avec Stockfish pour approfondir les variantes.");
+    expect(trap.comments).toBe("Réfutation théorique de la ligne. Utilise le mode Explorer avec Stockfish pour approfondir les variantes.");
   });
 
   it("respecte un tag [Difficulty]/[Hint]/[Commentary] déjà présent plutôt que de le recalculer", async () => {
