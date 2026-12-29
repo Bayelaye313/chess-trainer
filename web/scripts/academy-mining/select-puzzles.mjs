@@ -32,7 +32,8 @@ const OVERRIDE = (id) => id.startsWith("tm-") || id.startsWith("cm-");
 const TARGET = 15;
 const NEED = process.env.NEED ? JSON.parse(process.env.NEED) : null;
 const MINPOP = Number(process.env.MINPOP ?? 0);
-const gameKey = (u) => u.split("#")[0].split("/").slice(0, 4).join("/");
+/** Partie d'origine : `lichess.org/<id>…`, ou `lichess.org/game/<id>…` depuis fin 2026. */
+const gameKey = (u) => u.match(/lichess\.org\/(?:game\/)?(\w{8})/)?.[1] ?? u;
 
 function pick(list, need) {
   const tiers = [(p) => p.popularity >= 85 && p.nbPlays >= 300, (p) => p.popularity >= 80 && p.nbPlays >= 150, () => true];

@@ -4,7 +4,8 @@
  *   1. moteur Stockfish et migrations ;
  *   2. exercices de base versionnés dans le dépôt (`populate:puzzles`) ;
  *   3. lignes d'ouverture lichess-org/chess-openings (CC0) ;
- *   4. puzzles Lichess (CC0, ~310 Mo à télécharger), sauf avec `--sans-puzzles`.
+ *   4. puzzles Lichess (CC0, ~310 Mo à télécharger), sauf avec `--sans-puzzles` ;
+ *   5. exercices choisis et vérifiés, versionnés dans `scripts/academy-content/`.
  *
  * Relançable sans risque : une étape déjà faite est sautée, un téléchargement
  * interrompu reprend. `populate:puzzles` remet à zéro la progression de TOUS les
@@ -19,7 +20,7 @@ import Database from "better-sqlite3";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
-import { mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -32,6 +33,8 @@ const DB_PATH = resolve(ROOT, process.env.DATABASE_PATH ?? "data/chess-trainer.d
 const DOWNLOADS = join(ROOT, "data/import/telechargements");
 const OPENINGS_DIR = join(ROOT, "data/import/openings");
 const ACADEMY_DIR = join(ROOT, "data/import/academy");
+/** Choisis par `scripts/academy-mining/`, chacun à solution unique (Stockfish) : trop long à recalculer ici. */
+const VERIFIED_DIR = join(ROOT, "scripts/academy-content");
 
 /** Version figée : les tests du catalogue dépendent du contenu exact. */
 const OPENINGS_COMMIT = "880ed9f0f1df9b8a8fbde384476bfc7d4bc20f86";
@@ -145,6 +148,11 @@ async function main() {
     console.log("\n✓ Ouvertures déjà importées.");
   }
 
+  // Copiés AVANT l'import Lichess : un `.override.json` y prime sur les autres sources.
+  const verified = (await readdir(VERIFIED_DIR)).filter((name) => name.endsWith(".json"));
+  await mkdir(ACADEMY_DIR, { recursive: true });
+  for (const name of verified) await copyFile(join(VERIFIED_DIR, name), join(ACADEMY_DIR, name));
+
   if (!withPuzzles) {
     console.log("\n– Puzzles Lichess ignorés (--sans-puzzles).");
   } else if (force || count("SELECT count(*) FROM curriculum_puzzles WHERE source_file LIKE '%-lichess.json'") === 0) {
@@ -160,6 +168,12 @@ async function main() {
     }
   } else {
     console.log("\n✓ Puzzles déjà importés.");
+  }
+
+  for (const name of verified) {
+    // Le nom porte le numéro de lot : un contenu modifié change de fichier.
+    if (count(`SELECT count(*) FROM curriculum_puzzles WHERE source_file = '${name}'`) > 0) console.log(`\n✓ ${name} déjà importé.`);
+    else runTs(`Exercices vérifiés (${name})`, "scripts/seed-academy.ts", `--only=${name}`, "--no-stockfish");
   }
 
   console.log(

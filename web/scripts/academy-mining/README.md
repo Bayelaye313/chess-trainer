@@ -88,6 +88,26 @@ for i in 0 1 2; do SHARD=$i/3 node --import tsx scripts/academy-mining/analyse-a
 node scripts/academy-mining/build-alternatives.mjs out/alt   # → src/core/curriculum/puzzle-alternatives.json
 ```
 
+## Remplir beaucoup de thèmes presque vides (lot 8, 2026-12-29)
+
+58 thèmes n'avaient qu'un à huit exercices, presque tous à plusieurs bonnes réponses.
+`fill-themes.mts` choisit et contrôle en une étape, et s'arrête dès qu'un thème a ses
+15 exercices uniques. Il reprend où il en était si on le relance.
+
+```sh
+export ONLY=<thèmes>            # les mêmes dans THEMES= plus bas
+# 1. Candidats, en parallèle. Thèmes courants : MAXROWS=480000 suffit.
+#    Thèmes rares : toute la base ; leur préfiltre (table PRE) évite de tout rejouer.
+for i in 0 1 2 3 4 5 6; do SHARD=$i/7 node --import tsx scripts/academy-mining/mine-lichess-puzzles.mjs <csv.zst> out/r$i.json & done; wait
+# 2. Finales contre roi seul, absentes de Lichess : positions composées
+node --import tsx scripts/academy-mining/compose-endgames.mts out/composees.json
+# 3. Choix et contrôle Stockfish
+THEMES=<thèmes> node --import tsx scripts/academy-mining/fill-themes.mts out scripts/academy-content/lot9-verifie.override.json
+```
+
+Les fichiers de `scripts/academy-content/` sont versionnés : `npm run setup` les installe.
+Pour changer un contenu, créer un nouveau lot : le nom du fichier sert à savoir s'il est déjà importé.
+
 ## Puzzles de finales tirés d'études
 
 Lichess n'a presque pas de finales élémentaires à coup unique. Celles-ci viennent

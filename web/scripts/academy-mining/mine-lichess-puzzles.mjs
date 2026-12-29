@@ -11,6 +11,7 @@
  *   ONLY=th1,th2          ne lancer que ces détecteurs
  *   MINPOP / MINPLAYS     préfiltre qualité Lichess (défaut 75 / 100)
  *   MAXROWS=n             essai rapide sur les n premières lignes
+ *   SHARD=i/n             ne traiter qu'une ligne sur n (n processus en parallèle, un fichier de sortie chacun)
  *   PREFILTER_GRUNFELD=1  préfiltre texte (pions d4+e4 blancs) pour accélérer
  *   PREFILTER_TAGS=<regex> préfiltre sur la colonne Themes (ex. equality), avant tout rejeu
  *   PREFILTER_MAXPIECES=n  préfiltre : au plus n pièces (rois et pions compris) dans la FEN de départ
@@ -972,6 +973,95 @@ let describeMatePatterns = null;
 try { ({ describeMatePatterns } = await import("../../src/core/chess/mate-patterns.ts")); } catch {}
 if (describeMatePatterns) D["cm-mat-du-triangle"] = (x, t) => (x.mate && describeMatePatterns(x.final.fen()).includes("triangle") ? P(t) : null);
 
+// ── Lot 8 (2026-12-28) : mats nommés restés sans détecteur ───────────────────
+// Définitions : Wikipédia « Checkmate pattern ». Plus strictes que
+// `mate-patterns.ts`, qui tolère des cousins (utile pour vérifier, pas pour choisir).
+/** Case d'une pièce lourde du solveur qui n'est pas le coup de mat. */
+const otherHeavy = (x) => pieces(x.final, x.me).filter((p) => "rq".includes(p.type) && p.square !== x.mvs.at(-1).to);
+/** Escalier : deux lourdes sur deux lignes voisines, à distance du roi ; il est au bord et aucune pièce à lui ne l'enferme. */
+D["cm-mat-de-l-escalier"] = (x, t) => {
+  const last = x.mvs.at(-1);
+  if (!x.mate || !"rq".includes(last.piece)) return null;
+  const k = kingSq(x.final, x.them);
+  if (around(k).includes(last.to) || around(k).some((s) => x.final.get(s)?.color === x.them)) return null;
+  for (const line of [rankOf, fileOf]) {
+    if (line(last.to) !== line(k) || ![0, 7].includes(line(k))) continue;
+    const wall = otherHeavy(x).find((p) => Math.abs(line(p.square) - line(k)) === 1 && !around(k).includes(p.square));
+    if (wall && x.solver.every((m) => "rq".includes(m.piece))) return P(t, { wall: wall.square });
+  }
+  return null;
+};
+/** Damiano : Dame en h7 (h2), soutenue par un pion g6 (g3), roi g8 (g1) ; ou le miroir côté Dame. */
+D["cm-mat-de-damiano"] = (x, t) => {
+  if (!mateBy(x, "q")) return null;
+  const [r1, r2, r3] = x.them === "b" ? ["8", "7", "6"] : ["1", "2", "3"];
+  const k = kingSq(x.final, x.them), q = x.mvs.at(-1).to;
+  for (const [kf, qf] of [["g", "h"], ["b", "a"]]) {
+    const pawn = x.final.get(kf + r3);
+    if (k === kf + r1 && q === qf + r2 && pawn?.type === "p" && pawn.color === x.me) return P(t);
+  }
+  return null;
+};
+/** Fou de Damiano : Dame au contact du roi sur sa dernière rangée, défendue par un Fou et par rien d'autre. */
+D["cm-mat-du-fou-de-damiano"] = (x, t) => {
+  if (!mateBy(x, "q")) return null;
+  const k = kingSq(x.final, x.them), q = x.mvs.at(-1).to;
+  if (rel(k, x.them) !== 1 || rel(q, x.them) !== 2 || !around(k).includes(q)) return null;
+  const support = x.final.attackers(q, x.me);
+  return support.length === 1 && x.final.get(support[0]).type === "b" ? P(t, { bishop: support[0] }) : null;
+};
+/** Legall : sans Dame (sacrifiée), Fou en f7 (f2) et Cavalier qui mate un roi resté au centre, avec l'autre Cavalier. */
+D["cm-mat-de-legall"] = (x, t) => {
+  if (!mateBy(x, "n") || pieces(x.final, x.me, "q").length || pieces(x.final, x.me, "n").length !== 2) return null;
+  const k = kingSq(x.final, x.them), bishop = x.final.get(x.them === "b" ? "f7" : "f2");
+  return "de".includes(k[0]) && rel(k, x.them) === 2 && bishop?.type === "b" && bishop.color === x.me ? P(t) : null;
+};
+/** Dame et tour : elles seules mènent l'attaque (aucune pièce mineure), et celle qui ne mate pas défend l'autre ou ferme une fuite. */
+D["cm-mat-dame-et-tour"] = (x, t) => {
+  const last = x.mvs.at(-1);
+  if (!x.mate || !"rq".includes(last.piece) || pieces(x.start, x.me).some((p) => "bn".includes(p.type))) return null;
+  if (!x.solver.every((m) => "rq".includes(m.piece))) return null;
+  const k = kingSq(x.final, x.them);
+  const partner = otherHeavy(x).find((p) => p.type !== last.piece &&
+    (x.final.attackers(last.to, x.me).includes(p.square) || around(k).some((s) => !x.final.get(s) && x.final.attackers(s, x.me).includes(p.square))));
+  return partner ? P(t, { partner: partner.square }) : null;
+};
+
+// ── Préfiltres texte des thèmes rares ────────────────────────────────────────
+// Rejouer une ligne coûte ~1 ms : un thème rare annonce ici ce qui l'exclut
+// d'emblée, lu dans la FEN (AVANT le coup adverse), les coups UCI et les tags.
+// Toujours plus large que le détecteur, jamais plus strict.
+const readBoard = (fen) => {
+  const at = new Map();
+  fen.split(" ")[0].split("/").forEach((row, i) => { let f = 0; for (const ch of row) { if (ch >= "1" && ch <= "8") f += +ch; else at.set(F[f++] + (8 - i), ch); } });
+  return at;
+};
+const centralText = (at, pawn) => [...at].filter(([s, p]) => p === pawn && "cdef".includes(s[0])).map(([s]) => s);
+/** Le coup adverse déplace un pion et en prend au plus un : 3 cases d'écart au maximum. */
+const nearStructure = ([w, b]) => ({ at, tags }) => {
+  if (!/middlegame/.test(tags)) return false;
+  const gap = (have, want) => have.filter((s) => !want.includes(s)).length + want.filter((s) => !have.includes(s)).length;
+  return gap(centralText(at(), "P"), w.split(",")) + gap(centralText(at(), "p"), b.split(",")) <= 3;
+};
+const bareKing = (max) => ({ fen }) => fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length <= max;
+const PRE = {
+  ...Object.fromEntries(Object.entries(STRUCT).map(([id, s]) => [id, nearStructure(s)])),
+  "ps-la-structure-grunfeld": ({ at, tags }) => /middlegame/.test(tags) && ["c3", "d4", "e4"].filter((s) => at().get(s) === "P").length >= 2,
+  "tm-le-sacrifice-grec": ({ uci }) => /h[27]$/.test(uci[1]) && /g[45]$/.test(uci[3] ?? ""),
+  "tm-le-canon-d-alekhine": ({ at, uci }) => uci[1][0] === uci[1][2] && ["RRQ", "rrq"].some((set) => {
+    const file = [...at()].filter(([s]) => s[0] === uci[1][0]).map(([, p]) => p);
+    return file.includes(set[2]) && file.filter((p) => p === set[0]).length >= 2;
+  }),
+  "tm-l-echec-perpetuel": ({ tags }) => /equality/.test(tags),
+  "tm-le-pat-comme-ressource": ({ tags }) => /equality/.test(tags),
+  "tm-le-moulin-tactique": ({ tags, uci }) => /discovered/.test(tags) && uci.length >= 4,
+  "cm-mat-du-moulin": ({ tags, uci }) => /discovered/.test(tags) && /mate/.test(tags) && uci.length >= 4,
+  "cm-mat-de-legall": ({ tags }) => /mate/.test(tags) && /opening|middlegame/.test(tags),
+  "cm-mat-roi-et-dame-contre-roi": bareKing(4),
+  "eg-mats-de-force-ecrasante": bareKing(5),
+  "eg-face-au-roi-seul": bareKing(5),
+};
+
 // Filtre optionnel : ONLY=th1,th2  MINPOP / MINPLAYS (défaut 75 / 100)
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 if (ONLY) for (const k of Object.keys(D)) if (!ONLY.has(k)) delete D[k];
@@ -979,6 +1069,7 @@ const MINPOP = Number(process.env.MINPOP ?? 75), MINPLAYS = Number(process.env.M
 const PREFILTER_TAGS = process.env.PREFILTER_TAGS ? new RegExp(process.env.PREFILTER_TAGS) : null;
 const PREFILTER_MAXPIECES = Number(process.env.PREFILTER_MAXPIECES ?? 0);
 const MAXROWS = Number(process.env.MAXROWS ?? 0); // essai rapide : ne rejouer que les MAXROWS premières lignes
+const [SHARD, SHARDS] = (process.env.SHARD ?? "0/1").split("/").map(Number);
 const detectorErrors = new Set();
 // ── Passe unique ─────────────────────────────────────────────────────────────
 const CAP = 2500;
@@ -988,6 +1079,7 @@ let header = null, n = 0, replayed = 0;
 await eachLine(csvPath, (line) => {
   if (!header) { header = line; return; }
   if (++n % 1000000 === 0) console.error(`${n} lignes, ${replayed} rejouées… ` + Object.entries(out).filter(([, v]) => v.length < 15).map(([k, v]) => `${k.slice(0, 18)}=${v.length}`).join(" "));
+  if (n % SHARDS !== SHARD) return;
   const [id, fen, movesStr, rating, , popularity, nbPlays, themes, gameUrl] = line.split(",");
   if (!movesStr || !fen) return;
   for (const tg of themes.split(" ")) tagFreq[tg] = (tagFreq[tg] || 0) + 1;
@@ -998,6 +1090,9 @@ await eachLine(csvPath, (line) => {
   if (PREFILTER_MAXPIECES && fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length > PREFILTER_MAXPIECES) return;
   const uci = movesStr.split(" ");
   if (uci.length < 3) return; // au moins 2 plis de solution
+  let board;
+  const text = { fen, uci, tags: themes, at: () => (board ??= readBoard(fen)) };
+  if (!Object.keys(D).some((theme) => !PRE[theme] || PRE[theme](text))) return;
   let x;
   try { x = buildCtx(fen, uci); replayed++; } catch { return; }
   for (const [theme, fn] of Object.entries(D)) {

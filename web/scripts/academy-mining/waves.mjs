@@ -23,7 +23,8 @@ import { classifyRow, readRows } from "./classify-uniqueness.mjs";
 const TARGET = Number(process.env.TARGET ?? 15);
 const [cmd, ...args] = process.argv.slice(2);
 const db = new Database(resolve(process.cwd(), process.env.DATABASE_PATH ?? "data/chess-trainer.db"), { readonly: true });
-const gameKey = (u) => u.split("#")[0].split("/").slice(0, 4).join("/");
+/** Partie d'origine : `lichess.org/<id>…`, ou `lichess.org/game/<id>…` depuis fin 2026. */
+const gameKey = (u) => u.match(/lichess\.org\/(?:game\/)?(\w{8})/)?.[1] ?? u;
 /** Elo d'un puzzle déjà en base : « Elo 1234 » (Lichess) ou « (1234 Elo estimé) » (partie de maître). */
 const ratingOf = (ref) => Number(ref?.match(/Elo (\d+)/)?.[1] ?? ref?.match(/\((\d+) Elo/)?.[1] ?? 1500);
 

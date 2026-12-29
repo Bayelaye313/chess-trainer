@@ -19,7 +19,8 @@ import { Chess } from "chess.js";
 
 const require = createRequire(import.meta.url);
 const Database = require("better-sqlite3");
-const BIN = "C:/Users/ab.gueye/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe";
+// Stockfish 18 du projet par défaut ; STOCKFISH=<exécutable natif> va plus vite.
+const BIN = process.env.STOCKFISH ?? "node_modules/stockfish/bin/stockfish-18-lite-single.js";
 const [outPath, depthArg] = process.argv.slice(2);
 const DEPTH = Number(depthArg ?? 16);
 const CATS = (process.env.CATS ?? "positional_mastery,jesper_hall_course,middlegame,pawn_structures,pawn_weaknesses,endgame_mastery").split(",");
@@ -44,7 +45,7 @@ const already = new Set(
 );
 const mine = rows.filter((r: any, i: number) => i % shards === shard && !already.has(r.id));
 
-const proc = spawn(BIN, [], { stdio: ["pipe", "pipe", "inherit"] });
+const proc = spawn(BIN.endsWith(".js") ? process.execPath : BIN, BIN.endsWith(".js") ? [BIN] : [], { stdio: ["pipe", "pipe", "inherit"] });
 const rl = createInterface({ input: proc.stdout });
 let listener: ((l: string) => void) | null = null;
 rl.on("line", (l) => listener?.(l));
