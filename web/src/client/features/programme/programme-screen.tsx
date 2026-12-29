@@ -2,17 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Lock } from "lucide-react";
+import { ArrowRight, Check, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cx } from "@/components/ui/cx";
 import { Disclosure } from "@/components/ui/disclosure";
+import { PageHeader } from "@/components/ui/page-header";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
-import { EsportHeader } from "@/components/ui/esport-page";
-import { startProgrammeSession } from "@/server/actions/programme";
 import type { ProgrammeOverview, ProgrammeSessionPayload } from "@/core/programme/dto";
-import { QUARTER_LABEL } from "@/core/programme/metaphors";
+import { startProgrammeSession } from "@/server/actions/programme";
+import { CoachSays } from "./coach-stage";
 import { ProgrammeSession } from "./programme-session";
 
-/** Accueil du Programme 1000 Heures : où j'en suis, la semaine, la bibliothèque du palais, et la séance du jour. */
+/** Accueil du Programme : la leçon du jour, la semaine, et le reste replié. */
 export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
   const router = useRouter();
   const [session, setSession] = useState<ProgrammeSessionPayload | null>(null);
@@ -31,131 +32,104 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
     );
   }
 
-  const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)} %`);
+  const { today, semaine, jour, repetition, week, library, phases, inProgressSessionId } = overview;
   const start = () =>
     startTransition(async () => {
+      setError(null);
       try {
         const payload = await startProgrammeSession();
         if (payload) setSession(payload);
-        else setError("Ce jour n'est pas encore généré.");
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        else setError("Cette séance n'est pas encore disponible.");
+      } catch {
+        setError("La séance n'a pas pu être préparée. Réessaie.");
       }
     });
 
   return (
-    <div className="space-y-6">
-      <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
-      <EsportHeader eyebrow={`Phase ${overview.phases.find((p) => p.status === "en_cours")?.index ?? overview.phaseId} · ${overview.phaseTitre}`} title="Programme 1000 Heures">
-        Un plan intensif : 36 semaines, 7 jours sur 7, 4 h par jour. Une seule séance à lancer chaque jour, tout est préparé.
-      </EsportHeader>
+    <div className="space-y-8">
+      <div>
+        <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
+        <PageHeader title="Programme" description="Une leçon par jour avec le coach : il montre, tu joues." />
 
-      <section className="rounded-lg border border-border bg-surface p-5">
-        {overview.contentMissing ? (
-          <div className="space-y-2 text-sm">
-            <p className="font-semibold">La semaine {overview.semaine} n&apos;est pas encore générée.</p>
-            <p className="text-foreground-muted">
-              Le contenu se produit phase par phase avec puzzles Lichess vérifiés par Stockfish :{" "}
-              <code className="font-mono">npm run programme:generate -- {overview.phases.find((p) => overview.semaine >= p.semaineDebut && overview.semaine <= p.semaineFin)?.index ?? "?"}</code>
+        <section aria-labelledby="seance-titre" className="space-y-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
+          <div>
+            <p className="text-sm text-foreground-muted">
+              Semaine {semaine}, jour {jour}
+              {repetition > 0 && " · nouvelle tentative"}
             </p>
+            <h2 id="seance-titre" className="font-display text-2xl font-bold tracking-tight">
+              {!today ? "Séance à venir" : today.isReview ? "Révision de la semaine" : today.brief.titre}
+            </h2>
           </div>
-        ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">Aujourd&apos;hui</p>
-              <h2 className="text-xl font-semibold">{overview.today?.theme_metaphore}</h2>
-              <p className="text-sm text-foreground-muted">
-                {overview.today?.concept_echiquéen}
-                {overview.today && ` · puzzles ~${overview.today.elo_cible + overview.ratingOffset}`}
-              </p>
-            </div>
-            <Button variant="primary" data-primary-action onClick={start} disabled={pending} className="w-full sm:w-auto">
-              {pending ? "Préparation…" : overview.inProgressSessionId ? "Reprendre la séance" : "Commencer la séance (4 h)"}
-            </Button>
-          </div>
-        )}
-        {error && <p className="mt-2 text-sm text-blunder">{error}</p>}
-      </section>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Tile label="Position" value={`Sem. ${overview.semaine} · J${overview.jour}`} hint={overview.repetition > 0 ? `semaine rejouée ×${overview.repetition}` : "sur 36 semaines"} />
-        <Tile label="Réussite glissante" value={pct(overview.stats.rollingSuccess)} hint="10 dernières séances" />
-        <Tile label="Heures" value={`${overview.stats.hoursDone} / 1000`} hint={`${overview.stats.completedSessions} séances`} />
+          {today && (
+            <>
+              <CoachSays>
+                <p>{today.isReview ? "Pas de nouvelle leçon aujourd'hui. On vérifie ensemble ce que tu as retenu." : today.brief.idee}</p>
+              </CoachSays>
+              <Button variant="primary" data-primary-action onClick={start} disabled={pending} className="w-full sm:w-auto">
+                {pending && <Loader2 aria-hidden="true" className="animate-spin" />}
+                {pending ? "Le coach prépare l'échiquier…" : inProgressSessionId ? "Reprendre avec le coach" : "Commencer avec le coach"}
+                {!pending && <ArrowRight aria-hidden="true" />}
+              </Button>
+            </>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          )}
+        </section>
       </div>
 
-      <section>
-        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Semaine {overview.semaine}</h3>
-        <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-7">
-          {overview.week.map((d) => (
-            <li
-              key={d.jour}
-              className={`rounded-md border p-2 text-xs ${d.jour === overview.jour ? "border-accent" : "border-border"} ${d.done ? "bg-surface-muted" : "bg-surface"}`}
-            >
-              <p className="font-mono text-foreground-muted">
-                J{d.jour} {d.done ? "✓" : ""}
-              </p>
-              <p className="text-sm font-semibold">{d.concept || d.theme}</p>
+      <section aria-labelledby="semaine-titre">
+        <h2 id="semaine-titre" className="mb-2 font-display text-xl font-bold tracking-tight">
+          Ta semaine
+        </h2>
+        <ol className="divide-y divide-border border-y border-border">
+          {week.map((day) => (
+            <li key={day.jour} aria-current={day.jour === jour ? "date" : undefined} className={cx("flex min-h-11 items-center gap-3 py-2", day.jour === jour ? "font-semibold" : "text-foreground-muted")}>
+              <span className={cx("grid size-7 shrink-0 place-items-center rounded-full font-mono text-sm", day.jour === jour ? "bg-accent text-accent-foreground" : "bg-surface-muted")}>
+                {day.done ? <Check aria-label="Terminé" className="size-4 text-success" /> : day.jour}
+              </span>
+              <span className="min-w-0 flex-1">{day.titre}</span>
+              {day.jour === jour && <span className="text-sm">Aujourd&apos;hui</span>}
             </li>
           ))}
         </ol>
       </section>
 
       <div>
-        <Disclosure summary="Les 5 phases" meta={`Phase ${overview.phases.find((p) => p.status === "en_cours")?.index ?? overview.phaseId} en cours`}>
-        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {overview.phases.map((p) => (
-            <li
-              key={p.index}
-              className={`rounded-md border p-3 text-xs ${p.status === "en_cours" ? "border-accent bg-accent/6 ring-1 ring-accent" : p.status === "validee" ? "border-border bg-surface" : "border-border bg-surface-muted"}`}
-            >
-              <p className="flex items-center gap-1 font-mono text-foreground-muted">
-                {p.status === "verrouillee" && <Lock aria-hidden="true" className="size-3.5 shrink-0" />}
-                {p.status === "validee" && <Check aria-hidden="true" className="size-3.5 shrink-0" />}
-                Phase {p.index} · {p.status === "validee" ? "validée" : p.status === "en_cours" ? "en cours" : "verrouillée"}
-              </p>
-              <p className="mt-0.5 text-sm font-semibold">{p.titre}</p>
-              <p className="text-foreground-muted">
-                difficulté des puzzles ~{p.eloDebut} à ~{p.eloFin} · S{p.semaineDebut}–S{p.semaineFin}
-              </p>
-              <p className="text-foreground-muted">
-                {p.joursGeneres === 0 ? "contenu à générer" : `${p.joursGeneres} / ${(p.semaineFin - p.semaineDebut + 1) * 7} jours générés`}
-              </p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-1 text-xs text-foreground-muted">
-          Une phase se débloque au jour 7 de la dernière semaine de la précédente : test de rétention réussi et réussite complète de la semaine au-dessus du seuil.
-          {overview.stats.currentElo ? ` Ton Elo actuel, d'après ta dernière partie importée : ${overview.stats.currentElo}.` : ""}
-        </p>
-        </Disclosure>
-        <Disclosure summary="Mon palais de mémoire" meta={overview.library.length} className="border-b">
-        {overview.library.length === 0 ? (
-          <p className="text-sm text-foreground-muted">Aucun lieu visité pour l&apos;instant : la Cathédrale t&apos;attend.</p>
-        ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {overview.library.map((m) => (
-              <li key={m.id} className="rounded-md border border-border bg-surface p-3 text-sm">
-                <p className="text-xs text-foreground-muted">
-                  {QUARTER_LABEL[m.quartier]} · {m.firstDayKey} · {m.visits} visite{m.visits > 1 ? "s" : ""}
-                </p>
-                <p className="font-semibold">{m.nom}</p>
-                <p className="text-xs text-foreground-muted">{m.concept}</p>
+        {library.length > 0 && (
+          <Disclosure summary="Tes réflexes appris" meta={library.length}>
+            <dl className="space-y-3">
+              {library.map(({ id, brief }) => (
+                <div key={id}>
+                  <dt className="font-medium">{brief.titre}</dt>
+                  <dd className="text-foreground-muted">{brief.reflexe}</dd>
+                </div>
+              ))}
+            </dl>
+          </Disclosure>
+        )}
+        <Disclosure summary="Tout le parcours" meta="36 semaines" className="border-b">
+          <ol className="space-y-3">
+            {phases.map(({ index, titre, semaineDebut, semaineFin, status }) => (
+              <li key={index} className={cx("flex items-start gap-3", status !== "en_cours" && "text-foreground-muted")}>
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center font-mono text-sm">
+                  {status === "validee" ? <Check aria-label="Validée" className="size-4 text-success" /> : status === "verrouillee" ? <Lock aria-label="À débloquer" className="size-4" /> : index}
+                </span>
+                <span>
+                  <span className={cx("block", status === "en_cours" && "font-semibold")}>{titre}</span>
+                  <span className="block text-sm text-foreground-muted">
+                    Semaines {semaineDebut} à {semaineFin}
+                    {status === "en_cours" && " · en cours"}
+                  </span>
+                </span>
               </li>
             ))}
-          </ul>
-        )}
+          </ol>
         </Disclosure>
       </div>
-    </div>
-  );
-}
-
-function Tile({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <div className="rounded-lg border border-border bg-surface p-3">
-      <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-foreground-muted">{hint}</p>
     </div>
   );
 }
