@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/ui/app-link";
-import { ChevronRight, Eye, Hourglass, ShieldCheck, Timer, type LucideIcon } from "lucide-react";
+import { ChevronRight, Eye, Hourglass, LifeBuoy, ShieldCheck, Timer, type LucideIcon } from "lucide-react";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import { useUrlState } from "@/client/navigation/use-trail";
 import { isDeckId } from "@/core/chess/decks";
@@ -63,6 +63,7 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
           <ExerciseLink href="/entrainer/decide-vite" icon={Timer} title="Décide vite" detail="Un coup d'ouverture correct, en 8 secondes." />
           <ExerciseLink href="/entrainer/reflechir" icon={Hourglass} title="Réfléchir ou jouer ?" detail="Repère les positions qui méritent ton temps." />
           <ExerciseLink href="/entrainer/coup-sur" icon={ShieldCheck} title="Ce coup est-il sûr ?" detail="Vérifie un coup avant de le jouer, sur tes propres erreurs." />
+          <ExerciseLink href="/entrainer/limite-la-casse" icon={LifeBuoy} title="Limite la casse" detail="Juste après ta faute, tiens trois coups sans en refaire une." />
         </div>
       </DeckDashboard>
     </>

@@ -65,10 +65,10 @@ export interface ChainReport {
   chains: ErrorChain[];
 }
 
-const isFault = (move: ChainMove | undefined) => move !== undefined && (move.cpBefore !== null || move.mateBefore !== null) && (winLoss(move, move.side) ?? 0) >= CHAIN_FAULT;
+const isFault = (move: ChainMove | undefined): boolean => move !== undefined && (move.cpBefore !== null || move.mateBefore !== null) && (winLoss(move, move.side) ?? 0) >= CHAIN_FAULT;
 
 /** Les coups d'un camp dans une partie encore disputée ; `previous` : sa faute récente, la plus proche. */
-export function chainMoves(moves: readonly ChainMove[], byPlayer: boolean) {
+export function chainMoves<Move extends ChainMove>(moves: readonly Move[], byPlayer: boolean) {
   const own = moves.filter((move) => move.byPlayer === byPlayer);
   return own.flatMap((move, index) => {
     if ((move.cpBefore === null && move.mateBefore === null) || winLoss(move, move.side) === null) return [];

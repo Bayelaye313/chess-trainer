@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
+import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { displayOpponentName } from "@/client/features/play/bot-display";
@@ -72,6 +73,12 @@ export function ErrorChainsCard({ data: { verdict, player, opponent, chains } }:
           <p className="mt-2 text-xs text-foreground-muted">
             Faute : un coup qui te retire au moins {CHAIN_FAULT} points de chances de gain, tant que la partie est disputée. Les fautes se regroupent aussi parce que certains moments d&apos;une partie sont plus difficiles : tout l&apos;écart ne vient pas de toi.
           </p>
+          {chains.length > 0 && (
+            <ButtonLink href="/entrainer/limite-la-casse" className="mt-3">
+              Limite la casse
+              <ArrowRight aria-hidden="true" />
+            </ButtonLink>
+          )}
         </>
       )}
     </section>
