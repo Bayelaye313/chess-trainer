@@ -11,7 +11,8 @@ import { Chess } from "chess.js";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import { moveInputFromUci } from "@/core/analysis/evaluate-move";
-import { ANSWER_SECONDS, classifyReply, drawSession, OUTCOME_SCORE, winSwing, type Candidate, type LastAnswer, type OpportunityKind } from "@/core/training/opportunities";
+import { ANSWER_SECONDS, classifyReply, drawSession, OUTCOME_SCORE, winSwing, type LastAnswer, type OpportunityKind } from "@/core/training/opportunities";
+import { computeOpportunityReport, replyType, type OpportunityReport, type ReportCandidate } from "@/core/training/opportunity-report";
 
 export interface OpportunityPosition {
   id: string;
@@ -53,7 +54,7 @@ function toSanLine(fen: string, uciLine: readonly string[]): string[] {
   return line;
 }
 
-async function loadCandidates(userId: string): Promise<Candidate[]> {
+async function loadCandidates(userId: string): Promise<ReportCandidate[]> {
   const s = userScope(userId);
   const rows = await db
     .select({
@@ -68,36 +69,46 @@ async function loadCandidates(userId: string): Promise<Candidate[]> {
       quality: moves.quality,
       phase: moves.phase,
       motifs: moves.motifs,
+      uci: moves.uci,
       bestUci: moves.bestUci,
+      bestSan: moves.bestSan,
     })
     .from(moves)
     .innerJoin(games, eq(moves.gameId, games.id))
     .where(and(s.owns(moves, games), ne(games.source, "local")))
     .orderBy(moves.gameId, moves.ply);
 
-  return rows.flatMap((reply, index): Candidate[] => {
+  return rows.flatMap((reply, index): ReportCandidate[] => {
     const previous = rows[index - 1];
     if (!reply.byPlayer || !reply.bestUci || !previous || previous.byPlayer || previous.gameId !== reply.gameId || previous.ply !== reply.ply - 1) return [];
-    const classified = classifyReply(previous, reply, reply.playerColor);
-    return classified ? [{ ...classified, id: positionId(reply.gameId, reply.ply), gameId: reply.gameId }] : [];
+    const { gameId, ply, playerColor, phase, mateBefore, bestUci, bestSan } = reply;
+    const classified = classifyReply(previous, reply, playerColor);
+    return classified ? [{ ...classified, id: positionId(gameId, ply), gameId, phase, replyType: replyType(previous.uci, { mateBefore, bestUci, bestSan }, playerColor) }] : [];
   });
 }
 
-async function loadLastAnswers(userId: string): Promise<Map<string, LastAnswer>> {
+/** Du plus ancien au plus récent. */
+async function loadAnswers(userId: string) {
   const rows = await db
-    .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+    .select({ id: trainingEvents.entityId, score: trainingEvents.score, seconds: trainingEvents.seconds, at: trainingEvents.occurredAt })
     .from(trainingEvents)
     .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "opportunity"), isNotNull(trainingEvents.score)))
     .orderBy(asc(trainingEvents.occurredAt));
-  // Trié du plus ancien au plus récent : le dernier essai l'emporte.
-  return new Map(rows.map(({ id, score, at }) => [id, { score: score!, at: at.getTime() }]));
+  return rows.map((row) => ({ ...row, score: row.score! }));
+}
+
+export async function loadOpportunityReport(userId: string): Promise<OpportunityReport> {
+  const [candidates, answers] = await Promise.all([loadCandidates(userId), loadAnswers(userId)]);
+  return computeOpportunityReport(candidates, answers);
 }
 
 /** Une série ; vide si aucune erreur adverse n'est connue. */
 export async function drawOpportunities(userId: string, random?: () => number): Promise<OpportunityPosition[]> {
   const s = userScope(userId);
-  const [candidates, answers] = await Promise.all([loadCandidates(userId), loadLastAnswers(userId)]);
-  const session = drawSession(candidates, answers, random);
+  const [candidates, answers] = await Promise.all([loadCandidates(userId), loadAnswers(userId)]);
+  // Le dernier essai sur une position l'emporte.
+  const lastAnswers = new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score, at: at.getTime() }]));
+  const session = drawSession(candidates, lastAnswers, random);
   if (session.length === 0) return [];
 
   const keys = session.map(({ id, gameId }) => ({ gameId, ply: Number(id.slice(gameId.length + 1)) }));

@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { drawOpportunities, recordOpportunityAnswer } = await import("./opportunities");
+const { drawOpportunities, loadOpportunityReport, recordOpportunityAnswer } = await import("./opportunities");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -40,4 +40,9 @@ it("tire des occasions et des positions calmes, et n'enregistre que les réponse
   expect(await recordOpportunityAnswer("a", { gameId: "occasion", ply: 2, score: 7, seconds: 3 })).toBe(false);
   expect(await recordOpportunityAnswer("a", { gameId: "occasion", ply: 2, score: 1, seconds: NaN })).toBe(false);
   expect(await db.select().from(trainingEvents)).toMatchObject([{ userId: "a", kind: "opportunity", entityId: "occasion:2", sourceGameId: "occasion", score: 0.5, seconds: 30 }]);
+
+  const report = await loadOpportunityReport("a");
+  expect(report.exercise).toMatchObject({ mistakes: 1, punished: 0, seen: 1, timedOut: 1, quiet: 0 });
+  expect(report.games.all).toEqual({ bad: 1, total: 1 });
+  expect((await loadOpportunityReport("b")).exercise).toBeNull();
 });

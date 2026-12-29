@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, Timer, type LucideIcon } from "lucide-react";
 import { ANSWER_SECONDS, type AnswerOutcome } from "@/core/training/opportunities";
-import { drawOpportunities } from "@/server/actions/opportunities";
+import type { OpportunityReport } from "@/core/training/opportunity-report";
+import { drawOpportunities, loadOpportunityReport } from "@/server/actions/opportunities";
 import type { OpportunityPosition } from "@/server/queries/opportunities";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
@@ -13,6 +14,7 @@ import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { RelativeDate } from "@/components/ui/relative-date";
+import { OpportunityReportPanel } from "./opportunity-report-panel";
 import { useOpportunitySession, type AnswerResult } from "./use-opportunity-session";
 
 const OUTCOME: Record<AnswerOutcome | "unverified", { title: string; short: string; icon: LucideIcon; className: string }> = {
@@ -71,7 +73,7 @@ function Explanation({ result: { position, outcome, playedSan } }: { result: Ans
   );
 }
 
-function Summary({ results, onAgain, loading, failed }: { results: readonly AnswerResult[]; onAgain: () => void; loading: boolean; failed: boolean }) {
+function Summary({ results, report, onAgain, loading, failed }: { results: readonly AnswerResult[]; report: ReactNode; onAgain: () => void; loading: boolean; failed: boolean }) {
   const count = (...outcomes: AnswerOutcome[]) => results.filter(({ outcome }) => outcome !== null && outcomes.includes(outcome)).length;
   const mistakes = count("found", "seen", "missed");
   const quiet = count("calm", "false_alarm", "slow");
@@ -130,11 +132,22 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Answ
         </Button>
         <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>
       </div>
+      <div className="border-t border-border pt-6">{report}</div>
     </section>
   );
 }
 
-function Session({ positions, onAgain, loading, failed }: { positions: readonly OpportunityPosition[]; onAgain: () => void; loading: boolean; failed: boolean }) {
+interface SessionProps {
+  positions: readonly OpportunityPosition[];
+  /** Bilan cumulé, affiché avant et après la série. */
+  report: ReactNode;
+  onFinish: () => void;
+  onAgain: () => void;
+  loading: boolean;
+  failed: boolean;
+}
+
+function Session({ positions, report, onFinish, onAgain, loading, failed }: SessionProps) {
   const session = useOpportunitySession(positions);
   const { phase, position, index, fen, results } = session;
   const topRef = useRef<HTMLDivElement>(null);
@@ -145,11 +158,12 @@ function Session({ positions, onAgain, loading, failed }: { positions: readonly 
     if (phase === "feedback") nextRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  if (phase === "summary") return <Summary results={results} onAgain={onAgain} loading={loading} failed={failed} />;
+  if (phase === "summary") return <Summary results={results} report={report} onAgain={onAgain} loading={loading} failed={failed} />;
 
   const result = phase === "feedback" ? results[results.length - 1] : null;
   const verdict = result && OUTCOME[result.outcome ?? "unverified"];
   const moved = phase !== "start" && fen !== position.fenStart;
+  const isLast = index + 1 === positions.length;
   const { opponentUci, bestUci, playerColor } = position;
   // Le temps est compté : sur mobile, l'échiquier et les réponses doivent tenir ensemble à l'écran.
   const showBoard = () => {
@@ -241,27 +255,36 @@ function Session({ positions, onAgain, loading, failed }: { positions: readonly 
                 ref={nextRef}
                 variant="primary"
                 onClick={() => {
-                  showBoard();
+                  if (isLast) onFinish();
+                  else showBoard();
                   session.next();
                 }}
               >
-                {index + 1 < positions.length ? "Suivant" : "Voir le bilan"}
+                {isLast ? "Voir le bilan" : "Suivant"}
                 <ArrowRight aria-hidden="true" />
               </Button>
             )}
           </>
         )}
       </div>
+      {phase === "start" && <div className="max-w-[720px] border-t border-border pt-6 lg:col-span-2">{report}</div>}
     </div>
   );
 }
 
 /** « Y a-t-il quelque chose ? » (`/entrainer/occasions`). */
-export function OpportunityScreen({ initialPositions }: { initialPositions: OpportunityPosition[] }) {
+export function OpportunityScreen({ initialPositions, initialReport }: { initialPositions: OpportunityPosition[]; initialReport: OpportunityReport }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [series, setSeries] = useState({ id: 0, positions: initialPositions });
   const [loading, startLoading] = useTransition();
   const [failed, setFailed] = useState(false);
+  const [report, setReport] = useState<OpportunityReport | "loading" | "failed">(initialReport);
+
+  // Les actions serveur partent l'une après l'autre : la dernière réponse est déjà enregistrée.
+  function refreshReport() {
+    setReport("loading");
+    loadOpportunityReport().then(setReport, () => setReport("failed"));
+  }
 
   function again() {
     startLoading(async () => {
@@ -275,6 +298,14 @@ export function OpportunityScreen({ initialPositions }: { initialPositions: Oppo
     });
   }
 
-  return <Session key={series.id} positions={series.positions} onAgain={again} loading={loading} failed={failed} />;
+  const reportPanel =
+    typeof report === "object" ? (
+      <OpportunityReportPanel report={report} />
+    ) : (
+      <p role="status" className="text-sm text-foreground-muted">
+        {report === "loading" ? "Mise à jour de ton bilan…" : "Ton bilan n'a pas pu être mis à jour. Tes réponses ne sont pas perdues : recharge la page."}
+      </p>
+    );
+  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={refreshReport} onAgain={again} loading={loading} failed={failed} />;
 }
 

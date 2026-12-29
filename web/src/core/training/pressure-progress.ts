@@ -55,8 +55,8 @@ function sum(tallies: readonly Tally[]): Tally {
   return tallies.reduce((all, { bad, total }) => ({ bad: all.bad + bad, total: all.total + total }), { bad: 0, total: 0 });
 }
 
-/** Un élément par partie. */
-export function compareTallies(before: readonly Tally[], after: readonly Tally[]): ProgressVerdict {
+/** Un élément par partie. `significantZ` dépend du nombre de comparaisons affichées ensemble. */
+export function compareTallies(before: readonly Tally[], after: readonly Tally[], significantZ = SIGNIFICANT_Z): ProgressVerdict {
   const a = sum(before);
   const b = sum(after);
   if (Math.min(a.total, b.total) < MIN_TOTAL || a.bad + b.bad < MIN_BAD) return "rare";
@@ -66,7 +66,7 @@ export function compareTallies(before: readonly Tally[], after: readonly Tally[]
   const variance = (group: readonly Tally[], total: number) => group.reduce((acc, { bad, total: own }) => acc + ((bad - rate * own) / total) ** 2, 0);
   const spread = Math.sqrt(variance(before, a.total) + variance(after, b.total));
   const change = b.bad / b.total - a.bad / a.total;
-  if (spread === 0 || Math.abs(change) / spread < SIGNIFICANT_Z) return "unclear";
+  if (spread === 0 || Math.abs(change) / spread < significantZ) return "unclear";
   return change < 0 ? "better" : "worse";
 }
 
