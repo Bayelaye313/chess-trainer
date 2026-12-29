@@ -9,7 +9,7 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Eye } from "lucide-react";
+import { ChevronRight, Eye, Timer, type LucideIcon } from "lucide-react";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import type { DeckId } from "@/core/chess/decks";
 import { getDeckOverviews } from "@/server/actions/practice";
@@ -17,6 +17,19 @@ import type { DeckOverview } from "@/server/queries/reviews";
 import { DeckDashboard } from "./deck-dashboard";
 import { OpeningMistakesHub } from "./opening-mistakes-hub";
 import { PuzzleSession } from "./puzzle-session";
+
+function ExerciseLink({ href, icon: Icon, title, detail }: { href: string; icon: LucideIcon; title: string; detail: string }) {
+  return (
+    <Link href={href} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
+      <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-foreground-muted">{detail}</span>
+      </span>
+      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+    </Link>
+  );
+}
 
 export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }) {
   const [decks, setDecks] = useState(initialDecks);
@@ -40,14 +53,10 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
     <>
       <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
       <DeckDashboard decks={decks} onSelect={setSelectedDeck} onOpenMistakesHub={() => setMistakesHubOpen(true)}>
-        <Link href="/entrainer/occasions" className="mb-6 flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
-          <Eye aria-hidden="true" className="size-5 shrink-0 text-accent" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Y a-t-il quelque chose ?</span>
-            <span className="block text-sm text-foreground-muted">Ton adversaire vient de jouer : s&apos;est-il trompé, ou pas ?</span>
-          </span>
-          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
-        </Link>
+        <div className="mb-6 grid gap-3 md:grid-cols-2">
+          <ExerciseLink href="/entrainer/occasions" icon={Eye} title="Y a-t-il quelque chose ?" detail="Ton adversaire vient de jouer : s'est-il trompé, ou pas ?" />
+          <ExerciseLink href="/entrainer/decide-vite" icon={Timer} title="Décide vite" detail="Un coup d'ouverture correct, en 8 secondes." />
+        </div>
       </DeckDashboard>
     </>
   );

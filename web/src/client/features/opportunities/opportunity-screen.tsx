@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, Timer, type LucideIcon } from "lucide-react";
+import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, type LucideIcon } from "lucide-react";
 import { ANSWER_SECONDS, type AnswerOutcome } from "@/core/training/opportunities";
 import type { OpportunityReport } from "@/core/training/opportunity-report";
 import { drawOpportunities, loadOpportunityReport } from "@/server/actions/opportunities";
@@ -11,6 +11,8 @@ import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/cli
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { displayOpponentName } from "@/client/features/play/bot-display";
+import { Countdown } from "@/client/features/training/countdown";
+import { StartButton } from "@/client/features/training/start-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { RelativeDate } from "@/components/ui/relative-date";
@@ -26,21 +28,6 @@ const OUTCOME: Record<AnswerOutcome | "unverified", { title: string; short: stri
   slow: { title: "Temps écoulé", short: "Trop lent", icon: Minus, className: "text-foreground-muted" },
   unverified: { title: "Coup non vérifié", short: "Non compté", icon: Minus, className: "text-foreground-muted" },
 };
-
-function Countdown({ deadline }: { deadline: number }) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 200);
-    return () => window.clearInterval(timer);
-  }, []);
-  const left = now === 0 ? ANSWER_SECONDS : Math.min(ANSWER_SECONDS, Math.max(0, Math.ceil((deadline - now) / 1000)));
-  return (
-    <span role="timer" aria-label="Temps restant" className={cx("inline-flex items-center gap-1.5 font-mono text-lg font-bold tabular-nums", left <= 5 && "text-danger")}>
-      <Timer aria-hidden="true" className="size-4" />
-      {left} s
-    </span>
-  );
-}
 
 function Explanation({ result: { position, outcome, playedSan } }: { result: AnswerResult }) {
   const { kind, opponentSan, winBefore, winAfter, bestSan, line, playedSan: gameSan, missed } = position;
@@ -203,16 +190,12 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
               {positions.length} positions tirées de tes parties. Dans certaines, il a fait une grosse erreur : trouve le coup qui la punit. Dans les autres, il n&apos;y a rien : ne te laisse pas
               piéger. Tu as {ANSWER_SECONDS} secondes par position.
             </p>
-            <Button
-              variant="primary"
-              data-primary-action
-              onClick={() => {
+            <StartButton
+              onStart={() => {
                 showBoard();
                 session.begin();
               }}
-            >
-              Commencer
-            </Button>
+            />
           </>
         ) : (
           <>
@@ -220,7 +203,7 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
               <p className="text-sm text-foreground-muted">
                 Position {index + 1} sur {positions.length} · tu as les {playerColor === "w" ? "Blancs" : "Noirs"}
               </p>
-              {(phase === "deciding" || phase === "moving") && <Countdown key={position.id} deadline={session.deadline} />}
+              {(phase === "deciding" || phase === "moving") && <Countdown key={position.id} deadline={session.deadline} seconds={ANSWER_SECONDS} />}
             </div>
 
             <div aria-live="polite" className="space-y-3">

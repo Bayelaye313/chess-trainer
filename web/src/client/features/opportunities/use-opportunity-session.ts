@@ -3,15 +3,13 @@
 /** Déroulé d'une série « Y a-t-il quelque chose ? » : coup adverse, décision, coup joué, correction. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import { evaluateMove, uciOf } from "@/core/analysis/evaluate-move";
 import { moveSound } from "@/core/analysis/move-fx";
-import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { ANSWER_SECONDS, judgeAnswer, OUTCOME_SCORE, PUNISH_MAX_LOSS, type AnswerOutcome } from "@/core/training/opportunities";
-import type { ChessEngine } from "@/client/engine/types";
 import { useEngine } from "@/client/engine/engine-context";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { useMoveFx } from "@/client/features/games/use-move-fx";
+import { moveLoss } from "@/client/features/training/move-loss";
 import { recordOpportunityAnswer } from "@/server/actions/opportunities";
 import type { OpportunityPosition } from "@/server/queries/opportunities";
 
@@ -32,24 +30,8 @@ export interface AnswerResult {
   playedSan: string | null;
 }
 
-const CHECK_DEPTH = 16;
 /** Le temps de voir la position d'avant. */
 const INTRO_DELAY_MS = 600;
-
-/** Le coup garde-t-il l'avantage offert ? Un autre coup que celui du moteur peut très bien punir. */
-async function isPunishing(engine: ChessEngine | null, { fen, bestUci, playerColor }: OpportunityPosition, move: Move): Promise<boolean> {
-  const uci = uciOf(move);
-  if (uci === bestUci) return true;
-  const after = new Chess(move.after);
-  if (after.isCheckmate()) return true;
-  if (after.isGameOver()) return false;
-  if (!engine) throw new Error("Moteur indisponible.");
-  await engine.configure({});
-  const evaluated = await evaluateMove(engine, fen, uci, { depth: CHECK_DEPTH });
-  const isWhite = playerColor === "w";
-  const loss = winPercentFromWhitePov(evaluated.cpBefore, evaluated.mateBefore, isWhite) - winPercentFromWhitePov(evaluated.cpAfter, evaluated.mateAfter, isWhite);
-  return loss <= PUNISH_MAX_LOSS;
-}
 
 export function useOpportunitySession(positions: readonly OpportunityPosition[]) {
   const { engine } = useEngine();
@@ -139,8 +121,9 @@ export function useOpportunitySession(positions: readonly OpportunityPosition[])
       return true;
     }
     setPhase("checking");
-    isPunishing(engine, position, move).then(
-      (punished) => settle(judgeAnswer("opportunity", "yes", punished), move.san, seconds),
+    // Un autre coup que celui du moteur peut très bien punir.
+    moveLoss(engine, position, move).then(
+      (loss) => settle(judgeAnswer("opportunity", "yes", loss <= PUNISH_MAX_LOSS), move.san, seconds),
       () => settle(null, move.san, seconds),
     );
     return true;

@@ -2,8 +2,11 @@ import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core
 import { users } from "./auth";
 import type { TrainingRecommendationType } from "@/core/training/recommendations";
 
-/** `opportunity` : une position de « Y a-t-il quelque chose ? » (`server/queries/opportunities.ts`). */
-export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity";
+/**
+ * `opportunity` : une position de « Y a-t-il quelque chose ? » (`server/queries/opportunities.ts`).
+ * `quick_decision` : une position de « Décide vite » (`server/queries/quick-decision.ts`).
+ */
+export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision";
 
 /** Faits d'entraînement transversaux, indépendants du parcours UI qui les a produits. */
 export const trainingEvents = sqliteTable(
