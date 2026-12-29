@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
+import { DefeatsCard } from "@/client/features/reports/defeats-card";
 import { DiagnosisCard } from "@/client/features/reports/diagnosis-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
@@ -17,8 +18,10 @@ import { ProgressTabs } from "@/client/features/reports/progress-tabs";
 import { ThinkingTimeCard } from "@/client/features/reports/thinking-time-card";
 import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { WarmUpCard } from "@/client/features/reports/warm-up-card";
+import { ProgressQuestions } from "@/client/features/reports/pending-questions";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
+import { getDefeats } from "@/server/queries/defeats";
 import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
@@ -33,11 +36,13 @@ export const metadata: Metadata = { title: "Progrès" };
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
 export const dynamic = "force-dynamic";
 
+const isNet = (verdict: string | null) => verdict === "better" || verdict === "worse";
+
 /** Progrès : 3 chiffres, puis un onglet par question (mon jeu, la pendule, mes ouvertures). */
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -49,6 +54,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getOpeningTimeProgress(userId),
     getThinkingTime(userId),
     getDiagnosis(userId),
+    getDefeats(userId),
   ]);
 
   return (
@@ -78,22 +84,33 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               jeu: (
                 <>
                   <DiagnosisCard data={diagnosis} />
-                  <ErrorTrendsCard data={trends} />
-                  <OpportunityProgressCard data={opportunities} />
-                  <WarmUpCard data={warmUp} />
+                  <DefeatsCard data={defeats} />
+                  <QualitySummaryTable tally={qualityTally} />
                   <div className="grid gap-8 md:grid-cols-2">
                     <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
                     <TacticalMotifs tacticalMotifs={overview.tacticalMotifs} />
                   </div>
-                  <QualitySummaryTable tally={qualityTally} />
+                  <ProgressQuestions
+                    questions={[
+                      { id: "tendances", isAnswered: trends.trends.some(({ verdict }) => verdict === "improving" || verdict === "worsening"), card: <ErrorTrendsCard data={trends} /> },
+                      { id: "occasions", isAnswered: isNet(opportunities.measures[0].verdict), card: <OpportunityProgressCard data={opportunities} /> },
+                      { id: "echauffement", isAnswered: isNet(warmUp.verdict), card: <WarmUpCard data={warmUp} /> },
+                    ]}
+                  />
                 </>
               ),
               pendule: (
                 <>
                   <TimePressureCard data={timing} />
-                  <ThinkingTimeCard data={thinkingTime} />
-                  <OpeningTimeCard data={openingTime} />
-                  <PressureProgressCard data={pressure} />
+                  <ProgressQuestions
+                    questions={[
+                      { id: "reflexion", isAnswered: thinkingTime?.isSlowerWhenCalm ?? false, card: <ThinkingTimeCard data={thinkingTime} /> },
+                      ...(openingTime.progress
+                        ? [{ id: "ouverture", isAnswered: isNet(openingTime.progress.lag.verdict) || isNet(openingTime.progress.loss.verdict), card: <OpeningTimeCard data={openingTime} /> }]
+                        : []),
+                      { id: "reprises", isAnswered: pressure.measures.some(({ verdict }) => isNet(verdict)), card: <PressureProgressCard data={pressure} /> },
+                    ]}
+                  />
                 </>
               ),
               ouvertures: (
