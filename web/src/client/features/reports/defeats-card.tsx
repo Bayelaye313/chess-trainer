@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { displayOpponentName } from "@/client/features/play/bot-display";
@@ -79,6 +80,12 @@ function Details({ data: { defeats, causes, turningPoints, score: points, games 
       <p className="mt-2 text-xs text-foreground-muted">
         Grosse erreur : un coup qui te retire au moins {BIG_ERROR} points de chances de gain dans une position tenable. Ce n&apos;est pas une comparaison avec tes adversaires : ils en font aussi.
       </p>
+      {turningPoints.length > 0 && (
+        <ButtonLink href="/entrainer/coup-sur" className="mt-3">
+          Ce coup est-il sûr ?
+          <ArrowRight aria-hidden="true" />
+        </ButtonLink>
+      )}
     </>
   );
 }
