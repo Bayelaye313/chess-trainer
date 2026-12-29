@@ -67,3 +67,16 @@ it("passe au point suivant quand l'exercice a réglé le premier", async () => {
   expect(fixed).toEqual([{ id: "opening_time", stage: "fixed", games: 30, practiceDays: 1, before: { player: 97.5, opponent: 30 }, after: { player: 30, opponent: 30 } }]);
   expect(priority?.area.id).toBe("lost_on_time");
 });
+
+it("suit l'exercice de remplacement quand le premier ne suffit pas", async () => {
+  await seedUsers(db, "d");
+  for (let i = 0; i < 80; i += 1) await seedGame("d", i, 6 + (i % 2), { termination: "x resigned" });
+  const work = (id: string, kind: "quick_decision" | "think_or_play", at: number) =>
+    db.insert(trainingEvents).values({ id, userId: "d", kind, entityId: "d1:1", sourceGameId: "d1", score: 1, occurredAt: new Date(at) });
+  const HOUR = 60 * 60 * 1000;
+  for (let day = 0; day < 5; day += 1) await work(`d-${day}`, "quick_decision", START + (20.5 + 24 * day) * HOUR);
+  const now = new Date(START + (20.5 + 24 * 4) * HOUR);
+  expect((await getDiagnosis("d", now)).priority).toMatchObject({ area: { id: "opening_time" }, followUp: { stage: "stuck" }, workedToday: false });
+  await work("d-autre", "think_or_play", now.getTime());
+  expect((await getDiagnosis("d", now)).priority?.workedToday).toBe(true);
+});

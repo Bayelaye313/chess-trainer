@@ -10,6 +10,8 @@
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
 import { parseTimeControl } from "@/core/chess/move-times";
 import { openingLag, OPENING_PLIES } from "./opening-time";
+import { compareMeans, type MeanMeasure } from "./opening-time-progress";
+import { compareTallies, matchAround, PROGRESS_MIN_GAMES, type Tally } from "./pressure-progress";
 import { LONG_THINK_SHARE, winLoss } from "./quick-decision";
 
 /** Ce qui saute aux yeux ; le premier qui s'applique. */
@@ -77,9 +79,18 @@ export interface LongThinks {
   count: number;
   seconds: number;
 }
-export interface Faults {
-  bad: number;
-  total: number;
+
+/** Les parties jouées avant et depuis le premier « Réfléchir ou jouer ? », à la même cadence. */
+export interface ThinkingProgress {
+  gamesSince: number;
+  /** Taille de chaque groupe ; 0 : seul le point de départ est affiché. */
+  gamesPerGroup: number;
+  /** Secondes de longue réflexion par partie. */
+  calm: MeanMeasure;
+  /** Pour information : là, garder son temps n'est pas un défaut. */
+  tense: MeanMeasure;
+  /** Jouer plus vite ne doit pas coûter de grosses fautes. */
+  faults: { before: Tally; after: Tally | null; verdict: ReturnType<typeof compareTallies> | null };
 }
 
 export interface ThinkingTime {
@@ -93,13 +104,56 @@ export interface ThinkingTime {
   /** Le joueur passe plus de temps que ses adversaires dans le calme, au-delà du hasard. */
   isSlowerWhenCalm: boolean;
   /** Fautes du joueur dans les positions calmes, selon le temps pris. */
-  calmFaults: { quick: Faults; long: Faults };
+  calmFaults: { quick: Tally; long: Tally };
+  /** `null` sans exercice. */
+  progress: ThinkingProgress | null;
+}
+
+interface Think {
+  byPlayer: boolean;
+  seconds: number;
+  isLong: boolean;
+  isCalm: boolean;
+  loss: number | null;
+}
+interface PlayedGame {
+  playedAt: Date;
+  thinks: readonly Think[];
 }
 
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-/** Coups 6 à 15, à la cadence la plus jouée. `null` : trop peu de parties avec une pendule. */
-export function computeThinkingTime(games: readonly { timeControl: string | null; moves: readonly TimedMove[] }[]): ThinkingTime | null {
+const spent = (thinks: readonly Think[]) => thinks.reduce((sum, { seconds }) => sum + seconds, 0);
+const longThinks = ({ thinks }: PlayedGame, byPlayer: boolean, isCalm: boolean) => thinks.filter((think) => think.isLong && think.byPlayer === byPlayer && think.isCalm === isCalm);
+function tallyFaults(thinks: readonly Think[]): Tally {
+  const judged = thinks.filter((think) => think.byPlayer && think.isCalm && think.loss !== null);
+  return { bad: judged.filter(({ loss }) => loss! > BIG_LOSS).length, total: judged.length };
+}
+const addTallies = (tallies: readonly Tally[]): Tally => ({ bad: tallies.reduce((sum, { bad }) => sum + bad, 0), total: tallies.reduce((sum, { total }) => sum + total, 0) });
+
+function computeProgress(played: readonly PlayedGame[], since: Date): ThinkingProgress {
+  // Une seule cadence : un seul groupe pour `matchAround`.
+  const matched = matchAround(played.map((game) => ({ ...game, speed: "" })), since);
+  const comparable = matched.after.length >= PROGRESS_MIN_GAMES;
+  const before = comparable ? matched.before : played.filter(({ playedAt }) => playedAt <= since);
+  const after = comparable ? matched.after : null;
+
+  const seconds = (isCalm: boolean): MeanMeasure => {
+    const values = (group: readonly PlayedGame[]) => group.map((game) => spent(longThinks(game, true, isCalm)));
+    return { before: before.length > 0 ? mean(values(before)) : null, after: after && mean(values(after)), verdict: after && compareMeans(values(before), values(after)) };
+  };
+  const faults = (group: readonly PlayedGame[]) => group.map(({ thinks }) => tallyFaults(thinks)).filter(({ total }) => total > 0);
+  return {
+    gamesSince: played.filter(({ playedAt }) => playedAt > since).length,
+    gamesPerGroup: after?.length ?? 0,
+    calm: seconds(true),
+    tense: seconds(false),
+    faults: { before: addTallies(faults(before)), after: after && addTallies(faults(after)), verdict: after && compareTallies(faults(before), faults(after)) },
+  };
+}
+
+/** Coups 6 à 15, à la cadence la plus jouée. `since` : premier exercice. `null` : trop peu de parties avec une pendule. */
+export function computeThinkingTime(games: readonly { playedAt: Date; timeControl: string | null; moves: readonly TimedMove[] }[], since: Date | null): ThinkingTime | null {
   const timed = games.filter((game) => openingLag(game) !== null && parseTimeControl(game.timeControl) !== null);
   const [main] = [...Map.groupBy(timed, ({ timeControl }) => timeControl!)].toSorted(([, a], [, b]) => b.length - a.length);
   if (!main || main[1].length < THINKING_MIN_GAMES) return null;
@@ -108,32 +162,26 @@ export function computeThinkingTime(games: readonly { timeControl: string | null
   const { baseSeconds } = parseTimeControl(timeControl)!;
   const [longSeconds, quickSeconds] = [baseSeconds * LONG_THINK_SHARE, baseSeconds * QUICK_SHARE];
 
-  const perGame = played.map(({ moves }) =>
-    moves.slice(FIRST_PLY - 1, OPENING_PLIES).flatMap((move, index) => {
+  const read = played.map(({ playedAt, moves }): PlayedGame => ({
+    playedAt,
+    thinks: moves.slice(FIRST_PLY - 1, OPENING_PLIES).flatMap((move, index): Think[] => {
       const seconds = move.thinkSeconds!;
       const isLong = seconds > longSeconds;
-      const isQuick = seconds < quickSeconds;
-      // Lire une position coûte cher : seulement celles qui servent.
-      if (!isLong && !(isQuick && move.byPlayer)) return [];
+      // Lire une position coûte cher : de l'adversaire, seules les longues réflexions servent.
+      if (!isLong && !move.byPlayer) return [];
       return [{ byPlayer: move.byPlayer, seconds, isLong, loss: winLoss(move, move.side), isCalm: readSignal(move.fenBefore, moves[FIRST_PLY - 2 + index].san) === "calm" }];
     }),
-  );
+  }));
 
-  const longThinks = (byPlayer: boolean, isCalm: boolean) => perGame.map((thinks) => thinks.filter((think) => think.isLong && think.byPlayer === byPlayer && think.isCalm === isCalm));
-  const spent = (thinks: readonly { seconds: number }[]) => thinks.reduce((sum, { seconds }) => sum + seconds, 0);
   const average = (byPlayer: boolean, isCalm: boolean): LongThinks => {
-    const all = longThinks(byPlayer, isCalm);
+    const all = read.map((game) => longThinks(game, byPlayer, isCalm));
     return { count: mean(all.map((thinks) => thinks.length)), seconds: mean(all.map(spent)) };
   };
-  const theirs = longThinks(false, true).map(spent);
-  const gaps = longThinks(true, true).map((thinks, index) => spent(thinks) - theirs[index]);
+  const gaps = read.map((game) => spent(longThinks(game, true, true)) - spent(longThinks(game, false, true)));
   const gap = mean(gaps);
   const spread = Math.sqrt(gaps.reduce((sum, value) => sum + (value - gap) ** 2, 0) / (gaps.length - 1) / gaps.length);
+  const thinks = read.flatMap((game) => game.thinks);
 
-  const faults = (isLong: boolean): Faults => {
-    const losses = perGame.flat().filter((think) => think.byPlayer && think.isCalm && think.isLong === isLong && think.loss !== null);
-    return { bad: losses.filter(({ loss }) => loss! > BIG_LOSS).length, total: losses.length };
-  };
   return {
     timeControl,
     games: played.length,
@@ -142,6 +190,7 @@ export function computeThinkingTime(games: readonly { timeControl: string | null
     calm: { player: average(true, true), opponent: average(false, true) },
     tense: { player: average(true, false), opponent: average(false, false) },
     isSlowerWhenCalm: gap > CERTAIN_Z * spread,
-    calmFaults: { quick: faults(false), long: faults(true) },
+    calmFaults: { quick: tallyFaults(thinks.filter(({ seconds }) => seconds < quickSeconds)), long: tallyFaults(thinks.filter(({ isLong }) => isLong)) },
+    progress: since && computeProgress(read, since),
   };
 }

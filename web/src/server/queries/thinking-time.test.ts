@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
-const { games, moves } = await import("@/server/db/schema");
+const { games, moves, trainingEvents } = await import("@/server/db/schema");
 const { getThinkingTime } = await import("./thinking-time");
 const { seedUsers } = await import("@/test/test-db");
 
@@ -25,4 +25,13 @@ it("ne lit que les parties humaines du joueur", async () => {
 
   expect(await getThinkingTime("a")).toMatchObject({ games: 20, isSlowerWhenCalm: true, calm: { player: { count: 1, seconds: 20.5 }, opponent: { count: 0, seconds: 0 } } });
   expect(await getThinkingTime("b")).toBeNull();
+  expect((await getThinkingTime("a"))?.progress).toBeNull();
+
+  const practice = (userId: string, id: string, day: string, kind: "think_or_play" | "quick_decision" = "think_or_play") =>
+    db.insert(trainingEvents).values({ id, userId, kind, entityId: id, sourceGameId: "a0", score: 1, occurredAt: new Date(`2026-${day}T12:00:00Z`) });
+  await practice("b", "autre-compte", "11-01");
+  await practice("a", "autre-exercice", "11-01", "quick_decision");
+  await practice("a", "deuxième", "12-12");
+  await practice("a", "premier", "12-10");
+  expect((await getThinkingTime("a"))?.progress).toMatchObject({ gamesSince: 0, gamesPerGroup: 0, calm: { before: 20.5, after: null } });
 });

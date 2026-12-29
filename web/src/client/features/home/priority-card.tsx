@@ -9,8 +9,6 @@ const NEWS_GAMES = 100;
 
 function CurrentPriority({ priority: { area, followUp, workedToday } }: { priority: Priority }) {
   const exercise = nextExercise(area.id, followUp);
-  // Le suivi porte sur l'exercice du domaine, pas sur celui qui le remplace.
-  const isDone = workedToday && followUp?.stage !== "stuck";
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
@@ -22,7 +20,7 @@ function CurrentPriority({ priority: { area, followUp, workedToday } }: { priori
           <Versus area={area} />
         </p>
         {followUp && <p className="mt-1 text-sm">{followUpText(followUp)}</p>}
-        {isDone && (
+        {workedToday && (
           <p className="mt-1 flex items-center gap-1.5 text-sm text-success">
             <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
             Déjà travaillé aujourd&apos;hui

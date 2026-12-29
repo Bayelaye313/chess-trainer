@@ -37,7 +37,7 @@ export interface OpeningTimeProgress {
 
 const mean = (values: readonly number[]) => (values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length);
 
-function compareMeans(before: readonly number[], after: readonly number[]): MeanVerdict | null {
+export function compareMeans(before: readonly number[], after: readonly number[]): MeanVerdict | null {
   if (Math.min(before.length, after.length) < PROGRESS_MIN_GAMES) return null;
   const [a, b] = [mean(before)!, mean(after)!];
   const variance = (values: readonly number[], center: number) => values.reduce((sum, value) => sum + (value - center) ** 2, 0) / (values.length - 1) / values.length;

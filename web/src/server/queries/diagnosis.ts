@@ -8,7 +8,8 @@ import { openingLag } from "@/core/training/opening-time";
 import { startOfUtcDay } from "@/core/training/priority";
 import { isLostOnTime } from "@/server/queries/time-pressure";
 
-type ExerciseKind = "quick_decision" | "opportunity" | "game";
+const EXERCISE_KINDS = ["quick_decision", "opportunity", "game", "think_or_play"] as const;
+type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 /** Trace laissée par l'exercice de chaque domaine ; les autres renvoient vers des pages générales, sans suivi possible. */
 const EXERCISE_EVENT: Partial<Record<AreaId, ExerciseKind>> = {
   opening_time: "quick_decision",
@@ -18,11 +19,14 @@ const EXERCISE_EVENT: Partial<Record<AreaId, ExerciseKind>> = {
   lost_on_time: "game",
 };
 
+/** Trace de l'exercice qui remplace le premier quand il ne suffit pas (`alternative` de `diagnosis-area.tsx`). */
+const ALTERNATIVE_EVENT: Partial<Record<AreaId, ExerciseKind>> = { opening_time: "think_or_play", low_clock: "quick_decision", lost_on_time: "quick_decision" };
+
 export interface Priority {
   area: Area;
   /** `null` : exercice jamais fait, ou sans suivi. */
   followUp: FollowUp | null;
-  /** Son exercice a déjà servi aujourd'hui. */
+  /** L'exercice proposé a déjà servi aujourd'hui. */
   workedToday: boolean;
 }
 
@@ -37,7 +41,7 @@ async function loadPractice(userId: string): Promise<Map<ExerciseKind, Date[]>> 
   const rows = await db
     .select({ kind: trainingEvents.kind, at: trainingEvents.occurredAt })
     .from(trainingEvents)
-    .where(userScope(userId).where(trainingEvents, inArray(trainingEvents.kind, ["quick_decision", "opportunity", "game"]), isNotNull(trainingEvents.sourceGameId), isNotNull(trainingEvents.score)))
+    .where(userScope(userId).where(trainingEvents, inArray(trainingEvents.kind, [...EXERCISE_KINDS]), isNotNull(trainingEvents.sourceGameId), isNotNull(trainingEvents.score)))
     .orderBy(asc(trainingEvents.occurredAt));
   return new Map([...Map.groupBy(rows, ({ kind }) => kind as ExerciseKind)].map(([kind, events]) => [kind, events.map(({ at }) => at)]));
 }
@@ -88,9 +92,9 @@ export async function getDiagnosis(userId: string, now = new Date()): Promise<Fo
   const measured = played.map((game) => ({ playedAt: game.playedAt, areas: measureGame(game, game.timeControl === main?.[0]) }));
   const diagnosis = diagnose(measured.map(({ areas }) => areas));
 
-  const datesOf = (id: AreaId) => practice.get(EXERCISE_EVENT[id] as ExerciseKind) ?? [];
+  const datesOf = (kind: ExerciseKind | undefined) => (kind && practice.get(kind)) ?? [];
   const followUps = diagnosis.areas.flatMap(({ id, status }) => {
-    const dates = datesOf(id);
+    const dates = datesOf(EXERCISE_EVENT[id]);
     if (dates.length === 0) return [];
     const [before, after] = [measured.filter(({ playedAt }) => playedAt <= dates[0]), measured.filter(({ playedAt }) => playedAt > dates[0])].map((group) => group.map(({ areas }) => areas));
     // Faible au départ suffit : un écart comblé finit par ne plus se voir sur l'ensemble des parties.
@@ -99,12 +103,13 @@ export async function getDiagnosis(userId: string, now = new Date()): Promise<Fo
     return [followUp(id, before, after, new Set(dates.map((date) => startOfUtcDay(date).getTime())).size)];
   });
   const area = choosePriority(diagnosis.areas, followUps);
+  const current = followUps.find(({ id }) => id === area?.id) ?? null;
   return {
     ...diagnosis,
     priority: area && {
       area,
-      followUp: followUps.find(({ id }) => id === area.id) ?? null,
-      workedToday: datesOf(area.id).some((date) => date >= startOfUtcDay(now)),
+      followUp: current,
+      workedToday: datesOf((current?.stage === "stuck" ? ALTERNATIVE_EVENT : EXERCISE_EVENT)[area.id]).some((date) => date >= startOfUtcDay(now)),
     },
     fixed: followUps.filter(({ stage }) => stage === "fixed"),
   };
