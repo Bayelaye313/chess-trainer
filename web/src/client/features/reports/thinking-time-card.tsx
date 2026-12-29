@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { inSeconds } from "@/client/features/quick-decision/format";
 import { THINKING_MIN_GAMES, type Faults, type LongThinks, type ThinkingTime } from "@/core/training/calm-position";
 import { formatTimeControl } from "@/lib/time-control";
@@ -53,10 +55,14 @@ function Details({ data: { calm, tense, calmFaults, isSlowerWhenCalm, games, tim
           </li>
         )}
       </ul>
-      {isSlowerWhenCalm && <p className="mt-2 text-sm">Avant de te lancer dans une longue réflexion, vérifie : a-t-il pris quelque chose ? Suis-je en échec ? Une pièce est-elle en prise ? Trois fois non : joue un coup correct et garde ton temps.</p>}
+      {isSlowerWhenCalm && <p className="mt-2 text-sm">Avant de te lancer dans une longue réflexion, vérifie : a-t-il pris quelque chose ? Suis-je en échec ? Une pièce est-elle en prise ? Trois fois non : joue un coup simple, qui ne laisse rien en prise, et garde ton temps.</p>}
       <p className="mt-2 text-xs text-foreground-muted">
         {games} parties en {formatTimeControl(timeControl)}, coups 6 à 15, réflexions de plus de {inSeconds(longSeconds)}. Vérifié au moteur sur 1&nbsp;728 positions calmes : au moins trois coups se valaient 9 fois sur 10.
       </p>
+      <ButtonLink href="/entrainer/reflechir" className="mt-3">
+        Réfléchir ou jouer ?
+        <ArrowRight aria-hidden="true" />
+      </ButtonLink>
     </>
   );
 }

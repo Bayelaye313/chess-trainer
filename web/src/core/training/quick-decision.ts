@@ -60,6 +60,7 @@ export function drawQuickSession<Position extends { id: string; gameId: string }
   positions: readonly Position[],
   answers: ReadonlyMap<string, LastAnswer>,
   random: () => number = Math.random,
+  size = QUICK_SESSION_SIZE,
 ): Position[] {
   const rank = (last: LastAnswer | undefined) => (last ? 1 + last.score : 0);
   const ordered = positions
@@ -67,7 +68,7 @@ export function drawQuickSession<Position extends { id: string; gameId: string }
     .sort((a, b) => rank(a.last) - rank(b.last) || (a.last?.at ?? 0) - (b.last?.at ?? 0) || a.tie - b.tie);
   const byGame = new Map<string, Position>();
   for (const { position } of ordered) {
-    if (byGame.size === QUICK_SESSION_SIZE) break;
+    if (byGame.size === size) break;
     if (!byGame.has(position.gameId)) byGame.set(position.gameId, position);
   }
   return [...byGame.values()];

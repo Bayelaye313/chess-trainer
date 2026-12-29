@@ -15,28 +15,40 @@ import { LONG_THINK_SHARE, winLoss } from "./quick-decision";
 /** Ce qui saute aux yeux ; le premier qui s'applique. */
 export type PositionSignal = "check" | "capture" | "both_hanging" | "mine_hanging" | "theirs_hanging" | "calm";
 
+export interface HangingPiece {
+  square: Square;
+  type: PieceSymbol;
+}
+
 const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
 
-/** Une pièce de `color` attaquée par moins cher qu'elle, ou attaquée sans défenseur. */
-function hasHanging(chess: Chess, color: Color): boolean {
+/** Pièces de `color` attaquées par moins cher qu'elles, ou attaquées sans défenseur. */
+function hangingPieces(chess: Chess, color: Color): HangingPiece[] {
   const enemy = color === "w" ? "b" : "w";
   const isHanging = (square: Square, type: PieceSymbol) => {
     const attackers = chess.attackers(square, enemy);
     if (attackers.length === 0) return false;
     return !chess.isAttacked(square, color) || Math.min(...attackers.map((from) => VALUE[chess.get(from)!.type])) < VALUE[type];
   };
-  return chess.board().some((row) => row.some((piece) => piece !== null && piece.color === color && piece.type !== "k" && isHanging(piece.square, piece.type)));
+  return chess.board().flat().flatMap((piece) => (piece && piece.color === color && piece.type !== "k" && isHanging(piece.square, piece.type) ? [{ square: piece.square, type: piece.type }] : []));
+}
+
+export interface PositionReading {
+  signal: PositionSignal;
+  /** Pièces en prise du camp au trait, puis de l'autre. */
+  mine: HangingPiece[];
+  theirs: HangingPiece[];
 }
 
 /** `fen` : le joueur au trait ; `opponentSan` : le coup qui vient d'être joué. */
-export function readSignal(fen: string, opponentSan: string): PositionSignal {
+export function readPosition(fen: string, opponentSan: string): PositionReading {
   const chess = new Chess(fen);
-  if (chess.inCheck()) return "check";
-  if (opponentSan.includes("x")) return "capture";
-  const [mine, theirs] = [hasHanging(chess, chess.turn()), hasHanging(chess, chess.turn() === "w" ? "b" : "w")];
-  if (mine) return theirs ? "both_hanging" : "mine_hanging";
-  return theirs ? "theirs_hanging" : "calm";
+  const [mine, theirs] = [hangingPieces(chess, chess.turn()), hangingPieces(chess, chess.turn() === "w" ? "b" : "w")];
+  const hanging = mine.length > 0 ? (theirs.length > 0 ? "both_hanging" : "mine_hanging") : theirs.length > 0 ? "theirs_hanging" : "calm";
+  return { signal: chess.inCheck() ? "check" : opponentSan.includes("x") ? "capture" : hanging, mine, theirs };
 }
+
+export const readSignal = (fen: string, opponentSan: string): PositionSignal => readPosition(fen, opponentSan).signal;
 
 /** Avant le 6e coup, le joueur récite encore son ouverture. */
 const FIRST_PLY = 11;

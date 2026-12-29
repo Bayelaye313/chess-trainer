@@ -9,7 +9,7 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Eye, Timer, type LucideIcon } from "lucide-react";
+import { ChevronRight, Eye, Hourglass, Timer, type LucideIcon } from "lucide-react";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import type { DeckId } from "@/core/chess/decks";
 import { getDeckOverviews } from "@/server/actions/practice";
@@ -56,6 +56,7 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
         <div className="mb-6 grid gap-3 md:grid-cols-2">
           <ExerciseLink href="/entrainer/occasions" icon={Eye} title="Y a-t-il quelque chose ?" detail="Ton adversaire vient de jouer : s'est-il trompé, ou pas ?" />
           <ExerciseLink href="/entrainer/decide-vite" icon={Timer} title="Décide vite" detail="Un coup d'ouverture correct, en 8 secondes." />
+          <ExerciseLink href="/entrainer/reflechir" icon={Hourglass} title="Réfléchir ou jouer ?" detail="Repère les positions qui méritent ton temps." />
         </div>
       </DeckDashboard>
     </>

@@ -5,8 +5,9 @@ import type { TrainingRecommendationType } from "@/core/training/recommendations
 /**
  * `opportunity` : une position de « Y a-t-il quelque chose ? » (`server/queries/opportunities.ts`).
  * `quick_decision` : une position de « Décide vite » (`server/queries/quick-decision.ts`).
+ * `think_or_play` : une position de « Réfléchir ou jouer ? » (`server/queries/think-or-play.ts`).
  */
-export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision";
+export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play";
 
 /** Faits d'entraînement transversaux, indépendants du parcours UI qui les a produits. */
 export const trainingEvents = sqliteTable(
