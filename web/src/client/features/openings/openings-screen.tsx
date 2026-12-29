@@ -14,10 +14,12 @@
  * rafraîchissent qu'à la navigation (pas de polling : un drill se termine
  * sur `/ouvertures/[slug]`, jamais ici).
  */
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowRight, ChevronDown, CircleCheck, History, RotateCcw, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useUrlState } from "@/client/navigation/use-trail";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -40,6 +42,8 @@ const CATALOG_TABS: readonly { value: CatalogTab; title: string }[] = [
   { value: "black", title: "Avec les Noirs" },
   { value: "others", title: "Autres ouvertures" },
 ];
+
+const QUERY_DEBOUNCE_MS = 300;
 
 /** Cartes visibles par onglet avant « Voir les N autres » (deux rangées de trois sur grand écran). */
 const FOLDED_CARDS = 5;
@@ -68,18 +72,13 @@ export function OpeningsScreen({
   enduranceSessions: OpeningSessionHistory[];
 }) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<CatalogTab>("white");
-  const [expanded, setExpanded] = useState<ReadonlySet<CatalogTab>>(new Set());
-
-  function toggleExpanded(value: CatalogTab) {
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(value)) next.delete(value);
-      else next.add(value);
-      return next;
-    });
-  }
+  // Onglet, liste dépliée et recherche sont dans l'adresse : revenir d'une ouverture retombe sur la même liste.
+  const { params, setUrl } = useUrlState();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const settledQuery = useDebouncedValue(query.trim(), QUERY_DEBOUNCE_MS);
+  useEffect(() => setUrl({ q: settledQuery || null }), [settledQuery, setUrl]);
+  const tab = CATALOG_TABS.find(({ value }) => value === params.get("onglet"))?.value ?? "white";
+  const expanded = params.get("liste") === "tout";
 
   const statusByOpening = useMemo(() => {
     const map = new Map<string, OpeningReviewStatus>();
@@ -169,7 +168,7 @@ export function OpeningsScreen({
           )}
         </section>
       ) : (
-        <Tabs value={tab} onValueChange={(value) => setTab(value as CatalogTab)} className="mb-6">
+        <Tabs value={tab} onValueChange={(value) => setUrl({ onglet: value, liste: null })} className="mb-6">
           <TabsList aria-label="Catalogue des ouvertures">
             {CATALOG_TABS.map(({ value, title }) => (
               <TabsTrigger key={value} value={value}>
@@ -180,7 +179,7 @@ export function OpeningsScreen({
           </TabsList>
           {CATALOG_TABS.map(({ value }) => {
             const list = byTab[value];
-            const open = expanded.has(value);
+            const open = expanded && value === tab;
             const rest = list.length - FOLDED_CARDS;
             return (
               <TabsContent key={value} value={value}>
@@ -196,7 +195,7 @@ export function OpeningsScreen({
                       <li>
                         <button
                           type="button"
-                          onClick={() => toggleExpanded(value)}
+                          onClick={() => setUrl({ liste: open ? null : "tout" })}
                           aria-expanded={open}
                           className="flex min-h-[68px] w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong px-4 py-3 text-sm font-medium text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                         >
@@ -229,7 +228,7 @@ export function OpeningsScreen({
 
           <OpeningPerformanceRadar sessions={enduranceSessions} />
 
-          <Link
+          <AppLink
             href="/ouvertures/historique-endurance"
             className="flex min-h-14 items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:bg-surface-muted"
           >
@@ -239,7 +238,7 @@ export function OpeningsScreen({
               <span className="block text-sm text-foreground-muted">Ton record sans aide, ta tendance et le classement de tes ouvertures.</span>
             </span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-muted" />
-          </Link>
+          </AppLink>
         </div>
       </Disclosure>
     </div>

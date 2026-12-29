@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2, Lock } from "lucide-react";
+import { useUrlState } from "@/client/navigation/use-trail";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -20,17 +21,17 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  if (session) {
-    return (
-      <ProgrammeSession
-        payload={session}
-        onExit={() => {
-          setSession(null);
-          router.refresh();
-        }}
-      />
-    );
-  }
+  // Étape en cours gardée dans l'adresse (`?etape=`) : revenir d'une partie reprend la séance au même endroit.
+  const { params, setUrl } = useUrlState();
+  const etape = params.get("etape");
+  const lastEtape = useRef(etape);
+  useEffect(() => {
+    if (lastEtape.current && !etape) {
+      setSession(null);
+      router.refresh();
+    }
+    lastEtape.current = etape;
+  }, [etape, router]);
 
   const { today, semaine, jour, repetition, week, library, phases, inProgressSessionId } = overview;
   const start = () =>
@@ -38,12 +39,27 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
       setError(null);
       try {
         const payload = await startProgrammeSession();
-        if (payload) setSession(payload);
-        else setError("Cette séance n'est pas encore disponible.");
+        if (payload) {
+          setSession(payload);
+          if (!etape) setUrl({ etape: "debut" }, "push");
+          return;
+        }
+        setError("Cette séance n'est pas encore disponible.");
       } catch {
         setError("La séance n'a pas pu être préparée. Réessaie.");
       }
+      setUrl({ etape: null });
     });
+
+  const resume = etape !== null && session === null && !pending && error === null;
+  useEffect(() => {
+    if (!resume) return;
+    if (inProgressSessionId) start();
+    else setUrl({ etape: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une reprise par ouverture
+  }, [resume]);
+
+  if (session && etape) return <ProgrammeSession payload={session} onExit={() => setUrl({ etape: null }, "push")} />;
 
   return (
     <div className="space-y-8">

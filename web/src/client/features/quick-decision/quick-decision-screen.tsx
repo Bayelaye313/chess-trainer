@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowRight, CircleCheck, CircleX, Loader2, Minus, TimerOff, type LucideIcon } from "lucide-react";
 import { QUICK_SECONDS, type QuickOutcome } from "@/core/training/quick-decision";
 import { drawQuickDecisions, loadQuickReport } from "@/server/actions/quick-decision";
@@ -13,7 +13,9 @@ import { displayOpeningName } from "@/client/features/openings/opening-display";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Countdown } from "@/client/features/training/countdown";
 import { StartButton } from "@/client/features/training/start-button";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { useSeriesSummary } from "@/client/features/training/use-series-summary";
+import { ReturnLink } from "@/components/ui/back-link";
+import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { inSeconds } from "./format";
 import { QuickReportPanel } from "./quick-report-panel";
@@ -76,7 +78,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           const { short, icon: Icon, className } = OUTCOME[outcome ?? "unverified"];
           return (
             <li key={position.id}>
-              <Link href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
+              <AppLink href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
                 <span className={cx("inline-flex w-28 shrink-0 items-center gap-1.5 font-medium", className)}>
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {short}
@@ -88,7 +90,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
                   </span>
                 </span>
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
-              </Link>
+              </AppLink>
             </li>
           );
         })}
@@ -103,7 +105,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           {loading && <Loader2 aria-hidden="true" className="animate-spin" />}
           Nouvelle série
         </Button>
-        <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>
+        <ReturnLink href="/entrainer">Réviser</ReturnLink>
       </div>
       <div className="border-t border-border pt-6">{report}</div>
     </section>
@@ -114,7 +116,7 @@ interface SessionProps {
   positions: readonly QuickPosition[];
   /** Bilan cumulé, affiché avant et après la série. */
   report: ReactNode;
-  onFinish: () => void;
+  onFinish: (results: readonly QuickResult[]) => void;
   onAgain: () => void;
   loading: boolean;
   failed: boolean;
@@ -210,7 +212,7 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
                 ref={nextRef}
                 variant="primary"
                 onClick={() => {
-                  if (isLast) onFinish();
+                  if (isLast) onFinish(results);
                   else showBoard();
                   session.next();
                 }}
@@ -235,8 +237,11 @@ export function QuickDecisionScreen({ initialPositions, initialReport }: { initi
   const [failed, setFailed] = useState(false);
   const [report, setReport] = useState<QuickReport | "loading" | "failed">(initialReport);
 
+  const { saved, keep, forget } = useSeriesSummary<QuickResult>("decide-vite");
+
   // Les actions serveur partent l'une après l'autre : la dernière réponse est déjà enregistrée.
-  function refreshReport() {
+  function finish(results: readonly QuickResult[]) {
+    keep(results);
     setReport("loading");
     loadQuickReport().then(setReport, () => setReport("failed"));
   }
@@ -246,7 +251,9 @@ export function QuickDecisionScreen({ initialPositions, initialReport }: { initi
       try {
         const positions = await drawQuickDecisions();
         setFailed(positions.length === 0);
-        if (positions.length > 0) setSeries(({ id }) => ({ id: id + 1, positions }));
+        if (positions.length === 0) return;
+        setSeries(({ id }) => ({ id: id + 1, positions }));
+        forget();
       } catch {
         setFailed(true);
       }
@@ -261,5 +268,7 @@ export function QuickDecisionScreen({ initialPositions, initialReport }: { initi
         {report === "loading" ? "Mise à jour de ton bilan…" : "Ton bilan n'a pas pu être mis à jour. Tes réponses ne sont pas perdues : recharge la page."}
       </p>
     );
-  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={refreshReport} onAgain={again} loading={loading} failed={failed} />;
+  if (saved === "loading") return null;
+  if (saved) return <Summary results={saved} report={reportPanel} onAgain={again} loading={loading} failed={failed} />;
+  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={finish} onAgain={again} loading={loading} failed={failed} />;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ChevronDown } from "lucide-react";
 import { ShowMore } from "@/components/ui/show-more";
 import { Stat } from "@/components/ui/stat";
@@ -70,9 +70,9 @@ function RecurringList({
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
                 {item.chapterIndex !== null && (
-                  <Link href={courseLink(openingId, item.chapterIndex, item.nodeId)} className="inline-flex min-h-11 items-center text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
+                  <AppLink href={courseLink(openingId, item.chapterIndex, item.nodeId)} className="inline-flex min-h-11 items-center text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
                     Voir la position dans le cours
-                  </Link>
+                  </AppLink>
                 )}
                 <details className="group">
                   <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-foreground-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -81,9 +81,9 @@ function RecurringList({
                   </summary>
                   <span className="flex flex-wrap gap-x-3">
                     {item.gameIds.map((gameId, gameIndex) => (
-                      <Link key={gameId} href={`/analyse/${gameId}?course=${openingId}&reviewPly=${item.ply}`} className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4">
+                      <AppLink key={gameId} href={`/analyse/${gameId}?course=${openingId}&reviewPly=${item.ply}`} className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4">
                         Partie {gameIndex + 1}
-                      </Link>
+                      </AppLink>
                     ))}
                   </span>
                 </details>
@@ -191,7 +191,7 @@ export function CourseGameReportView({ report }: { report: CourseGameReport }) {
             const startPly = row.match.deviation?.ply ?? (row.match.exit?.by === "opponent" ? row.match.exit.ply : row.match.followedPlies);
             return (
               <li key={row.gameId}>
-                <Link
+                <AppLink
                   href={`/analyse/${row.gameId}?course=${openingId}&reviewPly=${startPly}`}
                   className="grid gap-2 px-4 py-2.5 text-sm hover:bg-surface-muted sm:grid-cols-[9rem_1fr_auto] sm:items-center"
                 >
@@ -212,7 +212,7 @@ export function CourseGameReportView({ report }: { report: CourseGameReport }) {
                     )}
                     <span className={`rounded-full px-2 py-0.5 text-xs ${GAME_OUTCOME_BADGE_CLASS[outcome]}`}>{GAME_OUTCOME_LABEL[outcome]}</span>
                   </div>
-                </Link>
+                </AppLink>
               </li>
             );
           })}

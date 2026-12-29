@@ -34,7 +34,8 @@
  * seuls points qui font avancer l'état local — même contrainte que
  * `academy-puzzle-arena.tsx` (`react-hooks/set-state-in-effect`).
  */
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
+import { BackButton } from "@/components/ui/back-link";
 import { useEffect, useState } from "react";
 import { getThemePuzzleReviewSession } from "@/server/actions/curriculum";
 import type { ThemeReviewSession as ThemeReviewSessionData } from "@/server/queries/curriculum";
@@ -55,11 +56,13 @@ export function ThemeReviewSession({
   themeId,
   description,
   onExit,
+  exitLabel,
 }: {
   themeId: string;
   /** Description du thème, déjà connue de l'appelant — même contrat que `ThemeSession`. */
   description: string | null;
   onExit: () => void;
+  exitLabel: string;
 }) {
   const [state, setState] = useState<ReviewState>({ status: "loading" });
   // Curseur 100% local — jamais lu depuis `userThemeProgress`. `attempt`
@@ -106,10 +109,7 @@ export function ThemeReviewSession({
   return (
     <div className="space-y-4">
       <div>
-        <button type="button" onClick={onExit} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Thèmes
-        </button>
+        <BackButton onClick={onExit}>{exitLabel}</BackButton>
         <div className="min-w-0">
           <h1 className="truncate font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">{title}</h1>
           {state.status === "session" && (
@@ -141,7 +141,7 @@ export function ThemeReviewSession({
             onClick={onExit}
             className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
           >
-            Retour aux thèmes
+            {exitLabel}
           </button>
         </div>
       )}
@@ -183,7 +183,7 @@ export function ThemeReviewSession({
               onClick={onExit}
               className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium hover:bg-surface-muted"
             >
-              Retour aux thèmes
+              {exitLabel}
             </button>
           </div>
         </div>
@@ -198,7 +198,7 @@ export function ThemeReviewSession({
             onClick={onExit}
             className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
           >
-            Retour aux thèmes
+            {exitLabel}
           </button>
         </div>
       )}

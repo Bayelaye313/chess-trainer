@@ -32,7 +32,9 @@
  * tourner `getOpeningMistakesHub` en entier juste pour rafraîchir des badges.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CircleCheck, Dumbbell, Search, TriangleAlert } from "lucide-react";
+import { CircleCheck, Dumbbell, Search, TriangleAlert } from "lucide-react";
+import { useUrlState } from "@/client/navigation/use-trail";
+import { BackButton } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -171,13 +173,12 @@ function OpeningFamilySection({
   );
 }
 
-type HubView = { mode: "list" } | { mode: "train"; mistake: OpeningMistakeEntry } | { mode: "explore"; mistake: OpeningMistakeEntry };
-
 export function OpeningMistakesHub({ onExit }: { onExit: () => void }) {
   const [games, setGames] = useState<DeviationGameSummaryDto[] | null>(null);
   const [reviewedKeys, setReviewedKeys] = useState<Set<string> | null>(null);
   const [error, setError] = useState(false);
-  const [view, setView] = useState<HubView>({ mode: "list" });
+  // Erreur ouverte gardée dans l'adresse : « précédent » revient à la liste.
+  const { params, setUrl } = useUrlState();
 
   useEffect(() => {
     let cancelled = false;
@@ -213,29 +214,33 @@ export function OpeningMistakesHub({ onExit }: { onExit: () => void }) {
   // `OpeningMistakeExplorer` (voir son docstring et `flattenMistakes`).
   const flatMistakes = useMemo(() => (groups ? flattenMistakes(groups) : []), [groups]);
 
-  if (view.mode === "train") {
+  const openMistake = flatMistakes.find((mistake) => mistake.key === params.get("erreur"));
+  const showMistake = (mistake: OpeningMistakeEntry, mode: "exercice" | "explorer") => setUrl({ erreur: mistake.key, mode }, "push");
+  const showList = () => setUrl({ erreur: null, mode: null }, "push");
+
+  if (openMistake && params.get("mode") === "exercice") {
     return (
       <OpeningMistakeExercise
-        key={view.mistake.key}
-        openingId={view.mistake.mostRecent.openingId}
-        deviation={view.mistake.mostRecent}
+        key={openMistake.key}
+        openingId={openMistake.mostRecent.openingId}
+        deviation={openMistake.mostRecent}
         onExit={() => {
-          setView({ mode: "list" });
+          showList();
           refreshReviewedKeys();
         }}
       />
     );
   }
 
-  if (view.mode === "explore") {
-    const nextIndex = flatMistakes.findIndex((mistake) => mistake.key === view.mistake.key) + 1;
+  if (openMistake) {
+    const nextIndex = flatMistakes.findIndex((mistake) => mistake.key === openMistake.key) + 1;
     const next = nextIndex > 0 ? flatMistakes[nextIndex] : undefined;
     return (
       <OpeningMistakeExplorer
-        key={view.mistake.key}
-        deviation={view.mistake.mostRecent}
-        onExit={() => setView({ mode: "list" })}
-        onNext={next ? () => setView({ mode: "explore", mistake: next }) : undefined}
+        key={openMistake.key}
+        deviation={openMistake.mostRecent}
+        onExit={showList}
+        onNext={next ? () => showMistake(next, "explorer") : undefined}
       />
     );
   }
@@ -244,10 +249,7 @@ export function OpeningMistakesHub({ onExit }: { onExit: () => void }) {
     <div>
       <PageHeader
         back={
-          <button type="button" onClick={onExit} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Réviser
-          </button>
+          <BackButton onClick={onExit}>Réviser</BackButton>
         }
         title="Mes erreurs d'ouverture"
         description="Là où tu quittes la théorie dans tes parties, par ouverture : corrige-les ou explore-les au moteur."
@@ -281,8 +283,8 @@ export function OpeningMistakesHub({ onExit }: { onExit: () => void }) {
               key={group.key}
               group={group}
               defaultOpen={index === 0}
-              onTrain={(mistake) => setView({ mode: "train", mistake })}
-              onExplore={(mistake) => setView({ mode: "explore", mistake })}
+              onTrain={(mistake) => showMistake(mistake, "exercice")}
+              onExplore={(mistake) => showMistake(mistake, "explorer")}
             />
           ))}
         </div>

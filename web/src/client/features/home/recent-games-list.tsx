@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowLeft, ArrowRight, CircleMinus, CircleX, Trophy, type LucideIcon } from "lucide-react";
 import type { GameSummary } from "@/server/queries/games";
 import { GAME_OUTCOME_LABEL, IMPORT_SOURCE_LABEL, accuracyTextClass, gameOutcomeForPlayer } from "@/lib/labels";
@@ -60,7 +60,7 @@ export function RecentGamesList({
           const Icon = style.icon;
           return (
             <li key={game.id}>
-              <Link href={gameHref(game.id)} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
+              <AppLink href={gameHref(game.id)} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
                 <span className={`inline-flex w-24 shrink-0 items-center gap-1.5 font-medium ${style.className}`}>
                   <Icon aria-hidden="true" className="size-4" />
                   {GAME_OUTCOME_LABEL[outcome]}
@@ -88,7 +88,7 @@ export function RecentGamesList({
                 <span className={`shrink-0 font-mono text-sm ${accuracyTextClass(game.accuracy)}`} title="Précision">
                   {game.accuracy !== null ? `${game.accuracy} %` : "—"}
                 </span>
-              </Link>
+              </AppLink>
             </li>
           );
         })}
@@ -96,14 +96,14 @@ export function RecentGamesList({
 
       {(page > 1 || hasMore) && (
         <nav aria-label="Pagination des parties" className="flex flex-wrap justify-between gap-x-3">
-          <Link href={paginationHref(page - 1)} aria-disabled={page <= 1} className={buttonClass("ghost", "md", page <= 1 ? "pointer-events-none opacity-40" : "")}>
+          <AppLink href={paginationHref(page - 1)} aria-disabled={page <= 1} className={buttonClass("ghost", "md", page <= 1 ? "pointer-events-none opacity-40" : "")}>
             <ArrowLeft aria-hidden="true" />
             Plus récentes
-          </Link>
-          <Link href={paginationHref(page + 1)} aria-disabled={!hasMore} className={buttonClass("ghost", "md", !hasMore ? "pointer-events-none opacity-40" : "")}>
+          </AppLink>
+          <AppLink href={paginationHref(page + 1)} aria-disabled={!hasMore} className={buttonClass("ghost", "md", !hasMore ? "pointer-events-none opacity-40" : "")}>
             Plus anciennes <span className="max-sm:hidden">({pageSize} par page)</span>
             <ArrowRight aria-hidden="true" />
-          </Link>
+          </AppLink>
         </nav>
       )}
     </div>

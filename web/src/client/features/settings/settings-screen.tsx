@@ -4,6 +4,7 @@ import type { DailySessionState } from "@/server/queries/daily-plan";
 import { EngineCheck } from "@/client/features/engine-check/engine-check";
 import { LinkedAccounts } from "@/client/features/home/linked-accounts";
 import { TrainingPlanSettings } from "@/client/features/reviews/training-plan-settings";
+import { BackLink } from "@/components/ui/back-link";
 import { PageHeader } from "@/components/ui/page-header";
 
 function SettingsSection({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
@@ -35,7 +36,7 @@ export function SettingsScreen({
 }) {
   return (
     <div className="mx-auto max-w-[960px]">
-      <PageHeader title="Réglages" description="Comptes liés, moteur d'analyse et plan du jour." />
+      <PageHeader back={<BackLink href="/">Aujourd&apos;hui</BackLink>} title="Réglages" description="Comptes liés, moteur d'analyse et plan du jour." />
 
       <SettingsSection id="comptes" title="Comptes liés" description="Tes nouvelles parties sont importées et analysées toutes seules.">
         <LinkedAccounts />

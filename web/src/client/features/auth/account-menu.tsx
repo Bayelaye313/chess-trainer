@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { LogOut, Settings, ShieldCheck, Trash2 } from "lucide-react";
+import { AppLink } from "@/components/ui/app-link";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { deleteAccountAction, signOutAction } from "@/server/actions/account";
@@ -74,10 +75,10 @@ export function AccountMenu({ account }: { account: AccountSummary }) {
       }
     >
       <nav aria-label="Compte" className="space-y-1">
-        <Link href="/plus" className={ITEM} onClick={() => setOpen(false)}>
+        <AppLink href="/plus" className={ITEM} onClick={() => setOpen(false)}>
           <Settings aria-hidden="true" className="size-4 text-foreground-muted" />
           Réglages
-        </Link>
+        </AppLink>
         {account.isAdmin && (
           <Link href="/admin" className={ITEM} onClick={() => setOpen(false)}>
             <ShieldCheck aria-hidden="true" className="size-4 text-foreground-muted" />

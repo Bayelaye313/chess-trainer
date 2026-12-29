@@ -20,6 +20,8 @@ import { listPlatformLinks } from "@/server/actions/platform-link";
 import { useSync } from "@/client/features/sync/sync-context";
 import { AccountMenu, type AccountSummary } from "@/client/features/auth/account-menu";
 import { GuideSheet } from "@/client/features/guide/guide-sheet";
+import { useTrail } from "@/client/navigation/use-trail";
+import { AppLink } from "./app-link";
 import { cx } from "./cx";
 import { isSectionActive, TRAINING_SECTIONS } from "./section-switcher";
 
@@ -97,7 +99,7 @@ function SyncPill() {
   const Icon = icon;
 
   return (
-    <Link
+    <AppLink
       href="/plus#comptes"
       title={state.status === "error" ? state.message : "Comptes liés et synchronisation"}
       className={cx("inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-surface-muted hover:text-foreground", tone)}
@@ -107,13 +109,15 @@ function SyncPill() {
         {prefix && <span className="sr-only sm:not-sr-only">{prefix}</span>}
         {label}
       </span>
-    </Link>
+    </AppLink>
   );
 }
 
 export function Nav({ account }: { account: AccountSummary }) {
   const pathname = usePathname();
   const settingsActive = pathname === "/plus";
+  // L'onglet où l'on a commencé reste allumé, même sur une page partagée (analyse, cours, exercice).
+  const { tab } = useTrail();
 
   return (
     <>
@@ -132,7 +136,7 @@ export function Nav({ account }: { account: AccountSummary }) {
               </button>
             }
           />
-          <Link
+          <AppLink
             href="/plus"
             aria-label="Réglages"
             title="Réglages"
@@ -143,7 +147,7 @@ export function Nav({ account }: { account: AccountSummary }) {
             )}
           >
             <Settings aria-hidden="true" className="size-5" />
-          </Link>
+          </AppLink>
           <AccountMenu account={account} />
         </div>
       </header>
@@ -154,7 +158,7 @@ export function Nav({ account }: { account: AccountSummary }) {
       >
         <ul className="grid h-[var(--tabbar-h)] grid-cols-5 md:h-auto md:grid-cols-1 md:gap-1 md:px-2 xl:px-3">
           {NAV_ITEMS.map((item) => {
-            const active = isActive(item, pathname);
+            const active = isActive(item, tab);
             const Icon = item.icon;
             return (
               <li key={item.href}>
@@ -179,7 +183,7 @@ export function Nav({ account }: { account: AccountSummary }) {
                 {item.children && (
                   <ul className="mt-1 mb-2 ml-[29px] hidden border-l border-border pl-3 xl:block">
                     {item.children.map((child) => {
-                      const current = isSectionActive(child.href, pathname) || (child.match !== undefined && isSectionActive(child.match, pathname));
+                      const current = isSectionActive(child.href, tab) || (child.match !== undefined && isSectionActive(child.match, tab));
                       return (
                         <li key={child.href}>
                           <Link

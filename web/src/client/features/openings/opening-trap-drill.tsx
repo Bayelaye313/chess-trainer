@@ -40,7 +40,8 @@ import { PlayableChessboard } from "@/client/features/board/playable-chessboard"
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import type { OpeningTrap } from "@/core/curriculum/traps";
 import { useErrorShake } from "./error-feedback";
-import { ArrowLeft, ArrowRight, CircleCheck, Lightbulb, Lock, RotateCcw, Skull, Trophy } from "lucide-react";
+import { ArrowRight, CircleCheck, Lightbulb, Lock, RotateCcw, Skull, Trophy } from "lucide-react";
+import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { displayOpeningName } from "./opening-display";
 import { markTrapSolved } from "./trap-progress";
@@ -165,10 +166,7 @@ export function OpeningTrapDrill({
   return (
     <div>
       <div>
-        <button type="button" onClick={onExit} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Pièges
-        </button>
+        <BackLink href="/pieges">Pièges</BackLink>
         <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
           {displayOpeningName(activeTrap.family)} <span className="font-normal text-foreground-muted">· {activeTrap.gambit}</span>
         </h1>
@@ -280,7 +278,7 @@ export function OpeningTrapDrill({
               ) : (
                 <Button variant="primary" onClick={onExit}>
                   <Trophy aria-hidden="true" />
-                  Série terminée : retour aux pièges
+                  Série terminée
                 </Button>
               )}
             </div>

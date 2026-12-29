@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, RotateCcw, Siren, type LucideIcon } from "lucide-react";
 import { SIGNAL, type SignalId } from "@/core/training/alarm-signal";
 import { ANSWER_SECONDS, type AnswerOutcome } from "@/core/training/opportunities";
@@ -14,6 +14,8 @@ import { PlayableChessboard } from "@/client/features/board/playable-chessboard"
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Countdown } from "@/client/features/training/countdown";
 import { StartButton } from "@/client/features/training/start-button";
+import { useSeriesSummary } from "@/client/features/training/use-series-summary";
+import { ReturnLink } from "@/components/ui/back-link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { RelativeDate } from "@/components/ui/relative-date";
@@ -130,7 +132,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           const { short, icon: Icon, className } = OUTCOME[outcome ?? "unverified"];
           return (
             <li key={position.id}>
-              <Link href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
+              <AppLink href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
                 <span className={cx("inline-flex w-32 shrink-0 items-center gap-1.5 font-medium", className)}>
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {short}
@@ -142,7 +144,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
                   </span>
                 </span>
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
-              </Link>
+              </AppLink>
             </li>
           );
         })}
@@ -162,7 +164,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           {loading && <Loader2 aria-hidden="true" className="animate-spin" />}
           {report ? "Nouvelle série" : "Encore une série"}
         </Button>
-        {report && <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>}
+        {report && <ReturnLink href="/entrainer">Réviser</ReturnLink>}
       </div>
       {report ? <div className="border-t border-border pt-6">{report}</div> : <p className="text-sm text-foreground-muted">Tu joues sur Chess.com ou Lichess ? Lance ta partie là-bas, elle sera importée ici.</p>}
     </section>
@@ -173,7 +175,7 @@ interface SessionProps {
   positions: readonly OpportunityPosition[];
   /** Bilan cumulé, affiché avant et après la série ; `null` à l'échauffement. */
   report: ReactNode;
-  onFinish: () => void;
+  onFinish: (results: readonly AnswerResult[]) => void;
   onAgain: () => void;
   loading: boolean;
   failed: boolean;
@@ -301,7 +303,7 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
                   ref={nextRef}
                   variant="primary"
                   onClick={() => {
-                    if (isLast) onFinish();
+                    if (isLast) onFinish(results);
                     else showBoard();
                     session.next();
                   }}
@@ -334,8 +336,11 @@ export function OpportunityScreen({ initialPositions, initialReport }: { initial
   const isWarmUp = initialReport === undefined;
   const [report, setReport] = useState<OpportunityReport | "loading" | "failed" | undefined>(initialReport);
 
+  const { saved, keep, forget } = useSeriesSummary<AnswerResult>(isWarmUp ? "echauffement" : "occasions");
+
   // Les actions serveur partent l'une après l'autre : la dernière réponse est déjà enregistrée.
-  function refreshReport() {
+  function finish(results: readonly AnswerResult[]) {
+    keep(results);
     if (isWarmUp) return;
     setReport("loading");
     loadOpportunityReport().then(setReport, () => setReport("failed"));
@@ -346,7 +351,9 @@ export function OpportunityScreen({ initialPositions, initialReport }: { initial
       try {
         const positions = await drawOpportunities(isWarmUp);
         setFailed(positions.length === 0);
-        if (positions.length > 0) setSeries(({ id }) => ({ id: id + 1, positions }));
+        if (positions.length === 0) return;
+        setSeries(({ id }) => ({ id: id + 1, positions }));
+        forget();
       } catch {
         setFailed(true);
       }
@@ -361,6 +368,8 @@ export function OpportunityScreen({ initialPositions, initialReport }: { initial
         {report === "loading" ? "Mise à jour de ton bilan…" : "Ton bilan n'a pas pu être mis à jour. Tes réponses ne sont pas perdues : recharge la page."}
       </p>
     );
-  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={refreshReport} onAgain={again} loading={loading} failed={failed} />;
+  if (saved === "loading") return null;
+  if (saved) return <Summary results={saved} report={reportPanel} onAgain={again} loading={loading} failed={failed} />;
+  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={finish} onAgain={again} loading={loading} failed={failed} />;
 }
 

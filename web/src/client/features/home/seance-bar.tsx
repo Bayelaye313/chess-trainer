@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { withTrail } from "@/lib/trail";
 import { advanceSeance, readSeanceQueue, SEANCE_EVENT, writeSeanceQueue, type SeanceQueue } from "./seance-queue";
 
 /**
@@ -39,7 +40,8 @@ export function SeanceBar() {
         variant={next ? "primary" : "secondary"}
         onClick={() => {
           const href = advanceSeance();
-          router.push(href ?? "/");
+          // La séance part de l'accueil : son onglet reste allumé d'une action à l'autre.
+          router.push(href ? withTrail(href, ["/"]) : "/");
         }}
       >
         {next ? "Action suivante" : "Terminer"}

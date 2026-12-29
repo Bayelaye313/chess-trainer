@@ -46,7 +46,8 @@
  * (`getThemePuzzleSession`/`submitThemePuzzleSolved`) et de la bulle Coach,
  * l'Arena n'étant que la couche de présentation.
  */
-import { ArrowLeft, RotateCcw, Trophy } from "lucide-react";
+import { RotateCcw, Trophy } from "lucide-react";
+import { BackButton } from "@/components/ui/back-link";
 import { useEffect, useState } from "react";
 import { getThemePuzzleSession, submitThemePuzzleSolved } from "@/server/actions/curriculum";
 import type { ThemeSession as ThemeSessionData } from "@/server/queries/curriculum";
@@ -67,13 +68,19 @@ interface LastSolved {
 export function ThemeSession({
   themeId,
   description,
+  onBack,
   onExit,
+  exitLabel,
   onReview,
 }: {
   themeId: string;
   /** Description du thème (`CurriculumThemeOverview.description`) — déjà connue de `LearnScreen` avant navigation, jamais rechargée ici. `null` seulement si `LearnScreen` n'a pas trouvé le thème (garde défensive, voir son docstring). */
   description: string | null;
+  /** Retour au cours du thème, d'où partent les exercices. */
+  onBack: () => void;
+  /** Sortie en fin de série, vers la page d'où l'on est entré dans le thème. */
   onExit: () => void;
+  exitLabel: string;
   /** Bascule vers `ThemeReviewSession` (`theme-review-session.tsx`) — proposé une fois le thème maîtrisé, voir plus bas. */
   onReview: () => void;
 }) {
@@ -110,10 +117,7 @@ export function ThemeSession({
   return (
     <div className="space-y-4">
       <div>
-        <button type="button" onClick={onExit} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Thèmes
-        </button>
+        <BackButton onClick={onBack}>Le cours</BackButton>
         <div className="min-w-0">
           <h1 className="truncate font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">{title}</h1>
         </div>
@@ -142,7 +146,7 @@ export function ThemeSession({
             onClick={onExit}
             className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
           >
-            Retour aux thèmes
+            {exitLabel}
           </button>
         </div>
       )}
@@ -202,7 +206,7 @@ export function ThemeSession({
               onClick={onExit}
               className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
             >
-              Retour aux thèmes
+              {exitLabel}
             </button>
             {state.session.totalPuzzles > 0 && state.session.completedCount >= state.session.totalPuzzles && (
               <button

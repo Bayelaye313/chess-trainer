@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useUrlState } from "@/client/navigation/use-trail";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import type { ProgrammeSessionOutcome, ProgrammeSessionPayload, SessionPuzzle } from "@/core/programme/dto";
@@ -53,8 +54,9 @@ export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessio
   });
   const required = steps.filter((id) => ROLES[id]);
 
-  // Séance reprise : directement aux exercices qui restent.
-  const [current, setCurrent] = useState<StepId>(() => (payload.done.length === 0 ? steps[0] : (required.find((id) => missingIn(id) > 0) ?? "summary")));
+  // L'étape de l'adresse (retour d'une partie), sinon les exercices qui restent.
+  const { params, setUrl } = useUrlState();
+  const [current, setCurrent] = useState<StepId>(() => steps.find((id) => id === params.get("etape")) ?? (payload.done.length === 0 ? steps[0] : (required.find((id) => missingIn(id) > 0) ?? "summary")));
   const [visited, setVisited] = useState<ReadonlySet<StepId>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,7 @@ export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessio
   const goTo = (id: StepId) => {
     setVisited((all) => new Set(all).add(current));
     setCurrent(id);
+    setUrl({ etape: id });
     window.scrollTo({ top: 0 });
   };
   const next = () => goTo(steps[Math.min(steps.indexOf(current) + 1, steps.length - 1)]);

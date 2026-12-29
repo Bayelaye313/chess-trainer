@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { Button } from "@/components/ui/button";
 import { OPENING_COURSE_IDS } from "@/core/curriculum/opening-course-ids";
 import { MIN_SESSIONS_FOR_RANKING, type OpeningEnduranceComparison } from "./opening-endurance-history";
@@ -123,9 +123,9 @@ export function OpeningStatsZone({
           )}
           <p className="text-xs text-foreground-muted">{trigger.hint}</p>
         </div>
-        <Link href="/ouvertures/historique-endurance" className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
+        <AppLink href="/ouvertures/historique-endurance" className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
           Classement de mes ouvertures
-        </Link>
+        </AppLink>
       </div>
     </section>
   );
@@ -178,9 +178,9 @@ function EnduranceGauge({ ratio, tier }: { ratio: number; tier: EnduranceTier })
 
 function CallToAction({ href, label, className }: { href: string; label: string; className: string }) {
   return (
-    <Link href={href} className={`inline-flex min-h-11 items-center self-start rounded-md border px-4 text-sm font-medium transition-colors ${className}`}>
+    <AppLink href={href} className={`inline-flex min-h-11 items-center self-start rounded-md border px-4 text-sm font-medium transition-colors ${className}`}>
       {label}
-    </Link>
+    </AppLink>
   );
 }
 

@@ -21,21 +21,21 @@
  *    charges du 2026-10-09 : rédigé, ou construit depuis ses exercices réels).
  *    Son bouton « Passer aux exercices ➔ » mène ensuite à `session`.
  *  - `session`  : résolution effective (`ThemeSession` + `AcademyPuzzleArena`).
- *    Sortie de session ramène à `themes` du MÊME module (pas à l'accueil),
- *    pour que le compteur « X/Y thèmes maîtrisés » reflète aussitôt la
- *    réussite.
  *  - `review`   : rejeu libre d'une vague maîtrisée (`ThemeReviewSession`).
  *
- * Navigation entièrement côté client, comme `PiegesScreen` : aucune route
- * dédiée par niveau, un aller-retour vers `/apprendre` repart toujours du
- * NIVEAU 1.
+ * La vue vit dans l'adresse (`?categoryId=&themeId=&etape=`) : « précédent »
+ * la remonte pas à pas. On sort d'un thème par où l'on y est entré : son
+ * module s'il est dans l'adresse, la page d'origine (« Cours à revoir » d'un
+ * exercice, « S'exercer » d'une analyse), sinon l'accueil de l'Académie.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTrail, useUrlState } from "@/client/navigation/use-trail";
 import { EsportCanvas } from "@/components/ui/esport-page";
 import { getCurriculumOverview } from "@/server/actions/curriculum";
 import type { CurriculumCategoryOverview, CurriculumThemeOverview } from "@/server/queries/curriculum";
 import { CourseCurriculum } from "./course-curriculum";
-import { ArrowLeft } from "lucide-react";
+import { BackButton } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categoryLabel, ModuleIcon } from "./module-icon";
 import { ThemeLesson } from "./theme-lesson";
@@ -43,7 +43,7 @@ import { ThemeReviewSession } from "./theme-review-session";
 import { ThemeSession } from "./theme-session";
 import { PlaybookLearnScreen } from "./playbook-learn-screen";
 
-export type LearnView =
+type LearnView =
   | { kind: "modules" }
   | { kind: "themes"; categoryId: string }
   | { kind: "lesson"; categoryId: string; themeId: string }
@@ -51,22 +51,18 @@ export type LearnView =
   | { kind: "review"; categoryId: string; themeId: string };
 
 /**
- * Routage Direct-to-Lesson (feuille de route Zone 1) : un clic sur un thème
- * ouvre son cours (`lesson`), jamais une sous-liste descriptive — un seul
- * point de vérité partagé par la fiche Playbook et par l'accordéon
- * `CourseCurriculum`.
+ * Un thème ouvre son cours (`lesson`), jamais une sous-liste ni l'échiquier
+ * directement. Adresse périmée : accueil de l'Académie, pas une page cassée.
  */
-function directViewForTheme(categoryId: string, themeId: string): LearnView {
-  return { kind: "lesson", categoryId, themeId };
-}
-
-function BackButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-      <ArrowLeft aria-hidden="true" className="size-4" />
-      {children}
-    </button>
-  );
+function viewFromUrl(categories: readonly CurriculumCategoryOverview[], params: Pick<URLSearchParams, "get">): LearnView {
+  const themeId = params.get("themeId");
+  const categoryId = params.get("categoryId");
+  const themeCategory = themeId && categories.find((c) => c.themes.some((t) => t.id === themeId));
+  if (themeId && themeCategory) {
+    const step = params.get("etape");
+    return { kind: step === "session" || step === "review" ? step : "lesson", categoryId: themeCategory.id, themeId };
+  }
+  return categoryId && categories.some((c) => c.id === categoryId) ? { kind: "themes", categoryId } : { kind: "modules" };
 }
 
 function findTheme(
@@ -79,21 +75,26 @@ function findTheme(
   return category && theme ? { category, theme } : null;
 }
 
-export function LearnScreen({
-  initialCategories,
-  initialView,
-}: {
-  initialCategories: CurriculumCategoryOverview[];
-  /** Deep-link depuis un autre écran (ex. « 🎯 S'exercer sur… » du Coach, `?themeId=`/`?categoryId=` — voir `app/apprendre/page.tsx`) — `undefined` retombe sur le comportement historique, la grille des modules. */
-  initialView?: LearnView;
-}) {
+export function LearnScreen({ initialCategories }: { initialCategories: CurriculumCategoryOverview[] }) {
+  const router = useRouter();
+  const { back } = useTrail();
+  const { params, setUrl } = useUrlState();
   const [categories, setCategories] = useState(initialCategories);
-  const [view, setView] = useState<LearnView>(initialView ?? { kind: "modules" });
+  const view = viewFromUrl(categories, params);
 
-  async function refreshAndGoTo(next: LearnView) {
-    setCategories(await getCurriculumOverview());
-    setView(next);
-  }
+  // Exercices quittés, par un bouton ou par « précédent » : la progression a changé.
+  const lastKind = useRef(view.kind);
+  useEffect(() => {
+    if (lastKind.current === "session" && view.kind !== "session") getCurriculumOverview().then(setCategories, () => {});
+    lastKind.current = view.kind;
+  }, [view.kind]);
+
+  const openTheme = (themeId: string, etape: "session" | "review" | null = null) => setUrl({ themeId, etape }, "push");
+  const leaveCategory = () => (back ? router.push(back.href) : setUrl({ categoryId: null }, "push"));
+  const inCategory = categories.find((c) => c.id === params.get("categoryId"));
+  const leaveTheme = () => (back && !inCategory ? router.push(back.href) : setUrl({ themeId: null, etape: null }, "push"));
+  const homeLabel = back?.label ?? "Académie";
+  const exitLabel = inCategory ? categoryLabel(inCategory.id, inCategory.label) : homeLabel;
 
   if (view.kind === "session") {
     const found = findTheme(categories, view.categoryId, view.themeId);
@@ -102,8 +103,10 @@ export function LearnScreen({
       <ThemeSession
         themeId={view.themeId}
         description={found?.theme.description ?? null}
-        onExit={() => refreshAndGoTo({ kind: "themes", categoryId: view.categoryId })}
-        onReview={() => setView({ kind: "review", categoryId: view.categoryId, themeId: view.themeId })}
+        onBack={() => openTheme(view.themeId)}
+        onExit={leaveTheme}
+        exitLabel={exitLabel}
+        onReview={() => openTheme(view.themeId, "review")}
       />
       </EsportCanvas>
     );
@@ -121,7 +124,8 @@ export function LearnScreen({
         key={view.themeId}
         themeId={view.themeId}
         description={found?.theme.description ?? null}
-        onExit={() => setView({ kind: "themes", categoryId: view.categoryId })}
+        onExit={leaveTheme}
+        exitLabel={exitLabel}
       />
       </EsportCanvas>
     );
@@ -133,7 +137,7 @@ export function LearnScreen({
       return (
         <EsportCanvas detail>
         <div className="space-y-4">
-          <BackButton onClick={() => setView({ kind: "modules" })}>Académie</BackButton>
+          <BackButton onClick={leaveTheme}>{exitLabel}</BackButton>
           <EmptyState title="Thème introuvable." />
         </div>
         </EsportCanvas>
@@ -150,8 +154,9 @@ export function LearnScreen({
         key={found.theme.id}
         theme={found.theme}
         category={found.category}
-        onStart={() => setView({ kind: "session", categoryId: view.categoryId, themeId: view.themeId })}
-        onExit={() => setView({ kind: "themes", categoryId: view.categoryId })}
+        onStart={() => openTheme(view.themeId, "session")}
+        onExit={leaveTheme}
+        exitLabel={exitLabel}
       />
       </EsportCanvas>
     );
@@ -163,7 +168,7 @@ export function LearnScreen({
       return (
         <EsportCanvas detail>
         <div className="space-y-4">
-          <BackButton onClick={() => setView({ kind: "modules" })}>Académie</BackButton>
+          <BackButton onClick={leaveCategory}>{homeLabel}</BackButton>
           <EmptyState title="Catégorie introuvable." />
         </div>
         </EsportCanvas>
@@ -178,7 +183,7 @@ export function LearnScreen({
       <EsportCanvas detail>
       <div className="space-y-6">
         <div>
-          <BackButton onClick={() => setView({ kind: "modules" })}>Académie</BackButton>
+          <BackButton onClick={leaveCategory}>{homeLabel}</BackButton>
           <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
             <ModuleIcon category={category.id} /> {categoryLabel(category.id, category.label)}
             {category.author && <span className="text-foreground-muted"> — {category.author}</span>}
@@ -191,8 +196,8 @@ export function LearnScreen({
         </div>
         <CourseCurriculum
           themes={visibleThemes}
-          onSelectTheme={(themeId) => setView(directViewForTheme(category.id, themeId))}
-          onReviewTheme={(themeId) => setView({ kind: "review", categoryId: category.id, themeId })}
+          onSelectTheme={(themeId) => openTheme(themeId)}
+          onReviewTheme={(themeId) => openTheme(themeId, "review")}
         />
       </div>
       </EsportCanvas>
@@ -202,7 +207,7 @@ export function LearnScreen({
   return (
     <PlaybookLearnScreen
       categories={categories}
-      onOpenTheme={(categoryId, themeId) => setView(directViewForTheme(categoryId, themeId))}
+      onOpenTheme={(_, themeId) => openTheme(themeId)}
     />
   );
 }

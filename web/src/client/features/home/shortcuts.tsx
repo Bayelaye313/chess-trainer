@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { useEffect, useState } from "react";
 import { ChessKnight, Flame, Layers } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -9,13 +9,13 @@ import { BOT_DISPLAY, readLastSetup, type BotSetup } from "@/client/features/pla
 
 function Shortcut({ href, icon: Icon, title, detail, className }: { href: string; icon: LucideIcon; title: string; detail: string; className?: string }) {
   return (
-    <Link href={href} className={cx("flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted", className)}>
+    <AppLink href={href} className={cx("flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted", className)}>
       <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" />
       <span className="min-w-0">
         <span className="block font-medium text-foreground">{title}</span>
         <span className="block text-sm text-foreground-muted">{detail}</span>
       </span>
-    </Link>
+    </AppLink>
   );
 }
 

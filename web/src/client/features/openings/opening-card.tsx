@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { CircleCheck, RotateCcw } from "lucide-react";
 import type { MasteryStars } from "@/core/curriculum/opening-mastery";
 import type { OpeningReviewStatus } from "@/server/queries/opening-progress";
@@ -26,7 +26,7 @@ export function OpeningCard({
   const review = reviewStatus ? REVIEW_CHIP[reviewStatus] : null;
 
   return (
-    <Link
+    <AppLink
       href={`/ouvertures/${opening.id}`}
       className="flex min-h-[68px] flex-col justify-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted"
     >
@@ -45,6 +45,6 @@ export function OpeningCard({
         )}
         {stars !== undefined && stars > 0 && <Stars count={stars} className="ml-auto text-xs" />}
       </span>
-    </Link>
+    </AppLink>
   );
 }

@@ -17,6 +17,7 @@ import type { CourseGamesOverviewRow } from "@/server/queries/course-games";
 import { moveNumberLabel } from "@/core/curriculum/course-game-match";
 import type { CourseTreeFocus } from "@/client/features/learn/course-tree-viewer";
 import { accuracyTextClass } from "@/lib/labels";
+import { useUrlState } from "@/client/navigation/use-trail";
 import { BackLink } from "@/components/ui/back-link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -30,6 +31,8 @@ import { OpeningStatsZone } from "./opening-stats-zone";
 import { SIDE_LABEL, SideDot } from "./side-dot";
 import { StudyProgressBar } from "./study-progress-bar";
 import type { DrillSelection } from "./use-opening-drill";
+
+const SHEET_TABS = ["cours", "drill", "parties", "erreurs"] as const;
 
 /**
  * Point d'entrée de `/ouvertures/[slug]` — interface UNIQUE façon Listudy
@@ -89,7 +92,11 @@ export function OpeningExplorer({
   const [mistakeSelection, setMistakeSelection] = useState<DrillSelection | null>(null);
   const hasCourse = OPENING_COURSE_IDS.has(opening.id);
   // Onglet par défaut : le Drill quand l'URL le vise (révision, ?side=, Sans aide), sinon le Cours s'il existe.
-  const [tab, setTab] = useState<string>(drillVariationKey || sideOverride || startInSansGuide || !hasCourse ? "drill" : "cours");
+  // Gardé dans l'adresse : revenir du rapport ou d'une partie retombe sur le même onglet.
+  const { params, setUrl } = useUrlState();
+  const requestedTab = SHEET_TABS.find((value) => value === params.get("onglet"));
+  const tab = requestedTab ?? (drillVariationKey || sideOverride || startInSansGuide || !hasCourse ? "drill" : "cours");
+  const setTab = (onglet: string) => setUrl({ onglet });
   const [resume, setResume] = useState<CourseTreeFocus | null>(null);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture d'une position locale après montage
   useEffect(() => setResume(readCoursePosition(opening.id)), [opening.id]);

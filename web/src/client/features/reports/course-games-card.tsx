@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowRight } from "lucide-react";
 import { ShowMore } from "@/components/ui/show-more";
 import { displayOpeningName } from "@/client/features/openings/opening-display";
@@ -26,7 +26,7 @@ export function CourseGamesCard({ rows }: { rows: readonly CourseGamesOverviewRo
         <ShowMore limit={5} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
           {played.map((row) => (
             <li key={row.openingId}>
-              <Link
+              <AppLink
                 href={`/rapport/ouvertures/${row.openingId}`}
                 className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 hover:bg-surface-muted"
               >
@@ -56,7 +56,7 @@ export function CourseGamesCard({ rows }: { rows: readonly CourseGamesOverviewRo
                   )}
                   <ArrowRight aria-hidden="true" className="size-4 text-foreground-subtle" />
                 </div>
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ShowMore>

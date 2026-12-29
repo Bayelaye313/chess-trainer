@@ -12,7 +12,7 @@ import { ChevronDown, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { useState } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { Chessboard } from "react-chessboard";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
 import type { MoveQuality } from "@/core/chess/types";
@@ -81,9 +81,9 @@ function MasterpieceRow({
             />
           </div>
           <div className="mt-3 text-center">
-            <Link href={`/analyse/${entry.gameId}`} className="inline-flex min-h-11 items-center text-sm text-foreground underline underline-offset-4">
+            <AppLink href={`/analyse/${entry.gameId}`} className="inline-flex min-h-11 items-center text-sm text-foreground underline underline-offset-4">
               Voir la partie complète
-            </Link>
+            </AppLink>
           </div>
         </div>
       )}

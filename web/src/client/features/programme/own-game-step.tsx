@@ -2,7 +2,7 @@
 
 /** Le concept du jour dans les parties du joueur : il rejoue le moment où il l'a laissé passer. */
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { Chess, type Move } from "chess.js";
 import { ArrowRight, Lightbulb, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -183,9 +183,9 @@ function Example({ example, brief, position, nextLabel, onNext }: { example: Own
         )}
       </div>
       {over && (
-        <Link href={`/analyse/${gameId}?reviewPly=${ply}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline">
+        <AppLink href={`/analyse/${gameId}?reviewPly=${ply}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline">
           Revoir ce moment dans la partie
-        </Link>
+        </AppLink>
       )}
     </CoachStage>
   );
