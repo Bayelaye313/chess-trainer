@@ -13,6 +13,7 @@ import { PressureProgressCard } from "@/client/features/reports/pressure-progres
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
 import { ProgressTabs } from "@/client/features/reports/progress-tabs";
 import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
+import { WarmUpCard } from "@/client/features/reports/warm-up-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
 import { getErrorTrends } from "@/server/queries/error-trends";
@@ -20,6 +21,7 @@ import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
 import { getTimePressure } from "@/server/queries/time-pressure";
+import { getWarmUpEffect } from "@/server/queries/warm-up";
 
 export const metadata: Metadata = { title: "Progrès" };
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
@@ -29,7 +31,7 @@ export const dynamic = "force-dynamic";
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -37,6 +39,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getTimePressure(userId),
     getPressureProgress(userId),
     getOpportunityProgress(userId),
+    getWarmUpEffect(userId),
   ]);
 
   return (
@@ -67,6 +70,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                 <>
                   <ErrorTrendsCard data={trends} />
                   <OpportunityProgressCard data={opportunities} />
+                  <WarmUpCard data={warmUp} />
                   <div className="grid gap-8 md:grid-cols-2">
                     <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
                     <TacticalMotifs tacticalMotifs={overview.tacticalMotifs} />
