@@ -1,153 +1,146 @@
-import { Chess, type Move } from "chess.js";
+import { Chess, type Color, type Move, type PieceSymbol, type Square } from "chess.js";
 import { MINOR_PIECE_VALUE, recaptureValueOf, valueOf } from "./pieces";
 
+/** Matériel cédé (en pions) à partir duquel on parle de sacrifice : la qualité (tour contre pièce mineure) ou plus. */
+const MIN_OFFER = 2;
+
 /**
- * Vrai sacrifice : la pièce jouée (cavalier ou plus) atterrit sur une case où
- * l'adversaire peut la reprendre avec une pièce de valeur égale ou inférieure
- * — ET où la pièce jouée n'est pas elle-même défendue.
- *
- * Ce deuxième critère a manqué à la première version : une pièce qui atterrit
- * en prise mais reste défendue par une autre des nôtres n'est qu'un échange
- * normal (si l'adversaire la prend, on reprend aussitôt) — pas un don de
- * matériel. Sans lui, un simple coup de développement soutenu se faisait
- * étiqueter « Brillant » à tort (retour utilisateur direct sur une partie
- * réelle). Un vrai sacrifice laisse la pièce réellement hors de portée d'une
- * reprise immédiate de notre côté.
- *
- * La condition sur le repreneur le moins cher évite de compter comme sacrifice
- * un simple échange favorable (donner un cavalier repris seulement par la dame).
- * C'est le critère qui distingue un coup « Brillant » d'un coup « Meilleur coup ».
+ * Ce que le camp au trait gagne en prenant sur `square`, l'échange étant joué
+ * jusqu'au bout (chacun reprend avec sa pièce la moins chère et s'arrête quand
+ * il y perd). Coups LÉGAUX seulement : une pièce clouée ne prend rien.
  */
-export function isSacrifice(before: Chess, move: Move): boolean {
-  const piece = before.get(move.from);
-  if (!piece || piece.type === "k") return false;
-
-  const movingValue = valueOf(piece);
-  if (movingValue < MINOR_PIECE_VALUE) return false;
-
-  // --- 1. CRITÈRE FINANCIER GLOBAL (PREMIER FILTRE CHIRURGICAL) ---
-  // Ce que nous capturons immédiatement
-  const capturedValue = move.captured ? valueOf({ type: move.captured }) : 0;
-  // Ce que nous laissons en prise (la valeur de la pièce qui s'est déplacée)
-  const lostValue = movingValue;
-  
-  // Le bilan de l'échange immédiat. Si l'échange est égal (3 - 3 = 0 comme pour Bxd3)
-  // ou à notre avantage (5 - 3 = +2), ce n'est techniquement JAMAIS un sacrifice.
-  const netMaterialBalance = capturedValue - lostValue;
-  if (netMaterialBalance >= 0) return false;
-
-  // --- 2. ANALYSE GÉOMÉTRIQUE ET SIMULATION (UNIQUEMENT SI VRAI DÉFICIT) ---
-  const after = new Chess(move.after);
-
-  // Les repreneurs sont cherchés parmi les COUPS LÉGAUX, pas via
-  // `attackers()`. Deux raisons, la seconde découverte à l'usage :
-  //
-  //  - `attackers()` est purement géométrique et ignore les clouages : une
-  //    pièce qui « voit » la case sans pouvoir légalement s'y rendre y serait
-  //    comptée comme repreneuse, et le sacrifice manqué.
-  //  - rejouer ensuite ce pseudo-coup faisait LEVER `chess.js` (« Invalid
-  //    move »), ce qui remontait jusqu'à faire échouer l'analyse complète
-  //    d'une partie. Partir des coups légaux supprime la classe d'erreur au
-  //    lieu de l'attraper.
-  //
-  // Le coup légal porte aussi son propre drapeau de promotion, là où le
-  // `promotion: "q"` codé en dur plus haut était refusé sur toute reprise qui
-  // n'en était pas une.
-  const recaptures = after.moves({ verbose: true }).filter((reply) => reply.to === move.to);
-  if (recaptures.length === 0) return false;
-
-  const cheapest = Math.min(...recaptures.map((reply) => recaptureValueOf(after.get(reply.from))));
-  if (cheapest > movingValue) return false;
-
-  const cheapestRecapture = recaptures.find(
-    (reply) => recaptureValueOf(after.get(reply.from)) === cheapest,
-  );
-  if (!cheapestRecapture) return false;
-
-  // Simulation de la reprise adverse la moins chère, puis vérification — coups
-  // légaux à l'appui — que le camp qui vient de sacrifier n'a pas de reprise
-  // immédiate derrière.
-  const afterRecapture = new Chess(after.fen());
-  afterRecapture.move({
-    from: cheapestRecapture.from,
-    to: cheapestRecapture.to,
-    promotion: cheapestRecapture.promotion,
-  });
-  const canRecapture = afterRecapture.moves({ verbose: true }).some((reply) => reply.to === move.to);
-
-  return !canRecapture;
+function exchangeGain(board: Chess, square: Square): number {
+  const captures = board.moves({ verbose: true }).filter((reply) => reply.to === square && reply.captured);
+  if (captures.length === 0) return 0;
+  const cheapest = captures.reduce((a, b) => (recaptureValueOf({ type: b.piece }) < recaptureValueOf({ type: a.piece }) ? b : a));
+  const taken = valueOf({ type: cheapest.captured! });
+  board.move(cheapest);
+  const gain = taken - exchangeGain(board, square);
+  board.undo();
+  return Math.max(0, gain);
 }
 
+export interface SacrificedPiece {
+  square: Square;
+  piece: PieceSymbol;
+  /** C'est la pièce jouée ; sinon, une autre pièce laissée en prise. */
+  hasMoved: boolean;
+}
+
+interface Hanging {
+  square: Square;
+  /** Matériel que l'adversaire y gagne, en pions. */
+  gain: number;
+}
+
+/** La pièce de `color` (cavalier ou plus) dont la prise rapporte le plus à l'adversaire, au trait. */
+function mostHanging(board: Chess, color: Color): Hanging | null {
+  let worst: Hanging | null = null;
+  const attacked = new Set(board.moves({ verbose: true }).flatMap((reply) => (reply.captured ? [reply.to] : [])));
+  for (const square of attacked) {
+    const piece = board.get(square);
+    if (!piece || piece.color !== color || valueOf(piece) < MINOR_PIECE_VALUE) continue;
+    const gain = exchangeGain(board, square);
+    if (gain > 0 && (!worst || gain > worst.gain)) worst = { square, gain };
+  }
+  return worst;
+}
+
+/** Ce que `move` cède vraiment : la pièce la plus en prise après lui, moins ce qu'il a capturé. */
+function offer(after: Chess, move: Move): Hanging | null {
+  const hanging = mostHanging(after, move.color);
+  if (!hanging) return null;
+  // Un pion promu puis repris n'a coûté qu'un pion.
+  if (move.promotion && hanging.square === move.to) return null;
+  const net = hanging.gain - (move.captured ? valueOf({ type: move.captured }) : 0);
+  return net >= MIN_OFFER ? { square: hanging.square, gain: net } : null;
+}
+
+/** L'adversaire prend, et nous reprenons presque autant ailleurs dès le coup suivant : un échange, pas un don. */
+function isPaidBack(after: Chess, { square, gain }: Hanging, color: Color): boolean {
+  const captures = after.moves({ verbose: true }).filter((reply) => reply.to === square);
+  const cheapest = captures.reduce((a, b) => (recaptureValueOf({ type: b.piece }) < recaptureValueOf({ type: a.piece }) ? b : a));
+  after.move(cheapest);
+  const answer = mostHanging(after, color === "w" ? "b" : "w");
+  after.undo();
+  return answer !== null && gain - answer.gain < MIN_OFFER;
+}
+
+/** Un autre coup gardait tout le matériel : la pièce est donnée exprès, pas perdue d'avance. */
+function hadSafeMove(before: Chess, played: Move): boolean {
+  return before.moves({ verbose: true }).some((other) => other.lan !== played.lan && offer(new Chess(other.after), other) === null);
+}
 
 /**
- * Tolérance (points de probabilité de gain) sous laquelle un coup qui n'est
- * PAS l'exact premier choix du moteur reste éligible à « Brillant » —
- * CLAUDE.md : « matches the Best engine choice OR is highly evaluated ».
+ * Vrai sacrifice : après le coup, l'adversaire peut gagner au moins la qualité.
+ * La pièce offerte n'est pas forcément celle qui bouge : laisser une tour en
+ * prise pour attaquer le roi est un sacrifice autant que d'en jeter une.
  *
- * Volontairement bien plus serré que `OKAY_MAX_LOSS` (10 points, voir
- * `classify.ts`) : on ne veut récompenser que les coups quasi ex æquo avec le
- * sommet — un coup simplement « pas mauvais » qui donne du matériel ne
- * mérite pas le label, seulement celui dont le moteur dit qu'il ne perd
- * presque rien à jouer ainsi plutôt que la ligne « propre ».
+ * Ne comptent pas (`null`) : l'échange (défendu, ou rendu ailleurs au coup
+ * suivant), la pièce de toute façon perdue, le pion promu aussitôt repris.
+ */
+export function sacrificedPiece(before: Chess, move: Move): SacrificedPiece | null {
+  if (move.piece === "k" && before.inCheck()) return null;
+  const after = new Chess(move.after);
+  const given = offer(after, move);
+  if (given === null || isPaidBack(after, given, move.color) || !hadSafeMove(before, move)) return null;
+  return { square: given.square, piece: after.get(given.square)!.type, hasMoved: given.square === move.to };
+}
+
+export function isSacrifice(before: Chess, move: Move): boolean {
+  return sacrificedPiece(before, move) !== null;
+}
+
+/** Le coup prend simplement du matériel laissé en prise : utile, mais tout le monde le voit. */
+export function isFreeCapture(move: Move): boolean {
+  if (!move.captured) return false;
+  return valueOf({ type: move.captured }) - exchangeGain(new Chess(move.after), move.to) >= MIN_OFFER;
+}
+
+/**
+ * Perte (points de probabilité de gain) sous laquelle un coup qui n'est pas le
+ * premier choix du moteur reste éligible : quasi ex æquo avec le sommet, pas
+ * seulement « pas mauvais ».
  */
 export const BRILLIANT_NEAR_BEST_MAX_LOSS = 0.5;
 
-/**
- * Seuil (% de probabilité de gain, POV de celui qui sacrifie, mesuré sur la
- * position qui suit immédiatement le coup) sous lequel la position n'est
- * plus « gagnante ou nettement meilleure » — la moitié de la définition du
- * Brillant qui manquait : « the engine confirms the position that follows
- * is winning or clearly better ». 50 = égalité stricte : en dessous, le camp
- * qui a sacrifié reste dans le rouge, quel que soit à quel point le coup
- * était proche du choix du moteur.
- */
+/** Sous l'égalité après le coup, on ne célèbre pas un sacrifice : la position reste mauvaise. */
 export const BRILLIANT_MIN_WIN_PERCENT_AFTER = 50;
 
 /**
- * Le coup joué mérite-il de surclasser sa qualité en « Brillant » ?
+ * Au-delà, l'autre coup gagnait déjà tout seul (environ +8) : le sacrifice
+ * n'apporte rien. Même réserve que Chess.com (« you should not be completely
+ * winning even if you hadn't found the move »).
+ */
+export const BRILLIANT_MAX_ALTERNATIVE_WIN = 95;
+
+export interface BrilliantInput {
+  /** Le coup joué est le premier choix du moteur. */
+  foundBest: boolean;
+  /** Perte de probabilité de gain (%), `null` si non mesurée. */
+  winPercentLoss: number | null;
+  /** Probabilité de gain (%) après le coup, POV du joueur ; `null` si non mesurée. */
+  winPercentAfter: number | null;
+  /** Probabilité de gain (%) du second choix ; `null` si le moteur n'en a pas donné. */
+  secondBestWinPercent: number | null;
+}
+
+/**
+ * Brillant ou Critique ? Deux questions différentes :
+ *  - Critique (`classify.ts`) : « était-ce le SEUL coup ? » Les autres perdaient.
+ *  - Brillant : « as-tu osé DONNER du matériel, et avais-tu raison ? »
  *
- * Conditions, toutes nécessaires (CLAUDE.md « The Elite Move Triad », et la
- * nuance rappelée explicitement : « abandonne du matériel » ET « reste la
- * meilleure idée » — les deux ensemble, pas l'un ou l'autre) :
- * 1. Le coup est « proche du sommet » (`nearBest`) : soit il EST le premier
- *    choix du moteur (`foundBest`), soit il n'en est écarté que de
- *    `BRILLIANT_NEAR_BEST_MAX_LOSS` points de gain ou moins — un coup
- *    seulement « pas mauvais » (ex. dans la fourchette `okay`, jusqu'à 10
- *    points) reste hors jeu.
- * 2. `winPercentAfter` confirme que la position qui suit reste au moins à
- *    l'égalité pour celui qui sacrifie (`BRILLIANT_MIN_WIN_PERCENT_AFTER`).
- *    Sans ce garde-fou, un coup « aussi bon que le meilleur coup » dans une
- *    position déjà perdue passait à tort en Brillant — être proche du
- *    sommet du classement ne veut rien dire quand le classement entier est
- *    perdant. C'est précisément le sens de « reste gagnante », pas
- *    seulement « n'a rien perdu de plus ».
- * 3. `isSacrifice` : un don de matériel réel, sans reprise immédiate possible.
- *
- * `quality` n'entre PLUS en jeu ici : Brillant a priorité absolue sur
- * Critique, peu importe l'écart avec le second choix moteur (cahier des
- * charges explicite du 2026-09-03). Un vrai don de matériel volontaire qui
- * reste gagnant est toujours plus impressionnant qu'un coup « juste » forcé —
- * même quand ce même coup était aussi, techniquement, le seul qui tienne.
- * `evaluate-move.ts` appelle cette fonction APRÈS `classifyMove`, en dernier,
- * précisément pour lui laisser le dernier mot et surclasser un `critical`
- * comme un `best`.
- *
- * Reste volontairement une fonction de décision séparée de `isSacrifice` (qui
- * ne connaît, elle, que l'échiquier) : ici on mélange marges d'évaluation et
- * géométrie du coup — exactement la frontière que `evaluate-move.ts` doit
- * franchir une fois, pas à chaque site d'appel.
+ * Un coup peut être les deux ; Brillant l'emporte alors, `evaluate-move.ts`
+ * posant cette question en dernier.
  */
 export function isBrilliantSacrifice(
-  foundBest: boolean,
-  winPercentLoss: number | null,
-  winPercentAfter: number | null,
+  { foundBest, winPercentLoss, winPercentAfter, secondBestWinPercent }: BrilliantInput,
   before: Chess,
   move: Move,
 ): boolean {
   const nearBest = foundBest || (winPercentLoss !== null && winPercentLoss <= BRILLIANT_NEAR_BEST_MAX_LOSS);
   if (!nearBest) return false;
-
   if (winPercentAfter === null || winPercentAfter < BRILLIANT_MIN_WIN_PERCENT_AFTER) return false;
-
+  if (secondBestWinPercent !== null && secondBestWinPercent >= BRILLIANT_MAX_ALTERNATIVE_WIN) return false;
   return isSacrifice(before, move);
 }

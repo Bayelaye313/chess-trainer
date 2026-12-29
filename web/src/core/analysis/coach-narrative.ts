@@ -25,6 +25,8 @@ import { newKingThreat, type KingThreat } from "../chess/coach-hints";
 import { parsePosition, type ParsedPosition } from "../chess/structures";
 import type { Motif } from "../chess/types";
 import type { AnalysedPly, TimelinePly } from "./timeline";
+import { sacrificedPiece } from "@/core/chess/sacrifice";
+import { describeSacrifice } from "./sacrifice-text";
 
 export type CoachMessageTag =
   | "deviation"
@@ -89,6 +91,13 @@ function tryReplay(fenBefore: string, uci: string): Chess | null {
   } catch {
     return null;
   }
+}
+
+/** Le Brillant nomme la pièce donnée : c'est ce qui le distingue d'un Critique. */
+function brilliantText({ fenBefore, uci }: TimelinePly): string {
+  const move = tryReplay(fenBefore, uci)?.history({ verbose: true }).at(-1);
+  const given = move ? sacrificedPiece(new Chess(fenBefore), move) : null;
+  return given ? `Coup brillant : ${describeSacrifice(given).replace(/^T/, "t")}, exprès, et tu as raison.` : "Coup brillant : tu donnes du matériel, et tu as raison.";
 }
 
 /** Une pièce du joueur vient-elle d'être laissée en prise par CE coup (pas déjà avant) ? */
@@ -316,10 +325,10 @@ export function buildCoachMessage(entry: TimelinePly, deviation: DeviationHint |
   }
 
   if (a.quality === "brilliant") {
-    return { tag: "brilliant", text: "Coup brillant : un sacrifice qui reste objectivement gagnant — bravo pour l'audace." };
+    return { tag: "brilliant", text: brilliantText(entry) };
   }
   if (a.quality === "critical") {
-    return { tag: "critical", text: "Seul coup qui tenait la position, et tu l'as trouvé." };
+    return { tag: "critical", text: "Coup critique : un seul coup tenait ici, et tu l'as trouvé. Tous les autres te laissaient moins bien que l'égalité." };
   }
   if (a.mateMissed) {
     const opponentColor = entry.side === "w" ? "b" : "w";

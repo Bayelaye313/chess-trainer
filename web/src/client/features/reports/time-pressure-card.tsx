@@ -1,4 +1,5 @@
 import { CircleCheck, Minus, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Disclosure } from "@/components/ui/disclosure";
 import { FAST_MOVE_SECONDS, LONG_THINK_SECONDS, TIMING_MIN_GAMES, type BlunderShare, type TimeFactor, type TimeFactorId, type TimeVerdict } from "@/core/training/time-pressure";
 import type { TimePressure } from "@/server/queries/time-pressure";
 
@@ -43,8 +44,46 @@ function Factor({ factor }: { factor: TimeFactor }) {
   );
 }
 
-/** « La pendule te fait-elle gaffer ? » (page Progrès). */
+function FactorList({ factors }: { factors: readonly TimeFactor[] }) {
+  return (
+    <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border bg-surface">
+      {factors.map((factor) => (
+        <Factor key={factor.id} factor={factor} />
+      ))}
+    </ul>
+  );
+}
+
+interface SpeedFactors {
+  speed: string;
+  games: number;
+  factors: readonly TimeFactor[];
+}
+
+function Speeds({ speeds }: { speeds: readonly SpeedFactors[] }) {
+  return (
+    <div className="space-y-4">
+      {speeds.map(({ speed, games, factors }) => (
+        <div key={speed}>
+          <h3 className="text-sm font-medium text-foreground-muted">
+            {speed} · {games} parties
+          </h3>
+          <FactorList factors={factors} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const isNet = ({ verdict }: TimeFactor) => verdict === "worse" || verdict === "better";
+const keep = (speeds: readonly SpeedFactors[], test: (factor: TimeFactor) => boolean) =>
+  speeds.map((speed) => ({ ...speed, factors: speed.factors.filter(test) })).filter(({ factors }) => factors.length > 0);
+
+/** « La pendule te fait-elle gaffer ? » (page Progrès) : les écarts nets, le reste replié. */
 export function TimePressureCard({ data: { speeds, lostOnTime } }: { data: TimePressure }) {
+  const net = keep(speeds, isNet);
+  const others = keep(speeds, (factor) => !isNet(factor));
+  const otherCount = others.reduce((sum, { factors }) => sum + factors.length, 0);
   return (
     <section aria-labelledby="pendule-titre">
       <h2 id="pendule-titre" className="font-display text-xl font-bold tracking-tight">
@@ -60,20 +99,14 @@ export function TimePressureCard({ data: { speeds, lostOnTime } }: { data: TimeP
             Tes coups hors ouverture, tant que la partie n&apos;est pas déjà perdue.
             {lostOnTime > 0 && ` Tu as aussi perdu ${lostOnTime} partie${lostOnTime > 1 ? "s" : ""} au temps.`}
           </p>
-          <div className="mt-3 space-y-4">
-            {speeds.map(({ speed, games, factors }) => (
-              <div key={speed}>
-                <h3 className="text-sm font-medium text-foreground-muted">
-                  {speed} · {games} parties
-                </h3>
-                <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border bg-surface">
-                  {factors.map((factor) => (
-                    <Factor key={factor.id} factor={factor} />
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="mt-3">
+            {net.length > 0 ? <Speeds speeds={net} /> : <p>Rien de net : ni le manque de temps, ni la vitesse ne te font clairement gaffer plus.</p>}
           </div>
+          {otherCount > 0 && (
+            <Disclosure summary="Les mesures sans écart net" meta={otherCount} className="mt-4 border-b">
+              <Speeds speeds={others} />
+            </Disclosure>
+          )}
         </>
       )}
     </section>

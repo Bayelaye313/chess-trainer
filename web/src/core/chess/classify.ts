@@ -96,6 +96,11 @@ export interface ClassifyMoveInput {
    * position » au sens de CLAUDE.md. Voir `evaluate-move.ts` pour le calcul.
    */
   isObviousRecapture: boolean;
+  /**
+   * Le coup prend du matériel laissé en prise (`sacrifice.ts#isFreeCapture`) :
+   * bon coup, mais pas une trouvaille. Quatrième garde-fou du même genre.
+   */
+  isFreeCapture: boolean;
 }
 
 /**
@@ -115,13 +120,14 @@ export function classifyMove({
   secondBestWinPercent,
   alternativeAllowsImmediateMate,
   isObviousRecapture,
+  isFreeCapture,
 }: ClassifyMoveInput): MoveQuality {
   if (foundBest) {
     // Reprise évidente : un seul coup légal, l'alternative se fait mater tout
-    // de suite, ou le coup recapture simplement la pièce qui vient de prendre
-    // la sienne — dans les trois cas, ce n'est PAS une trouvaille, donc jamais
+    // de suite, le coup recapture simplement la pièce qui vient de prendre la
+    // sienne, ou prend une pièce laissée en prise — dans tous ces cas, ce n'est PAS une trouvaille, donc jamais
     // « Critique », quel que soit l'écart avec le second choix moteur.
-    if (onlyLegalMove || alternativeAllowsImmediateMate || isObviousRecapture) return "best";
+    if (onlyLegalMove || alternativeAllowsImmediateMate || isObviousRecapture || isFreeCapture) return "best";
     // Sinon, les DEUX conditions comptent : un gros écart à lui seul ne
     // suffit pas (voir CRITICAL_SECOND_BEST_MAX_WIN) — il faut aussi que
     // l'alternative laissée de côté soit elle-même mauvaise pour le joueur.

@@ -6,7 +6,8 @@ import "server-only";
  * directement, sans passer par le pont client/serveur des actions (réservé
  * aux mutations déclenchées depuis un composant client).
  */
-import { Chess } from "chess.js";
+import { Chess, type Move } from "chess.js";
+import { sacrificedPiece, type SacrificedPiece } from "@/core/chess/sacrifice";
 import { and, asc, desc, eq, gt, inArray, isNotNull, like, lt } from "drizzle-orm";
 import { db } from "@/server/db";
 import { moveClock } from "@/core/chess/move-times";
@@ -200,6 +201,8 @@ export interface MasterpieceEntry {
   playedAt: Date;
   result: GameResult | null;
   playerColor: "w" | "b";
+  /** La pièce donnée, pour un Brillant. */
+  given: SacrificedPiece | null;
 }
 
 /**
@@ -208,11 +211,8 @@ export interface MasterpieceEntry {
  * « Hall of Fame » de la page `/rapport/brillants`. Les plus récents d'abord :
  * ce sont les sacrifices/trouvailles les plus proches de la mémoire du joueur.
  *
- * `qualities` par défaut aux deux (compatibilité) ; la page « Historique des
- * coups brillants » (`app/rapport/brillants/page.tsx`) restreint explicitement
- * à `["brilliant"]` — son propre lien d'entrée (« Voir l'historique de mes
- * coups brillants → ») ne promet QUE des chefs-d'œuvre, jamais des Critiques,
- * bug utilisateur corrigé ici.
+ * `rapport/brillants` demande les deux qualités séparément, une par onglet :
+ * une liste ne mélange jamais Brillants et Critiques.
  */
 export async function listMasterpieces(
   userId: string,
@@ -236,14 +236,15 @@ export async function listMasterpieces(
     .from(moves)
     .innerJoin(games, eq(games.id, moves.gameId))
     .where(and(s.owns(moves, games), eq(moves.byPlayer, true), inArray(moves.quality, qualities)))
-    .orderBy(desc(games.playedAt))
+    .orderBy(desc(games.playedAt), desc(moves.ply))
     .limit(limit);
 
   const entries: MasterpieceEntry[] = [];
   for (const row of rows) {
     const board = new Chess(row.fenBefore);
+    let move: Move;
     try {
-      board.move({ from: row.uci.slice(0, 2), to: row.uci.slice(2, 4), promotion: row.uci.slice(4, 5) || undefined });
+      move = board.move({ from: row.uci.slice(0, 2), to: row.uci.slice(2, 4), promotion: row.uci.slice(4, 5) || undefined });
     } catch {
       continue; // ne devrait pas arriver (coup déjà validé à l'import), mais une ligne illisible ne doit pas planter tout le Hall of Fame.
     }
@@ -259,6 +260,7 @@ export async function listMasterpieces(
       playedAt: row.playedAt,
       result: row.result,
       playerColor: row.playerColor,
+      given: row.quality === "brilliant" ? sacrificedPiece(new Chess(row.fenBefore), move) : null,
     });
   }
   return entries;

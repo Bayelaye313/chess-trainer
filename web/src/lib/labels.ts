@@ -28,8 +28,8 @@ export const QUALITY_LABEL: Record<MoveQuality, string> = {
 
 /** Explication complète, pour l'info-bulle des badges — le statut seul ne dit pas tout. */
 export const QUALITY_DESCRIPTION: Record<MoveQuality, string> = {
-  brilliant: "Ingénieux — un sacrifice qui reste objectivement gagnant ou tenable.",
-  critical: "Le seul coup valable dans cette position.",
+  brilliant: "Du matériel donné exprès, et c'était juste.",
+  critical: "Le seul coup qui tenait : tout autre laissait une position moins bonne que l'égalité.",
   best: "Le meilleur coup selon le moteur.",
   okay: "Correct, sans être le meilleur choix.",
   inaccuracy: "Une imprécision, sans gravité immédiate.",

@@ -1,121 +1,125 @@
 "use client";
 
-/**
- * « Mes Chefs-d'œuvre » — l'onglet Rapport (`app/rapport/page.tsx`) : les
- * coups classés `!! Brillant`/`! Critique` (`classify.ts`) rejoués par le
- * joueur dans ses parties importées (`listMasterpieces`,
- * `server/queries/games.ts`). Un clic développe un mini échiquier figé sur la
- * position juste après le coup, avec le même marquage que la Revue de
- * partie (`lastMoveSquareStyles`) — un seul développé à la fois.
- */
-import { ChevronDown, Sparkles } from "lucide-react";
-import { EmptyState } from "@/components/ui/empty-state";
-import { displayOpponentName } from "@/client/features/play/bot-display";
-import { useState } from "react";
-import { AppLink } from "@/components/ui/app-link";
 import { Chessboard } from "react-chessboard";
-import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
-import type { MoveQuality } from "@/core/chess/types";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { circledSquareStyles, ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
+import { displayOpponentName } from "@/client/features/play/bot-display";
+import { useUrlState } from "@/client/navigation/use-trail";
+import { AppLink } from "@/components/ui/app-link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ShowMore } from "@/components/ui/show-more";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { describeSacrifice } from "@/core/analysis/sacrifice-text";
+import type { GameResult } from "@/core/chess/types";
 import { QUALITY_BADGE_INK_CLASS, QUALITY_BG_CLASS, QUALITY_SYMBOL } from "@/lib/labels";
 import type { MasterpieceEntry } from "@/server/queries/games";
+import { FEAT, FEAT_PARAM, FEATS, parseFeat, type Feat } from "./feat";
 
-const MASTERPIECE_BLURB: Record<"brilliant" | "critical", string> = {
-  brilliant: "a sacrifié la matière pour une attaque gagnante",
-  critical: "a trouvé le seul coup qui sauvait la position",
-};
-
-function neverDraggable(): boolean {
-  return false;
+function outcome(result: GameResult, playerColor: "w" | "b"): string {
+  if (result === "1/2-1/2") return "nulle";
+  return (result === "1-0") === (playerColor === "w") ? "gagnée" : "perdue";
 }
+const neverDraggable = () => false;
 
-function MasterpieceRow({
-  entry,
-  expanded,
-  onToggle,
-}: {
-  entry: MasterpieceEntry;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  const from = entry.uci.slice(0, 2);
-  const to = entry.uci.slice(2, 4);
-  const squareStyles = lastMoveSquareStyles(from, to, qualityRingColor(entry.quality as MoveQuality));
-
+function FeatCard({ entry }: { entry: MasterpieceEntry }) {
+  const { gameId, ply, san, uci, quality, given, result } = entry;
+  const to = uci.slice(2, 4);
   return (
     <li>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="flex min-h-14 w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-surface-muted"
+      <AppLink
+        href={`/analyse/${gameId}?reviewPly=${ply}`}
+        className="group flex h-full gap-4 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-border-strong hover:bg-surface-muted"
       >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${QUALITY_BG_CLASS[entry.quality]} ${QUALITY_BADGE_INK_CLASS[entry.quality]}`}
-          >
-            {QUALITY_SYMBOL[entry.quality]}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-medium text-foreground">
-              <span className="font-mono">{entry.san}</span> contre {displayOpponentName(entry.opponentName)}
-            </span>
-            <span className="block text-xs text-foreground-muted">
-              {entry.playedAt.toLocaleDateString("fr-FR")} · coup {entry.ply} · {MASTERPIECE_BLURB[entry.quality]}
-            </span>
-          </span>
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm text-foreground-muted">{expanded ? "Réduire" : "Revoir"}<ChevronDown aria-hidden="true" className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} /></span>
-      </button>
-
-      {expanded && (
-        <div className="border-t border-border p-4">
-          <div className="mx-auto max-w-[280px]">
-            <Chessboard
-              options={{ ...ESPORT_BOARD_OPTIONS,
-                id: `masterpiece-${entry.gameId}-${entry.ply}`,
-                position: entry.fenAfter,
-                boardOrientation: entry.playerColor === "w" ? "white" : "black",
-                canDragPiece: neverDraggable,
-                squareStyles,
-              }}
-            />
-          </div>
-          <div className="mt-3 text-center">
-            <AppLink href={`/analyse/${entry.gameId}`} className="inline-flex min-h-11 items-center text-sm text-foreground underline underline-offset-4">
-              Voir la partie complète
-            </AppLink>
-          </div>
+        <div className="pointer-events-none w-32 shrink-0 self-start sm:w-40" aria-hidden="true">
+          <Chessboard
+            options={{
+              ...ESPORT_BOARD_OPTIONS,
+              id: `feat-${gameId}-${ply}`,
+              position: entry.fenAfter,
+              boardOrientation: entry.playerColor === "w" ? "white" : "black",
+              canDragPiece: neverDraggable,
+              showNotation: false,
+              squareStyles: {
+                ...lastMoveSquareStyles(uci.slice(0, 2), to, qualityRingColor(quality)),
+                ...(given && !given.hasMoved ? circledSquareStyles([given.square]) : {}),
+              },
+            }}
+          />
         </div>
-      )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="flex items-center gap-2 font-medium">
+            <span
+              aria-hidden="true"
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${QUALITY_BG_CLASS[quality]} ${QUALITY_BADGE_INK_CLASS[quality]}`}
+            >
+              {QUALITY_SYMBOL[quality]}
+            </span>
+            <span className="font-mono">{san}</span>
+          </p>
+          {given && <p className="mt-1 text-sm">{describeSacrifice(given)}.</p>}
+          <p className="mt-1 text-sm text-foreground-muted [overflow-wrap:anywhere]">
+            Coup {Math.ceil(ply / 2)} contre {displayOpponentName(entry.opponentName)}
+          </p>
+          <p className="text-sm text-foreground-muted">
+            {entry.playedAt.toLocaleDateString("fr-FR")}
+            {result && `, partie ${outcome(result, entry.playerColor)}`}
+          </p>
+          <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium">
+            Revoir ce coup
+            <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </div>
+      </AppLink>
     </li>
   );
 }
 
-export function HallOfFame({ masterpieces }: { masterpieces: readonly MasterpieceEntry[] }) {
-  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+export interface FeatGroup {
+  total: number;
+  /** Les plus récents d'abord. */
+  entries: readonly MasterpieceEntry[];
+}
+
+/** Coups brillants et coups critiques, chacun dans son onglet (`?qualite=`). */
+export function HallOfFame({ initial, groups }: { initial: Feat; groups: Record<Feat, FeatGroup> }) {
+  const { params, setUrl } = useUrlState();
+  const value = params.get(FEAT_PARAM);
+  const feat = value === null ? initial : parseFeat(value);
 
   return (
-    <div className="space-y-4">
-
-      {masterpieces.length === 0 ? (
-        <EmptyState icon={Sparkles} title="Aucun coup Brillant repéré pour l'instant">
-          Ils apparaîtront ici à mesure que tes parties sont analysées.
-        </EmptyState>
-      ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
-          {masterpieces.map((entry) => {
-            const key = `${entry.gameId}-${entry.ply}`;
-            return (
-              <MasterpieceRow
-                key={key}
-                entry={entry}
-                expanded={expandedKey === key}
-                onToggle={() => setExpandedKey((current) => (current === key ? null : key))}
-              />
-            );
-          })}
-        </ul>
-      )}
-    </div>
+    <Tabs value={feat} onValueChange={(next) => setUrl({ [FEAT_PARAM]: next })}>
+      <TabsList aria-label="Type de coup">
+        {FEATS.map((id) => (
+          <TabsTrigger key={id} value={id}>
+            {FEAT[id].label}
+            <span className="font-mono text-foreground-muted">{groups[id].total}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {FEATS.map((id) => {
+        const { total, entries } = groups[id];
+        return (
+          <TabsContent key={id} value={id} className="space-y-4">
+            <p className="max-w-[65ch]">
+              <strong className="font-semibold">{FEAT[id].question}</strong> {FEAT[id].rule}
+            </p>
+            {entries.length === 0 ? (
+              <EmptyState icon={Sparkles} title={FEAT[id].empty}>
+                Ils apparaîtront ici à mesure que tes parties sont analysées.
+              </EmptyState>
+            ) : (
+              <>
+                <ShowMore limit={8} className="grid gap-3 md:grid-cols-2">
+                  {entries.map((entry) => (
+                    <FeatCard key={`${entry.gameId}-${entry.ply}`} entry={entry} />
+                  ))}
+                </ShowMore>
+                {total > entries.length && <p className="text-sm text-foreground-muted">Les {entries.length} plus récents sur {total}.</p>}
+              </>
+            )}
+          </TabsContent>
+        );
+      })}
+    </Tabs>
   );
 }

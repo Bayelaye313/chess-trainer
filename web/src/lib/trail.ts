@@ -36,7 +36,7 @@ const ROUTES: readonly Route[] = [
   { pattern: /^\/pieges\/([\w-]+)$/, label: "Le piège", parent: () => "/pieges" },
   { pattern: /^\/programme$/, label: "Programme", root: true },
   { pattern: /^\/rapport$/, label: "Progrès", root: true },
-  { pattern: /^\/rapport\/brillants$/, label: "Coups brillants", parent: () => "/rapport" },
+  { pattern: /^\/rapport\/brillants$/, label: "Brillants et critiques", parent: () => "/rapport" },
   { pattern: /^\/rapport\/ouvertures\/([\w-]+)$/, label: "Mes parties dans le cours", parent: () => "/rapport?onglet=ouvertures" },
   { pattern: /^\/parties$/, label: "Mes parties", parent: () => "/rapport" },
   { pattern: /^\/analyse\/([\w-]+)$/, label: "La partie", parent: () => "/parties" },

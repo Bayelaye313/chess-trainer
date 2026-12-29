@@ -3,7 +3,7 @@ import { classifyMove } from "../chess/classify";
 import { categorizeDeck, type MistakeDeckId } from "../chess/decks";
 import { detectMotifs } from "../chess/motifs";
 import { gamePhase } from "../chess/phase";
-import { isBrilliantSacrifice } from "../chess/sacrifice";
+import { isBrilliantSacrifice, isFreeCapture } from "../chess/sacrifice";
 import { isReviewable, type GamePhase, type Motif, type MoveQuality } from "../chess/types";
 import { computeSecondBestGap, secondBestAllowsImmediateMate, secondBestWinPercent } from "./critical-gap";
 import {
@@ -210,6 +210,7 @@ export async function evaluateMove(
         secondBestWinPercent: secondBestWinPct,
         alternativeAllowsImmediateMate,
         isObviousRecapture: isObviousRecapture(played.move, previousMove),
+        isFreeCapture: isFreeCapture(played.move),
       });
     } else {
       // Le moteur n'a renvoyé ni centipions ni mat pour l'une des deux
@@ -239,7 +240,7 @@ export async function evaluateMove(
   // absolue et pouvoir surclasser un `critical` tout comme un `best` (cahier
   // des charges explicite : Brillant prime sur Critique, quel que soit
   // l'écart avec le second choix moteur).
-  if (isBrilliantSacrifice(foundBest, winPercentLoss, winAfterMover, before, played.move)) {
+  if (isBrilliantSacrifice({ foundBest, winPercentLoss, winPercentAfter: winAfterMover, secondBestWinPercent: secondBestWinPct }, before, played.move)) {
     quality = "brilliant";
   }
 
