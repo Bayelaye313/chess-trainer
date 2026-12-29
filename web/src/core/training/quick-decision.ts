@@ -15,7 +15,7 @@ export const SOUND_MAX_LOSS = 5;
 const FIRST_MOVE = 5;
 const LAST_MOVE = 15;
 /** 10 s en 5 minutes, 20 s en 10 minutes. */
-const LONG_THINK_SHARE = 1 / 30;
+export const LONG_THINK_SHARE = 1 / 30;
 const PLAYABLE: readonly [number, number] = [25, 75];
 /** Au-delà, l'adversaire s'est trompé : là, réfléchir vaut le coup. */
 const MAX_SWING = 10;

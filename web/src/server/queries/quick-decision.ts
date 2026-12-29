@@ -9,6 +9,7 @@ import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { LastAnswer } from "@/core/training/opportunities";
+import { computeOpeningTime, computeQuickExercise, OPENING_PLIES, type OpeningTime, type QuickExercise } from "@/core/training/opening-time";
 import { drawQuickSession, isSlowDecision, QUICK_SECONDS, wasSound } from "@/core/training/quick-decision";
 
 export interface QuickPosition {
@@ -33,17 +34,19 @@ export interface QuickPosition {
   playedSound: boolean | null;
 }
 
-/** Dernier demi-coup utile : le 15e coup des Noirs. */
-const LAST_PLY = 30;
-
-async function loadSlowDecisions(userId: string): Promise<QuickPosition[]> {
-  const rows = await db
+/** Les 15 premiers coups de chaque partie humaine, dans l'ordre. */
+function loadOpenings(userId: string) {
+  return db
     .select({ move: moves, playerColor: games.playerColor, timeControl: games.timeControl, opponentName: games.opponentName, openingName: games.openingName, playedAt: games.playedAt })
     .from(moves)
     .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(userScope(userId).owns(moves, games), ne(games.source, "local"), lte(moves.ply, LAST_PLY)))
+    .where(and(userScope(userId).owns(moves, games), ne(games.source, "local"), lte(moves.ply, OPENING_PLIES)))
     .orderBy(moves.gameId, moves.ply);
+}
 
+type OpeningRow = Awaited<ReturnType<typeof loadOpenings>>[number];
+
+function slowDecisions(rows: readonly OpeningRow[]): QuickPosition[] {
   return rows.flatMap(({ move: reply, playerColor, timeControl, opponentName, openingName, playedAt }, index): QuickPosition[] => {
     const opponent = rows[index - 1]?.move;
     if (!reply.byPlayer || !reply.bestUci || !opponent || opponent.byPlayer || opponent.gameId !== reply.gameId || opponent.ply !== reply.ply - 1) return [];
@@ -71,16 +74,40 @@ async function loadSlowDecisions(userId: string): Promise<QuickPosition[]> {
   });
 }
 
-/** Une série ; vide si aucune longue réflexion n'est connue. */
-export async function drawQuickDecisions(userId: string): Promise<QuickPosition[]> {
-  const positions = await loadSlowDecisions(userId);
-  const answers = await db
-    .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+/** Du plus ancien au plus récent. */
+async function loadAnswers(userId: string) {
+  const rows = await db
+    .select({ id: trainingEvents.entityId, score: trainingEvents.score, seconds: trainingEvents.seconds, at: trainingEvents.occurredAt })
     .from(trainingEvents)
     .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "quick_decision"), isNotNull(trainingEvents.score)))
     .orderBy(asc(trainingEvents.occurredAt));
+  return rows.map((row) => ({ ...row, score: row.score! }));
+}
+
+/** Une série ; vide si aucune longue réflexion n'est connue. */
+export async function drawQuickDecisions(userId: string): Promise<QuickPosition[]> {
+  const [rows, answers] = await Promise.all([loadOpenings(userId), loadAnswers(userId)]);
   // Le dernier essai sur une position l'emporte.
-  return drawQuickSession(positions, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])));
+  return drawQuickSession(slowDecisions(rows), new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score, at: at.getTime() }])));
+}
+
+export interface QuickReport {
+  /** `null` : aucune réponse enregistrée. */
+  exercise: QuickExercise | null;
+  /** `null` : trop peu de parties avec une pendule. */
+  time: OpeningTime | null;
+}
+
+export async function loadQuickReport(userId: string): Promise<QuickReport> {
+  const [rows, answers] = await Promise.all([loadOpenings(userId), loadAnswers(userId)]);
+  const played = [...Map.groupBy(rows, ({ move }) => move.gameId).values()].map((plies) => {
+    const [{ timeControl, openingName, playerColor }] = plies;
+    return { timeControl, openingName, playerColor, moves: plies.map(({ move }) => move) };
+  });
+  return {
+    exercise: computeQuickExercise(answers, new Map(slowDecisions(rows).map(({ id, playedSound }) => [id, playedSound]))),
+    time: computeOpeningTime(played),
+  };
 }
 
 export interface QuickAnswer {

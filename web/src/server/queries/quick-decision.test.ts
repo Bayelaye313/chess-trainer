@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { drawQuickDecisions, recordQuickDecision } = await import("./quick-decision");
+const { drawQuickDecisions, loadQuickReport, recordQuickDecision } = await import("./quick-decision");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -39,4 +39,21 @@ it("tire les longues réflexions des parties humaines, et n'enregistre que les r
   expect(await db.select().from(trainingEvents)).toMatchObject([{ userId: "a", kind: "quick_decision", entityId: "lente:14", sourceGameId: "lente", score: 1, seconds: 8 }]);
   // Seule position connue : elle revient, même réussie.
   expect(await drawQuickDecisions("a")).toHaveLength(1);
+
+  // La partie n'était pas correcte ; trop peu de coups pour mesurer l'ouverture.
+  expect(await loadQuickReport("a")).toEqual({ exercise: { answered: 1, sound: 1, late: 0, seconds: 8, soundInGame: { sound: 0, total: 1 } }, time: null });
+  expect((await loadQuickReport("b")).exercise).toBeNull();
+});
+
+it("mesure le retard d'ouverture du compte, sans les parties contre un bot", async () => {
+  await seedUsers(db, "c");
+  for (const [id, source] of [...Array.from({ length: 8 }, (_, i) => [`c${i}`, "chesscom"] as const), ["c-bot", "local"] as const]) {
+    await db.insert(games).values({ id, userId: "c", source, externalId: id, pgn: "", initialFen: "x", playerColor: "w", openingName: "Ruy Lopez: Exchange", timeControl: "300", result: "1-0", playedAt: AT, createdAt: AT });
+    await db.insert(moves).values(
+      Array.from({ length: 32 }, (_, i) => ({ userId: "c", gameId: id, ply: i + 1, side: i % 2 ? ("b" as const) : ("w" as const), byPlayer: i % 2 === 0, uci: "a2a3", san: "a3", fenBefore: "x", quality: "okay" as const, phase: "opening" as const, thinkSeconds: i % 2 ? 1 : 3 })),
+    );
+  }
+  expect((await loadQuickReport("c")).time).toEqual({
+    timeControl: "300", games: 8, lag: 30, gamesBehind: 8, longThinks: { player: 0, opponent: 0 }, openings: [{ family: "Ruy Lopez", playerColor: "w", games: 8, lag: 30, standsOut: false }],
+  });
 });

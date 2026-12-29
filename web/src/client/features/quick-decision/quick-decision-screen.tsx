@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleCheck, CircleX, Loader2, Minus, TimerOff, type LucideIcon } from "lucide-react";
 import { QUICK_SECONDS, type QuickOutcome } from "@/core/training/quick-decision";
-import { drawQuickDecisions } from "@/server/actions/quick-decision";
-import type { QuickPosition } from "@/server/queries/quick-decision";
+import { drawQuickDecisions, loadQuickReport } from "@/server/actions/quick-decision";
+import type { QuickPosition, QuickReport } from "@/server/queries/quick-decision";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { displayOpeningName } from "@/client/features/openings/opening-display";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Countdown } from "@/client/features/training/countdown";
 import { StartButton } from "@/client/features/training/start-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
+import { inSeconds } from "./format";
+import { QuickReportPanel } from "./quick-report-panel";
 import { useQuickSession, type QuickResult } from "./use-quick-session";
 
 const OUTCOME: Record<QuickOutcome | "unverified", { title: string; short: string; icon: LucideIcon; className: string }> = {
@@ -23,7 +26,6 @@ const OUTCOME: Record<QuickOutcome | "unverified", { title: string; short: strin
   unverified: { title: "Coup non vérifié", short: "Non compté", icon: Minus, className: "text-foreground-muted" },
 };
 
-const inSeconds = (value: number) => `${value.toLocaleString("fr-FR", { maximumFractionDigits: value < 10 ? 1 : 0 })}\u00a0s`;
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
 function Explanation({ result: { position, outcome, playedSan, seconds } }: { result: QuickResult }) {
@@ -45,7 +47,7 @@ function Explanation({ result: { position, outcome, playedSan, seconds } }: { re
   );
 }
 
-function Summary({ results, onAgain, loading, failed }: { results: readonly QuickResult[]; onAgain: () => void; loading: boolean; failed: boolean }) {
+function Summary({ results, report, onAgain, loading, failed }: { results: readonly QuickResult[]; report: ReactNode; onAgain: () => void; loading: boolean; failed: boolean }) {
   const counted = results.filter(({ outcome }) => outcome !== null);
   const late = counted.filter(({ outcome }) => outcome === "late").length;
   return (
@@ -80,7 +82,7 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Quic
                   {short}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{position.openingName ?? displayOpponentName(position.opponentName)}</span>
+                  <span className="block truncate font-medium">{position.openingName ? displayOpeningName(position.openingName) : displayOpponentName(position.opponentName)}</span>
                   <span className="block text-xs text-foreground-muted">
                     Coup {Math.ceil(position.ply / 2)} · {inSeconds(Math.round(position.thinkSeconds))} en partie
                   </span>
@@ -103,11 +105,22 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Quic
         </Button>
         <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>
       </div>
+      <div className="border-t border-border pt-6">{report}</div>
     </section>
   );
 }
 
-function Session({ positions, onAgain, loading, failed }: { positions: readonly QuickPosition[]; onAgain: () => void; loading: boolean; failed: boolean }) {
+interface SessionProps {
+  positions: readonly QuickPosition[];
+  /** Bilan cumulé, affiché avant et après la série. */
+  report: ReactNode;
+  onFinish: () => void;
+  onAgain: () => void;
+  loading: boolean;
+  failed: boolean;
+}
+
+function Session({ positions, report, onFinish, onAgain, loading, failed }: SessionProps) {
   const session = useQuickSession(positions);
   const { phase, position, index, fen, results } = session;
   const topRef = useRef<HTMLDivElement>(null);
@@ -118,10 +131,11 @@ function Session({ positions, onAgain, loading, failed }: { positions: readonly 
     if (phase === "feedback") nextRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  if (phase === "summary") return <Summary results={results} onAgain={onAgain} loading={loading} failed={failed} />;
+  if (phase === "summary") return <Summary results={results} report={report} onAgain={onAgain} loading={loading} failed={failed} />;
 
   const result = phase === "feedback" ? results[results.length - 1] : null;
   const verdict = result && OUTCOME[result.outcome ?? "unverified"];
+  const isLast = index + 1 === positions.length;
   const { opponentUci, bestUci, playerColor } = position;
   // Le temps est compté : sur mobile, l'échiquier doit être entier à l'écran.
   const showBoard = () => {
@@ -196,27 +210,36 @@ function Session({ positions, onAgain, loading, failed }: { positions: readonly 
                 ref={nextRef}
                 variant="primary"
                 onClick={() => {
-                  showBoard();
+                  if (isLast) onFinish();
+                  else showBoard();
                   session.next();
                 }}
               >
-                {index + 1 < positions.length ? "Suivant" : "Voir le bilan"}
+                {isLast ? "Voir le bilan" : "Suivant"}
                 <ArrowRight aria-hidden="true" />
               </Button>
             )}
           </>
         )}
       </div>
+      {phase === "start" && <div className="max-w-[720px] border-t border-border pt-6 lg:col-span-2">{report}</div>}
     </div>
   );
 }
 
 /** « Décide vite » (`/entrainer/decide-vite`). */
-export function QuickDecisionScreen({ initialPositions }: { initialPositions: QuickPosition[] }) {
+export function QuickDecisionScreen({ initialPositions, initialReport }: { initialPositions: QuickPosition[]; initialReport: QuickReport }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [series, setSeries] = useState({ id: 0, positions: initialPositions });
   const [loading, startLoading] = useTransition();
   const [failed, setFailed] = useState(false);
+  const [report, setReport] = useState<QuickReport | "loading" | "failed">(initialReport);
+
+  // Les actions serveur partent l'une après l'autre : la dernière réponse est déjà enregistrée.
+  function refreshReport() {
+    setReport("loading");
+    loadQuickReport().then(setReport, () => setReport("failed"));
+  }
 
   function again() {
     startLoading(async () => {
@@ -230,5 +253,13 @@ export function QuickDecisionScreen({ initialPositions }: { initialPositions: Qu
     });
   }
 
-  return <Session key={series.id} positions={series.positions} onAgain={again} loading={loading} failed={failed} />;
+  const reportPanel =
+    typeof report === "object" ? (
+      <QuickReportPanel report={report} />
+    ) : (
+      <p role="status" className="text-sm text-foreground-muted">
+        {report === "loading" ? "Mise à jour de ton bilan…" : "Ton bilan n'a pas pu être mis à jour. Tes réponses ne sont pas perdues : recharge la page."}
+      </p>
+    );
+  return <Session key={series.id} positions={series.positions} report={reportPanel} onFinish={refreshReport} onAgain={again} loading={loading} failed={failed} />;
 }
