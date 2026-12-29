@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChartColumn, CircleCheck, Play } from "lucide-react";
 import type { DeckId } from "@/core/chess/decks";
 import type { DeckOverview } from "@/server/queries/reviews";
@@ -14,19 +15,24 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /**
- * Réviser : les 7 decks de cartes tirées de tes erreurs (répétition
+ * Réviser : les 6 decks de cartes tirées de tes erreurs (répétition
  * espacée), les trois premiers dépliés et les autres regroupés. Action
  * principale : le deck qui a le plus de cartes dues.
  */
 export function DeckDashboard({
-  decks,
+  decks: allDecks,
   onSelect,
   onOpenMistakesHub,
+  children,
 }: {
   decks: DeckOverview[];
   onSelect: (deckId: DeckId) => void;
   onOpenMistakesHub: () => void;
+  /** Affiché entre le titre et les decks. */
+  children?: ReactNode;
 }) {
+  // `daily` EST la séance du jour : elle se fait depuis l'accueil, pas en double ici.
+  const decks = allDecks.filter((deck) => deck.id !== "daily");
   const total = decks.reduce((sum, deck) => sum + deck.dueCount + deck.newCount, 0);
   // Les premiers decks restent dépliés, les autres sont regroupés (≤ 8 éléments visibles sur desktop).
   const shown = decks.slice(0, VISIBLE_DECKS);
@@ -92,8 +98,10 @@ export function DeckDashboard({
         }
       />
 
+      {children}
+
       <p className="mb-3 text-sm text-foreground-muted">
-        <span className="font-mono text-foreground">{total}</span> carte{total > 1 ? "s" : ""} à réviser sur 7 decks
+        <span className="font-mono text-foreground">{total}</span> carte{total > 1 ? "s" : ""} à réviser sur {decks.length} decks
       </p>
 
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">{shown.map(row)}</ul>

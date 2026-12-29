@@ -8,6 +8,8 @@
  * compteurs (les cartes qu'on vient de réviser ne sont plus dues).
  */
 import { useState } from "react";
+import Link from "next/link";
+import { ChevronRight, Eye } from "lucide-react";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import type { DeckId } from "@/core/chess/decks";
 import { getDeckOverviews } from "@/server/actions/practice";
@@ -37,7 +39,16 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
   return (
     <>
       <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
-      <DeckDashboard decks={decks} onSelect={setSelectedDeck} onOpenMistakesHub={() => setMistakesHubOpen(true)} />
+      <DeckDashboard decks={decks} onSelect={setSelectedDeck} onOpenMistakesHub={() => setMistakesHubOpen(true)}>
+        <Link href="/entrainer/occasions" className="mb-6 flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
+          <Eye aria-hidden="true" className="size-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Y a-t-il quelque chose ?</span>
+            <span className="block text-sm text-foreground-muted">Ton adversaire vient de jouer : s&apos;est-il trompé, ou pas ?</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+        </Link>
+      </DeckDashboard>
     </>
   );
 }

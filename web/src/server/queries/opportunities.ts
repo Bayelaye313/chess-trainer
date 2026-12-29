@@ -1,0 +1,171 @@
+import "server-only";
+
+/**
+ * « Y a-t-il quelque chose ? » : positions tirées des parties du joueur, juste
+ * après un coup adverse. Chaque réponse est un `training_events` de type
+ * `opportunity` : `entityId` = « partie:demi-coup », `score` selon
+ * `OUTCOME_SCORE`, `seconds` = temps de réponse.
+ */
+import { and, asc, eq, isNotNull, ne, or } from "drizzle-orm";
+import { Chess } from "chess.js";
+import { db } from "@/server/db";
+import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { moveInputFromUci } from "@/core/analysis/evaluate-move";
+import { ANSWER_SECONDS, classifyReply, drawSession, OUTCOME_SCORE, winSwing, type Candidate, type LastAnswer, type OpportunityKind } from "@/core/training/opportunities";
+
+export interface OpportunityPosition {
+  id: string;
+  gameId: string;
+  /** Demi-coup que le joueur doit jouer. */
+  ply: number;
+  kind: OpportunityKind;
+  playerColor: "w" | "b";
+  opponentName: string | null;
+  playedAt: Date;
+  /** Position avant le coup adverse, puis ce coup. */
+  fenStart: string;
+  opponentUci: string;
+  opponentSan: string;
+  fen: string;
+  bestUci: string;
+  bestSan: string;
+  /** Suite du moteur, meilleur coup compris. */
+  line: string[];
+  /** Ce que le joueur avait répondu dans sa partie. */
+  playedSan: string;
+  missed: boolean;
+  /** Chances de gain du joueur, en %, avant et après le coup adverse. */
+  winBefore: number;
+  winAfter: number;
+}
+
+const LINE_PLIES = 5;
+const positionId = (gameId: string, ply: number) => `${gameId}:${ply}`;
+
+function toSanLine(fen: string, uciLine: readonly string[]): string[] {
+  const chess = new Chess(fen);
+  const line: string[] = [];
+  try {
+    for (const uci of uciLine.slice(0, LINE_PLIES)) line.push(chess.move(moveInputFromUci(uci)).san);
+  } catch {
+    // Suite illisible : on garde les coups déjà traduits.
+  }
+  return line;
+}
+
+async function loadCandidates(userId: string): Promise<Candidate[]> {
+  const s = userScope(userId);
+  const rows = await db
+    .select({
+      gameId: moves.gameId,
+      playerColor: games.playerColor,
+      ply: moves.ply,
+      byPlayer: moves.byPlayer,
+      cpBefore: moves.cpBefore,
+      mateBefore: moves.mateBefore,
+      cpAfter: moves.cpAfter,
+      mateAfter: moves.mateAfter,
+      quality: moves.quality,
+      phase: moves.phase,
+      motifs: moves.motifs,
+      bestUci: moves.bestUci,
+    })
+    .from(moves)
+    .innerJoin(games, eq(moves.gameId, games.id))
+    .where(and(s.owns(moves, games), ne(games.source, "local")))
+    .orderBy(moves.gameId, moves.ply);
+
+  return rows.flatMap((reply, index): Candidate[] => {
+    const previous = rows[index - 1];
+    if (!reply.byPlayer || !reply.bestUci || !previous || previous.byPlayer || previous.gameId !== reply.gameId || previous.ply !== reply.ply - 1) return [];
+    const classified = classifyReply(previous, reply, reply.playerColor);
+    return classified ? [{ ...classified, id: positionId(reply.gameId, reply.ply), gameId: reply.gameId }] : [];
+  });
+}
+
+async function loadLastAnswers(userId: string): Promise<Map<string, LastAnswer>> {
+  const rows = await db
+    .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+    .from(trainingEvents)
+    .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "opportunity"), isNotNull(trainingEvents.score)))
+    .orderBy(asc(trainingEvents.occurredAt));
+  // Trié du plus ancien au plus récent : le dernier essai l'emporte.
+  return new Map(rows.map(({ id, score, at }) => [id, { score: score!, at: at.getTime() }]));
+}
+
+/** Une série ; vide si aucune erreur adverse n'est connue. */
+export async function drawOpportunities(userId: string, random?: () => number): Promise<OpportunityPosition[]> {
+  const s = userScope(userId);
+  const [candidates, answers] = await Promise.all([loadCandidates(userId), loadLastAnswers(userId)]);
+  const session = drawSession(candidates, answers, random);
+  if (session.length === 0) return [];
+
+  const keys = session.map(({ id, gameId }) => ({ gameId, ply: Number(id.slice(gameId.length + 1)) }));
+  const rows = await db
+    .select({ move: moves, playerColor: games.playerColor, opponentName: games.opponentName, playedAt: games.playedAt })
+    .from(moves)
+    .innerJoin(games, eq(moves.gameId, games.id))
+    .where(and(s.owns(moves, games), or(...keys.map(({ gameId, ply }) => and(eq(moves.gameId, gameId), or(eq(moves.ply, ply), eq(moves.ply, ply - 1)))))));
+  const byId = new Map(rows.map((row) => [positionId(row.move.gameId, row.move.ply), row]));
+
+  return session.map(({ id, gameId, kind, missed }, index): OpportunityPosition => {
+    const { ply } = keys[index];
+    const { move: reply, playerColor, opponentName, playedAt } = byId.get(id)!;
+    const opponent = byId.get(positionId(gameId, ply - 1))!.move;
+    const swing = winSwing(opponent, reply, playerColor === "w");
+    const line = toSanLine(reply.fenBefore, reply.bestPv.length > 0 ? reply.bestPv : [reply.bestUci!]);
+    return {
+      id,
+      gameId,
+      ply,
+      kind,
+      playerColor,
+      opponentName,
+      playedAt,
+      fenStart: opponent.fenBefore,
+      opponentUci: opponent.uci,
+      opponentSan: opponent.san,
+      fen: reply.fenBefore,
+      bestUci: reply.bestUci!,
+      bestSan: reply.bestSan ?? line[0] ?? reply.bestUci!,
+      line,
+      playedSan: reply.san,
+      missed,
+      winBefore: Math.round(swing.before),
+      winAfter: Math.round(swing.after),
+    };
+  });
+}
+
+export interface OpportunityAnswer {
+  gameId: string;
+  ply: number;
+  score: number;
+  seconds: number;
+}
+
+const VALID_SCORES: ReadonlySet<number | null> = new Set(Object.values(OUTCOME_SCORE).filter((score) => score !== null));
+
+/** Ignoré (renvoie `false`) si la position n'est pas à cet utilisateur ou si la réponse est invalide : tout vient du client. */
+export async function recordOpportunityAnswer(userId: string, { gameId, ply, score, seconds }: OpportunityAnswer): Promise<boolean> {
+  if (!VALID_SCORES.has(score) || !Number.isFinite(seconds)) return false;
+  const s = userScope(userId);
+  const [position] = await db
+    .select({ id: moves.id })
+    .from(moves)
+    .where(s.where(moves, eq(moves.gameId, gameId), eq(moves.ply, ply), eq(moves.byPlayer, true)))
+    .limit(1);
+  if (!position) return false;
+  await db.insert(trainingEvents).values(
+    s.own({
+      id: crypto.randomUUID(),
+      kind: "opportunity" as const,
+      entityId: positionId(gameId, ply),
+      sourceGameId: gameId,
+      score,
+      seconds: Math.min(ANSWER_SECONDS, Math.max(0, seconds)),
+      occurredAt: new Date(),
+    }),
+  );
+  return true;
+}
