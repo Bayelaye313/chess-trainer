@@ -169,7 +169,7 @@ export function OpeningTrapDrill({
           <ArrowLeft aria-hidden="true" className="size-4" />
           Pièges
         </button>
-        <h1 className="font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
+        <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
           {displayOpeningName(activeTrap.family)} <span className="font-normal text-foreground-muted">· {activeTrap.gambit}</span>
         </h1>
         <p className="mt-1 text-sm text-foreground-muted">

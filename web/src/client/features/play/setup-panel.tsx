@@ -73,7 +73,7 @@ export function SetupPanel({
 
   return (
     <section aria-labelledby="nouvelle-partie" className="space-y-5">
-      <h2 id="nouvelle-partie" className="font-display text-lg font-semibold">
+      <h2 id="nouvelle-partie" className="font-display text-xl font-bold tracking-tight">
         Nouvelle partie
       </h2>
 
@@ -93,14 +93,14 @@ export function SetupPanel({
                 onClick={() => setProfileId(profile.id)}
                 className={cx(
                   "flex min-h-14 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors",
-                  active ? "border-accent bg-surface-raised" : "border-border bg-surface hover:bg-surface-muted",
+                  active ? "border-accent bg-accent/6 ring-1 ring-accent" : "border-border bg-surface hover:bg-surface-muted",
                 )}
               >
                 <Icon aria-hidden="true" className={cx("size-5 shrink-0", active ? "text-accent" : "text-foreground-subtle")} />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-foreground">{display.name}</span>
                   <span className="block text-xs text-foreground-muted">
-                    {display.level} · {profile.id !== "stockfish" && "≈ "}<span className="font-mono">{profile.id === "stockfish" ? "Max" : profile.nominalElo}</span>
+                    {display.level} · <span className="font-mono whitespace-nowrap">{profile.id === "stockfish" ? "Max" : `≈ ${profile.nominalElo}`}</span>
                   </span>
                 </span>
               </button>
@@ -123,7 +123,7 @@ export function SetupPanel({
               onClick={() => setColor(option.value)}
               className={cx(
                 "inline-flex min-h-10 min-w-24 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium",
-                color === option.value ? "bg-surface-raised text-foreground" : "text-foreground-muted hover:text-foreground",
+                color === option.value ? "bg-accent text-accent-foreground" : "text-foreground-muted hover:text-foreground",
               )}
             >
               <span aria-hidden="true" className={cx("size-3 rounded-full border border-border-strong", option.value === "w" ? "bg-[#f4f1ea]" : "bg-[#1b1b1b]")} />
@@ -145,7 +145,7 @@ export function SetupPanel({
               onClick={() => setTimeControl(id)}
               className={cx(
                 "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-medium transition-colors",
-                timeControl === id ? "border-accent bg-surface-raised text-foreground" : "border-border bg-surface text-foreground-muted hover:text-foreground",
+                timeControl === id ? "border-accent bg-accent/6 ring-1 ring-accent text-foreground" : "border-border bg-surface text-foreground-muted hover:text-foreground",
               )}
             >
               {id === null ? "Sans" : formatTimeControl(id)}

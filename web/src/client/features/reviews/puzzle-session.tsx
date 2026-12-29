@@ -54,7 +54,7 @@ export function PuzzleSession({ deckId, onExit }: { deckId: DeckId; onExit: () =
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-[22px] font-semibold sm:text-[26px]">{deckTitle}</h1>
+          <h1 className="font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">{deckTitle}</h1>
           {solvedCount > 0 && (
             <p className="text-sm text-foreground-muted">
               {solvedCount} puzzle{solvedCount > 1 ? "s" : ""} résolu{solvedCount > 1 ? "s" : ""} cette session.

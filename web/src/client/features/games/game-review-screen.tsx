@@ -292,7 +292,7 @@ export function GameReviewScreen({
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <BackLink href={backHref}>{backLabel}</BackLink>
-          <h1 className="font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
             {game.playerColor === "w" ? "Blancs" : "Noirs"} contre {displayOpponentName(game.opponentName)}
           </h1>
           <p className="text-sm text-foreground-muted">
@@ -407,7 +407,8 @@ export function GameReviewScreen({
                   />
                 </div>
               )}
-              <div className="mx-auto flex max-w-[600px] items-stretch gap-2">
+              <div className="on-brand brand-panel board-stage mx-auto max-w-[640px]">
+              <div className="flex items-stretch gap-2">
                 <EvaluationBar score={currentScore} />
                 <div className="min-w-0 flex-1">
                   <PlayableChessboard
@@ -461,6 +462,7 @@ export function GameReviewScreen({
                   {describeMoveClock(currentClock.clock, currentClock.byPlayer)}
                 </p>
               )}
+              </div>
             </div>
           )}
 
@@ -482,7 +484,7 @@ export function GameReviewScreen({
 
         <div className="space-y-6">
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="font-display text-lg font-semibold text-foreground">
+            <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
               Fil de notation
             </h2>
             <div className="mt-3">

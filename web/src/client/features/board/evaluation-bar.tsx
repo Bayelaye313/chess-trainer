@@ -52,7 +52,7 @@ export const EvaluationBar = memo(function EvaluationBar({
 
   return (
     <div
-      className={`relative shrink-0 self-stretch overflow-hidden rounded-sm ${size === "lg" ? "w-7 sm:w-9" : "w-5 sm:w-6"}`}
+      className={`relative shrink-0 self-stretch overflow-hidden rounded-sm border border-(--eval-black-fill) ${size === "lg" ? "w-8 sm:w-9" : "w-7 sm:w-8"}`}
       style={{ background: "var(--eval-black-fill)" }}
       role="img"
       aria-label={`Évaluation de la position : ${label}`}
@@ -67,7 +67,7 @@ export const EvaluationBar = memo(function EvaluationBar({
           frontière, toujours sur un fond assez large pour rester lisible. */}
       <span
         className={`pointer-events-none absolute inset-x-0 px-0.5 text-center font-mono font-semibold leading-tight ${
-          size === "lg" ? "text-[10px] sm:text-[11px]" : "text-[9px] sm:text-[10px]"
+          size === "lg" ? "text-[12px] sm:text-xs" : "text-[11px] sm:text-[12px]"
         } ${
           whiteLeads ? "top-1" : "bottom-1"
         }`}

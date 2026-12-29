@@ -1,41 +1,33 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
 /**
  * Polices AUTO-HÉBERGÉES (`next/font/local`) : COOP/COEP interdit toute
- * ressource externe, et l'app démarre sans réseau. Couple choisi dans
- * docs/redesign/direction.md : Fraunces (titres, axe optique), IBM Plex Sans
- * (texte), IBM Plex Mono (notation, évaluations, Elo — chiffres tabulaires).
+ * ressource externe, et l'app démarre sans réseau. Couple de Total Chess
+ * (docs/redesign/direction.md) : Host Grotesk (titres, texte) et Roboto
+ * Condensed (notation, évaluations, Elo, étiquettes — chiffres tabulaires).
  * Licences OFL à côté des fichiers.
  */
-const fraunces = localFont({
-  src: "./fonts/fraunces-latin-opsz.woff2",
-  variable: "--font-fraunces",
-  weight: "100 900",
-  display: "swap",
-  fallback: ["Georgia", "serif"],
-});
-
-const plexSans = localFont({
+const hostGrotesk = localFont({
   src: [
-    { path: "./fonts/ibm-plex-sans-latin-wght.woff2", weight: "100 700", style: "normal" },
-    { path: "./fonts/ibm-plex-sans-latin-wght-italic.woff2", weight: "100 700", style: "italic" },
+    { path: "./fonts/host-grotesk-latin-wght.woff2", weight: "300 800", style: "normal" },
+    { path: "./fonts/host-grotesk-latin-wght-italic.woff2", weight: "300 800", style: "italic" },
   ],
-  variable: "--font-plex-sans",
+  variable: "--font-host-grotesk",
   display: "swap",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
-const plexMono = localFont({
-  src: [
-    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-plex-mono",
+const robotoCondensed = localFont({
+  src: "./fonts/roboto-condensed-latin-wght.woff2",
+  variable: "--font-roboto-condensed",
+  weight: "100 900",
   display: "swap",
-  fallback: ["ui-monospace", "Consolas", "monospace"],
+  fallback: ["Arial Narrow", "Arial", "sans-serif"],
 });
+
+export const viewport: Viewport = { themeColor: "#c80d28" };
 
 export const metadata: Metadata = {
   title: { default: "Chess Trainer", template: "%s · Chess Trainer" },
@@ -51,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${hostGrotesk.variable} ${robotoCondensed.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans">{children}</body>
     </html>

@@ -29,12 +29,12 @@ export function Sheet({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
         <Dialog.Content
-          className="animate-slide-up-in fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-xl border border-border bg-surface p-5 shadow-[var(--shadow-overlay)] focus:outline-none sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[420px] sm:rounded-none sm:rounded-l-xl"
+          className="animate-slide-up-in fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-xl border border-border bg-surface p-5 shadow-[var(--shadow-overlay)] focus:outline-none sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[460px] sm:rounded-none sm:rounded-l-xl"
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <Dialog.Title className="font-display text-xl font-semibold">{title}</Dialog.Title>
+              <Dialog.Title className="font-display text-2xl font-extrabold tracking-tight">{title}</Dialog.Title>
               {description && <Dialog.Description className="mt-1 text-sm text-foreground-muted">{description}</Dialog.Description>}
             </div>
             <Dialog.Close className="-mt-1 -mr-2 inline-flex size-11 items-center justify-center rounded-md text-foreground-muted hover:bg-surface-muted hover:text-foreground" aria-label="Fermer">

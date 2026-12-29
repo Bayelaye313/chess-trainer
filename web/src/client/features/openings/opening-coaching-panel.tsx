@@ -159,7 +159,7 @@ export const OpeningCoachingPanel = memo(function OpeningCoachingPanel({
             className="rounded-md border border-accent/30 bg-accent/5 p-3"
           >
             <p className="text-sm font-semibold text-foreground">{variationLabel}</p>
-            <p className="mt-0.5 text-[11px] text-foreground-muted">
+            <p className="mt-0.5 text-xs text-foreground-muted">
               Tu joues {side === "white" ? "les Blancs" : "les Noirs"}.
             </p>
             {hasWrittenContent ? (

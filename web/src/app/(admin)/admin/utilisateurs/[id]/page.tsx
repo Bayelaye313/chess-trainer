@@ -37,7 +37,7 @@ export default async function AdminUserPage({ params }: PageProps<"/admin/utilis
       </Card>
 
       <section aria-labelledby="sessions" className="space-y-3">
-        <h3 id="sessions" className="font-display text-lg font-semibold">
+        <h3 id="sessions" className="font-display text-xl font-bold tracking-tight">
           Sessions actives
         </h3>
         {user.sessions.length === 0 ? (
@@ -60,7 +60,7 @@ export default async function AdminUserPage({ params }: PageProps<"/admin/utilis
       </section>
 
       <section aria-labelledby="actions" className="space-y-3">
-        <h3 id="actions" className="font-display text-lg font-semibold">
+        <h3 id="actions" className="font-display text-xl font-bold tracking-tight">
           Actions
         </h3>
         {self ? (

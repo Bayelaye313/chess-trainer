@@ -54,7 +54,7 @@ function ThemeNode({
         <div className="flex items-start justify-between gap-2">
           <h3 className={`text-sm font-semibold ${empty ? "text-foreground-muted" : "text-foreground"}`}>{theme.title}</h3>
           <span
-            className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${CURRICULUM_LEVEL_BORDER_CLASS[theme.level]} ${CURRICULUM_LEVEL_TEXT_CLASS[theme.level]}`}
+            className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${CURRICULUM_LEVEL_BORDER_CLASS[theme.level]} ${CURRICULUM_LEVEL_TEXT_CLASS[theme.level]}`}
           >
             {CURRICULUM_LEVEL_LABEL[theme.level]}
           </span>

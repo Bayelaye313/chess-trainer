@@ -117,7 +117,7 @@ function PillarCard({ pillar }: { pillar: Pillar }) {
         )}
       </div>
       {pillar.marker && (
-        <div className="relative h-3 text-[10px] text-foreground-muted" aria-hidden>
+        <div className="relative h-5 text-xs text-foreground-muted" aria-hidden>
           <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${pillar.marker.at}%` }}>
             {pillar.marker.label}
           </span>

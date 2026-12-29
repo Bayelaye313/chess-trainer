@@ -40,7 +40,7 @@ export function QualitySummaryTable({ tally }: { tally: QualityTally }) {
   return (
     <section aria-labelledby="qualites-titre">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="qualites-titre" className="font-display text-lg font-semibold">
+        <h2 id="qualites-titre" className="font-display text-xl font-bold tracking-tight">
           Qualité de tes coups
         </h2>
         <Link href="/rapport/brillants" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">

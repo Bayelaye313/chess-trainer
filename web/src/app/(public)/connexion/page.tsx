@@ -36,7 +36,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
   return (
     <div className="mx-auto max-w-md space-y-6">
       <div>
-        <h1 className="font-display text-[26px] leading-tight font-semibold sm:text-[32px]">Connexion</h1>
+        <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Connexion</h1>
         <p className="mt-1 text-sm text-foreground-muted">Analyse tes parties, révise tes erreurs, suis ton programme.</p>
       </div>
 

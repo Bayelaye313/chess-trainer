@@ -50,7 +50,7 @@ export function OpeningEnduranceHistory({
         className={`animate-fade-up-in flex flex-col gap-5 rounded-lg border p-5 md:p-6 ${tone.card}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="endurance-status-title" className="font-display text-lg font-semibold text-foreground">
+          <h2 id="endurance-status-title" className="font-display text-xl font-bold tracking-tight text-foreground">
             Statut d&apos;endurance
           </h2>
           <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${tone.badge}`}>
@@ -82,7 +82,7 @@ export function OpeningEnduranceHistory({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         {/* Chronologie des progrès */}
         <section aria-labelledby="endurance-timeline-title" className="rounded-lg border border-border bg-surface p-5 lg:col-span-3">
-          <h2 id="endurance-timeline-title" className="font-display text-lg font-semibold text-foreground">
+          <h2 id="endurance-timeline-title" className="font-display text-xl font-bold tracking-tight text-foreground">
             Chronologie des progrès
           </h2>
           <ol className="mt-4 flex flex-col">
@@ -109,7 +109,7 @@ export function OpeningEnduranceHistory({
         {/* Comparateur d'ouvertures */}
         <section aria-labelledby="endurance-compare-title" className="flex flex-col gap-3 lg:col-span-2">
           <div>
-            <h2 id="endurance-compare-title" className="font-display text-lg font-semibold text-foreground">
+            <h2 id="endurance-compare-title" className="font-display text-xl font-bold tracking-tight text-foreground">
               Classement de mes ouvertures
             </h2>
             <p className="mt-1 text-xs text-foreground-muted">

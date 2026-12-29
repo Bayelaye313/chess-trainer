@@ -4,51 +4,54 @@
  * id, position, … }`) : une option posée après l'écrase (ex. la durée
  * d'animation du coup adverse, `OPPONENT_MOVE_ANIMATION_MS`).
  *
- * Remplace les cases brun/ambre par défaut de `react-chessboard`
- * (#B58863/#F0D9B5) par une ardoise froide : ces deux teintes sont la SOURCE
- * de la palette de l'interface (`--board-light`/`--board-dark`, globals.css).
- * Cadre sobre, sans halo.
+ * Échiquier de Total Chess (relevé sur totalchess.com) : crème et terre cuite,
+ * cadre bordeaux très sombre, dernier coup en jaune. Mêmes valeurs que
+ * `--board-light`/`--board-dark`/`--board-frame` (globals.css).
  *
- * Marquage des cases façon Lichess, commun lui aussi : voile bleu léger sur
+ * Marquage des cases façon Lichess, commun lui aussi : voile jaune sur
  * le dernier coup, CERCLES (qualité du coup, indices) — jamais une case
  * pleine teintée qui masque la pièce. Voir `lastMoveSquareStyles`.
  */
 import type { CSSProperties } from "react";
+import { defaultArrowOptions } from "react-chessboard";
 import type { MoveQuality } from "@/core/chess/types";
 
 /** Durée d'animation par défaut de TOUT déplacement de pièce — fluide, jamais un saut sec. L'easing ease-in-out est forcé dans `globals.css`. */
 export const BOARD_MOVE_ANIMATION_MS = 200;
 
-const LIGHT_SQUARE = "#c7d3df";
-const DARK_SQUARE = "#4e6a84";
+export const LIGHT_SQUARE = "#f5dbc3";
+export const DARK_SQUARE = "#bb5746";
 
 export const ESPORT_BOARD_OPTIONS = {
   lightSquareStyle: { backgroundColor: LIGHT_SQUARE },
   darkSquareStyle: { backgroundColor: DARK_SQUARE },
-  lightSquareNotationStyle: { color: DARK_SQUARE },
-  darkSquareNotationStyle: { color: LIGHT_SQUARE },
+  lightSquareNotationStyle: { color: "#8f3527", fontWeight: 700 },
+  darkSquareNotationStyle: { color: "#ffffff", fontWeight: 700 },
   boardStyle: {
     borderRadius: "4px",
-    boxShadow: "0 0 0 1px rgb(255 255 255 / .08)",
+    boxShadow: "0 0 0 3px var(--board-frame)",
   } satisfies CSSProperties,
-  dropSquareStyle: { boxShadow: "inset 0 0 0 3px rgb(233 238 243 / .8)" },
+  dropSquareStyle: { boxShadow: "inset 0 0 0 3px rgb(255 255 255 / .9)" },
+  // Plus opaques que par défaut : une flèche rouge translucide se perd sur la terre cuite.
+  arrowOptions: { ...defaultArrowOptions, opacity: 0.85, activeOpacity: 0.7 },
   animationDurationInMs: BOARD_MOVE_ANIMATION_MS,
   showAnimations: true,
 } as const;
 
 /**
  * Pinceaux des annotations façon Lichess (`[%csl]`/`[%cal]` et clic droit) :
- * vert, rouge, bleu, jaune — mêmes teintes que lichess.org.
+ * vert, rouge, bleu, jaune — teintes de lichess.org, le rouge assombri
+ * pour rester lisible sur les cases terre cuite.
  */
 export const LICHESS_BRUSH = {
   green: "#15781b",
-  red: "#882020",
+  red: "#7a0012",
   blue: "#003088",
   yellow: "#e68f00",
 } as const;
 
-/** Voile du dernier coup joué — bleu discret lisible sur les deux teintes de case, jamais un fond plein. */
-export const LAST_MOVE_TINT = "rgb(64 140 214 / .34)";
+/** Voile du dernier coup joué — jaune Total Chess, lisible sur les deux teintes de case. */
+export const LAST_MOVE_TINT = "rgb(242 193 78 / .6)";
 
 /**
  * Qualités ordinaires : badge seul, PAS de cercle sur la pièce — un cercle
@@ -65,9 +68,9 @@ export function qualityRingColor(quality: MoveQuality): string | null {
   return UNRINGED_QUALITIES.has(quality) ? null : `var(--quality-${quality})`;
 }
 
-/** Anneau dessiné en fond de case (`squareStyles`) — même rendu que `SquareCircle`, sans `squareRenderer`. */
+/** Anneau dessiné en fond de case (`squareStyles`), bordé de blanc : un rouge ou un vert seul se perd sur la terre cuite. */
 function ringImage(color: string): string {
-  return `radial-gradient(circle closest-side, transparent 84%, ${color} 86%, ${color} 97%, transparent 99%)`;
+  return `radial-gradient(circle closest-side, transparent 79%, #fff 80%, #fff 83%, ${color} 84%, ${color} 95%, #fff 96%, #fff 99%, transparent 100%)`;
 }
 
 /**
@@ -95,7 +98,8 @@ export function circledSquareStyles(squares: readonly string[], color: string = 
 export function SquareCircle({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 2 }}>
-      <circle cx="50" cy="50" r="45" fill="none" stroke={color} strokeWidth="7" opacity="0.85" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#fff" strokeWidth="11" opacity="0.9" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke={color} strokeWidth="6" />
     </svg>
   );
 }

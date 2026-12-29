@@ -6,13 +6,13 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "sm";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none transition-colors duration-[var(--duration-fast)] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap select-none transition-colors duration-[var(--duration-fast)] disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-foreground hover:bg-accent-hover",
-  secondary: "border border-border-strong bg-surface-muted text-foreground hover:bg-surface-raised",
+  secondary: "border border-border-strong bg-surface text-foreground hover:bg-surface-muted",
   ghost: "text-foreground-muted hover:bg-surface-muted hover:text-foreground",
-  danger: "border border-blunder/50 bg-blunder/15 text-danger hover:bg-blunder/25",
+  danger: "border border-danger/50 bg-danger/8 text-danger hover:bg-danger/15",
 };
 
 /** `md` = 44 px (cible tactile minimale) ; `sm` = 36 px, réservé au desktop dense, jamais seul sur mobile. */

@@ -15,7 +15,7 @@ export function KeyMomentsNav({
 
   return (
     <div>
-      <h2 className="font-display text-lg font-semibold text-foreground">
+      <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
         Moments clés
       </h2>
       <div className="mt-2 flex flex-wrap gap-2">

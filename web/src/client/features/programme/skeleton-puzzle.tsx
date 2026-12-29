@@ -130,7 +130,7 @@ export function SkeletonPuzzle({
         {hiddenLabel && <p className="mt-2 text-xs text-foreground-muted">{hiddenLabel}</p>}
       </div>
       <div className="min-w-0 flex-1 space-y-3 text-sm">
-        <p className="text-xs uppercase tracking-wide text-foreground-muted">
+        <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">
           {playerColor === "w" ? "Les Blancs" : "Les Noirs"} jouent{setup ? ` — dernier coup adverse : ${setup.san}` : ""} · {puzzle.rating_lichess}
         </p>
         {stage === "squelette" ? (

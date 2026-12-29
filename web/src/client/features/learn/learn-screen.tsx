@@ -179,7 +179,7 @@ export function LearnScreen({
       <div className="space-y-6">
         <div>
           <BackButton onClick={() => setView({ kind: "modules" })}>Académie</BackButton>
-          <h1 className="font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
             <ModuleIcon category={category.id} /> {categoryLabel(category.id, category.label)}
             {category.author && <span className="text-foreground-muted"> — {category.author}</span>}
           </h1>

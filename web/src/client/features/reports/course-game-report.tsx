@@ -45,7 +45,7 @@ function RecurringList({
 }) {
   return (
     <section>
-      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
       <p className="mt-0.5 text-sm text-foreground-muted">{hint}</p>
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-foreground-muted">{empty}</p>
@@ -182,7 +182,7 @@ export function CourseGameReportView({ report }: { report: CourseGameReport }) {
       </div>
 
       <section>
-        <h2 className="font-display text-lg font-semibold">Toutes tes parties</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">Toutes tes parties</h2>
         <p className="mt-0.5 text-sm text-foreground-muted">La revue démarre au coup où tu as quitté le cours.</p>
         <ShowMore limit={10} className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
           {games.map((row) => {

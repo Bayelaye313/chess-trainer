@@ -16,7 +16,7 @@ const TONE: Record<ChipTone, string> = {
 /** Pastille de statut : toujours une icône ET un libellé, jamais la couleur seule. */
 export function Chip({ icon: Icon, tone = "neutral", children, className }: { icon?: LucideIcon; tone?: ChipTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], className)}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], className)}>
       {Icon && <Icon aria-hidden="true" className="size-3.5 shrink-0" />}
       {children}
     </span>

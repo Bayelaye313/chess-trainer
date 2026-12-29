@@ -49,7 +49,7 @@ const MoveToken = memo(function MoveToken({
       onClick={() => onSelect(node.id)}
       className={[
         TOUCH_HIT_AREA,
-        "rounded px-1 py-0.5 font-mono text-[13px] leading-relaxed transition-colors",
+        "rounded px-1 py-0.5 font-mono text-sm leading-relaxed transition-colors",
         isCurrent
           ? "bg-accent text-accent-foreground"
           : isMainLine
@@ -98,14 +98,14 @@ function renderLine(startNode: ChessMoveNode, isMainLine: boolean, opts: RenderO
           isMainLine={isMainLine}
           onSelect={opts.onSelect}
         />{" "}
-        {node.comment && <span className="mr-1.5 text-[13px] text-foreground-muted">{node.comment}</span>}
+        {node.comment && <span className="mr-1.5 text-sm text-foreground-muted">{node.comment}</span>}
       </Fragment>,
     );
     forceBlackNumber = false;
 
     for (let index = 1; index < node.children.length; index += 1) {
       out.push(
-        <span key={`${node.id}-v${index}`} className="mr-1.5 text-[13px] text-foreground-muted">
+        <span key={`${node.id}-v${index}`} className="mr-1.5 text-sm text-foreground-muted">
           ({renderLine(node.children[index], false, opts)})
         </span>,
       );

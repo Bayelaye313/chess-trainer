@@ -70,7 +70,7 @@ export function TrainingPlan({
   return (
     <section aria-labelledby="plan-titre">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="plan-titre" className="font-display text-lg font-semibold">
+        <h2 id="plan-titre" className="font-display text-xl font-bold tracking-tight">
           Pour aller plus loin
         </h2>
         <Sheet

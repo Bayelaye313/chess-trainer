@@ -18,18 +18,19 @@ export function GameClock({ clock, color, label }: { clock: ClockState; color: "
   const low = remaining < LOW_TIME_MS;
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 text-sm">
-      <span className="text-foreground-muted">{label}</span>
+      <span className="text-base font-semibold text-foreground">{label}</span>
       <span
         role="timer"
         data-low-time={low || undefined}
         aria-label={`Temps restant, ${label}`}
         className={cx(
-          "rounded-md border px-3 py-1 font-mono text-lg tabular-nums",
+          "min-w-20 rounded-md px-3 py-1 text-center font-mono text-xl font-bold tabular-nums",
           low
-            ? "border-blunder bg-blunder font-semibold text-white"
-            : running
-              ? "border-accent bg-surface-raised text-foreground"
-              : "border-border bg-surface text-foreground-muted",
+            ? "bg-blunder text-white ring-2 ring-white"
+            : color === "w"
+              ? "bg-white text-black"
+              : "bg-black text-white",
+          !low && (running ? "ring-2 ring-foreground ring-offset-2 ring-offset-brand" : "opacity-75"),
           low && running && "animate-clock-low",
         )}
       >

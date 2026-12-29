@@ -77,7 +77,7 @@ export function PromotionPicker({
               event.stopPropagation();
               onPick(piece);
             }}
-            className="aspect-square w-full border border-border-strong bg-[#c7d3df] hover:bg-white focus-visible:relative focus-visible:z-10 focus-visible:bg-white focus-visible:outline-3 focus-visible:outline-accent"
+            className="aspect-square w-full border border-border-strong bg-board-light hover:bg-white focus-visible:relative focus-visible:z-10 focus-visible:bg-white focus-visible:outline-3 focus-visible:outline-accent"
           >
             {defaultPieces[`${color}${piece.toUpperCase()}`]()}
           </button>

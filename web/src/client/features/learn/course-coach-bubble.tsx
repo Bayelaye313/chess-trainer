@@ -98,7 +98,7 @@ function BubbleBody({ message, tone }: { message: CoachMessage; tone: (typeof TO
       role="status"
       aria-live="polite"
       onClick={() => setSkipped(true)}
-      className={`relative min-w-0 flex-1 cursor-default rounded-2xl rounded-bl-md border bg-surface px-4 py-3 text-[15px] leading-7 text-foreground ${tone.bubble}`}
+      className={`relative min-w-0 flex-1 cursor-default rounded-2xl rounded-bl-md border bg-surface px-4 py-3 text-base leading-7 text-foreground ${tone.bubble}`}
     >
       {/* Queue de la bulle, vers l'avatar. */}
       <span

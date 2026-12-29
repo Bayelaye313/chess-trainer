@@ -1,56 +1,59 @@
 @import "tailwindcss";
 
 /**
- * Jetons de l'interface — UN seul jeu (direction : docs/redesign/direction.md).
- * Palette dérivée de l'échiquier réellement affiché (`board-theme.tsx`) : fond
- * ardoise tiré de la case foncée #4e6a84, accent unique « ivoire d'acier » tiré
- * de la case claire #c7d3df. Thème sombre unique (CLAUDE.md) ; un futur thème
- * clair redéfinira les mêmes noms sous `[data-theme="light"]`.
+ * Jetons de l'interface — UN seul jeu, thème clair « Total Chess »
+ * (docs/redesign/direction.md §3). Valeurs relevées sur totalchess.com : blanc,
+ * gris #f5f5f7, rouge #c80d28, sarcelle #069595, échiquier #f5dbc3 / #bb5746.
+ * Les zones rouges (en-tête, séance du jour, cadre d'échiquier) portent
+ * `.on-brand`, qui redéfinit ces mêmes noms : un composant posé dedans
+ * s'inverse sans classe dédiée.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Fonds et surfaces — trois paliers, jamais de dégradé. */
-  --background: #0d1217;
-  --surface: #141b22;
-  --surface-muted: #1b242d;
-  --surface-raised: #233040;
-  --border: #2b3744;
-  --border-strong: #3d4c5c;
+  /* Fonds et surfaces. */
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f5f5f7;
+  --surface-raised: #e7e8ec;
+  --border: #e1e3e8;
+  --border-strong: #8d94a1;
 
-  /* Texte — tous ≥ 4,5:1 sur chaque surface (docs/redesign/audit/contrast.mjs). */
-  --foreground: #e9eef3;
-  --foreground-muted: #a7b3bf;
-  --foreground-subtle: #8f9cab;
+  /* Texte — tous ≥ 4,5:1 sur le blanc et le gris (docs/redesign/audit/contrast.mjs). */
+  --foreground: #16181d;
+  --foreground-muted: #4a505c;
+  --foreground-subtle: #626977;
 
-  /* Accent unique. */
-  --accent: #c9d6e2;
-  --accent-hover: #e0e8f0;
-  --accent-foreground: #0d1217;
-  --focus-ring: #c9d6e2;
+  /* Accent unique : le rouge Total Chess. `--brand` ne change jamais, même sous `.on-brand`. */
+  --brand: #c80d28;
+  --accent: #c80d28;
+  --accent-hover: #a30a20;
+  --accent-foreground: #ffffff;
+  --focus-ring: #c80d28;
 
-  /* Échiquier (source de la palette). */
-  --board-light: #c7d3df;
-  --board-dark: #4e6a84;
+  /* Échiquier (repris tel quel par `board-theme.tsx`). */
+  --board-light: #f5dbc3;
+  --board-dark: #bb5746;
+  --board-frame: #2a0808;
 
   /* Statuts EN TEXTE — toujours accompagnés d'une icône et d'un libellé. */
-  --status-success: #98bc49;
-  --status-warning: #f4bf44;
-  --status-danger: #f07a76;
-  --status-info: #8fb3cf;
+  --status-success: #04694c;
+  --status-warning: #855200;
+  --status-danger: #ae1b22;
+  --status-info: #2c5f7f;
 
-  /* Graphiques : une série unique, validée (dataviz, surface #141b22 : bande de
-     luminance, chroma, contraste ≥ 3:1). Jamais pour du texte. */
-  --chart-series-1: #4f8fd1;
+  /* Graphiques : une série unique, sarcelle Total Chess (≥ 3:1). Jamais pour du texte. */
+  --chart-series-1: #069595;
 
   /* Mise en page. */
-  --header-h: 56px;
-  --rail-w: 88px;
-  --tabbar-h: 64px;
+  --header-h: 60px;
+  --rail-w: 92px;
+  --tabbar-h: 68px;
   --space-page: 16px;
 
-  /* Élévation : réservée aux tiroirs, menus et toasts. */
-  --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.04);
+  /* Élévation : réservée aux tiroirs, menus, toasts et au cadre d'échiquier. */
+  --shadow-overlay: 0 16px 40px rgb(22 24 29 / 0.22), 0 0 0 1px rgb(22 24 29 / 0.06);
+  --shadow-stage: 0 14px 30px -12px rgb(90 10 22 / 0.45);
 
   /* Mouvement. */
   --duration-fast: 120ms;
@@ -65,25 +68,41 @@
    */
   --quality-brilliant: #1baaa6;
   --quality-critical: #5b8faf;
-  --quality-best: #98bc49;
-  --quality-okay: #97af8b;
-  --quality-inaccuracy: #f4bf44;
+  --quality-best: #7ea535;
+  --quality-okay: #86a377;
+  --quality-inaccuracy: #eeb02b;
   --quality-blunder: #c93230;
   --quality-book: #a88764;
+
+  /**
+   * Les mêmes qualités EN TEXTE : assombries pour tenir 4,5:1 sur fond clair.
+   * Branchées sur `text-*` seulement (`--text-color-*` plus bas) ; `bg-*` et
+   * `border-*` gardent la couleur vive.
+   */
+  --quality-brilliant-text: #0a6f6c;
+  --quality-critical-text: #35617d;
+  --quality-best-text: #466a12;
+  --quality-okay-text: #4d6739;
+  --quality-inaccuracy-text: #855200;
+  --quality-blunder-text: #ae1b22;
+  --quality-book-text: #755733;
+  --tier-bronze-text: #8a4d1a;
+  --tier-silver-text: #566070;
+  --tier-gold-text: #7d5800;
 
   /**
    * Graphe d'évaluation : encode la couleur au trait (Blancs/Noirs), pas le
    * thème de l'appli — comme un échiquier, dont les cases claires/foncées ne
    * s'inversent pas en mode sombre. Fixe, à dessein.
    */
-  --eval-panel: #faf9f6;
-  --eval-white-fill: #f2f0e8;
-  --eval-black-fill: #2b2a25;
-  --eval-line: #4a4940;
-  --eval-line-halo: #faf9f6;
-  --eval-baseline: #b5b3a8;
-  --eval-grid: #ded9cd;
-  --eval-text: #6b6a63;
+  --eval-panel: #ffffff;
+  --eval-white-fill: #f5f5f7;
+  --eval-black-fill: #1d1f24;
+  --eval-line: #33363d;
+  --eval-line-halo: #ffffff;
+  --eval-baseline: #a4a9b4;
+  --eval-grid: #e1e3e8;
+  --eval-text: #626977;
   /** Liseré de la barre d'évaluation quand un mat est annoncé (« M3 ») — or, distinct du rouge `--quality-blunder` qui qualifie un coup. */
   --eval-mate: #eab308;
 
@@ -95,26 +114,82 @@
    */
   --engine-arrow-best: #22c55e;
   --engine-arrow-second: #38bdf8;
-  --engine-arrow-alt: #f4bf44;
+  --engine-arrow-alt: #7c3aed;
   /**
    * Coup réellement joué, en Revue de partie hors Exploration — voir
    * `lib/labels.ts#playedVsBestArrows`. Distincte de `--engine-arrow-best`
    * (la vérité du moteur) : les deux flèches doivent rester visuellement
    * différenciables quand elles coexistent sur l'échiquier.
    */
-  --engine-arrow-played: #f97316;
+  --engine-arrow-played: #2f3a4a;
 
   /* Paliers de l'Académie, voile et coach « surprise » (inchangés). */
   --tier-bronze: #c2793a;
   --tier-silver: #b6c2d1;
   --tier-gold: #eab308;
-  --mission-overlay: rgb(13 18 23 / 92%);
-  --coach-surprise: #a78bfa;
+  --mission-overlay: rgb(42 8 8 / 82%);
+  --coach-surprise: #7c3aed;
 }
 
 @media (min-width: 768px) {
   :root {
     --space-page: 32px;
+  }
+}
+
+/* Grand écran : le rail devient un menu avec sous-sections visibles (`nav.tsx`). */
+@media (min-width: 1280px) {
+  :root {
+    --rail-w: 232px;
+  }
+}
+
+/** Zone rouge : mêmes jetons, valeurs inversées. Chaque arrêt des dégradés garde ≥ 4,5:1 avec le blanc. */
+.on-brand {
+  --surface: rgb(0 0 0 / 0.22);
+  --surface-muted: rgb(255 255 255 / 0.12);
+  --surface-raised: rgb(255 255 255 / 0.22);
+  --border: rgb(255 255 255 / 0.28);
+  --border-strong: rgb(255 255 255 / 0.55);
+  --foreground: #ffffff;
+  --foreground-muted: rgb(255 255 255 / 0.9);
+  --foreground-subtle: rgb(255 255 255 / 0.85);
+  --accent: #ffffff;
+  --accent-hover: #ffe6ea;
+  --accent-foreground: #a30a20;
+  --focus-ring: #ffffff;
+  --status-success: #ffffff;
+  --status-warning: #ffffff;
+  --status-danger: #ffffff;
+  --status-info: #ffffff;
+  --quality-brilliant-text: #ffffff;
+  --quality-critical-text: #ffffff;
+  --quality-best-text: #ffffff;
+  --quality-okay-text: #ffffff;
+  --quality-inaccuracy-text: #ffffff;
+  --quality-blunder-text: #ffffff;
+  --quality-book-text: #ffffff;
+  color: #ffffff;
+}
+
+.brand-bar {
+  background: linear-gradient(90deg, #c80d28 0%, #a30a20 45%, #5b2a35 78%, #0b5c5f 100%);
+}
+
+.brand-panel {
+  background: linear-gradient(135deg, #c80d28 0%, #a00a1f 48%, #4a0c16 100%);
+}
+
+/** Cadre d'échiquier : panneau rouge, joueurs et commandes compris. */
+.board-stage {
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-stage);
+}
+
+@media (min-width: 640px) {
+  .board-stage {
+    padding: 16px;
   }
 }
 
@@ -128,6 +203,7 @@
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-foreground-subtle: var(--foreground-subtle);
+  --color-brand: var(--brand);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
@@ -154,18 +230,39 @@
   --color-mission-overlay: var(--mission-overlay);
   --color-coach-surprise: var(--coach-surprise);
 
-  --font-display: var(--font-fraunces);
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
+  /* Texte seulement : prioritaire sur `--color-*` pour les classes `text-*`. */
+  --text-color-brilliant: var(--quality-brilliant-text);
+  --text-color-critical: var(--quality-critical-text);
+  --text-color-best: var(--quality-best-text);
+  --text-color-okay: var(--quality-okay-text);
+  --text-color-inaccuracy: var(--quality-inaccuracy-text);
+  --text-color-blunder: var(--quality-blunder-text);
+  --text-color-book: var(--quality-book-text);
+  --text-color-tier-bronze: var(--tier-bronze-text);
+  --text-color-tier-silver: var(--tier-silver-text);
+  --text-color-tier-gold: var(--tier-gold-text);
+
+  --font-display: var(--font-host-grotesk);
+  --font-sans: var(--font-host-grotesk);
+  /* Chiffres, notation et étiquettes : Roboto Condensed a des chiffres tabulaires. */
+  --font-mono: var(--font-roboto-condensed);
 }
 
 /* Rayons : une seule échelle, portée par les classes Tailwind elles-mêmes. */
 @theme {
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-lg: 12px;
   --radius-xl: 12px;
-  --radius-2xl: 12px;
+  --radius-2xl: 16px;
+}
+
+/* Échelle de texte remontée d'un cran : rien de lisible sous 13 px. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 }
 
 html {
@@ -201,8 +298,7 @@ h3 {
 }
 
 /**
- * Surface de lecture des commentaires de cours. Auparavant « papier » clair ;
- * désormais un palier sombre (thème unique) à l'interlignage de lecture.
+ * Surface de lecture des commentaires de cours, à l'interlignage de lecture.
  */
 .paper-surface {
   background: var(--surface);

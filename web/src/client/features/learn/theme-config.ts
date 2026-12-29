@@ -137,8 +137,8 @@ export const MOTION = {
  * propriété serait donc du code mort, pas une redondance inoffensive.
  */
 export const GLOW = {
-  cta: "0 0 32px -4px var(--accent)",
-  card: "0 0 20px -8px var(--accent)",
+  cta: "0 10px 24px -10px var(--accent)",
+  card: "0 8px 20px -12px var(--accent)",
 } as const;
 
 /** Ressort standard des micro-interactions (chevrons, cartes, boutons) — un seul réglage pour que toute la surface de clic de l'académie "rebondisse" pareil. */
@@ -194,4 +194,4 @@ export const CHECKLIST_ITEM_VARIANTS: Variants = {
 };
 
 /** Traitement typographique "scoring e-sport" — voir la note en tête de fichier sur l'absence de Space Grotesk/Rajdhani. */
-export const DISPLAY_TEXT = "font-sans font-black uppercase tracking-wide";
+export const DISPLAY_TEXT = "font-sans font-black font-mono font-semibold uppercase tracking-wide";

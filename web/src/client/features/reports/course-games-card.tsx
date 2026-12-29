@@ -16,7 +16,7 @@ export function CourseGamesCard({ rows }: { rows: readonly CourseGamesOverviewRo
   const played = rows.filter((row) => row.gamesPlayed > 0);
   return (
     <section aria-labelledby="ouvertures-cours-titre">
-      <h2 id="ouvertures-cours-titre" className="font-display text-lg font-semibold">
+      <h2 id="ouvertures-cours-titre" className="font-display text-xl font-bold tracking-tight">
         Mes ouvertures face au cours
       </h2>
       <p className="mt-0.5 text-sm text-foreground-muted">Où tes parties quittent le cours commenté, et ce que tu y joues.</p>

@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { Chess } from "chess.js";
 import { defaultPieces, type ChessboardOptions, type PieceRenderObject } from "react-chessboard";
-import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
+import { DARK_SQUARE, ESPORT_BOARD_OPTIONS, LIGHT_SQUARE } from "@/client/features/board/board-theme";
 import type { VisualHackRender } from "@/core/programme/visual-hacks";
 
 /**
@@ -13,8 +13,8 @@ import type { VisualHackRender } from "@/core/programme/visual-hacks";
  * vides ; leur liste est affichée sous l'échiquier (`hiddenPiecesLabel`).
  */
 
-const LIGHT = "#c7d3df";
-const DARK = "#4e6a84";
+const LIGHT: string = LIGHT_SQUARE;
+const DARK: string = DARK_SQUARE;
 const EMPTY_PIECE = () => <svg viewBox="0 0 45 45" aria-hidden="true" />;
 const PIECE_NAME: Record<string, string> = { p: "P", n: "C", b: "F", r: "T", q: "D", k: "R" };
 
@@ -31,7 +31,7 @@ export function hackedBoard(render: VisualHackRender | null, playerColor: "w" | 
   const options: Partial<ChessboardOptions> = {};
   let light = LIGHT, dark = DARK;
   if (render.invertSquares) [light, dark] = [dark, light];
-  if (render.lowContrast) [light, dark] = ["#8ea2b4", "#8397aa"];
+  if (render.lowContrast) [light, dark] = ["#d19a86", "#c68c78"];
   if (render.highContrast) [light, dark] = ["#ffffff", "#000000"];
   if (light !== LIGHT || dark !== DARK) {
     options.lightSquareStyle = { backgroundColor: light };

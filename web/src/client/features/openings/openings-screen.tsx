@@ -16,7 +16,7 @@
  */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, History, RotateCcw, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck, History, RotateCcw, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -41,13 +41,13 @@ const CATALOG_TABS: readonly { value: CatalogTab; title: string }[] = [
   { value: "others", title: "Autres ouvertures" },
 ];
 
-/** Cartes visibles par onglet avant « Voir les N autres » (≤ 8 éléments visibles sur desktop). */
-const FOLDED_CARDS = 2;
+/** Cartes visibles par onglet avant « Voir les N autres » (deux rangées de trois sur grand écran). */
+const FOLDED_CARDS = 5;
 
 /**
  * Ouvertures : onglets « Avec les Blancs » / « Avec les Noirs » (répertoire,
  * cartes curatées) et « Autres ouvertures » (familles Lichess sans cours et
- * cours hors répertoire) ; chaque onglet montre deux cartes puis « Voir les
+ * cours hors répertoire) ; chaque onglet montre cinq cartes puis « Voir les
  * N autres ». Une recherche affiche tous les résultats à plat. « Mon niveau »
  * replié (progression, radar, endurance). Un seul CTA : réviser les
  * variantes dues aujourd'hui.
@@ -143,7 +143,7 @@ export function OpeningsScreen({
               Réviser les variantes du jour ({dueReviews.length})
             </Button>
           ) : (
-            <Chip tone="success">Aucune variante à réviser aujourd&apos;hui</Chip>
+            <Chip icon={CircleCheck} tone="success">Aucune variante à réviser aujourd&apos;hui</Chip>
           )
         }
       />

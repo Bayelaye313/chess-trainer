@@ -94,7 +94,7 @@ export function BoardPanel({
   };
 
   return (
-    <section aria-label="Échiquier de la partie">
+    <section aria-label="Échiquier de la partie" className="on-brand brand-panel board-stage mx-auto max-w-[592px]">
       <div className="mx-auto w-full max-w-[560px]">
         {clock && <GameClock clock={clock} color={playerColor === "w" ? "b" : "w"} label={opponentName} />}
         <PlayableChessboard

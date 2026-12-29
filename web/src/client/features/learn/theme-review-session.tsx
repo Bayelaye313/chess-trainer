@@ -111,7 +111,7 @@ export function ThemeReviewSession({
           Thèmes
         </button>
         <div className="min-w-0">
-          <h1 className="truncate font-display text-[22px] font-semibold sm:text-[26px]">{title}</h1>
+          <h1 className="truncate font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">{title}</h1>
           {state.status === "session" && (
             <p className="mt-0.5 text-sm text-foreground-muted">Révision : ton score sur le thème n&apos;est pas modifié.</p>
           )}

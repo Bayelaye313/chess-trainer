@@ -52,7 +52,7 @@ export function OpeningCourse({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
           <BackLink href={`/ouvertures/${openingId}`}>{name}</BackLink>
-          <h1 className="font-display text-[26px] leading-tight font-semibold sm:text-[32px]">Cours : {name}</h1>
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Cours : {name}</h1>
         </div>
         <Link href={`/rapport/ouvertures/${openingId}`} className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
           Mes parties dans cette ouverture

@@ -41,7 +41,7 @@ export function DailyBars({ title, unit, points }: { title: string; unit: string
   return (
     <Card aria-labelledby={`${id}-titre`} className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={`${id}-titre`} className="font-display text-lg font-semibold">
+        <h2 id={`${id}-titre`} className="font-display text-xl font-bold tracking-tight">
           {title}
         </h2>
         <p className="text-sm text-foreground-muted" aria-live="polite">

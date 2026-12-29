@@ -12,7 +12,7 @@ function Shortcut({ href, icon: Icon, title, detail }: { href: string; icon: Luc
       <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" />
       <span className="min-w-0">
         <span className="block font-medium text-foreground">{title}</span>
-        <span className="block truncate text-sm text-foreground-muted">{detail}</span>
+        <span className="block text-sm text-foreground-muted">{detail}</span>
       </span>
     </Link>
   );

@@ -137,7 +137,7 @@ export function OpeningMistakeExercise({
           Mes erreurs d&apos;ouverture
         </button>
         <div>
-          <h1 className="font-display text-[22px] leading-tight font-semibold sm:text-[28px]">Correction ciblée · {displayOpeningName(opening.name)}</h1>
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Correction ciblée · {displayOpeningName(opening.name)}</h1>
           <p className="mt-1 text-sm text-foreground-muted">
             Ta partie, rejouée depuis le premier coup jusqu&apos;à ta déviation.
           </p>

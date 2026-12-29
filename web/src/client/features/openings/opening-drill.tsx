@@ -420,7 +420,7 @@ export function OpeningDrill({
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold text-foreground">
+          <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
             {selectionTitle ? `Drill · ${selectionTitle}` : "Drill"}
           </h2>
           <p className="mt-0.5 text-sm text-foreground-muted">

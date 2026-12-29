@@ -44,7 +44,7 @@ export function PlayScreen({
   const canTakeback = game.clock === null && game.status === "playing" && game.feed.length >= game.bookPlies + 2;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_minmax(300px,1fr)] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,592px)_minmax(300px,1fr)] lg:items-start">
       <div className={hasGame ? "" : "order-last lg:order-none"}>
         {hasGame ? (
           <BoardPanel
@@ -66,7 +66,7 @@ export function PlayScreen({
           />
         ) : (
           // Échiquier au repos : la position de départ, sans interaction.
-          <div className="mx-auto hidden w-full max-w-[560px] opacity-80 sm:block" aria-hidden="true" inert>
+          <div className="on-brand brand-panel board-stage mx-auto hidden w-full max-w-[592px] sm:block" aria-hidden="true" inert>
             <Chessboard options={{ ...ESPORT_BOARD_OPTIONS, id: "play-board-idle", allowDragging: false }} />
           </div>
         )}

@@ -144,7 +144,7 @@ export function TrainingPlanSettings({
               <label
                 key={goal}
                 className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm transition-colors has-[:disabled]:cursor-default ${
-                  checked ? "border-accent bg-surface-raised text-foreground" : "border-border text-foreground-muted hover:bg-surface-muted"
+                  checked ? "border-accent bg-accent/6 ring-1 ring-accent text-foreground" : "border-border text-foreground-muted hover:bg-surface-muted"
                 }`}
               >
                 <input
@@ -162,7 +162,7 @@ export function TrainingPlanSettings({
                     Fait
                   </span>
                 ) : (
-                  <span className="font-mono text-xs text-foreground-muted">{GOAL_EFFORT_POINTS[goal]} pts</span>
+                  <span className="font-mono text-xs whitespace-nowrap text-foreground-muted">{GOAL_EFFORT_POINTS[goal]} pts</span>
                 )}
               </label>
             );

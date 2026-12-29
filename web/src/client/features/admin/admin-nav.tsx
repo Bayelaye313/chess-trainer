@@ -24,7 +24,7 @@ export function AdminNav() {
             aria-current={active ? "page" : undefined}
             className={cx(
               "inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors",
-              active ? "bg-surface-raised text-foreground" : "text-foreground-muted hover:text-foreground",
+              active ? "bg-accent text-accent-foreground" : "text-foreground-muted hover:text-foreground",
             )}
           >
             {link.label}

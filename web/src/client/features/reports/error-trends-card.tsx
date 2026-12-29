@@ -24,7 +24,7 @@ export function ErrorTrendsCard({ data }: { data: ErrorTrends }) {
   const { gamesPerGroup, trends } = data;
   return (
     <section aria-labelledby="tendances-titre">
-      <h2 id="tendances-titre" className="font-display text-lg font-semibold">
+      <h2 id="tendances-titre" className="font-display text-xl font-bold tracking-tight">
         Tes erreurs reviennent-elles moins souvent ?
       </h2>
       {gamesPerGroup === 0 ? (

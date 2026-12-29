@@ -10,7 +10,7 @@ function SettingsSection({ id, title, description, children }: { id: string; tit
   return (
     <section id={id} aria-labelledby={`${id}-titre`} className="scroll-mt-20 border-t border-border py-6 md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-8">
       <div className="mb-4 md:mb-0">
-        <h2 id={`${id}-titre`} className="font-display text-lg font-semibold">
+        <h2 id={`${id}-titre`} className="font-display text-xl font-bold tracking-tight">
           {title}
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">{description}</p>

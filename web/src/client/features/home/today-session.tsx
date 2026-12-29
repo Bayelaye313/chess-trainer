@@ -13,10 +13,11 @@ export function TodaySession({ overview }: { overview: ErrorSessionOverview }) {
 
   return (
     <section aria-labelledby="seance-titre">
-      <h2 id="seance-titre" className="mb-3 font-display text-lg font-semibold">
-        Séance du jour
-      </h2>
       {total === 0 ? (
+        <>
+        <h2 id="seance-titre" className="mb-3 font-display text-xl font-bold tracking-tight">
+          Séance du jour
+        </h2>
         <EmptyState
           icon={CalendarCheck}
           title="Pas encore d'erreur à travailler"
@@ -29,16 +30,20 @@ export function TodaySession({ overview }: { overview: ErrorSessionOverview }) {
         >
           Joue une partie ou lie ton compte dans les Réglages : ta séance se construira à partir de tes erreurs.
         </EmptyState>
+        </>
       ) : (
-        <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
+        <div className="on-brand brand-panel rounded-lg p-5 shadow-[var(--shadow-stage)] sm:p-7">
+          <h2 id="seance-titre" className="mb-1 font-mono text-sm font-bold tracking-wider uppercase">
+            Séance du jour
+          </h2>
           {finished ? (
-            <p className="flex items-center gap-2 text-lg font-medium text-foreground">
+            <p className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-foreground">
               <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
               Séance terminée, reviens demain
             </p>
           ) : (
             <>
-              <p className="text-lg font-medium text-foreground">
+              <p className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                 {done > 0 ? `Encore ${plural(total - done, "exercice")}` : `${plural(total, "exercice")} tirés de tes parties`}
               </p>
               <p className="mt-0.5 text-sm text-foreground-muted">

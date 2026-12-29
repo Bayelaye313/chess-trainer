@@ -135,7 +135,7 @@ export function OpeningExplorer({
       <header className="mb-4">
         <BackLink href="/ouvertures">Ouvertures</BackLink>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-display text-[26px] leading-tight font-semibold sm:text-[32px]">{name}</h1>
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">{name}</h1>
           <span className="font-mono text-sm text-foreground-subtle">{opening.eco}</span>
           <span className="flex items-center gap-1.5 text-sm text-foreground-muted">
             <SideDot side={opening.side} />

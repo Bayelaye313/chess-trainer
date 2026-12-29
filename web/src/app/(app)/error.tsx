@@ -13,7 +13,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <div role="alert" className="mx-auto flex max-w-lg flex-col items-start gap-4 py-12">
       <TriangleAlert aria-hidden="true" className="size-8 text-warning" />
-      <h1 className="font-display text-[26px] font-semibold sm:text-[32px]">Cet écran n&apos;a pas pu s&apos;afficher</h1>
+      <h1 className="font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">Cet écran n&apos;a pas pu s&apos;afficher</h1>
       <p className="text-foreground-muted">
         Une erreur est survenue pendant le chargement. Tes données ne sont pas touchées : réessaie, ou repars de l&apos;accueil.
       </p>

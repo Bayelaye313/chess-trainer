@@ -31,7 +31,7 @@ export function CoachReportPanel({ findings }: { findings: readonly CoachFinding
 
   return (
     <section>
-      <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground"><GraduationCap aria-hidden="true" className="size-5 text-foreground-muted" />Rapport du coach</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"><GraduationCap aria-hidden="true" className="size-5 text-foreground-muted" />Rapport du coach</h2>
       <p className="mt-0.5 text-sm text-foreground-muted">
         Les lacunes détectées dans cette partie, avec l&apos;exercice de l&apos;Académie qui les corrige.
       </p>

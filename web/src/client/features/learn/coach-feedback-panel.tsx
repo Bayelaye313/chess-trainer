@@ -33,7 +33,7 @@ export function CoachFeedbackPanel({
   const silent = feedback.comment === null && feedback.tip === null && engine === null;
 
   return (
-    <section aria-live="polite" className="paper-surface min-h-[10rem] rounded-lg border border-border px-5 py-4 text-[15px]">
+    <section aria-live="polite" className="paper-surface min-h-[10rem] rounded-lg border border-border px-5 py-4 text-base">
       {prompt && <div className="mb-3 border-b border-border pb-3">{prompt}</div>}
 
       <p className="font-display text-base font-semibold text-foreground">{heading}</p>
@@ -57,7 +57,7 @@ export function CoachFeedbackPanel({
       )}
 
       {engine && (
-        <p className="mt-3 flex items-center gap-2 text-[13px] text-foreground-muted">
+        <p className="mt-3 flex items-center gap-2 text-xs text-foreground-muted">
           <span aria-hidden="true" className="inline-block h-0.5 w-4 rounded" style={{ backgroundColor: REVEAL_ARROW_COLOR }} />
           <span>
             Moteur : <span className="font-mono font-semibold text-foreground">{engine.san}</span>{" "}

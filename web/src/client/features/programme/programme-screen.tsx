@@ -2,6 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import { EsportHeader } from "@/components/ui/esport-page";
 import { startProgrammeSession } from "@/server/actions/programme";
 import type { ProgrammeOverview, ProgrammeSessionPayload } from "@/core/programme/dto";
@@ -41,18 +44,10 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
 
   return (
     <div className="space-y-6">
+      <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
       <EsportHeader eyebrow={`Phase ${overview.phases.find((p) => p.status === "en_cours")?.index ?? overview.phaseId} · ${overview.phaseTitre}`} title="Programme 1000 Heures">
-        36 semaines de 7 jours × 4 h, difficulté des puzzles ~1500 à ~2400. Palais de mémoire, squelette avant solution, hack visuel quotidien, pauses SMR,
-        cécité partielle et reconsolidation active.
+        Un plan intensif : 36 semaines, 7 jours sur 7, 4 h par jour. Une seule séance à lancer chaque jour, tout est préparé.
       </EsportHeader>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Tile label="Position" value={`S${overview.semaine} · J${overview.jour}`} hint={overview.repetition > 0 ? `semaine rejouée ×${overview.repetition}` : "sur 36 semaines"} />
-        <Tile label="Difficulté des puzzles du jour" value={overview.today ? `~${overview.today.elo_cible + overview.ratingOffset}` : "—"} hint={`décalage adaptatif ${overview.ratingOffset >= 0 ? "+" : ""}${overview.ratingOffset}`} />
-        <Tile label="Réussite glissante" value={pct(overview.stats.rollingSuccess)} hint="10 dernières séances" />
-        <Tile label="Heures" value={`${overview.stats.hoursDone} / 1000`} hint={`${overview.stats.completedSessions} séances`} />
-        <Tile label="Elo actuel" value={overview.stats.currentElo ? String(overview.stats.currentElo) : "—"} hint="dernière partie importée" />
-      </div>
 
       <section className="rounded-lg border border-border bg-surface p-5">
         {overview.contentMissing ? (
@@ -66,30 +61,40 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wide text-foreground-muted">Aujourd&apos;hui</p>
+              <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">Aujourd&apos;hui</p>
               <h2 className="text-xl font-semibold">{overview.today?.theme_metaphore}</h2>
               <p className="text-sm text-foreground-muted">{overview.today?.concept_echiquéen}</p>
             </div>
-            <button type="button" onClick={start} disabled={pending} className="rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground disabled:opacity-50">
+            <Button variant="primary" data-primary-action onClick={start} disabled={pending} className="w-full sm:w-auto">
               {pending ? "Préparation…" : overview.inProgressSessionId ? "Reprendre la séance" : "Commencer la séance (4 h)"}
-            </button>
+            </Button>
           </div>
         )}
         {error && <p className="mt-2 text-sm text-blunder">{error}</p>}
       </section>
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Tile label="Position" value={`Sem. ${overview.semaine} · J${overview.jour}`} hint={overview.repetition > 0 ? `semaine rejouée ×${overview.repetition}` : "sur 36 semaines"} />
+        <Tile label="Difficulté des puzzles du jour" value={overview.today ? `~${overview.today.elo_cible + overview.ratingOffset}` : "—"} hint={`décalage adaptatif ${overview.ratingOffset >= 0 ? "+" : ""}${overview.ratingOffset}`} />
+        <Tile label="Réussite glissante" value={pct(overview.stats.rollingSuccess)} hint="10 dernières séances" />
+        <Tile label="Heures" value={`${overview.stats.hoursDone} / 1000`} hint={`${overview.stats.completedSessions} séances`} />
+        <Tile label="Elo actuel" value={overview.stats.currentElo ? String(overview.stats.currentElo) : "—"} hint="dernière partie importée" />
+      </div>
+
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">Les 5 phases</h3>
-        <ol className="grid gap-2 sm:grid-cols-5">
+        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Les 5 phases</h3>
+        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {overview.phases.map((p) => (
             <li
               key={p.index}
-              className={`rounded-md border p-3 text-xs ${p.status === "en_cours" ? "border-accent bg-surface" : p.status === "validee" ? "border-border bg-surface-muted" : "border-border bg-surface opacity-60"}`}
+              className={`rounded-md border p-3 text-xs ${p.status === "en_cours" ? "border-accent bg-accent/6 ring-1 ring-accent" : p.status === "validee" ? "border-border bg-surface" : "border-border bg-surface-muted"}`}
             >
-              <p className="font-mono text-foreground-muted">
-                Phase {p.index} · {p.status === "validee" ? "validée ✓" : p.status === "en_cours" ? "en cours" : "verrouillée"}
+              <p className="flex items-center gap-1 font-mono text-foreground-muted">
+                {p.status === "verrouillee" && <Lock aria-hidden="true" className="size-3.5 shrink-0" />}
+                {p.status === "validee" && <Check aria-hidden="true" className="size-3.5 shrink-0" />}
+                Phase {p.index} · {p.status === "validee" ? "validée" : p.status === "en_cours" ? "en cours" : "verrouillée"}
               </p>
-              <p className="font-medium">{p.titre}</p>
+              <p className="mt-0.5 text-sm font-semibold">{p.titre}</p>
               <p className="text-foreground-muted">
                 difficulté des puzzles ~{p.eloDebut} à ~{p.eloFin} · S{p.semaineDebut}–S{p.semaineFin}
               </p>
@@ -105,8 +110,8 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">Semaine {overview.semaine}</h3>
-        <ol className="grid gap-2 sm:grid-cols-7">
+        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Semaine {overview.semaine}</h3>
+        <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-7">
           {overview.week.map((d) => (
             <li
               key={d.jour}
@@ -115,14 +120,14 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
               <p className="font-mono text-foreground-muted">
                 J{d.jour} {d.done ? "✓" : ""}
               </p>
-              <p className="font-medium">{d.concept || d.theme}</p>
+              <p className="text-sm font-semibold">{d.concept || d.theme}</p>
             </li>
           ))}
         </ol>
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">Mon palais de mémoire</h3>
+        <h3 className="mb-2 text-sm font-semibold font-mono font-semibold uppercase tracking-wide text-foreground-muted">Mon palais de mémoire</h3>
         {overview.library.length === 0 ? (
           <p className="text-sm text-foreground-muted">Aucun lieu visité pour l&apos;instant : la Cathédrale t&apos;attend.</p>
         ) : (
@@ -146,7 +151,7 @@ export function ProgrammeScreen({ overview }: { overview: ProgrammeOverview }) {
 function Tile({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="rounded-lg border border-border bg-surface p-3">
-      <p className="text-xs uppercase tracking-wide text-foreground-muted">{label}</p>
+      <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">{label}</p>
       <p className="text-2xl font-semibold tabular-nums">{value}</p>
       <p className="text-xs text-foreground-muted">{hint}</p>
     </div>

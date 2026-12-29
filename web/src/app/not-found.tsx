@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-start gap-4 px-[var(--space-page)] py-12">
       <Compass aria-hidden="true" className="size-8 text-foreground-subtle" />
-      <h1 className="font-display text-[26px] font-semibold sm:text-[32px]">Page introuvable</h1>
+      <h1 className="font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">Page introuvable</h1>
       <p className="text-foreground-muted">
         Cette adresse ne mène nulle part : la partie, l&apos;ouverture ou le piège demandé n&apos;existe pas (ou plus).
       </p>

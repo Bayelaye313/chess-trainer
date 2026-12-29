@@ -55,7 +55,7 @@ export function ReplayScreen({ positions }: { positions: ReplayPosition[] }) {
   };
 
   return (
-    <div ref={topRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,560px)_minmax(300px,1fr)] lg:items-start">
+    <div ref={topRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,592px)_minmax(300px,1fr)] lg:items-start">
       {showGame ? (
         <BoardPanel
           fen={game.fen}
@@ -75,7 +75,7 @@ export function ReplayScreen({ positions }: { positions: ReplayPosition[] }) {
           opponentName={BOT_DISPLAY[game.botProfile.id].name}
         />
       ) : (
-        <section aria-label="Position à reprendre" className="mx-auto w-full max-w-[560px]">
+        <section aria-label="Position à reprendre" className="on-brand brand-panel board-stage mx-auto w-full max-w-[592px]">
           {preview && (
             <Chessboard
               options={{

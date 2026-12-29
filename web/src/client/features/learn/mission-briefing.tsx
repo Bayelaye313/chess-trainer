@@ -92,7 +92,7 @@ export function MissionBriefing({ theme, category, objective, keyIdeas, onEnter 
               >
                 <div className="flex items-center justify-between gap-3">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${threat.textClass} ${threat.borderClass}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold font-mono font-semibold uppercase tracking-wide ${threat.textClass} ${threat.borderClass}`}
                   >
                     <CircleDot aria-hidden="true" className="size-3.5" />
                     Niveau de menace : {threat.label}

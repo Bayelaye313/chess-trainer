@@ -71,7 +71,7 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
   return (
     <section aria-labelledby="seance-en-cours" className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h1 id="seance-en-cours" className="font-display text-[22px] font-semibold sm:text-[26px]">
+        <h1 id="seance-en-cours" className="font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">
           Séance du jour
           {state.status === "puzzle" && (
             <span className="ml-2 font-mono text-sm font-normal text-foreground-muted">

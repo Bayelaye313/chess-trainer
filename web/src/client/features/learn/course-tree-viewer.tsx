@@ -466,7 +466,7 @@ export function CourseTreeViewer({
                   aria-checked={state.mode === mode}
                   onClick={() => setMode(mode)}
                   className={`${TOUCH_HIT_AREA} inline-flex min-h-10 items-center rounded-md px-3 font-medium transition-colors ${
-                    state.mode === mode ? "bg-surface-raised text-foreground" : "text-foreground-muted hover:text-foreground"
+                    state.mode === mode ? "bg-accent text-accent-foreground" : "text-foreground-muted hover:text-foreground"
                   }`}
                 >
                   {mode === "read" ? "Lecture" : "Jouer les coups"}
@@ -587,7 +587,7 @@ function PositionNotesIndex({
 }) {
   return (
     <details className="rounded-md border border-border" open={notes.some((note) => note.count >= 2)}>
-      <summary className="cursor-pointer px-3 py-2 text-[13px] font-semibold text-foreground">
+      <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-foreground">
         Tes écarts au cours dans tes parties ({notes.length})
       </summary>
       <ol className="border-t border-border">
@@ -596,7 +596,7 @@ function PositionNotesIndex({
             <button
               type="button"
               onClick={() => onSelect(note)}
-              className={`${TOUCH_HIT_AREA} flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-left text-[13px] text-foreground-muted hover:bg-surface-muted hover:text-foreground`}
+              className={`${TOUCH_HIT_AREA} flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-left text-xs text-foreground-muted hover:bg-surface-muted hover:text-foreground`}
             >
               <span className="min-w-0 truncate">
                 <span className="font-mono text-foreground">
@@ -604,9 +604,9 @@ function PositionNotesIndex({
                   {note.playedSan}
                 </span>{" "}
                 au lieu de <span className="font-mono">{note.expectedSan.join(" ou ")}</span>
-                <span className="text-[11px]"> · {chapters[note.chapterIndex]?.title}</span>
+                <span className="text-xs"> · {chapters[note.chapterIndex]?.title}</span>
               </span>
-              <span className={`shrink-0 font-mono text-[11px] ${QUALITY_TEXT_CLASS[note.quality]}`}>{note.count}×</span>
+              <span className={`shrink-0 font-mono text-xs ${QUALITY_TEXT_CLASS[note.quality]}`}>{note.count}×</span>
             </button>
           </li>
         ))}

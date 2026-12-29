@@ -96,7 +96,7 @@ export function OpeningMistakeExplorer({
           Mes erreurs d&apos;ouverture
         </button>
         <div>
-          <h1 className="font-display text-[22px] leading-tight font-semibold sm:text-[28px]">Exploration libre · {displayOpeningName(deviation.openingName)}</h1>
+          <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Exploration libre · {displayOpeningName(deviation.openingName)}</h1>
           <p className="mt-1 text-sm text-foreground-muted">
             Position juste avant ta déviation — cherche librement avec Stockfish, aucun coup imposé.
           </p>

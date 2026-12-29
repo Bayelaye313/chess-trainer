@@ -162,7 +162,7 @@ function EnduranceGauge({ ratio, tier }: { ratio: number; tier: EnduranceTier })
           aria-hidden
         />
       </div>
-      <div className="relative mt-1.5 h-4 text-[11px] text-foreground-muted" aria-hidden>
+      <div className="relative mt-1.5 h-4 text-xs text-foreground-muted" aria-hidden>
         <span className="absolute left-0">Coup 1</span>
         <span className="absolute -translate-x-1/2" style={{ left: `${fragileEnd}%` }}>
           {FRAGILE_BEFORE_MOVE}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { TimelinePly } from "@/core/analysis/timeline";
 import { formatMotifs, QUALITY_BORDER_CLASS, QUALITY_LABEL, QUALITY_TEXT_CLASS } from "@/lib/labels";
 import { QualityBadge } from "../board/quality-badge";
@@ -16,8 +17,16 @@ export function MoveList({
   onSelectPly: (ply: number) => void;
   onRetry: (ply: number) => void;
 }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  // Le coup affiché reste visible dans la liste ; `scrollTop` plutôt que `scrollIntoView`, qui ferait aussi défiler la page.
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>("[data-current-ply]");
+    if (list && row) list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2;
+  }, [currentPly]);
+
   return (
-    <ol className="max-h-[480px] space-y-0.5 overflow-y-auto text-sm">
+    <ol ref={listRef} className="max-h-[480px] space-y-0.5 overflow-y-auto text-sm">
       {timeline.map((entry) => {
         const isCurrent = entry.ply === currentPly;
         const quality = entry.analysis?.quality;
@@ -36,9 +45,10 @@ export function MoveList({
         return (
           <li
             key={entry.ply}
-            className={`rounded-md border-l-2 px-2 py-1 ${
+            data-current-ply={isCurrent || undefined}
+            className={`rounded-md border-l-2 px-2 py-1.5 ${
               quality ? QUALITY_BORDER_CLASS[quality] : "border-transparent"
-            } ${isCurrent ? "bg-surface-muted" : ""}`}
+            } ${isCurrent ? "on-brand bg-brand" : ""}`}
           >
             <div className="flex items-center gap-2">
               {entry.side === "w" && (
@@ -49,7 +59,7 @@ export function MoveList({
               <button
                 type="button"
                 onClick={() => onSelectPly(entry.ply)}
-                className={`flex flex-1 items-center gap-2 text-left hover:text-accent ${TOUCH_HIT_AREA}`}
+                className={`flex flex-1 items-center gap-2 text-left hover:underline ${TOUCH_HIT_AREA}`}
               >
                 {quality && <QualityBadge quality={quality} />}
                 <span className={quality ? QUALITY_TEXT_CLASS[quality] : undefined}>{entry.san}</span>

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
 import { RecentGamesList } from "@/client/features/home/recent-games-list";
+import { WelcomeCard } from "@/client/features/guide/welcome-card";
 import { TodaySession } from "@/client/features/home/today-session";
 import { TrainingPlan } from "@/client/features/reviews/training-recommendations-card";
 import { listGamesSummary } from "@/server/queries/games";
@@ -47,18 +48,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <PageHeader title="Aujourd'hui" description="Commence par ta séance, le reste vient après." className="pb-0" />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
       <div className="space-y-6">
-        <PageHeader title="Aujourd'hui" description="Ta séance, tes révisions et tes dernières parties." className="pb-0" />
         <TodaySession overview={overview} />
+        <WelcomeCard />
         <HomeShortcuts dueTotal={dueTotal} />
         <TrainingPlan recommendations={recommendations} preferences={preferences} sessionState={sessionState} />
         <ResumeCourse />
       </div>
 
-      <section aria-labelledby="parties-recentes" className="lg:pt-[88px]">
+      <section aria-labelledby="parties-recentes">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 id="parties-recentes" className="font-display text-lg font-semibold">
+          <h2 id="parties-recentes" className="font-display text-xl font-bold tracking-tight">
             Parties récentes
           </h2>
           <Link href="/parties" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
@@ -68,6 +71,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         <RecentGamesList games={games.slice(0, RECENT_GAMES)} page={1} hasMore={false} pageSize={RECENT_GAMES} paginationHref={() => "/parties"} gameHref={(id) => `/analyse/${id}`} compact />
       </section>
+      </div>
     </div>
   );
 }

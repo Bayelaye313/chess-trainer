@@ -41,7 +41,7 @@ function PercentRow({ label, value, detail }: { label: string; value: number | n
 function PhaseAccuracy({ phaseAccuracy }: { phaseAccuracy: PlayerProgressOverview["phaseAccuracy"] }) {
   return (
     <section aria-labelledby="phases-titre">
-      <h2 id="phases-titre" className="mb-3 font-display text-lg font-semibold">
+      <h2 id="phases-titre" className="mb-3 font-display text-xl font-bold tracking-tight">
         Précision par phase
       </h2>
       <div className="space-y-4">
@@ -57,7 +57,7 @@ function PhaseAccuracy({ phaseAccuracy }: { phaseAccuracy: PlayerProgressOvervie
 function TacticalMotifs({ tacticalMotifs }: { tacticalMotifs: PlayerProgressOverview["tacticalMotifs"] }) {
   return (
     <section aria-labelledby="motifs-titre">
-      <h2 id="motifs-titre" className="font-display text-lg font-semibold">
+      <h2 id="motifs-titre" className="font-display text-xl font-bold tracking-tight">
         Fourchettes et clouages
       </h2>
       <p className="mb-3 text-sm text-foreground-muted">Occasions trouvées contre manquées.</p>
@@ -78,7 +78,7 @@ const OPENING_ROWS = 8;
 export function OpeningPerformanceTable({ openingPerformance }: { openingPerformance: PlayerProgressOverview["openingPerformance"] }) {
   return (
     <section aria-labelledby="perf-ouvertures-titre">
-      <h2 id="perf-ouvertures-titre" className="mb-3 font-display text-lg font-semibold">
+      <h2 id="perf-ouvertures-titre" className="mb-3 font-display text-xl font-bold tracking-tight">
         Performance par ouverture
       </h2>
       {openingPerformance.length === 0 ? (

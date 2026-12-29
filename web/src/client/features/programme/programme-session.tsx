@@ -88,11 +88,11 @@ export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessio
   return (
     <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className="space-y-3">
-        <button type="button" onClick={onExit} className="text-xs text-foreground-muted underline">
+        <button type="button" onClick={onExit} className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline">
           ← Programme
         </button>
         <div>
-          <p className="text-xs uppercase tracking-wide text-foreground-muted">
+          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">
             Semaine {payload.semaine} · Jour {payload.jour}
             {payload.repetition > 0 ? ` · reprise n°${payload.repetition}` : ""}
           </p>
@@ -108,12 +108,12 @@ export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessio
               <button
                 type="button"
                 onClick={() => goTo(i)}
-                className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-sm ${i === blockIndex ? "bg-accent text-accent-foreground" : visited.has(i) ? "bg-surface-muted" : ""}`}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm ${i === blockIndex ? "bg-accent text-accent-foreground" : visited.has(i) ? "bg-surface-muted" : ""}`}
               >
                 <span>
                   {BLOCK_ICON[b.type]} {b.bloc}
                 </span>
-                <span className="text-xs opacity-80">{b.duree_min} min</span>
+                <span className="text-xs">{b.duree_min} min</span>
               </button>
             </li>
           ))}
@@ -130,7 +130,7 @@ export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessio
 
       <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
         <header className="mb-4 border-b border-border pb-3">
-          <p className="text-xs uppercase tracking-wide text-foreground-muted">
+          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">
             Bloc {block.bloc} · {block.duree_min} min
           </p>
           {block.contenu && <p className="text-sm">{block.contenu}</p>}
@@ -272,7 +272,7 @@ function CoursePanel({ payload, onNext }: { payload: ProgrammeSessionPayload; on
   return (
     <article className="space-y-4 text-sm leading-relaxed">
       <div className="paper-surface rounded-md p-4">
-        <p className="mb-2 text-xs uppercase tracking-wide opacity-70">
+        <p className="mb-2 text-xs font-mono font-semibold uppercase tracking-wide">
           {payload.metaphor.nom} — {payload.metaphor.concept}
         </p>
         <p>{payload.cours.texte}</p>
@@ -282,7 +282,7 @@ function CoursePanel({ payload, onNext }: { payload: ProgrammeSessionPayload; on
       </p>
       {payload.rappels.length > 0 && (
         <div>
-          <p className="text-xs uppercase tracking-wide text-foreground-muted">Lieux déjà visités que ce cours réactive</p>
+          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">Lieux déjà visités que ce cours réactive</p>
           <ul className="mt-1 space-y-1">
             {payload.rappels.map((m) => (
               <li key={m.id}>

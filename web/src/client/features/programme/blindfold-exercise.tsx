@@ -74,7 +74,7 @@ export function BlindfoldExercise({ exercise, onDone }: { exercise: Blindfold; o
       )}
       {(stage === "masque" || stage === "corrige") && (
         <div className="space-y-2">
-          <label className="block text-xs uppercase tracking-wide text-foreground-muted" htmlFor="blindfold-answer">
+          <label className="block text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted" htmlFor="blindfold-answer">
             Ta ligne complète, coups adverses compris (« Txe8+ Rh7 Dh5# » ou « Rxe8+ Kh7 Qh5# »)
           </label>
           <input

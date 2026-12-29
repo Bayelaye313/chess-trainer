@@ -8,6 +8,7 @@
  * compteurs (les cartes qu'on vient de réviser ne sont plus dues).
  */
 import { useState } from "react";
+import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import type { DeckId } from "@/core/chess/decks";
 import { getDeckOverviews } from "@/server/actions/practice";
 import type { DeckOverview } from "@/server/queries/reviews";
@@ -33,5 +34,10 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
     return <OpeningMistakesHub onExit={() => setMistakesHubOpen(false)} />;
   }
 
-  return <DeckDashboard decks={decks} onSelect={setSelectedDeck} onOpenMistakesHub={() => setMistakesHubOpen(true)} />;
+  return (
+    <>
+      <SectionSwitcher links={TRAINING_SECTIONS} label="Sections de S'entraîner" />
+      <DeckDashboard decks={decks} onSelect={setSelectedDeck} onOpenMistakesHub={() => setMistakesHubOpen(true)} />
+    </>
+  );
 }

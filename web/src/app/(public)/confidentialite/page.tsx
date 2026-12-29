@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Confidentialité" };
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2 border-t border-border pt-5">
-      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
       <div className="space-y-2 text-sm text-foreground-muted">{children}</div>
     </section>
   );
@@ -21,7 +21,7 @@ export default async function ConfidentialitePage() {
   return (
     <article className="space-y-6">
       <div>
-        <h1 className="font-display text-[26px] leading-tight font-semibold sm:text-[32px]">Confidentialité</h1>
+        <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Confidentialité</h1>
         <p className="mt-1 text-sm text-foreground-muted">Ce que Chess Trainer garde sur toi, et pourquoi.</p>
       </div>
 
