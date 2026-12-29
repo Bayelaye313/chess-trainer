@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
+import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
 import { ProgressTabs } from "@/client/features/reports/progress-tabs";
@@ -15,6 +16,7 @@ import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
 import { getErrorTrends } from "@/server/queries/error-trends";
+import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
 import { getTimePressure } from "@/server/queries/time-pressure";
@@ -27,13 +29,14 @@ export const dynamic = "force-dynamic";
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
     getErrorTrends(userId),
     getTimePressure(userId),
     getPressureProgress(userId),
+    getOpportunityProgress(userId),
   ]);
 
   return (
@@ -63,6 +66,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               jeu: (
                 <>
                   <ErrorTrendsCard data={trends} />
+                  <OpportunityProgressCard data={opportunities} />
                   <div className="grid gap-8 md:grid-cols-2">
                     <PhaseAccuracy phaseAccuracy={overview.phaseAccuracy} />
                     <TacticalMotifs tacticalMotifs={overview.tacticalMotifs} />

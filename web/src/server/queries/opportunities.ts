@@ -13,6 +13,8 @@ import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope"
 import { moveInputFromUci } from "@/core/analysis/evaluate-move";
 import { ANSWER_SECONDS, classifyReply, drawSession, OUTCOME_SCORE, winSwing, type LastAnswer, type OpportunityKind } from "@/core/training/opportunities";
 import { computeOpportunityReport, replyType, type OpportunityReport, type ReportCandidate } from "@/core/training/opportunity-report";
+import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
+import { formatTimeControl } from "@/lib/time-control";
 
 export interface OpportunityPosition {
   id: string;
@@ -100,6 +102,38 @@ async function loadAnswers(userId: string) {
 export async function loadOpportunityReport(userId: string): Promise<OpportunityReport> {
   const [candidates, answers] = await Promise.all([loadCandidates(userId), loadAnswers(userId)]);
   return computeOpportunityReport(candidates, answers);
+}
+
+export interface OpportunityProgressReport extends ProgressComparison<"missed_opportunity"> {
+  /** Positions différentes travaillées à l'exercice. */
+  answered: number;
+}
+
+/** Erreurs adverses non punies dans les parties terminées contre des humains, avant et depuis le premier exercice. */
+export async function getOpportunityProgress(userId: string): Promise<OpportunityProgressReport> {
+  const s = userScope(userId);
+  const [candidates, answers, played] = await Promise.all([
+    loadCandidates(userId),
+    loadAnswers(userId),
+    db
+      .selectDistinct({ id: games.id, playedAt: games.playedAt, timeControl: games.timeControl })
+      .from(games)
+      .innerJoin(moves, eq(moves.gameId, games.id))
+      .where(and(s.owns(moves, games), eq(moves.byPlayer, true), ne(games.source, "local"), isNotNull(games.result))),
+  ]);
+  const byGame = Map.groupBy(candidates.filter(({ kind }) => kind === "opportunity"), ({ gameId }) => gameId);
+  const measured = played.map(({ id, playedAt, timeControl }) => {
+    const mistakes = byGame.get(id) ?? [];
+    return {
+      playedAt,
+      speed: formatTimeControl(timeControl).split(" ")[0],
+      tallies: { missed_opportunity: { bad: mistakes.filter(({ missed }) => missed).length, total: mistakes.length } },
+    };
+  });
+  return {
+    ...compareAround(measured, answers[0]?.at ?? null, ["missed_opportunity"]),
+    answered: new Set(answers.map(({ id }) => id)).size,
+  };
 }
 
 /** Une série ; vide si aucune erreur adverse n'est connue. */

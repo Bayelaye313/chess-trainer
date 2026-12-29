@@ -1,7 +1,7 @@
 /**
- * L'entraînement « Termine ta partie » change-t-il quelque chose dans les
- * vraies parties ? Compare les parties jouées avant et depuis la première
- * reprise.
+ * Un entraînement change-t-il quelque chose dans les vraies parties ? Compare
+ * les parties jouées avant et depuis son premier essai. Sert à « Termine ta
+ * partie » (trois mesures) et à « Y a-t-il quelque chose ? » (une mesure).
  *
  * Fonctions pures, prudentes par construction :
  *  - autant de parties de chaque côté, aux mêmes cadences ;
@@ -17,32 +17,36 @@ export interface Tally {
   total: number;
 }
 
-export interface PressureGame {
+export interface MeasuredGame<Id extends string> {
   playedAt: Date;
   /** « Blitz », « Rapide »… */
   speed: string;
   /** Pour chaque mesure, ce que cette partie y apporte (`total` 0 : rien). */
-  tallies: Record<PressureMeasureId, Tally>;
+  tallies: Record<Id, Tally>;
 }
+
+export type PressureGame = MeasuredGame<PressureMeasureId>;
 
 /** `rare` : trop peu de cas pour qu'un écart veuille dire quelque chose. */
 export type ProgressVerdict = "better" | "worse" | "unclear" | "rare";
 
-export interface PressureMeasure {
-  id: PressureMeasureId;
+export interface ProgressMeasure<Id extends string> {
+  id: Id;
   before: Tally;
   /** `null` tant que la comparaison n'est pas possible. */
   after: Tally | null;
   verdict: ProgressVerdict | null;
 }
 
-export interface PressureProgress {
-  /** Parties jouées depuis la première reprise ; `null` sans reprise. */
+export interface ProgressComparison<Id extends string> {
+  /** Parties jouées depuis le premier essai ; `null` sans essai. */
   gamesSince: number | null;
   /** Taille de chaque groupe ; 0 : seul le point de départ est affiché. */
   gamesPerGroup: number;
-  measures: PressureMeasure[];
+  measures: ProgressMeasure<Id>[];
 }
+
+export type PressureProgress = ProgressComparison<PressureMeasureId>;
 
 export const PROGRESS_MIN_GAMES = 20;
 const MIN_BAD = 10;
@@ -71,9 +75,9 @@ export function compareTallies(before: readonly Tally[], after: readonly Tally[]
 }
 
 /** Les parties les plus proches de `since` avant, les plus récentes après, en nombre égal pour chaque cadence. */
-function matchAround(games: readonly PressureGame[], since: Date): { before: PressureGame[]; after: PressureGame[] } {
-  const before: PressureGame[] = [];
-  const after: PressureGame[] = [];
+function matchAround<Game extends { playedAt: Date; speed: string }>(games: readonly Game[], since: Date): { before: Game[]; after: Game[] } {
+  const before: Game[] = [];
+  const after: Game[] = [];
   for (const group of Map.groupBy(games, (game) => game.speed).values()) {
     const newestFirst = group.toSorted((a, b) => b.playedAt.getTime() - a.playedAt.getTime());
     const later = newestFirst.filter((game) => game.playedAt > since);
@@ -85,8 +89,8 @@ function matchAround(games: readonly PressureGame[], since: Date): { before: Pre
   return { before, after };
 }
 
-/** `since` : début de la première reprise terminée. */
-export function computePressureProgress(games: readonly PressureGame[], since: Date | null): PressureProgress {
+/** `since` : premier essai à l'entraînement. */
+export function compareAround<Id extends string>(games: readonly MeasuredGame<Id>[], since: Date | null, ids: readonly Id[]): ProgressComparison<Id> {
   const matched = since ? matchAround(games, since) : { before: [], after: [] };
   const comparable = matched.after.length >= PROGRESS_MIN_GAMES;
   const before = comparable ? matched.before : games.filter((game) => !since || game.playedAt <= since);
@@ -94,8 +98,8 @@ export function computePressureProgress(games: readonly PressureGame[], since: D
   return {
     gamesSince: since && games.filter((game) => game.playedAt > since).length,
     gamesPerGroup: comparable ? matched.after.length : 0,
-    measures: MEASURES.map((id) => {
-      const pick = (group: readonly PressureGame[]) => group.map((game) => game.tallies[id]).filter(({ total }) => total > 0);
+    measures: ids.map((id) => {
+      const pick = (group: readonly MeasuredGame<Id>[]) => group.map((game) => game.tallies[id]).filter(({ total }) => total > 0);
       return {
         id,
         before: sum(pick(before)),
@@ -104,4 +108,9 @@ export function computePressureProgress(games: readonly PressureGame[], since: D
       };
     }),
   };
+}
+
+/** `since` : début de la première reprise terminée. */
+export function computePressureProgress(games: readonly PressureGame[], since: Date | null): PressureProgress {
+  return compareAround(games, since, MEASURES);
 }

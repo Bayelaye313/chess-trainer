@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { drawOpportunities, loadOpportunityReport, recordOpportunityAnswer } = await import("./opportunities");
+const { drawOpportunities, getOpportunityProgress, loadOpportunityReport, recordOpportunityAnswer } = await import("./opportunities");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -13,11 +13,11 @@ const AFTER_F3 = "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1";
 await seedUsers(db, "a", "b");
 
 /** Avec les Noirs, après un coup adverse qui vaut `cp` (point de vue des Blancs). */
-async function seedGame(userId: string, id: string, cp: number, source: "chesscom" | "local" = "chesscom") {
-  await db.insert(games).values({ id, userId, source, externalId: id, pgn: "", initialFen: START, playerColor: "b", opponentName: "X", result: "1-0", playedAt: AT, createdAt: AT });
+async function seedGame(userId: string, id: string, cp: number, source: "chesscom" | "local" = "chesscom", playedAt = AT, cpAfter = 0) {
+  await db.insert(games).values({ id, userId, source, externalId: id, pgn: "", initialFen: START, playerColor: "b", opponentName: "X", result: "1-0", playedAt, createdAt: AT });
   await db.insert(moves).values([
     { userId, gameId: id, ply: 1, side: "w", byPlayer: false, uci: "f2f3", san: "f3", fenBefore: START, cpBefore: 0, quality: "okay", phase: "middlegame" },
-    { userId, gameId: id, ply: 2, side: "b", byPlayer: true, uci: "a7a6", san: "a6", fenBefore: AFTER_F3, cpBefore: cp, cpAfter: 0, quality: "okay", phase: "middlegame", bestUci: "e7e5", bestSan: "e5", bestPv: ["e7e5", "g2g3", "illisible"] },
+    { userId, gameId: id, ply: 2, side: "b", byPlayer: true, uci: "a7a6", san: "a6", fenBefore: AFTER_F3, cpBefore: cp, cpAfter, quality: "okay", phase: "middlegame", bestUci: "e7e5", bestSan: "e5", bestPv: ["e7e5", "g2g3", "illisible"] },
   ]);
 }
 
@@ -45,4 +45,29 @@ it("tire des occasions et des positions calmes, et n'enregistre que les réponse
   expect(report.exercise).toMatchObject({ mistakes: 1, punished: 0, seen: 1, timedOut: 1, quiet: 0 });
   expect(report.games.all).toEqual({ bad: 1, total: 1 });
   expect((await loadOpportunityReport("b")).exercise).toBeNull();
+});
+
+it("compare les erreurs non punies avant et depuis le premier exercice, compte par compte", async () => {
+  await seedUsers(db, "c", "d");
+  const DAY = 24 * 60 * 60 * 1000;
+  const at = (day: number) => new Date(AT.getTime() + day * DAY);
+  for (let i = 1; i <= 20; i += 1) {
+    await seedGame("c", `c-${i}`, -500, "chesscom", at(-i));
+    // Depuis : l'erreur est punie, l'avantage reste.
+    await seedGame("c", `c+${i}`, -500, "chesscom", at(i), -500);
+  }
+  await seedGame("c", "c-calme", 0, "chesscom", at(-30));
+  await seedGame("c", "c-bot", -500, "local", at(1));
+  await seedGame("d", "d1", -500, "chesscom", at(-1));
+
+  expect(await getOpportunityProgress("c")).toEqual({
+    gamesSince: null, gamesPerGroup: 0, answered: 0, measures: [{ id: "missed_opportunity", before: { bad: 20, total: 40 }, after: null, verdict: null }],
+  });
+
+  const answer = (id: string, day: number, entityId: string) => ({ id, userId: "c", kind: "opportunity" as const, entityId, sourceGameId: "c-1", score: 0, seconds: 5, occurredAt: at(day) });
+  await db.insert(trainingEvents).values([answer("e2", 3, "c-2:2"), answer("e1", 0, "c-1:2"), answer("e3", 4, "c-1:2")]);
+  expect(await getOpportunityProgress("c")).toEqual({
+    gamesSince: 20, gamesPerGroup: 20, answered: 2, measures: [{ id: "missed_opportunity", before: { bad: 20, total: 20 }, after: { bad: 0, total: 20 }, verdict: "better" }],
+  });
+  expect(await getOpportunityProgress("d")).toMatchObject({ gamesSince: null, answered: 0, measures: [{ before: { bad: 1, total: 1 } }] });
 });
