@@ -49,7 +49,7 @@ export function MeasureRow({ title, detail, measure: { before, after, verdict } 
 }
 
 /** `first` : ce qui lance la mesure (« ta première reprise ») ; `practice` : l'entraînement, au pluriel (« les reprises »). */
-export function progressIntro({ gamesSince, gamesPerGroup }: ProgressComparison<string>, { first, practice, start }: { first: string; practice: string; start: string }): string {
+export function progressIntro({ gamesSince, gamesPerGroup }: Pick<ProgressComparison<string>, "gamesSince" | "gamesPerGroup">, { first, practice, start }: { first: string; practice: string; start: string }): string {
   if (gamesSince === null) return `Voici ton point de départ. ${start}, et tes parties suivantes diront si ça change quelque chose.`;
   if (gamesPerGroup === 0) {
     const played = gamesSince === 0 ? "Aucune partie jouée" : `${plural(gamesSince, "partie")} ${gamesSince > 1 ? "jouées" : "jouée"}`;

@@ -9,8 +9,9 @@ import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { LastAnswer } from "@/core/training/opportunities";
-import { computeOpeningTime, computeQuickExercise, OPENING_PLIES, type OpeningTime, type QuickExercise } from "@/core/training/opening-time";
-import { drawQuickSession, isSlowDecision, QUICK_SECONDS, wasSound } from "@/core/training/quick-decision";
+import { computeOpeningTime, computeQuickExercise, openingLag, OPENING_PLIES, type OpeningTime, type QuickExercise } from "@/core/training/opening-time";
+import { computeOpeningTimeProgress, type OpeningTimeProgress } from "@/core/training/opening-time-progress";
+import { drawQuickSession, isSlowDecision, QUICK_SECONDS, wasSound, winLoss } from "@/core/training/quick-decision";
 
 export interface QuickPosition {
   id: string;
@@ -108,6 +109,26 @@ export async function loadQuickReport(userId: string): Promise<QuickReport> {
     exercise: computeQuickExercise(answers, new Map(slowDecisions(rows).map(({ id, playedSound }) => [id, playedSound]))),
     time: computeOpeningTime(played),
   };
+}
+
+export interface OpeningTimeProgressReport {
+  /** `null` : aucune partie avec une pendule. */
+  progress: OpeningTimeProgress | null;
+  /** Positions différentes travaillées à l'exercice. */
+  answered: number;
+}
+
+/** Retard d'ouverture et valeur des coups, avant et depuis le premier exercice. */
+export async function getOpeningTimeProgress(userId: string): Promise<OpeningTimeProgressReport> {
+  const [rows, answers] = await Promise.all([loadOpenings(userId), loadAnswers(userId)]);
+  const played = [...Map.groupBy(rows, ({ move }) => move.gameId).values()].flatMap((plies) => {
+    const [{ playedAt, timeControl, playerColor }] = plies;
+    const lag = openingLag({ moves: plies.map(({ move }) => move) });
+    if (lag === null || timeControl === null) return [];
+    const losses = plies.filter(({ move }) => move.byPlayer).map(({ move }) => winLoss(move, playerColor)).filter((loss) => loss !== null);
+    return [{ playedAt, timeControl, lag, loss: losses.length > 0 ? losses.reduce((sum, loss) => sum + loss, 0) / losses.length : null }];
+  });
+  return { progress: computeOpeningTimeProgress(played, answers[0]?.at ?? null), answered: new Set(answers.map(({ id }) => id)).size };
 }
 
 export interface QuickAnswer {

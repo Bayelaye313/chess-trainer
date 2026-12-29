@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
+import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
@@ -20,6 +21,7 @@ import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
+import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
 import { getTimePressure } from "@/server/queries/time-pressure";
 import { getWarmUpEffect } from "@/server/queries/warm-up";
 
@@ -31,7 +33,7 @@ export const dynamic = "force-dynamic";
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -40,6 +42,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getPressureProgress(userId),
     getOpportunityProgress(userId),
     getWarmUpEffect(userId),
+    getOpeningTimeProgress(userId),
   ]);
 
   return (
@@ -81,6 +84,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               pendule: (
                 <>
                   <TimePressureCard data={timing} />
+                  <OpeningTimeCard data={openingTime} />
                   <PressureProgressCard data={pressure} />
                 </>
               ),

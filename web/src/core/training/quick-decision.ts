@@ -40,11 +40,19 @@ export function isSlowDecision(opponentMove: Scored, reply: TimedReply, playerCo
   return after >= PLAYABLE[0] && after <= PLAYABLE[1] && after - before < MAX_SWING;
 }
 
-/** Le coup joué en partie était-il correct ? `null` sans évaluation. */
-export function wasSound(move: Scored & { cpAfter: number | null; mateAfter: number | null }, playerColor: "w" | "b"): boolean | null {
+type Played = Scored & { cpAfter: number | null; mateAfter: number | null };
+
+/** Chances de gain (en points) que le coup joué en partie a rendues ; `null` sans évaluation. */
+export function winLoss(move: Played, playerColor: "w" | "b"): number | null {
   if (move.cpAfter === null && move.mateAfter === null) return null;
   const isWhite = playerColor === "w";
-  return winPercentFromWhitePov(move.cpBefore, move.mateBefore, isWhite) - winPercentFromWhitePov(move.cpAfter, move.mateAfter, isWhite) <= SOUND_MAX_LOSS;
+  return Math.max(0, winPercentFromWhitePov(move.cpBefore, move.mateBefore, isWhite) - winPercentFromWhitePov(move.cpAfter, move.mateAfter, isWhite));
+}
+
+/** Le coup joué en partie était-il correct ? `null` sans évaluation. */
+export function wasSound(move: Played, playerColor: "w" | "b"): boolean | null {
+  const loss = winLoss(move, playerColor);
+  return loss === null ? null : loss <= SOUND_MAX_LOSS;
 }
 
 /** Positions jamais vues, puis ratées, puis réussies ; les plus anciennes d'abord. Une par partie. */

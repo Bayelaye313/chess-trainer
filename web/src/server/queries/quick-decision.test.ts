@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { drawQuickDecisions, loadQuickReport, recordQuickDecision } = await import("./quick-decision");
+const { drawQuickDecisions, getOpeningTimeProgress, loadQuickReport, recordQuickDecision } = await import("./quick-decision");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -56,4 +56,11 @@ it("mesure le retard d'ouverture du compte, sans les parties contre un bot", asy
   expect((await loadQuickReport("c")).time).toEqual({
     timeControl: "300", games: 8, lag: 30, gamesBehind: 8, longThinks: { player: 0, opponent: 0 }, openings: [{ family: "Ruy Lopez", playerColor: "w", games: 8, lag: 30, standsOut: false }],
   });
+
+  // Ces coups ne sont pas analysés : pas de valeur, mais un retard.
+  const start = { timeControl: "300", gamesPerGroup: 0, lag: { before: 30, after: null, verdict: null }, loss: { before: null, after: null, verdict: null } };
+  expect(await getOpeningTimeProgress("c")).toEqual({ progress: { ...start, gamesSince: null }, answered: 0 });
+  await db.insert(trainingEvents).values({ id: "q1", userId: "c", kind: "quick_decision", entityId: "c0:9", score: 1, seconds: 3, occurredAt: AT });
+  expect(await getOpeningTimeProgress("c")).toEqual({ progress: { ...start, gamesSince: 0 }, answered: 1 });
+  expect(await getOpeningTimeProgress("b")).toEqual({ progress: null, answered: 0 });
 });

@@ -52,7 +52,7 @@ export const PROGRESS_MIN_GAMES = 20;
 const MIN_BAD = 10;
 const MIN_TOTAL = 10;
 /** 95 % pour l'ENSEMBLE des trois mesures (Bonferroni). */
-const SIGNIFICANT_Z = 2.39;
+export const SIGNIFICANT_Z = 2.39;
 const MEASURES: readonly PressureMeasureId[] = ["wasted_advantage", "low_clock_blunder", "lost_on_time"];
 
 function sum(tallies: readonly Tally[]): Tally {
@@ -75,7 +75,7 @@ export function compareTallies(before: readonly Tally[], after: readonly Tally[]
 }
 
 /** Les parties les plus proches de `since` avant, les plus récentes après, en nombre égal pour chaque cadence. */
-function matchAround<Game extends { playedAt: Date; speed: string }>(games: readonly Game[], since: Date): { before: Game[]; after: Game[] } {
+export function matchAround<Game extends { playedAt: Date; speed: string }>(games: readonly Game[], since: Date): { before: Game[]; after: Game[] } {
   const before: Game[] = [];
   const after: Game[] = [];
   for (const group of Map.groupBy(games, (game) => game.speed).values()) {

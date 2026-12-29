@@ -3,11 +3,9 @@ import { QUICK_SECONDS } from "@/core/training/quick-decision";
 import type { QuickReport } from "@/server/queries/quick-decision";
 import { displayOpeningName } from "@/client/features/openings/opening-display";
 import { formatTimeControl } from "@/lib/time-control";
-import { inSeconds } from "./format";
+import { inSeconds, lagText } from "./format";
 
 const perGame = (value: number) => value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-/** « 26 s de retard », « 4 s d'avance ». */
-const lagText = (lag: number) => (Math.round(lag) === 0 ? "à égalité" : `${inSeconds(Math.abs(Math.round(lag)))} ${lag > 0 ? "de retard" : "d'avance"}`);
 
 function Exercise({ exercise: { answered, sound, late, seconds, soundInGame } }: { exercise: QuickExercise }) {
   return (
