@@ -4,9 +4,10 @@ import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { displayOpponentName } from "@/client/features/play/bot-display";
-import { BIG_ERROR, DEFEAT_CAUSES, DEFEATS_MIN, type DefeatCause, type DefeatReport, type TurningPoint } from "@/core/training/defeats";
+import { BIG_ERROR, DEFEAT_CAUSES, DEFEATS_MIN, type DefeatCause, type TurningPoint } from "@/core/training/defeats";
 import type { GamePhase } from "@/core/chess/types";
-import { plural } from "./progress-measure";
+import type { DefeatsOverview } from "@/server/queries/defeats";
+import { MeasureRow, plural, progressIntro } from "./progress-measure";
 
 const CAUSE: Record<DefeatCause, { title: string; detail: string }> = {
   big_error: { title: "Une seule grosse erreur", detail: "la position tenait encore, ce coup l'a fait basculer" },
@@ -38,7 +39,36 @@ function TurningPointRow({ point: { gameId, ply, san, before, after, opponentNam
   );
 }
 
-function Details({ data: { defeats, causes, turningPoints, score: points, games } }: { data: DefeatReport }) {
+/** Les grosses erreurs, avant et depuis le premier exercice. */
+function Progress({ progress, judged }: Pick<DefeatsOverview, "progress" | "judged">) {
+  const [measure] = progress.measures;
+  const isInconclusive = measure.verdict === "unclear" || measure.verdict === "rare";
+  return (
+    <div className="mt-5">
+      <h3 className="font-semibold">{progress.gamesSince === null ? "Fais-tu moins de grosses erreurs ?" : "Depuis « Ce coup est-il sûr ? »"}</h3>
+      <p className="mt-0.5 text-sm text-foreground-muted">
+        {progressIntro(progress, { first: "ton premier exercice", practice: "les exercices", start: "Fais une première série" })}
+        {isInconclusive && " Même deux fois moins de grosses erreurs peut demander 150 parties avant de se voir ici."}
+      </p>
+      <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
+        <MeasureRow title="Grosses erreurs" detail="sur les coups joués dans une position tenable, parties gagnées comprises" measure={measure} />
+      </ul>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ButtonLink href="/entrainer/coup-sur">
+          Ce coup est-il sûr ?
+          <ArrowRight aria-hidden="true" />
+        </ButtonLink>
+        {judged > 0 && (
+          <p className="text-sm text-foreground-muted">
+            {plural(judged, "coup")} {judged > 1 ? "travaillés" : "travaillé"}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Details({ data: { defeats, causes, turningPoints, score: points, games, progress, judged } }: { data: DefeatsOverview }) {
   const timed = turningPoints.filter(({ hadTime }) => hadTime !== null);
   const mainPhase = [...Map.groupBy(turningPoints, ({ phase }) => phase)].find(([, points]) => points.length > turningPoints.length / 2);
   const cleanGames = games - points.gamesWithError;
@@ -80,18 +110,13 @@ function Details({ data: { defeats, causes, turningPoints, score: points, games 
       <p className="mt-2 text-xs text-foreground-muted">
         Grosse erreur : un coup qui te retire au moins {BIG_ERROR} points de chances de gain dans une position tenable. Ce n&apos;est pas une comparaison avec tes adversaires : ils en font aussi.
       </p>
-      {turningPoints.length > 0 && (
-        <ButtonLink href="/entrainer/coup-sur" className="mt-3">
-          Ce coup est-il sûr ?
-          <ArrowRight aria-hidden="true" />
-        </ButtonLink>
-      )}
+      {(turningPoints.length > 0 || judged > 0) && <Progress progress={progress} judged={judged} />}
     </>
   );
 }
 
 /** « Pourquoi tu perds » (page Progrès). */
-export function DefeatsCard({ data }: { data: DefeatReport }) {
+export function DefeatsCard({ data }: { data: DefeatsOverview }) {
   const { defeats, causes } = data;
   const isOneMove = causes.big_error > defeats / 2;
   return (
