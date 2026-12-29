@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, type LucideIcon } from "lucide-react";
+import { ArrowRight, CircleCheck, CircleX, Eye, Loader2, Minus, RotateCcw, Siren, type LucideIcon } from "lucide-react";
+import { SIGNAL, type SignalId } from "@/core/training/alarm-signal";
 import { ANSWER_SECONDS, type AnswerOutcome } from "@/core/training/opportunities";
 import type { OpportunityReport } from "@/core/training/opportunity-report";
 import { drawOpportunities, loadOpportunityReport } from "@/server/actions/opportunities";
 import type { OpportunityPosition } from "@/server/queries/opportunities";
-import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
+import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH, SquareCircle } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { displayOpponentName } from "@/client/features/play/bot-display";
@@ -28,6 +29,43 @@ const OUTCOME: Record<AnswerOutcome | "unverified", { title: string; short: stri
   slow: { title: "Temps écoulé", short: "Trop lent", icon: Minus, className: "text-foreground-muted" },
   unverified: { title: "Coup non vérifié", short: "Non compté", icon: Minus, className: "text-foreground-muted" },
 };
+
+/** Ce qui devait sauter aux yeux, avant de parler du coup. */
+function SignalPanel({ position: { signal } }: { position: OpportunityPosition }) {
+  if (!signal) return <p className="text-sm text-foreground-muted">Pas de signal évident ici : cette occasion demandait du calcul.</p>;
+  const { title, question } = SIGNAL[signal.id];
+  return (
+    <div className="rounded-lg border border-l-4 border-border border-l-accent bg-surface-muted p-4">
+      <p className="flex items-center gap-2 text-sm font-medium text-accent">
+        <Siren aria-hidden="true" className="size-4 shrink-0" />
+        Le signal
+      </p>
+      <p className="mt-1 font-display text-lg font-bold tracking-tight">{title}</p>
+      <p className="mt-1">{signal.cue}</p>
+      <p className="mt-2 text-sm">
+        Le réflexe : <strong>« {question} »</strong>
+      </p>
+    </div>
+  );
+}
+
+/** Le signal le plus souvent laissé passer dans la série, à emporter en partie. */
+function SignalToWatch({ results }: { results: readonly AnswerResult[] }) {
+  const missed = results.flatMap(({ position, outcome }): SignalId[] => (position.signal && (outcome === "missed" || outcome === "seen") ? [position.signal.id] : []));
+  if (missed.length === 0) return null;
+  const [id, group] = [...Map.groupBy(missed, (signal) => signal)].sort((a, b) => b[1].length - a[1].length)[0];
+  return (
+    <div className="rounded-lg border border-l-4 border-border border-l-accent bg-surface-muted p-4">
+      <p className="flex items-center gap-2 text-sm font-medium text-accent">
+        <Siren aria-hidden="true" className="size-4 shrink-0" />À guetter dans ta prochaine partie
+      </p>
+      <p className="mt-1 font-display text-lg font-bold tracking-tight">{SIGNAL[id].title}</p>
+      <p className="mt-1 text-sm">
+        Laissé passer {group.length} fois dans cette série. Après chaque coup adverse, demande-toi : <strong>« {SIGNAL[id].question} »</strong>
+      </p>
+    </div>
+  );
+}
 
 function Explanation({ result: { position, outcome, playedSan } }: { result: AnswerResult }) {
   const { kind, opponentSan, winBefore, winAfter, bestSan, line, playedSan: gameSan, missed } = position;
@@ -86,6 +124,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           <dd className="text-xs text-foreground-muted">positions calmes</dd>
         </div>
       </dl>
+      <SignalToWatch results={results} />
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
         {results.map(({ position, outcome }) => {
           const { short, icon: Icon, className } = OUTCOME[outcome ?? "unverified"];
@@ -142,13 +181,20 @@ interface SessionProps {
 
 function Session({ positions, report, onFinish, onAgain, loading, failed }: SessionProps) {
   const session = useOpportunitySession(positions);
-  const { phase, position, index, fen, results } = session;
+  const { phase, position, index, fen, results, correction } = session;
   const topRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
+  // Le temps est compté : sur mobile, l'échiquier et les réponses, puis le signal, doivent tenir ensemble à l'écran.
+  const showBoard = () => {
+    if (window.matchMedia("(max-width: 1023px)").matches) topRef.current?.scrollIntoView();
+  };
+
   // Au clavier, « Suivant » est la seule action possible après la réponse.
   useEffect(() => {
-    if (phase === "feedback") nextRef.current?.focus({ preventScroll: true });
+    if (phase !== "feedback") return;
+    nextRef.current?.focus({ preventScroll: true });
+    showBoard();
   }, [phase]);
 
   if (phase === "summary") return <Summary results={results} report={report} onAgain={onAgain} loading={loading} failed={failed} />;
@@ -157,11 +203,9 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
   const verdict = result && OUTCOME[result.outcome ?? "unverified"];
   const moved = phase !== "start" && fen !== position.fenStart;
   const isLast = index + 1 === positions.length;
-  const { opponentUci, bestUci, playerColor } = position;
-  // Le temps est compté : sur mobile, l'échiquier et les réponses doivent tenir ensemble à l'écran.
-  const showBoard = () => {
-    if (window.matchMedia("(max-width: 1023px)").matches) topRef.current?.scrollIntoView();
-  };
+  const { opponentUci, bestUci, playerColor, signal } = position;
+  const lastMove = moved ? lastMoveSquareStyles(opponentUci.slice(0, 2), opponentUci.slice(2, 4)) : {};
+  const signalSquares: readonly string[] = result && signal && correction !== "replay" ? signal.squares : [];
 
   return (
     <div ref={topRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,592px)_minmax(300px,1fr)] lg:items-start">
@@ -172,12 +216,22 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
             id: "opportunity-board",
             position: fen,
             boardOrientation: playerColor === "w" ? "white" : "black",
-            animationDurationInMs: phase === "intro" ? SETUP_MOVE_ANIMATION_MS : ESPORT_BOARD_OPTIONS.animationDurationInMs,
+            animationDurationInMs: phase === "intro" || (result && correction === "replay") ? SETUP_MOVE_ANIMATION_MS : ESPORT_BOARD_OPTIONS.animationDurationInMs,
             allowDragging: phase === "moving",
             canDragPiece: ({ piece }) => phase === "moving" && piece.pieceType.startsWith(playerColor),
             onPieceDrop: session.onPieceDrop,
-            squareStyles: moved ? lastMoveSquareStyles(opponentUci.slice(0, 2), opponentUci.slice(2, 4)) : {},
-            arrows: result && result.outcome !== "found" ? [{ startSquare: bestUci.slice(0, 2), endSquare: bestUci.slice(2, 4), color: LICHESS_BRUSH.green }] : [],
+            squareRenderer: ({ square, children }) => (
+              <div style={{ width: "100%", height: "100%", ...lastMove[square] }}>
+                {children}
+                {signalSquares.includes(square) && (
+                  <span data-signal className={cx(correction === "signal" && "motion-safe:animate-pulse")}>
+                    {/* Bleu : le rouge se perdrait sur les cases de l'échiquier. */}
+                    <SquareCircle color={LICHESS_BRUSH.blue} />
+                  </span>
+                )}
+              </div>
+            ),
+            arrows: result && correction === "move" ? [{ startSquare: bestUci.slice(0, 2), endSquare: bestUci.slice(2, 4), color: LICHESS_BRUSH.green }] : [],
           }}
         />
       </section>
@@ -190,6 +244,7 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
               {positions.length} positions tirées de tes parties. Dans certaines, il a fait une grosse erreur : trouve le coup qui la punit. Dans les autres, il n&apos;y a rien : ne te laisse pas
               piéger. Tu as {ANSWER_SECONDS} secondes par position.
             </p>
+            <p className="text-sm">À chaque correction, je te montre le signal qui devait te sauter aux yeux.</p>
             <StartButton
               onStart={() => {
                 showBoard();
@@ -222,6 +277,7 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
                     <verdict.icon aria-hidden="true" className="size-6 shrink-0" />
                     {verdict.title}
                   </p>
+                  {result.position.kind === "opportunity" && <SignalPanel position={result.position} />}
                   <div className="space-y-2 text-sm">
                     <Explanation result={result} />
                   </div>
@@ -240,18 +296,26 @@ function Session({ positions, report, onFinish, onAgain, loading, failed }: Sess
               </div>
             )}
             {result && (
-              <Button
-                ref={nextRef}
-                variant="primary"
-                onClick={() => {
-                  if (isLast) onFinish();
-                  else showBoard();
-                  session.next();
-                }}
-              >
-                {isLast ? "Voir le bilan" : "Suivant"}
-                <ArrowRight aria-hidden="true" />
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  ref={nextRef}
+                  variant="primary"
+                  onClick={() => {
+                    if (isLast) onFinish();
+                    else showBoard();
+                    session.next();
+                  }}
+                >
+                  {isLast ? "Voir le bilan" : "Suivant"}
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+                {signal && (
+                  <Button onClick={session.replay} disabled={correction === "replay"}>
+                    <RotateCcw aria-hidden="true" />
+                    Revoir son coup
+                  </Button>
+                )}
+              </div>
             )}
           </>
         )}

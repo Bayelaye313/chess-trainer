@@ -13,6 +13,7 @@ import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope"
 import { moveInputFromUci } from "@/core/analysis/evaluate-move";
 import { ANSWER_SECONDS, classifyReply, drawSession, OUTCOME_SCORE, winSwing, type LastAnswer, type OpportunityKind } from "@/core/training/opportunities";
 import { computeOpportunityReport, replyType, type OpportunityReport, type ReportCandidate } from "@/core/training/opportunity-report";
+import { findAlarmSignal, type AlarmSignal } from "@/core/training/alarm-signal";
 import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
 import { formatTimeControl } from "@/lib/time-control";
 
@@ -34,6 +35,8 @@ export interface OpportunityPosition {
   bestSan: string;
   /** Suite du moteur, meilleur coup compris. */
   line: string[];
+  /** Ce qui devait sauter aux yeux ; `null` si la position est calme ou si l'occasion se calcule. */
+  signal: AlarmSignal | null;
   /** Ce que le joueur avait répondu dans sa partie. */
   playedSan: string;
   missed: boolean;
@@ -85,7 +88,8 @@ async function loadCandidates(userId: string): Promise<ReportCandidate[]> {
     if (!reply.byPlayer || !reply.bestUci || !previous || previous.byPlayer || previous.gameId !== reply.gameId || previous.ply !== reply.ply - 1) return [];
     const { gameId, ply, playerColor, phase, mateBefore, bestUci, bestSan } = reply;
     const classified = classifyReply(previous, reply, playerColor);
-    return classified ? [{ ...classified, id: positionId(gameId, ply), gameId, phase, replyType: replyType(previous.uci, { mateBefore, bestUci, bestSan }, playerColor) }] : [];
+    // Le meilleur coup joué punit toujours, même si l'évaluation suivante bouge un peu.
+    return classified ? [{ ...classified, missed: classified.missed && reply.uci !== bestUci, id: positionId(gameId, ply), gameId, phase, replyType: replyType(previous.uci, { mateBefore, bestUci, bestSan }, playerColor) }] : [];
   });
 }
 
@@ -158,7 +162,8 @@ export async function drawOpportunities(userId: string, size?: number): Promise<
     const { move: reply, playerColor, opponentName, playedAt } = byId.get(id)!;
     const opponent = byId.get(positionId(gameId, ply - 1))!.move;
     const swing = winSwing(opponent, reply, playerColor === "w");
-    const line = toSanLine(reply.fenBefore, reply.bestPv.length > 0 ? reply.bestPv : [reply.bestUci!]);
+    const uciLine = (reply.bestPv.length > 0 ? reply.bestPv : [reply.bestUci!]).slice(0, LINE_PLIES);
+    const line = toSanLine(reply.fenBefore, uciLine);
     return {
       id,
       gameId,
@@ -174,6 +179,7 @@ export async function drawOpportunities(userId: string, size?: number): Promise<
       bestUci: reply.bestUci!,
       bestSan: reply.bestSan ?? line[0] ?? reply.bestUci!,
       line,
+      signal: kind === "opportunity" ? findAlarmSignal({ fenStart: opponent.fenBefore, opponentUci: opponent.uci, fen: reply.fenBefore, line: uciLine }) : null,
       playedSan: reply.san,
       missed,
       winBefore: Math.round(swing.before),

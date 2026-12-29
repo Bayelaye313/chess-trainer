@@ -13,11 +13,11 @@ const AFTER_F3 = "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1";
 await seedUsers(db, "a", "b");
 
 /** Avec les Noirs, après un coup adverse qui vaut `cp` (point de vue des Blancs). */
-async function seedGame(userId: string, id: string, cp: number, source: "chesscom" | "local" = "chesscom", playedAt = AT, cpAfter = 0) {
+async function seedGame(userId: string, id: string, cp: number, source: "chesscom" | "local" = "chesscom", playedAt = AT, cpAfter = 0, uci = "a7a6") {
   await db.insert(games).values({ id, userId, source, externalId: id, pgn: "", initialFen: START, playerColor: "b", opponentName: "X", result: "1-0", playedAt, createdAt: AT });
   await db.insert(moves).values([
     { userId, gameId: id, ply: 1, side: "w", byPlayer: false, uci: "f2f3", san: "f3", fenBefore: START, cpBefore: 0, quality: "okay", phase: "middlegame" },
-    { userId, gameId: id, ply: 2, side: "b", byPlayer: true, uci: "a7a6", san: "a6", fenBefore: AFTER_F3, cpBefore: cp, cpAfter, quality: "okay", phase: "middlegame", bestUci: "e7e5", bestSan: "e5", bestPv: ["e7e5", "g2g3", "illisible"] },
+    { userId, gameId: id, ply: 2, side: "b", byPlayer: true, uci, san: "a6", fenBefore: AFTER_F3, cpBefore: cp, cpAfter, quality: "okay", phase: "middlegame", bestUci: "e7e5", bestSan: "e5", bestPv: ["e7e5", "g2g3", "illisible"] },
   ]);
 }
 
@@ -45,6 +45,12 @@ it("tire des occasions et des positions calmes, et n'enregistre que les réponse
   expect(report.exercise).toMatchObject({ mistakes: 1, punished: 0, seen: 1, timedOut: 1, quiet: 0 });
   expect(report.games.all).toEqual({ bad: 1, total: 1 });
   expect((await loadOpportunityReport("b")).exercise).toBeNull();
+});
+
+it("ne reproche pas le meilleur coup, même si l'évaluation baisse ensuite", async () => {
+  await seedUsers(db, "e");
+  await seedGame("e", "meilleur", -500, "chesscom", AT, 0, "e7e5");
+  expect(await drawOpportunities("e")).toMatchObject([{ id: "meilleur:2", kind: "opportunity", missed: false }]);
 });
 
 it("compare les erreurs non punies avant et depuis le premier exercice, compte par compte", async () => {

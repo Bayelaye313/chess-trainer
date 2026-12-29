@@ -32,6 +32,8 @@ export interface AnswerResult {
 
 /** Le temps de voir la position d'avant. */
 const INTRO_DELAY_MS = 600;
+/** Le signal reste seul à l'écran avant que le coup ne s'affiche. */
+const SIGNAL_ALONE_MS = 2000;
 
 export function useOpportunitySession(positions: readonly OpportunityPosition[]) {
   const { engine } = useEngine();
@@ -41,6 +43,8 @@ export function useOpportunitySession(positions: readonly OpportunityPosition[])
   const [fen, setFen] = useState(positions[0].fenStart);
   const [deadline, setDeadline] = useState(0);
   const [results, setResults] = useState<AnswerResult[]>([]);
+  /** Correction : le coup adverse se rejoue, puis le signal s'allume, puis le coup s'affiche. */
+  const [correction, setCorrection] = useState<"replay" | "signal" | "move">("signal");
   /** Un seul verdict par position, même si le temps tombe au moment du clic. */
   const answeredRef = useRef(false);
   const position = positions[index];
@@ -48,8 +52,9 @@ export function useOpportunitySession(positions: readonly OpportunityPosition[])
   const settle = useCallback(
     (outcome: AnswerOutcome | null, playedSan: string | null, seconds: number) => {
       setResults((all) => [...all, { position, outcome, playedSan }]);
-      // Un mauvais coup s'efface : la correction se lit sur la position de départ.
-      if (outcome !== "found") setFen(position.fen);
+      // Le coup joué s'efface : la correction se lit sur la position de départ.
+      setFen(position.fen);
+      setCorrection(position.signal ? "signal" : "move");
       setPhase("feedback");
       if (outcome === "found" || outcome === "calm") playFx("excellent");
       const score = outcome && OUTCOME_SCORE[outcome];
@@ -85,6 +90,20 @@ export function useOpportunitySession(positions: readonly OpportunityPosition[])
       window.clearTimeout(start);
     };
   }, [phase, position, playFx]);
+
+  useEffect(() => {
+    if (phase !== "feedback" || correction === "move") return;
+    if (correction === "signal") {
+      const timer = window.setTimeout(() => setCorrection("move"), SIGNAL_ALONE_MS);
+      return () => window.clearTimeout(timer);
+    }
+    const play = window.setTimeout(() => setFen(position.fen), INTRO_DELAY_MS);
+    const light = window.setTimeout(() => setCorrection("signal"), INTRO_DELAY_MS + SETUP_MOVE_ANIMATION_MS);
+    return () => {
+      window.clearTimeout(play);
+      window.clearTimeout(light);
+    };
+  }, [phase, correction, position]);
 
   useEffect(() => {
     if (phase !== "deciding" && phase !== "moving") return;
@@ -136,6 +155,11 @@ export function useOpportunitySession(positions: readonly OpportunityPosition[])
     fen,
     deadline,
     results,
+    correction,
+    replay: () => {
+      setFen(position.fenStart);
+      setCorrection("replay");
+    },
     begin: () => show(0),
     answerYes: () => phase === "deciding" && setPhase("moving"),
     answerNo,
