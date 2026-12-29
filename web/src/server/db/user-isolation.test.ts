@@ -170,7 +170,7 @@ describe("chaque table personnelle est cloisonnée", () => {
     const theme = overview.flatMap((c) => c.themes).find((t) => t.id === dataA.themeId);
     expect(theme?.completedCount).toBe(1);
     const programme = await programmeQ.getProgrammeOverview(A);
-    expect(programme.stats.currentElo).toBe(1500);
+    expect(programme.inProgressSessionId).toBe(dataA.programmeSessionId);
   });
 
   it("un compte neuf démarre avec une base propre", async () => {
@@ -178,7 +178,7 @@ describe("chaque table personnelle est cloisonnée", () => {
     expect((await games.listGamesSummary("user-new")).games).toEqual([]);
     expect(await trainingQ.listTrainingRecommendations("user-new", NOW)).toEqual([]);
     expect(await openingProgressQ.listDueReviews("user-new", NOW)).toEqual([]);
-    expect((await programmeQ.getProgrammeOverview("user-new")).stats.currentElo).toBeNull();
+    expect((await programmeQ.getProgrammeOverview("user-new")).inProgressSessionId).toBeNull();
   });
 });
 

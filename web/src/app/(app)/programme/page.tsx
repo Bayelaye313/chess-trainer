@@ -4,7 +4,7 @@ import { EsportCanvas } from "@/components/ui/esport-page";
 import { ProgrammeScreen } from "@/client/features/programme/programme-screen";
 import { getProgrammeOverview } from "@/server/queries/programme";
 
-export const metadata: Metadata = { title: "Programme 1000 heures" };
+export const metadata: Metadata = { title: "Programme" };
 // La progression (jour, séances, rétention) change à chaque séance : lu à chaque requête.
 export const dynamic = "force-dynamic";
 

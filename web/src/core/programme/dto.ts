@@ -1,7 +1,7 @@
+import type { CoachBrief } from "./coach-briefs";
 import type { Metaphor } from "./metaphors";
 import type { PlannedRole } from "./session-plan";
-import type { BlindfoldExercise, PlanningBlock, ProgrammeDay, ProgrammePuzzle } from "./types";
-import type { VisualHack } from "./visual-hacks";
+import type { BlindfoldExercise, ProgrammePuzzle } from "./types";
 
 /**
  * Formes échangées entre le serveur (`server/queries/programme.ts`) et l'écran
@@ -13,28 +13,23 @@ export interface ProgrammeStats {
   /** Taux de réussite (squelette + solution) des 10 dernières séances, `null` sans donnée. */
   rollingSuccess: number | null;
   completedSessions: number;
-  /** Heures d'entraînement validées (séances terminées × 4 h). */
-  hoursDone: number;
-  /** Elo actuel lu dans les parties importées (hook profil), `null` si aucune partie notée. */
-  currentElo: number | null;
 }
 
 export interface ProgrammeOverview {
   semaine: number;
   jour: number;
   repetition: number;
-  ratingOffset: number;
   phaseTitre: string;
   phaseId: string;
-  finished: boolean;
   /** Le jour courant n'est pas encore généré (phase suivante à produire avec le pipeline). */
   contentMissing: boolean;
-  today: Pick<ProgrammeDay, "theme_metaphore" | "concept_echiquéen" | "elo_cible"> | null;
+  /** Ce que le coach enseigne aujourd'hui ; au jour 7 (`isReview`), la révision de la semaine. */
+  today: { isReview: boolean; brief: CoachBrief } | null;
   stats: ProgrammeStats;
   /** Les 7 jours de la semaine courante, pour la frise. */
-  week: { jour: number; theme: string; concept: string; done: boolean }[];
-  /** Métaphores déjà visitées, dans l'ordre (bibliothèque personnelle). */
-  library: (Metaphor & { firstDayKey: string; visits: number })[];
+  week: { jour: number; titre: string; done: boolean }[];
+  /** Leçons terminées, dans l'ordre. */
+  library: { id: string; brief: CoachBrief }[];
   inProgressSessionId: string | null;
   /** Les 5 phases : validée (derrière le curseur), en cours, ou verrouillée jusqu'au bilan de la précédente. */
   phases: {
@@ -56,6 +51,28 @@ export interface SessionPuzzle {
   puzzle: ProgrammePuzzle;
 }
 
+export interface CoachDemo {
+  puzzle: ProgrammePuzzle;
+  /** La position illustre vraiment le concept (`showsConcept`) ; sinon c'est un exercice facile du jour. */
+  onTopic: boolean;
+}
+
+/** Une position d'une partie de l'élève où le concept du jour lui a échappé. */
+export interface OwnGameExample {
+  gameId: string;
+  /** Demi-coup que l'élève devait jouer. */
+  ply: number;
+  playerColor: "w" | "b";
+  opponentName: string | null;
+  playedAt: Date;
+  /** Position avant le coup adverse et ce coup ; `null` si l'élève jouait en premier. */
+  opponent: { fenBefore: string; uci: string; san: string } | null;
+  fen: string;
+  bestUci: string;
+  playedUci: string;
+  playedSan: string;
+}
+
 export interface ProgrammeSessionPayload {
   sessionId: string;
   dayKey: string;
@@ -63,19 +80,17 @@ export interface ProgrammeSessionPayload {
   jour: number;
   repetition: number;
   phaseId: string;
-  effectiveTarget: number;
-  ratingOffset: number;
-  theme_metaphore: string;
-  concept: string;
-  metaphor: Metaphor;
-  rappels: Metaphor[];
-  cours: { texte: string; ancrage_sensoriel: string };
-  hack: VisualHack;
-  planning: PlanningBlock[];
+  brief: CoachBrief;
+  /** Le cours complet et son image, pour qui veut aller plus loin. */
+  cours: { metaphor: Metaphor; texte: string };
+  /** Position que le coach joue devant l'élève ; `null` au jour 7. */
+  demo: CoachDemo | null;
+  /** Le concept du jour dans les parties de l'élève, vide s'il ne s'y est pas présenté. */
+  ownGames: OwnGameExample[];
+  /** Jour 7 : les leçons de la semaine à retrouver de mémoire. */
+  recall: { id: string; brief: CoachBrief }[];
   puzzles: SessionPuzzle[];
   blindfold: BlindfoldExercise | null;
-  reconsolidation: ProgrammeDay["reconsolidation"];
-  checklist: string[];
   /** Résultats déjà enregistrés dans cette séance (reprise après rechargement). */
   done: { puzzleId: string; role: string; skeletonOk: boolean; solved: boolean }[];
 }
@@ -89,12 +104,6 @@ export interface RecordProgrammeResultInput {
   solved: boolean;
   markedSquares?: string[];
   seconds?: number;
-}
-
-export interface CompleteProgrammeSessionInput {
-  sessionId: string;
-  checklist: string[];
-  reconsolidation: { note: string; selfRating: "reussi" | "partiel" | "rate" | null };
 }
 
 export interface ProgrammeSessionOutcome {

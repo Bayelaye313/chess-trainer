@@ -2,7 +2,6 @@
 
 import { requireUser } from "@/server/auth/session";
 import type {
-  CompleteProgrammeSessionInput,
   ProgrammeSessionOutcome,
   ProgrammeSessionPayload,
   RecordProgrammeResultInput,
@@ -17,6 +16,6 @@ export async function saveProgrammeResult(input: RecordProgrammeResultInput): Pr
   await recordProgrammeResult((await requireUser()).id, input);
 }
 
-export async function finishProgrammeSession(input: CompleteProgrammeSessionInput): Promise<ProgrammeSessionOutcome> {
-  return completeProgrammeSession((await requireUser()).id, input);
+export async function finishProgrammeSession(sessionId: string): Promise<ProgrammeSessionOutcome> {
+  return completeProgrammeSession((await requireUser()).id, sessionId);
 }
