@@ -1,17 +1,54 @@
 import "server-only";
-import { and, asc, eq, gte, isNotNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import { diagnose, measureGame, type Area, type AreaId, type Diagnosis } from "@/core/training/diagnosis";
+import { choosePriority, followUp, type FollowUp } from "@/core/training/follow-up";
 import { openingLag } from "@/core/training/opening-time";
 import { startOfUtcDay } from "@/core/training/priority";
 import { isLostOnTime } from "@/server/queries/time-pressure";
 
-/** Le joueur contre ses adversaires humains, sur toutes ses parties terminées et analysées. */
-export async function getDiagnosis(userId: string): Promise<Diagnosis> {
+type ExerciseKind = "quick_decision" | "opportunity" | "game";
+/** Trace laissée par l'exercice de chaque domaine ; les autres renvoient vers des pages générales, sans suivi possible. */
+const EXERCISE_EVENT: Partial<Record<AreaId, ExerciseKind>> = {
+  opening_time: "quick_decision",
+  missed_mistakes: "opportunity",
+  low_clock: "game",
+  wasted_advantage: "game",
+  lost_on_time: "game",
+};
+
+export interface Priority {
+  area: Area;
+  /** `null` : exercice jamais fait, ou sans suivi. */
+  followUp: FollowUp | null;
+  /** Son exercice a déjà servi aujourd'hui. */
+  workedToday: boolean;
+}
+
+export interface FollowedDiagnosis extends Diagnosis {
+  /** `null` tant qu'aucun point faible n'est établi, ou s'ils sont tous réglés. */
+  priority: Priority | null;
+  fixed: FollowUp[];
+}
+
+/** Dates des exercices, par type. `game` : seule une reprise garde sa partie d'origine. */
+async function loadPractice(userId: string): Promise<Map<ExerciseKind, Date[]>> {
+  const rows = await db
+    .select({ kind: trainingEvents.kind, at: trainingEvents.occurredAt })
+    .from(trainingEvents)
+    .where(userScope(userId).where(trainingEvents, inArray(trainingEvents.kind, ["quick_decision", "opportunity", "game"]), isNotNull(trainingEvents.sourceGameId), isNotNull(trainingEvents.score)))
+    .orderBy(asc(trainingEvents.occurredAt));
+  return new Map([...Map.groupBy(rows, ({ kind }) => kind as ExerciseKind)].map(([kind, events]) => [kind, events.map(({ at }) => at)]));
+}
+
+/** Le joueur contre ses adversaires humains, sur toutes ses parties terminées et analysées, et ce que ses exercices y changent. */
+export async function getDiagnosis(userId: string, now = new Date()): Promise<FollowedDiagnosis> {
+  const practice = await loadPractice(userId);
   const rows = await db
     .select({
       gameId: moves.gameId,
+      playedAt: games.playedAt,
       timeControl: games.timeControl,
       playerColor: games.playerColor,
       result: games.result,
@@ -35,9 +72,10 @@ export async function getDiagnosis(userId: string): Promise<Diagnosis> {
     .orderBy(asc(games.playedAt), asc(moves.gameId), asc(moves.ply));
 
   const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies) => {
-    const [{ timeControl, playerColor, result, termination }] = plies;
+    const [{ playedAt, timeControl, playerColor, result, termination }] = plies;
     const opponentColor = playerColor === "w" ? ("b" as const) : ("w" as const);
     return {
+      playedAt,
       timeControl,
       playerColor,
       result,
@@ -47,36 +85,27 @@ export async function getDiagnosis(userId: string): Promise<Diagnosis> {
   });
   const timed = Map.groupBy(played.filter((game) => openingLag(game) !== null), ({ timeControl }) => timeControl);
   const [main] = [...timed].toSorted(([, a], [, b]) => b.length - a.length);
-  return diagnose(played.map((game) => measureGame(game, game.timeControl === main?.[0])));
-}
+  const measured = played.map((game) => ({ playedAt: game.playedAt, areas: measureGame(game, game.timeControl === main?.[0]) }));
+  const diagnosis = diagnose(measured.map(({ areas }) => areas));
 
-/** Trace laissée par l'exercice de chaque domaine ; les autres renvoient vers des pages sans série à finir. */
-const EXERCISE_EVENT: Partial<Record<AreaId, "quick_decision" | "opportunity" | "game">> = {
-  opening_time: "quick_decision",
-  missed_mistakes: "opportunity",
-  low_clock: "game",
-  wasted_advantage: "game",
-  lost_on_time: "game",
-};
-
-export interface Priority {
-  /** Le point faible le plus net. */
-  area: Area;
-  /** Son exercice a déjà servi aujourd'hui. */
-  workedToday: boolean;
-}
-
-/** Le seul point faible à travailler ; `null` tant qu'aucun n'est établi. */
-export async function getPriority(userId: string, now = new Date()): Promise<Priority | null> {
-  const area = (await getDiagnosis(userId)).areas.find(({ status }) => status === "weak");
-  if (!area) return null;
-  const kind = EXERCISE_EVENT[area.id];
-  if (!kind) return { area, workedToday: false };
-  const [event] = await db
-    .select({ id: trainingEvents.id })
-    .from(trainingEvents)
-    // `game` : seule une reprise garde sa partie d'origine.
-    .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, kind), isNotNull(trainingEvents.sourceGameId), gte(trainingEvents.occurredAt, startOfUtcDay(now))))
-    .limit(1);
-  return { area, workedToday: event !== undefined };
+  const datesOf = (id: AreaId) => practice.get(EXERCISE_EVENT[id] as ExerciseKind) ?? [];
+  const followUps = diagnosis.areas.flatMap(({ id, status }) => {
+    const dates = datesOf(id);
+    if (dates.length === 0) return [];
+    const [before, after] = [measured.filter(({ playedAt }) => playedAt <= dates[0]), measured.filter(({ playedAt }) => playedAt > dates[0])].map((group) => group.map(({ areas }) => areas));
+    // Faible au départ suffit : un écart comblé finit par ne plus se voir sur l'ensemble des parties.
+    const wasWeak = status === "weak" || diagnose(before).areas.some((area) => area.id === id && area.status === "weak");
+    if (!wasWeak) return [];
+    return [followUp(id, before, after, new Set(dates.map((date) => startOfUtcDay(date).getTime())).size)];
+  });
+  const area = choosePriority(diagnosis.areas, followUps);
+  return {
+    ...diagnosis,
+    priority: area && {
+      area,
+      followUp: followUps.find(({ id }) => id === area.id) ?? null,
+      workedToday: datesOf(area.id).some((date) => date >= startOfUtcDay(now)),
+    },
+    fixed: followUps.filter(({ stage }) => stage === "fixed"),
+  };
 }

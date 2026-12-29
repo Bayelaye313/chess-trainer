@@ -128,7 +128,7 @@ export interface Diagnosis {
 
 export const DIAGNOSIS_MIN_GAMES = 20;
 /** 95 % pour l'ENSEMBLE des huit domaines, dans les deux sens (Bonferroni). */
-const SIGNIFICANT_Z = 2.74;
+export const DIAGNOSIS_Z = 2.74;
 const MAX_Z = 1000;
 const STATUS_ORDER: readonly AreaStatus[] = ["weak", "time", "unproven", "even", "strong", "rare"];
 
@@ -136,7 +136,7 @@ const total = (shares: readonly Share[]): Share => shares.reduce((all, { sum, we
 const ratio = ({ sum, weight }: Share) => (weight === 0 ? null : sum / weight);
 
 /** Écart joueur − adversaire, avec une marge d'erreur calculée par PARTIE. `null` si un camp n'a aucun cas. */
-function compare(duels: readonly Duel[]): { player: number; opponent: number; gap: number; z: number } | null {
+export function compareDuels(duels: readonly Duel[]): { player: number; opponent: number; gap: number; spread: number; z: number } | null {
   const [mine, theirs] = [total(duels.map(({ player }) => player)), total(duels.map(({ opponent }) => opponent))];
   const [player, opponent] = [ratio(mine), ratio(theirs)];
   if (player === null || opponent === null) return null;
@@ -146,26 +146,27 @@ function compare(duels: readonly Duel[]): { player: number; opponent: number; ga
   }, 0);
   const gap = player - opponent;
   // Le même écart à chaque partie : aucune incertitude, l'écart est aussi net que possible.
-  return { player, opponent, gap, z: variance === 0 ? Math.sign(gap) * MAX_Z : gap / Math.sqrt(variance) };
+  const spread = Math.sqrt(variance);
+  return { player, opponent, gap, spread, z: spread === 0 ? Math.sign(gap) * MAX_Z : gap / spread };
 }
 
-const isUseful = ({ player, opponent }: Duel) => player.weight + opponent.weight > 0;
+export const isUseful = ({ player, opponent }: Duel) => player.weight + opponent.weight > 0;
 
 function assess(id: AreaId, games: readonly DiagnosedGame[]): Area & { z: number } {
   const duels = games.map((game) => game[id]).filter(isUseful);
-  const all = compare(duels);
+  const all = compareDuels(duels);
   const base = { id, player: all?.player ?? null, opponent: all?.opponent ?? null, games: duels.length, z: all?.z ?? 0 };
   if (!all || duels.length < DIAGNOSIS_MIN_GAMES) return { ...base, status: "rare" };
 
   const middle = Math.floor(duels.length / 2);
-  const halves = [compare(duels.slice(0, middle)), compare(duels.slice(middle))];
-  const holds = (sign: 1 | -1) => all.z * sign >= SIGNIFICANT_Z && halves.every((half) => half !== null && half.gap * sign > 0);
+  const halves = [compareDuels(duels.slice(0, middle)), compareDuels(duels.slice(middle))];
+  const holds = (sign: 1 | -1) => all.z * sign >= DIAGNOSIS_Z && halves.every((half) => half !== null && half.gap * sign > 0);
   if (holds(1)) return { ...base, status: "weak" };
   if (holds(-1)) return { ...base, status: "strong" };
   if (all.gap > 0) return { ...base, status: "unproven" };
 
   if (id === "endgame") {
-    const anyClock = compare(games.map((game) => game.endgame_any_clock).filter(isUseful));
+    const anyClock = compareDuels(games.map((game) => game.endgame_any_clock).filter(isUseful));
     if (anyClock && anyClock.gap > 0) return { ...base, status: "time" };
   }
   return { ...base, status: "even" };

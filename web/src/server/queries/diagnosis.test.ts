@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { getDiagnosis, getPriority } = await import("./diagnosis");
+const { getDiagnosis } = await import("./diagnosis");
 const { seedUsers } = await import("@/test/test-db");
 
 const START = new Date("2026-12-01T12:00:00Z").getTime();
@@ -40,17 +40,30 @@ it("compare le joueur à ses adversaires humains, à sa cadence principale", asy
 it("ne met en avant qu'un point faible, et sait s'il a été travaillé aujourd'hui", async () => {
   const now = new Date("2026-12-20T15:00:00Z");
   const work = (userId: string, id: string, occurredAt: string, over: Partial<typeof trainingEvents.$inferInsert> = {}) =>
-    db.insert(trainingEvents).values({ id, userId, kind: "game", entityId: id, sourceGameId: `${userId}1`, occurredAt: new Date(occurredAt), ...over });
+    db.insert(trainingEvents).values({ id, userId, kind: "game", entityId: id, sourceGameId: `${userId}1`, score: 1, occurredAt: new Date(occurredAt), ...over });
 
-  expect(await getPriority("b", now)).toBeNull();
-  expect(await getPriority("a", now)).toMatchObject({ area: { id: "lost_on_time" }, workedToday: false });
+  expect((await getDiagnosis("b", now)).priority).toBeNull();
+  expect((await getDiagnosis("a", now)).priority).toMatchObject({ area: { id: "lost_on_time" }, workedToday: false });
 
   await work("a", "hier", "2026-12-19T23:00:00Z");
   await work("a", "partie-ordinaire", "2026-12-20T10:00:00Z", { sourceGameId: null });
+  await work("a", "reprise-abandonnée", "2026-12-20T10:00:00Z", { score: null });
   await work("a", "autre-exercice", "2026-12-20T10:00:00Z", { kind: "quick_decision" });
   await work("b", "autre-joueur", "2026-12-20T10:00:00Z");
-  expect((await getPriority("a", now))?.workedToday).toBe(false);
+  expect((await getDiagnosis("a", now)).priority?.workedToday).toBe(false);
 
   await work("a", "reprise", "2026-12-20T10:00:00Z");
-  expect((await getPriority("a", now))?.workedToday).toBe(true);
+  expect((await getDiagnosis("a", now)).priority?.workedToday).toBe(true);
+});
+
+it("passe au point suivant quand l'exercice a réglé le premier", async () => {
+  await seedUsers(db, "c");
+  // 30 parties lentes, puis 30 au rythme de l'adversaire ; perdues au temps du début à la fin.
+  for (let i = 0; i < 60; i += 1) await seedGame("c", i, i < 30 ? 6 + (i % 2) : 2);
+  expect((await getDiagnosis("c")).priority).toMatchObject({ area: { id: "lost_on_time" }, followUp: null });
+
+  await db.insert(trainingEvents).values({ id: "c-ex", userId: "c", kind: "quick_decision", entityId: "c1:1", sourceGameId: "c1", score: 1, occurredAt: new Date(START + 29.5 * 60 * 60 * 1000) });
+  const { priority, fixed } = await getDiagnosis("c");
+  expect(fixed).toEqual([{ id: "opening_time", stage: "fixed", games: 30, practiceDays: 1, before: { player: 97.5, opponent: 30 }, after: { player: 30, opponent: 30 } }]);
+  expect(priority?.area.id).toBe("lost_on_time");
 });
