@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
+import { DiagnosisCard } from "@/client/features/reports/diagnosis-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
@@ -17,6 +18,7 @@ import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
 import { WarmUpCard } from "@/client/features/reports/warm-up-card";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
+import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
@@ -33,7 +35,7 @@ export const dynamic = "force-dynamic";
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, diagnosis] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -43,6 +45,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getOpportunityProgress(userId),
     getWarmUpEffect(userId),
     getOpeningTimeProgress(userId),
+    getDiagnosis(userId),
   ]);
 
   return (
@@ -71,6 +74,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
             panels={{
               jeu: (
                 <>
+                  <DiagnosisCard data={diagnosis} />
                   <ErrorTrendsCard data={trends} />
                   <OpportunityProgressCard data={opportunities} />
                   <WarmUpCard data={warmUp} />
