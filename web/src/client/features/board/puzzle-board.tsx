@@ -211,7 +211,7 @@ export function PuzzleBoard({
     solver.phase === "solving" && solver.lastWrongUci
       ? {
           kind: "error" as const,
-          text: `${WRONG_MOVE_HINT_LABEL[solver.lastWrongHint ?? "generic"]} Il vous reste ${solver.attemptsLeft} tentative${solver.attemptsLeft > 1 ? "s" : ""}.`,
+          text: `${WRONG_MOVE_HINT_LABEL[solver.lastWrongHint ?? "generic"]} Il te reste ${solver.attemptsLeft} tentative${solver.attemptsLeft > 1 ? "s" : ""}.`,
         }
       : solver.lastAlternative && solver.phase !== "failed"
         ? {

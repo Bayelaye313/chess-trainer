@@ -100,7 +100,7 @@ function SyncPill() {
       className={cx("inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-surface-muted hover:text-foreground", tone)}
     >
       <Icon aria-hidden="true" className={cx("size-4 shrink-0", Icon === Loader2 && "animate-spin")} />
-      <span className="max-w-[46vw] truncate">
+      <span className="max-w-[46vw] truncate max-[360px]:sr-only">
         {prefix && <span className="sr-only sm:not-sr-only">{prefix}</span>}
         {label}
       </span>
@@ -151,7 +151,7 @@ export function Nav({ account }: { account: AccountSummary }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] leading-tight font-medium transition-colors md:min-h-16 md:py-2 md:text-xs",
+                    "flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] leading-tight max-[360px]:px-0 max-[360px]:text-[10px] font-medium transition-colors md:min-h-16 md:py-2 md:text-xs",
                     active ? "text-foreground" : "text-foreground-muted hover:text-foreground",
                   )}
                 >

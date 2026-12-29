@@ -76,7 +76,12 @@ export function RecentGamesList({
                     {game.opponentRating ? <span className="ml-1.5 font-mono text-xs text-foreground-muted">{game.opponentRating}</span> : null}
                   </span>
                   <span className="block truncate text-xs text-foreground-muted">
-                    {compact ? null : `${sourceLabel(game.source)} · ${formatTimeControl(game.timeControl)} · `}
+                    {compact ? null : (
+                      <>
+                        <span className="max-sm:hidden">{sourceLabel(game.source)} · </span>
+                        {formatTimeControl(game.timeControl)} ·{" "}
+                      </>
+                    )}
                     <RelativeDate date={game.playedAt} />
                   </span>
                 </span>
@@ -90,13 +95,13 @@ export function RecentGamesList({
       </ul>
 
       {(page > 1 || hasMore) && (
-        <nav aria-label="Pagination des parties" className="flex justify-between gap-3">
+        <nav aria-label="Pagination des parties" className="flex flex-wrap justify-between gap-x-3">
           <Link href={paginationHref(page - 1)} aria-disabled={page <= 1} className={buttonClass("ghost", "md", page <= 1 ? "pointer-events-none opacity-40" : "")}>
             <ArrowLeft aria-hidden="true" />
             Plus récentes
           </Link>
           <Link href={paginationHref(page + 1)} aria-disabled={!hasMore} className={buttonClass("ghost", "md", !hasMore ? "pointer-events-none opacity-40" : "")}>
-            Plus anciennes ({pageSize} par page)
+            Plus anciennes <span className="max-sm:hidden">({pageSize} par page)</span>
             <ArrowRight aria-hidden="true" />
           </Link>
         </nav>

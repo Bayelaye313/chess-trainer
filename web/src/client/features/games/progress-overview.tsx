@@ -123,7 +123,7 @@ function StrugglingOpeningBanner({ opening }: { opening: PlayerProgressOverview[
   const plySentence = opening.avgMistakePly !== null ? ` Tu as tendance à faire des gaffes au coup ${opening.avgMistakePly}.` : "";
   return (
     <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-l-4 border-border border-l-blunder bg-surface px-4 py-3">
-      <p className="flex min-w-0 flex-1 items-start gap-2 text-sm text-foreground">
+      <p className="flex min-w-0 flex-[1_1_16rem] items-start gap-2 text-sm text-foreground">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
         <span>
           <span className="font-medium">Ouverture en difficulté :</span> <span className="font-mono">{opening.winRate} %</span> de victoires avec{" "}

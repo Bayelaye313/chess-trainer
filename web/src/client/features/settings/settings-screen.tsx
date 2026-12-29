@@ -49,7 +49,7 @@ export function SettingsScreen({
         <TrainingPlanSettings preferences={preferences} sessionState={sessionState} />
       </SettingsSection>
 
-      <SettingsSection id="version" title="Version" description="Application locale, sans compte en ligne.">
+      <SettingsSection id="version" title="Version" description="Version installée de l'application.">
         <p className="font-mono text-sm text-foreground-muted">Chess Trainer v{appVersion}</p>
       </SettingsSection>
     </div>

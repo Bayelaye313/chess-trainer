@@ -49,6 +49,26 @@ const initEngine = require("stockfish") as InitEngine;
  */
 const originalFetch: typeof fetch = globalThis.fetch;
 
+/**
+ * Stockfish pose sur `process` des gestionnaires qui relancent toute erreur non
+ * rattrapée. Dans le serveur, une simple requête coupée par le navigateur
+ * (`ECONNRESET`) l'arrêterait alors entièrement : on retire ceux qu'il ajoute.
+ */
+async function withoutErrorHandlers<T>(load: () => Promise<T>): Promise<T> {
+  const uncaught = new Set(process.listeners("uncaughtException"));
+  const unhandled = new Set(process.listeners("unhandledRejection"));
+  try {
+    return await load();
+  } finally {
+    for (const listener of process.listeners("uncaughtException")) {
+      if (!uncaught.has(listener)) process.off("uncaughtException", listener);
+    }
+    for (const listener of process.listeners("unhandledRejection")) {
+      if (!unhandled.has(listener)) process.off("unhandledRejection", listener);
+    }
+  }
+}
+
 /** Analyse de fond : plus généreux que l'interactif, une recherche profonde ne doit pas être coupée. */
 const COMMAND_TIMEOUT_MS = 60_000;
 
@@ -78,7 +98,7 @@ export class NodeStockfishAnalyser implements PositionAnalyser {
   private async initialize(): Promise<NodeEngineHandle> {
     // "lite-single" : suffisant pour une analyse de fond, et la seule build
     // dont le chemin de résolution du package Node est éprouvé (smoke:engine).
-    const handle = await initEngine("lite-single");
+    const handle = await withoutErrorHandlers(() => initEngine("lite-single"));
     if (!globalThis.fetch) globalThis.fetch = originalFetch;
     const uciok = this.collect(handle, (line) => (line === "uciok" ? true : undefined));
     handle.sendCommand("uci");
