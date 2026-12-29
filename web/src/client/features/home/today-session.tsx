@@ -6,7 +6,7 @@ import type { ErrorSessionOverview } from "@/server/queries/spaced-repetition";
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
 
-/** Séance du jour : les points faibles du moment et UN bouton pour les travailler. */
+/** Séance du jour : les erreurs les plus coûteuses et UN bouton pour les travailler. */
 export function TodaySession({ overview }: { overview: ErrorSessionOverview }) {
   const { total, done, minutesLeft, weaknesses } = overview;
   const finished = total > 0 && done >= total;
@@ -55,7 +55,7 @@ export function TodaySession({ overview }: { overview: ErrorSessionOverview }) {
 
           {weaknesses.length > 0 && (
             <div className="mt-4">
-              <h3 className="text-sm text-foreground-muted">Tes points faibles du moment</h3>
+              <h3 className="text-sm text-foreground-muted">Tes erreurs les plus coûteuses</h3>
               <ul className="mt-1 divide-y divide-border">
                 {weaknesses.map((weakness) => (
                   <li key={weakness.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">

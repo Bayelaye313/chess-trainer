@@ -3,12 +3,14 @@ import { requireUser } from "@/server/auth/session";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
+import { PriorityCard } from "@/client/features/home/priority-card";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
 import { RecentGamesList } from "@/client/features/home/recent-games-list";
 import { WelcomeCard } from "@/client/features/guide/welcome-card";
 import { TodaySession } from "@/client/features/home/today-session";
 import { TrainingPlan } from "@/client/features/reviews/training-recommendations-card";
+import { getPriority } from "@/server/queries/diagnosis";
 import { listGamesSummary } from "@/server/queries/games";
 import { listDeckOverviews } from "@/server/queries/reviews";
 import { listTrainingRecommendations } from "@/server/queries/training";
@@ -22,7 +24,7 @@ export const dynamic = "force-dynamic";
 const RECENT_GAMES = 3;
 
 /**
- * Aujourd'hui : la séance construite à partir des erreurs, deux raccourcis,
+ * Aujourd'hui : la séance construite à partir des erreurs, LA priorité, les raccourcis,
  * le reste du plan et les 3 dernières parties. Le plan se règle dans
  * les Réglages ; la synchro des comptes n'a plus qu'une pastille d'en-tête.
  * `/?page=<n>` (ancienne pagination des parties) redirige vers `/parties`.
@@ -37,10 +39,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const preferences = await getTrainingPreferences(userId);
   // Les exercices tactiques sont dans la séance ; la liste ne garde que le reste.
   const goals = preferences.goals.filter((goal) => goal !== "tactics");
-  const [{ games }, decks, recommendations] = await Promise.all([
+  const [{ games }, decks, recommendations, priority] = await Promise.all([
     listGamesSummary(userId, 1),
     listDeckOverviews(userId),
     goals.length > 0 ? listTrainingRecommendations(userId, undefined, undefined, { ...preferences, goals }) : [],
+    getPriority(userId),
   ]);
   // Seulement ce qui est à REVOIR : les cartes jamais ouvertes arrivent par la séance.
   const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
@@ -51,6 +54,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
       <div className="space-y-6">
         <TodaySession overview={overview} />
+        {priority && <PriorityCard priority={priority} />}
         <WelcomeCard />
         <HomeShortcuts dueTotal={dueTotal} />
         <TrainingPlan recommendations={recommendations} />

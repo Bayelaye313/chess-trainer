@@ -3,8 +3,8 @@ import { expect, it, vi } from "vitest";
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
-const { games, moves } = await import("@/server/db/schema");
-const { getDiagnosis } = await import("./diagnosis");
+const { games, moves, trainingEvents } = await import("@/server/db/schema");
+const { getDiagnosis, getPriority } = await import("./diagnosis");
 const { seedUsers } = await import("@/test/test-db");
 
 const START = new Date("2026-12-01T12:00:00Z").getTime();
@@ -35,4 +35,22 @@ it("compare le joueur à ses adversaires humains, à sa cadence principale", asy
   ]);
   expect(areas.find(({ id }) => id === "opening")).toMatchObject({ status: "even", player: 0, opponent: 0 });
   expect((await getDiagnosis("b")).areas.every(({ status }) => status === "rare")).toBe(true);
+});
+
+it("ne met en avant qu'un point faible, et sait s'il a été travaillé aujourd'hui", async () => {
+  const now = new Date("2026-12-20T15:00:00Z");
+  const work = (userId: string, id: string, occurredAt: string, over: Partial<typeof trainingEvents.$inferInsert> = {}) =>
+    db.insert(trainingEvents).values({ id, userId, kind: "game", entityId: id, sourceGameId: `${userId}1`, occurredAt: new Date(occurredAt), ...over });
+
+  expect(await getPriority("b", now)).toBeNull();
+  expect(await getPriority("a", now)).toMatchObject({ area: { id: "lost_on_time" }, workedToday: false });
+
+  await work("a", "hier", "2026-12-19T23:00:00Z");
+  await work("a", "partie-ordinaire", "2026-12-20T10:00:00Z", { sourceGameId: null });
+  await work("a", "autre-exercice", "2026-12-20T10:00:00Z", { kind: "quick_decision" });
+  await work("b", "autre-joueur", "2026-12-20T10:00:00Z");
+  expect((await getPriority("a", now))?.workedToday).toBe(false);
+
+  await work("a", "reprise", "2026-12-20T10:00:00Z");
+  expect((await getPriority("a", now))?.workedToday).toBe(true);
 });
