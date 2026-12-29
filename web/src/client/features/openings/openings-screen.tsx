@@ -165,7 +165,7 @@ export function OpeningsScreen({
           {filtered.length === 0 ? (
             <EmptyState title="Aucune ouverture ne correspond à cette recherche." />
           ) : (
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{[...repertoire, ...others].map(card)}</ul>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{[...repertoire, ...others].map(card)}</ul>
           )}
         </section>
       ) : (
@@ -190,7 +190,7 @@ export function OpeningsScreen({
                 {list.length === 0 ? (
                   <EmptyState title="Aucune ouverture dans ce groupe." />
                 ) : (
-                  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {(open || rest <= 1 ? list : list.slice(0, FOLDED_CARDS)).map(card)}
                     {rest > 1 && (
                       <li>
