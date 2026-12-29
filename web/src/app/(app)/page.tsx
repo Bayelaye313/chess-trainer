@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { PriorityCard } from "@/client/features/home/priority-card";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
@@ -66,10 +66,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <h2 id="parties-recentes" className="font-display text-xl font-bold tracking-tight">
             Parties récentes
           </h2>
-          <Link href="/parties" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
+          <AppLink href="/parties" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
             Voir tout
             <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          </AppLink>
         </div>
         <RecentGamesList games={games.slice(0, RECENT_GAMES)} page={1} hasMore={false} pageSize={RECENT_GAMES} paginationHref={() => "/parties"} gameHref={(id) => `/analyse/${id}`} compact />
       </section>

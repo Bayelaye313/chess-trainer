@@ -9,7 +9,7 @@
  * `HallOfFame`/`ProgressOverview` (`QUALITY_SYMBOL`/`QUALITY_BG_CLASS`, voir
  * `lib/labels.ts`).
  */
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ArrowRight } from "lucide-react";
 import type { MoveQuality } from "@/core/chess/types";
 import type { QualityTally } from "@/core/analysis/timeline";
@@ -43,10 +43,10 @@ export function QualitySummaryTable({ tally }: { tally: QualityTally }) {
         <h2 id="qualites-titre" className="font-display text-xl font-bold tracking-tight">
           Qualité de tes coups
         </h2>
-        <Link href="/rapport/brillants" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
+        <AppLink href="/rapport/brillants" className="inline-flex min-h-11 items-center gap-1 text-sm text-foreground-muted hover:text-foreground">
           Mes coups brillants
           <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        </AppLink>
       </div>
       <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
         {SUMMARY_QUALITIES.map((quality) => (

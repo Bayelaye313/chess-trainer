@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { groupRecommendationCards } from "@/core/training/recommendations";
 import type { TrainingRecommendationDto } from "@/server/queries/training";
+import { withTrail } from "@/lib/trail";
 import { formatTrainingHeadline, formatTrainingProof } from "@/lib/labels";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -49,7 +50,7 @@ export function TrainingPlan({ recommendations }: { recommendations: TrainingRec
 
   function start() {
     writeSeanceQueue({ items, index: 0 });
-    router.push(items[0].href);
+    router.push(withTrail(items[0].href, ["/"]));
   }
 
   const [first, ...rest] = cards;

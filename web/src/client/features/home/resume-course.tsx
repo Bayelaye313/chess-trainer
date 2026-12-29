@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { useEffect, useState } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { courseHref, readLastCourse, type LastCourse } from "@/client/features/openings/course-position";
@@ -13,7 +13,7 @@ export function ResumeCourse() {
   useEffect(() => setLast(readLastCourse()), []);
   if (!last) return null;
   return (
-    <Link
+    <AppLink
       href={courseHref(last.openingId, last)}
       className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:bg-surface-muted"
     >
@@ -22,6 +22,6 @@ export function ResumeCourse() {
         Reprendre le cours : <span className="font-medium">{displayOpeningName(last.openingName)}</span>
         <span className="text-foreground-muted"> · chapitre {last.chapterIndex + 1}</span>
       </span>
-    </Link>
+    </AppLink>
   );
 }

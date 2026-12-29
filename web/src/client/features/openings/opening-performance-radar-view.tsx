@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { MAIN_LINE_VARIATION_KEY } from "@/core/curriculum/opening-variation-key";
 import type { OpeningEnduranceComparison, OpeningSessionHistory } from "./opening-endurance-history";
 import { buildPerformanceProfile, type Pillar, type PillarLevel } from "./opening-performance-radar";
@@ -162,9 +162,9 @@ function HitParadeBlock({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-baseline gap-2">
                   <span className="font-mono text-xs font-bold text-foreground-muted">{index + 1}</span>
-                  <Link href={`/ouvertures/${row.openingId}`} className="truncate font-medium text-foreground hover:underline">
+                  <AppLink href={`/ouvertures/${row.openingId}`} className="truncate font-medium text-foreground hover:underline">
                     {row.openingName}
-                  </Link>
+                  </AppLink>
                 </div>
                 <span className={`shrink-0 font-mono text-sm font-semibold ${accent.text}`}>{row.robustness} %</span>
               </div>
@@ -178,14 +178,14 @@ function HitParadeBlock({
                   {row.provisional && " · provisoire"}
                 </span>
                 {tone === "blunder" && (
-                  <Link
+                  <AppLink
                     href={`/ouvertures/${row.openingId}?drill=${MAIN_LINE_VARIATION_KEY}${
                       row.tier === "fragile" ? `&mode=${SANS_GUIDE_MODE}` : ""
                     }#${DRILL_ANCHOR_ID}`}
                     className="rounded border border-blunder/40 px-2 py-0.5 font-medium text-danger hover:bg-blunder/10"
                   >
                     Drill immédiat
-                  </Link>
+                  </AppLink>
                 )}
               </div>
             </li>

@@ -7,7 +7,7 @@
  * (voir `app/apprendre/page.tsx` pour la résolution du deep-link).
  */
 import { GraduationCap, Target } from "lucide-react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { ShowMore } from "@/components/ui/show-more";
 import type { CoachFinding } from "@/core/analysis/coach-narrative";
 import { themeForMotif } from "@/core/curriculum/motif-theme";
@@ -52,22 +52,22 @@ export function CoachReportPanel({ findings }: { findings: readonly CoachFinding
             >
               <span className="text-sm text-foreground">{finding.message.text}</span>
               {theme && (
-                <Link
+                <AppLink
                   href={`/apprendre?themeId=${theme.themeId}`}
                   className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm font-medium text-foreground hover:bg-surface-raised"
                 >
                   <Target aria-hidden="true" className="size-4" />
                   S&apos;exercer sur {MOTIF_PLURAL_LABEL[finding.message.motif!]} (Académie)
-                </Link>
+                </AppLink>
               )}
               {!theme && isMissedMate && (
-                <Link
+                <AppLink
                   href="/apprendre?categoryId=checkmate_patterns"
                   className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm font-medium text-foreground hover:bg-surface-raised"
                 >
                   <Target aria-hidden="true" className="size-4" />
                   Réviser les mats (Académie)
-                </Link>
+                </AppLink>
               )}
             </li>
           );

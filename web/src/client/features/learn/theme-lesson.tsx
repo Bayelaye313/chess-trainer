@@ -25,21 +25,24 @@ import { getThemeCourseExamples } from "@/server/actions/curriculum";
 import type { CurriculumCategoryMeta } from "@/core/curriculum/catalog";
 import type { CurriculumThemeOverview, ThemePuzzle } from "@/server/queries/curriculum";
 import { CourseTreeViewer } from "./course-tree-viewer";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
+import { BackButton } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { categoryLabel, ModuleIcon } from "./module-icon";
+import { ModuleIcon } from "./module-icon";
 
 export function ThemeLesson({
   theme,
   category,
   onStart,
   onExit,
+  exitLabel,
 }: {
   theme: CurriculumThemeOverview;
   category: CurriculumCategoryMeta;
   onStart: () => void;
   onExit: () => void;
+  exitLabel: string;
 }) {
   const lesson = resolveLessonContent(theme, category);
   const authoredTree = useMemo(() => resolveAuthoredCourseTree(theme.id), [theme.id]);
@@ -82,10 +85,7 @@ export function ThemeLesson({
   return (
     <div className="space-y-6">
       <div className="min-w-0">
-        <button type="button" onClick={onExit} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {categoryLabel(category.id, category.label)}
-          </button>
+        <BackButton onClick={onExit}>{exitLabel}</BackButton>
         <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
           <ModuleIcon category={category.id} /> {theme.title}
         </h1>

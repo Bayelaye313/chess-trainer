@@ -55,5 +55,5 @@ export const TRAINING_SECTIONS: readonly SectionLink[] = [
   { href: "/entrainer", label: "Réviser", hint: "Corriger tes propres erreurs", icon: Layers },
   { href: "/apprendre", label: "Académie", hint: "Apprendre un thème nouveau", icon: GraduationCap },
   { href: "/pieges", label: "Pièges", hint: "Déjouer les pièges d'ouverture", icon: Shield },
-  { href: "/programme", label: "Programme", hint: "Suivre un plan sur 36 semaines", icon: CalendarClock },
+  { href: "/programme", label: "Programme", hint: "Une leçon par jour avec le coach", icon: CalendarClock },
 ];

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
+import { AppLink } from "./app-link";
 import { cx } from "./cx";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -31,8 +32,14 @@ export function Button({ variant = "secondary", size = "md", className, type = "
   return <button type={type} className={buttonClass(variant, size, className)} {...props} />;
 }
 
-type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize; children: ReactNode };
+type ButtonLinkProps = ComponentProps<typeof AppLink> & { variant?: ButtonVariant; size?: ButtonSize; children: ReactNode };
 
 export function ButtonLink({ variant = "secondary", size = "md", className, ...props }: ButtonLinkProps) {
-  return <Link className={buttonClass(variant, size, className)} {...props} />;
+  const link = { className: buttonClass(variant, size, className), ...props };
+  // Les pages statiques (404) ne connaissent pas encore l'adresse au rendu : lien simple en attendant.
+  return (
+    <Suspense fallback={<Link {...link} />}>
+      <AppLink {...link} />
+    </Suspense>
+  );
 }

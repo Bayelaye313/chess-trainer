@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTrail } from "@/client/navigation/use-trail";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { useHasWidth } from "@/client/features/board/use-has-width";
@@ -136,6 +137,7 @@ export function OpeningDrill({
 }) {
   const drill = useOpeningDrill({ opening, plies, hintBehavior, playerSide, startInSansGuide });
   const router = useRouter();
+  const { to } = useTrail();
 
   // Bouton « Show hints for this move! » — révèle le texte d'aide de
   // `core/curriculum/opening-commentary.ts` (approche Silman : orienter sans
@@ -248,7 +250,7 @@ export function OpeningDrill({
   function goToNextInQueue() {
     const next = popNextReview();
     if (!next) return;
-    router.push(`/ouvertures/${next.openingId}?drill=${encodeURIComponent(next.variationKey)}`);
+    router.push(to(`/ouvertures/${next.openingId}?drill=${encodeURIComponent(next.variationKey)}`));
   }
 
   const selection = drill.selection;

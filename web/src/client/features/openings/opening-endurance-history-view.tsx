@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import type { EnduranceTier } from "./opening-stats";
 import {
   ROLLING_WINDOW,
@@ -124,9 +124,9 @@ export function OpeningEnduranceHistory({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-baseline gap-2">
                       <span className="font-mono text-sm font-bold text-foreground-muted">#{row.rank}</span>
-                      <Link href={`/ouvertures/${row.openingId}`} className="font-semibold text-foreground hover:underline">
+                      <AppLink href={`/ouvertures/${row.openingId}`} className="font-semibold text-foreground hover:underline">
                         {row.openingName}
-                      </Link>
+                      </AppLink>
                     </div>
                     <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${rowTone.badge}`}>
                       {row.verdict}

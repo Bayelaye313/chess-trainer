@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, RotateCcw, Timer, Volume2, VolumeX, Wrench }
 import { BackLink } from "@/components/ui/back-link";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import type { SquareRenderer } from "react-chessboard";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
@@ -299,16 +299,16 @@ export function GameReviewScreen({
         </div>
         <nav aria-label="Parties voisines" className="flex shrink-0 items-center gap-2">
           {previousGameId && (
-            <Link href={`/analyse/${previousGameId}${navigationQuery}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm hover:bg-surface-raised disabled:opacity-40">
+            <AppLink href={`/analyse/${previousGameId}${navigationQuery}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm hover:bg-surface-raised disabled:opacity-40">
               <ChevronLeft aria-hidden="true" className="size-4" />
               Partie précédente
-            </Link>
+            </AppLink>
           )}
           {nextGameId && (
-            <Link href={`/analyse/${nextGameId}${navigationQuery}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm hover:bg-surface-raised disabled:opacity-40">
+            <AppLink href={`/analyse/${nextGameId}${navigationQuery}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong bg-surface-muted px-3 text-sm hover:bg-surface-raised disabled:opacity-40">
               Partie suivante
               <ChevronRight aria-hidden="true" className="size-4" />
-            </Link>
+            </AppLink>
           )}
         </nav>
       </div>

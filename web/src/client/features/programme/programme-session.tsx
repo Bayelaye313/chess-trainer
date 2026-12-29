@@ -1,391 +1,301 @@
 "use client";
 
 /**
- * Déroulé d'une séance de 4 h, bloc par bloc, dans l'ordre du `planning_4h`
- * du jour. Chaque bloc a son écran : cours, échauffement sous hack visuel,
- * puzzles (squelette puis solution), pauses SMR, blindfold, partie lente,
- * reconsolidation active, checklist. Les résultats sont enregistrés au fil
- * de l'eau : recharger la page reprend la séance là où elle en était.
+ * Une séance avec le coach, étape par étape : il explique, montre l'idée dans
+ * les parties du joueur, le fait pratiquer, puis fait le bilan. Les résultats
+ * sont enregistrés au fil de l'eau : une séance interrompue se reprend.
  */
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { finishProgrammeSession, saveProgrammeResult } from "@/server/actions/programme";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useUrlState } from "@/client/navigation/use-trail";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { cx } from "@/components/ui/cx";
 import type { ProgrammeSessionOutcome, ProgrammeSessionPayload, SessionPuzzle } from "@/core/programme/dto";
-import type { PlanningBlock } from "@/core/programme/types";
-import type { VisualHackRender } from "@/core/programme/visual-hacks";
+import { finishProgrammeSession, saveProgrammeResult } from "@/server/actions/programme";
 import { BlindfoldExercise } from "./blindfold-exercise";
-import { SkeletonPuzzle, type PuzzleResult } from "./skeleton-puzzle";
-import { SmrPause } from "./smr-pause";
+import { CoachLesson } from "./coach-lesson";
+import { CoachPuzzle, type PuzzleResult } from "./coach-puzzle";
+import { CoachSays } from "./coach-stage";
+import { OwnGameStep } from "./own-game-step";
+import { RecallStep } from "./recall-step";
+
+type StepId = "lesson" | "games" | "practice" | "recall" | "retention" | "mix" | "blindfold" | "summary";
+
+const LABEL: Record<StepId, string> = {
+  lesson: "L'idée",
+  games: "Tes parties",
+  practice: "Exercices",
+  recall: "Rappel",
+  retention: "Test",
+  mix: "Mélange",
+  blindfold: "De tête",
+  summary: "Bilan",
+};
+
+const ROLES: Partial<Record<StepId, readonly SessionPuzzle["role"][]>> = {
+  practice: ["echauffement", "puzzle"],
+  retention: ["retention"],
+  mix: ["entrelace"],
+};
 
 const resultKey = (role: string, puzzleId: string) => `${role}:${puzzleId}`;
 
-const BLOCK_ICON: Record<PlanningBlock["type"], string> = {
-  cours: "🏛",
-  hack_visuel: "👁",
-  puzzles: "🧩",
-  pause: "🌙",
-  blindfold: "🕶",
-  partie: "♟",
-  reconsolidation: "🔁",
-  analyse: "✅",
-};
-
 export function ProgrammeSession({ payload, onExit }: { payload: ProgrammeSessionPayload; onExit: () => void }) {
-  const [blockIndex, setBlockIndex] = useState(0);
   const [results, setResults] = useState(() => new Map(payload.done.map((d) => [resultKey(d.role, d.puzzleId), d.skeletonOk && d.solved])));
-  const [hackEverywhere, setHackEverywhere] = useState(false);
-  const [checked, setChecked] = useState<string[]>([]);
-  const [note, setNote] = useState("");
-  const [selfRating, setSelfRating] = useState<"reussi" | "partiel" | "rate" | null>(null);
-  const [outcome, setOutcome] = useState<ProgrammeSessionOutcome | null>(null);
+  const itemsOf = (id: StepId) => payload.puzzles.filter(({ role }) => ROLES[id]?.includes(role));
+  const missingIn = (id: StepId) => itemsOf(id).filter(({ role, puzzle }) => !results.has(resultKey(role, puzzle.puzzle_id))).length;
+
+  const isReview = payload.recall.length > 0 || payload.demo === null;
+  const steps = (isReview ? (["recall", "retention", "mix", "blindfold", "summary"] as const) : (["lesson", "games", "practice", "blindfold", "summary"] as const)).filter((id) => {
+    if (id === "recall") return payload.recall.length > 0;
+    if (id === "games") return payload.ownGames.length > 0;
+    if (id === "blindfold") return payload.blindfold !== null;
+    return ROLES[id] === undefined || itemsOf(id).length > 0;
+  });
+  const required = steps.filter((id) => ROLES[id]);
+
+  // L'étape de l'adresse (retour d'une partie), sinon les exercices qui restent.
+  const { params, setUrl } = useUrlState();
+  const [current, setCurrent] = useState<StepId>(() => steps.find((id) => id === params.get("etape")) ?? (payload.done.length === 0 ? steps[0] : (required.find((id) => missingIn(id) > 0) ?? "summary")));
+  const [visited, setVisited] = useState<ReadonlySet<StepId>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
 
-  const isRetentionDay = payload.jour === 7;
-  const byRole = (role: SessionPuzzle["role"]) => payload.puzzles.filter((p) => p.role === role);
-  const puzzleBlocks = payload.planning.map((b, i) => (b.type === "puzzles" ? i : -1)).filter((i) => i >= 0);
-
-  /** Puzzles servis par un bloc « puzzles » : la série du jour, coupée en parts égales entre les blocs. */
-  const itemsForPuzzleBlock = (index: number): SessionPuzzle[] => {
-    const series = isRetentionDay ? byRole("entrelace") : byRole("puzzle");
-    const part = puzzleBlocks.indexOf(index);
-    const size = Math.ceil(series.length / puzzleBlocks.length);
-    return series.slice(part * size, part * size + size);
+  const isDone = (id: StepId) => (ROLES[id] ? missingIn(id) === 0 : visited.has(id) && id !== current);
+  const goTo = (id: StepId) => {
+    setVisited((all) => new Set(all).add(current));
+    setCurrent(id);
+    setUrl({ etape: id });
+    window.scrollTo({ top: 0 });
   };
+  const next = () => goTo(steps[Math.min(steps.indexOf(current) + 1, steps.length - 1)]);
 
-  const stats = useMemo(() => {
-    const values = [...results.values()];
-    return { done: values.length, success: values.filter(Boolean).length };
-  }, [results]);
-
-  async function record(item: SessionPuzzle | { role: "blindfold"; sourceDayKey: string; puzzleId: string }, result: PuzzleResult) {
-    const puzzleId = "puzzle" in item ? item.puzzle.puzzle_id : item.puzzleId;
-    setResults((m) => new Map(m).set(resultKey(item.role, puzzleId), result.skeletonOk && result.solved));
+  async function save(role: SessionPuzzle["role"] | "blindfold", puzzleId: string, sourceDayKey: string, result: PuzzleResult) {
+    setResults((all) => new Map(all).set(resultKey(role, puzzleId), result.skeletonOk && result.solved));
     try {
-      await saveProgrammeResult({ sessionId: payload.sessionId, puzzleId, sourceDayKey: item.sourceDayKey, role: item.role, ...result });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      await saveProgrammeResult({ sessionId: payload.sessionId, puzzleId, sourceDayKey, role, ...result });
+      setError(null);
+    } catch {
+      setError("Ce résultat n'a pas pu être enregistré. Vérifie ta connexion : tu devras peut-être refaire cet exercice.");
     }
   }
-
-  function goTo(index: number) {
-    setBlockIndex(index);
-    setVisited((v) => new Set(v).add(index));
-  }
-  const next = () => goTo(Math.min(blockIndex + 1, payload.planning.length - 1));
-
-  async function finish() {
-    try {
-      setOutcome(await finishProgrammeSession({ sessionId: payload.sessionId, checklist: checked, reconsolidation: { note, selfRating } }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-
-  const block = payload.planning[blockIndex];
-  const hackRender: VisualHackRender = payload.hack.render;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-      <aside className="space-y-3">
-        <button type="button" onClick={onExit} className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline">
-          ← Programme
-        </button>
-        <div>
-          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">
-            Semaine {payload.semaine} · Jour {payload.jour}
-            {payload.repetition > 0 ? ` · reprise n°${payload.repetition}` : ""}
-          </p>
-          <h2 className="text-lg font-semibold">{payload.theme_metaphore}</h2>
-          <p className="text-xs text-foreground-muted">
-            Fenêtre de rating : {payload.effectiveTarget} ± 100 ({payload.ratingOffset >= 0 ? "+" : ""}
-            {payload.ratingOffset} adaptatif)
-          </p>
+    <div className="space-y-5">
+      <header className="space-y-3 sm:space-y-4">
+        {/* Sur mobile, retour et titre sur une ligne : l'échiquier et les boutons doivent tenir ensemble à l'écran. */}
+        <div className="flex items-center gap-1 sm:block">
+          <Button variant="ghost" onClick={onExit} aria-label="Retour au Programme" className="-ml-4 shrink-0 sm:mb-4">
+            <ArrowLeft aria-hidden="true" />
+            <span className="hidden sm:inline">Programme</span>
+          </Button>
+          <h1 className="min-w-0 font-display text-[22px] leading-tight font-extrabold tracking-tight sm:text-[34px]">{isReview ? "Révision de la semaine" : payload.brief.titre}</h1>
         </div>
-        <ol className="space-y-1">
-          {payload.planning.map((b, i) => (
-            <li key={b.bloc}>
-              <button
-                type="button"
-                onClick={() => goTo(i)}
-                className={`flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm ${i === blockIndex ? "bg-accent text-accent-foreground" : visited.has(i) ? "bg-surface-muted" : ""}`}
-              >
-                <span>
-                  {BLOCK_ICON[b.type]} {b.bloc}
-                </span>
-                <span className="text-xs">{b.duree_min} min</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p className="text-xs text-foreground-muted">
-          Séance : {stats.success}/{stats.done} réussites complètes (squelette + solution).
-        </p>
-        <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={hackEverywhere} onChange={(e) => setHackEverywhere(e.target.checked)} />
-          Hack visuel sur tous les puzzles
-        </label>
-        {error && <p className="text-xs text-blunder">{error}</p>}
-      </aside>
-
-      <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
-        <header className="mb-4 border-b border-border pb-3">
-          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">
-            Bloc {block.bloc} · {block.duree_min} min
-          </p>
-          {block.contenu && <p className="text-sm">{block.contenu}</p>}
-        </header>
-
-        {block.type === "cours" && !isRetentionDay && <CoursePanel payload={payload} onNext={next} />}
-        {block.type === "cours" && isRetentionDay && <RecitationPanel payload={payload} onNext={next} />}
-
-        {block.type === "hack_visuel" && (
-          <>
-            <div className="mb-4 rounded-md bg-surface-muted p-3 text-sm">
-              <p className="font-semibold">👁 {payload.hack.nom}</p>
-              <p>{payload.hack.consigne}</p>
-              <p className="mt-2 text-xs text-foreground-muted">Mécanisme ciblé : {payload.hack.mecanisme_neuro}</p>
-            </div>
-            <PuzzleSeries key={`b${blockIndex}`} items={byRole("echauffement")} hack={hackRender} results={results} onResult={record} onNext={next} />
-          </>
-        )}
-
-        {block.type === "puzzles" && (
-          <PuzzleSeries key={`b${blockIndex}`} items={itemsForPuzzleBlock(blockIndex)} hack={hackEverywhere ? hackRender : null} results={results} onResult={record} onNext={next} />
-        )}
-
-        {block.type === "pause" && <SmrPause key={`b${blockIndex}`} minutes={block.duree_min} consigne={block.contenu} onDone={next} />}
-
-        {block.type === "blindfold" &&
-          (payload.blindfold ? (
-            results.has(resultKey("blindfold", payload.blindfold.puzzle_id)) ? (
-              <Done onNext={next} />
-            ) : (
-              <BlindfoldExercise
-                exercise={payload.blindfold}
-                onDone={(solved) =>
-                  record({ role: "blindfold", sourceDayKey: payload.dayKey, puzzleId: payload.blindfold!.puzzle_id }, { skeletonOk: true, solved, markedSquares: [], seconds: 0 }).then(next)
-                }
-              />
-            )
-          ) : (
-            <p className="text-sm text-foreground-muted">Pas d&apos;exercice à l&apos;aveugle vérifié pour ce jour.</p>
-          ))}
-
-        {block.type === "partie" && (
-          <div className="space-y-3 text-sm">
-            <p>{block.contenu}</p>
-            <Link href="/" target="_blank" className="inline-block rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-              Ouvrir « Jouer contre des Bots » ↗
-            </Link>
-            <button type="button" onClick={next} className="ml-2 rounded-md border border-border px-4 py-2">
-              Partie terminée
-            </button>
-          </div>
-        )}
-
-        {block.type === "reconsolidation" && !isRetentionDay && (
-          <div className="space-y-3 text-sm">
-            <p className="rounded-md bg-surface-muted p-3">{payload.reconsolidation.consigne}</p>
-            <p className="text-xs text-foreground-muted">Jamais de relecture passive : ferme le cours et produis de mémoire, puis compare.</p>
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="w-full rounded-md border border-border bg-surface p-2" placeholder="Ce que tu as reconstruit de mémoire, ce qui manquait…" />
-            <SelfRating value={selfRating} onChange={setSelfRating} />
-            <button type="button" onClick={next} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-              Bloc suivant
-            </button>
-          </div>
-        )}
-        {block.type === "reconsolidation" && isRetentionDay && (
-          <>
-            <p className="mb-3 rounded-md bg-surface-muted p-3 text-sm">{payload.reconsolidation.consigne}</p>
-            <PuzzleSeries key={`b${blockIndex}`} items={byRole("retention")} hack={hackEverywhere ? hackRender : null} results={results} onResult={record} onNext={next} />
-          </>
-        )}
-
-        {block.type === "analyse" && !outcome && (
-          <div className="space-y-3 text-sm">
-            <p className="font-semibold">Checklist du jour</p>
-            <ul className="space-y-1">
-              {payload.checklist.map((item) => (
-                <li key={item}>
-                  <label className="flex items-start gap-2">
-                    <input type="checkbox" checked={checked.includes(item)} onChange={(e) => setChecked((c) => (e.target.checked ? [...c, item] : c.filter((x) => x !== item)))} />
-                    {item}
-                  </label>
-                </li>
-              ))}
-            </ul>
-            {isRetentionDay && <SelfRating value={selfRating} onChange={setSelfRating} />}
-            <button type="button" onClick={finish} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-              Terminer la séance
-            </button>
-          </div>
-        )}
-        {outcome && <OutcomePanel outcome={outcome} onExit={onExit} />}
-      </section>
-    </div>
-  );
-}
-
-function PuzzleSeries({
-  items,
-  hack,
-  results,
-  onResult,
-  onNext,
-}: {
-  items: SessionPuzzle[];
-  hack: VisualHackRender | null;
-  results: Map<string, boolean>;
-  onResult: (item: SessionPuzzle, result: PuzzleResult) => Promise<void>;
-  onNext: () => void;
-}) {
-  const pending = items.filter((i) => !results.has(resultKey(i.role, i.puzzle.puzzle_id)));
-  if (items.length === 0) return <p className="text-sm text-foreground-muted">Aucun puzzle pour ce bloc.</p>;
-  const current = pending[0];
-  if (!current) {
-    const ok = items.filter((i) => results.get(resultKey(i.role, i.puzzle.puzzle_id))).length;
-    return <Done onNext={onNext} summary={`${ok}/${items.length} réussites complètes sur ce bloc.`} />;
-  }
-  return (
-    <div className="space-y-3">
-      <p className="text-xs text-foreground-muted">
-        Puzzle {items.length - pending.length + 1}/{items.length}
-      </p>
-      <SkeletonPuzzle key={current.puzzle.puzzle_id} item={current} hack={hack} onDone={(r) => void onResult(current, r)} />
-    </div>
-  );
-}
-
-function Done({ onNext, summary }: { onNext: () => void; summary?: string }) {
-  return (
-    <div className="space-y-3 text-sm">
-      <p>Bloc terminé. {summary}</p>
-      <button type="button" onClick={onNext} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-        Bloc suivant
-      </button>
-    </div>
-  );
-}
-
-function CoursePanel({ payload, onNext }: { payload: ProgrammeSessionPayload; onNext: () => void }) {
-  return (
-    <article className="space-y-4 text-sm leading-relaxed">
-      <div className="paper-surface rounded-md p-4">
-        <p className="mb-2 text-xs font-mono font-semibold uppercase tracking-wide">
-          {payload.metaphor.nom} — {payload.metaphor.concept}
-        </p>
-        <p>{payload.cours.texte}</p>
-      </div>
-      <p className="rounded-md bg-surface-muted p-3">
-        <span className="font-semibold">Ancrage sensoriel.</span> {payload.cours.ancrage_sensoriel}
-      </p>
-      {payload.rappels.length > 0 && (
-        <div>
-          <p className="text-xs font-mono font-semibold uppercase tracking-wide text-foreground-muted">Lieux déjà visités que ce cours réactive</p>
-          <ul className="mt-1 space-y-1">
-            {payload.rappels.map((m) => (
-              <li key={m.id}>
-                <span className="font-semibold">{m.nom}</span> ({m.concept}) — <span className="text-foreground-muted">rappelle-toi l&apos;image avant de la relire.</span>
+        <nav aria-label="Étapes de la séance">
+          <ol className="flex gap-1.5">
+            {steps.map((id, index) => (
+              <li key={id} className={cx("min-w-0", id === current ? "flex-[2] sm:flex-1" : "flex-1")}>
+                <button
+                  type="button"
+                  aria-current={id === current ? "step" : undefined}
+                  aria-label={`Étape ${index + 1} : ${LABEL[id]}${isDone(id) ? ", terminée" : ""}`}
+                  onClick={() => goTo(id)}
+                  className={cx(
+                    "flex min-h-11 w-full items-center gap-1.5 border-t-4 pt-2 text-left text-sm transition-colors",
+                    id === current ? "border-accent font-semibold text-foreground" : isDone(id) ? "border-success text-foreground-muted hover:text-foreground" : "border-border text-foreground-muted hover:text-foreground",
+                  )}
+                >
+                  {isDone(id) ? <Check aria-hidden="true" className="size-4 shrink-0 text-success" /> : <span className="font-mono">{index + 1}</span>}
+                  <span className={cx("truncate", id !== current && "hidden sm:inline")}>{LABEL[id]}</span>
+                </button>
               </li>
             ))}
-          </ul>
-        </div>
-      )}
-      <button type="button" onClick={onNext} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-        J&apos;ai parcouru le lieu deux fois, yeux fermés
-      </button>
-    </article>
-  );
-}
+          </ol>
+        </nav>
+      </header>
 
-/** Jour 7 : récitation sans support — les images ne s'affichent qu'après avoir récité. */
-function RecitationPanel({ payload, onNext }: { payload: ProgrammeSessionPayload; onNext: () => void }) {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <div className="space-y-3 text-sm">
-      <p>Récite à voix haute, dans l&apos;ordre puis à l&apos;envers, chaque lieu du quartier : l&apos;image, la règle, une position de la semaine.</p>
-      <ol className="list-decimal space-y-2 pl-5">
-        {payload.rappels.map((m) => (
-          <li key={m.id}>
-            <span className="font-semibold">{m.nom}</span>
-            {revealed && <p className="text-foreground-muted">{m.image}</p>}
-          </li>
-        ))}
-      </ol>
-      {!revealed ? (
-        <button type="button" onClick={() => setRevealed(true)} className="rounded-md border border-border px-4 py-2">
-          J&apos;ai récité — comparer avec les images
-        </button>
-      ) : (
-        <button type="button" onClick={onNext} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-          Bloc suivant
-        </button>
-      )}
-    </div>
-  );
-}
-
-function SelfRating({ value, onChange }: { value: "reussi" | "partiel" | "rate" | null; onChange: (v: "reussi" | "partiel" | "rate") => void }) {
-  const options = [
-    ["reussi", "Réussi"],
-    ["partiel", "Partiel"],
-    ["rate", "Raté"],
-  ] as const;
-  return (
-    <div className="flex gap-2">
-      {options.map(([v, label]) => (
-        <button key={v} type="button" onClick={() => onChange(v)} className={`rounded-md border px-3 py-1 text-xs ${value === v ? "border-accent bg-accent text-accent-foreground" : "border-border"}`}>
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function OutcomePanel({ outcome, onExit }: { outcome: ProgrammeSessionOutcome; onExit: () => void }) {
-  const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)} %`);
-  const delta = outcome.newOffset - outcome.previousOffset;
-  return (
-    <div className="space-y-3 text-sm">
-      <p className="text-base font-semibold">Séance terminée</p>
-      <p>
-        {outcome.succeeded}/{outcome.attempted} réussites complètes · taux glissant (10 séances) : {pct(outcome.rollingSuccess)}
-      </p>
-      <p>
-        Fenêtre de rating :{" "}
-        {delta > 0 ? `+${delta} (taux > 75 %, on monte)` : delta < 0 ? `${delta} (taux < 50 %, on redescend)` : "inchangée"} → décalage {outcome.newOffset >= 0 ? "+" : ""}
-        {outcome.newOffset}
-      </p>
-      {outcome.retentionPassed !== null && (
-        <p className={outcome.retentionPassed ? "text-best" : "text-blunder"}>
-          {outcome.retentionPassed
-            ? "Test de rétention réussi : semaine validée."
-            : "Test de rétention échoué : la semaine est rejouée avec de nouveaux puzzles sur les mêmes concepts."}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
         </p>
       )}
-      {outcome.phaseReview && (
-        <div className={`rounded-md border p-3 ${outcome.phaseReview.passed ? "border-best" : "border-blunder"}`}>
-          <p className="font-semibold">Bilan de fin de phase</p>
-          <p>
-            Réussite complète de la dernière semaine : {pct(outcome.phaseReview.weekSuccess)} (seuil {pct(outcome.phaseReview.threshold)}) · test de rétention :{" "}
-            {outcome.retentionPassed ? "réussi" : "échoué"}
-          </p>
-          <p className={outcome.phaseReview.passed ? "text-best" : "text-blunder"}>
-            {outcome.phaseReview.passed
-              ? outcome.phaseReview.nextPhaseTitre
-                ? `Phase validée : ${outcome.phaseReview.nextPhaseTitre} débloquée.`
-                : "Phase validée."
-              : "Phase non validée : la dernière semaine est rejouée avec de nouveaux puzzles avant de passer à la suite."}
-          </p>
-        </div>
+
+      {current === "lesson" && <CoachLesson payload={payload} onDone={next} />}
+      {current === "games" && <OwnGameStep examples={payload.ownGames} brief={payload.brief} onDone={next} />}
+      {current === "recall" && <RecallStep lessons={payload.recall} onDone={next} />}
+      {ROLES[current] && (
+        <Series
+          key={current}
+          items={itemsOf(current)}
+          isDone={({ role, puzzle }) => results.has(resultKey(role, puzzle.puzzle_id))}
+          isSuccess={({ role, puzzle }) => results.get(resultKey(role, puzzle.puzzle_id)) === true}
+          onResult={({ role, puzzle, sourceDayKey }, result) => void save(role, puzzle.puzzle_id, sourceDayKey, result)}
+          onDone={next}
+        />
       )}
-      <p>
-        Prochaine séance : {outcome.next.finished ? "programme terminé" : `semaine ${outcome.next.semaine}, jour ${outcome.next.jour}`}
-      </p>
-      <button type="button" onClick={onExit} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground">
-        Retour au programme
-      </button>
+      {current === "blindfold" && payload.blindfold && (
+        <BlindfoldExercise
+          exercise={payload.blindfold}
+          onResult={(solved) => void save("blindfold", payload.blindfold!.puzzle_id, payload.dayKey, { skeletonOk: true, solved, markedSquares: [], seconds: 0 })}
+          onNext={next}
+        />
+      )}
+      {current === "summary" && (
+        <Summary
+          payload={payload}
+          isReview={isReview}
+          results={results}
+          missing={required.flatMap((id) => (missingIn(id) > 0 ? [{ id, label: LABEL[id], count: missingIn(id) }] : []))}
+          onGoTo={goTo}
+          onExit={onExit}
+        />
+      )}
     </div>
+  );
+}
+
+function Series({
+  items,
+  isDone,
+  isSuccess,
+  onResult,
+  onDone,
+}: {
+  items: readonly SessionPuzzle[];
+  isDone: (item: SessionPuzzle) => boolean;
+  isSuccess: (item: SessionPuzzle) => boolean;
+  onResult: (item: SessionPuzzle, result: PuzzleResult) => void;
+  onDone: () => void;
+}) {
+  // La position reste affichée après la réponse : c'est « Suivant » qui avance, pas l'enregistrement.
+  const [index, setIndex] = useState(() => items.findIndex((item) => !isDone(item)));
+  if (index === -1) {
+    return (
+      <div className="mx-auto max-w-[640px] space-y-4">
+        <CoachSays tone="success" title={`Série terminée : ${items.filter(isSuccess).length} sur ${items.length}.`}>
+          <p>Compte comme réussi un exercice où tu as vu la faiblesse, puis trouvé le coup.</p>
+        </CoachSays>
+        <Button variant="primary" onClick={onDone}>
+          Continuer
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </div>
+    );
+  }
+  const item = items[index];
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-foreground-muted">
+        Exercice {index + 1} sur {items.length}
+        {item.role === "echauffement" && " · échauffement"}
+      </p>
+      <CoachPuzzle
+        key={item.puzzle.puzzle_id}
+        item={item}
+        onResult={(result) => onResult(item, result)}
+        onNext={() => setIndex(items.findIndex((other) => other !== item && !isDone(other)))}
+      />
+    </div>
+  );
+}
+
+function Summary({
+  payload,
+  isReview,
+  results,
+  missing,
+  onGoTo,
+  onExit,
+}: {
+  payload: ProgrammeSessionPayload;
+  isReview: boolean;
+  results: ReadonlyMap<string, boolean>;
+  missing: readonly { id: StepId; label: string; count: number }[];
+  onGoTo: (id: StepId) => void;
+  onExit: () => void;
+}) {
+  const [outcome, setOutcome] = useState<ProgrammeSessionOutcome | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (missing.length > 0) {
+    return (
+      <div className="mx-auto max-w-[640px] space-y-4">
+        <CoachSays title="Pas encore fini.">
+          <p>Il te reste des exercices avant le bilan. Tu peux aussi t&apos;arrêter là et reprendre plus tard : tout est gardé.</p>
+        </CoachSays>
+        <div className="flex flex-wrap gap-2">
+          {missing.map(({ id, label, count }) => (
+            <Button key={id} variant="primary" onClick={() => onGoTo(id)}>
+              {label} : encore {count}
+            </Button>
+          ))}
+          <Button onClick={onExit}>Reprendre plus tard</Button>
+        </div>
+      </div>
+    );
+  }
+
+  async function finish() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      setOutcome(await finishProgrammeSession(payload.sessionId));
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const succeeded = [...results.values()].filter(Boolean).length;
+  return (
+    <div className="mx-auto max-w-[640px] space-y-4">
+      <CoachSays tone="success" title={`${succeeded} réussite${succeeded > 1 ? "s" : ""} sur ${results.size}.`}>
+        {isReview ? <p>La révision dit si la semaine est acquise.</p> : <p>Ce qu&apos;il faut garder : {payload.brief.reflexe}</p>}
+        {outcome && <OutcomeText outcome={outcome} />}
+      </CoachSays>
+      {failed && (
+        <p role="alert" className="text-sm text-danger">
+          Le bilan n&apos;a pas pu être enregistré. Réessaie.
+        </p>
+      )}
+      {outcome ? (
+        <>
+          {!isReview && (
+            <p className="text-base">
+              <strong>Ta mission en partie :</strong> à chaque coup, demande-toi « {payload.brief.question} »
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/jouer" variant="primary">
+              Essayer en partie
+            </ButtonLink>
+            <Button onClick={onExit}>Retour au Programme</Button>
+          </div>
+        </>
+      ) : (
+        <Button variant="primary" onClick={() => void finish()} disabled={saving}>
+          Terminer la séance
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function OutcomeText({ outcome: { newOffset, previousOffset, retentionPassed, phaseReview, next } }: { outcome: ProgrammeSessionOutcome }) {
+  return (
+    <>
+      {newOffset !== previousOffset && <p>{newOffset > previousOffset ? "Tu réussis bien : les prochains exercices seront un peu plus durs." : "Les prochains exercices seront un peu plus faciles, le temps de consolider."}</p>}
+      {phaseReview ? (
+        <p>
+          {phaseReview.passed
+            ? `Étape du parcours validée${phaseReview.nextPhaseTitre ? `. La suite : ${phaseReview.nextPhaseTitre}` : ""}.`
+            : "Cette semaine ferme une étape du parcours : on la refait avec de nouvelles positions avant d'aller plus loin."}
+        </p>
+      ) : (
+        retentionPassed !== null && <p>{retentionPassed ? "Semaine acquise, on avance." : "Ce n'est pas encore solide : on refait la semaine avec de nouvelles positions."}</p>
+      )}
+      <p>{next.finished ? "Tu as terminé tout le Programme !" : `Prochaine séance : semaine ${next.semaine}, jour ${next.jour}.`}</p>
+    </>
   );
 }

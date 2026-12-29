@@ -56,6 +56,7 @@ import { buildCoachFeedback } from "@/core/curriculum/coach-feedback";
 import { pickCoachMessage, resolveCoachSlot } from "@/core/curriculum/coach-feedbacks";
 import type { CourseTree } from "@/core/curriculum/course-tree";
 import { moveNumberLabel, positionKey, type CoursePositionNote } from "@/core/curriculum/course-game-match";
+import { AppLink } from "@/components/ui/app-link";
 import { useEngine } from "@/client/engine/engine-context";
 import { EvaluationBar, type EvalScore } from "@/client/features/board/evaluation-bar";
 import { QUALITY_LABEL, QUALITY_TEXT_CLASS, REVEAL_ARROW_COLOR } from "@/lib/labels";
@@ -564,9 +565,9 @@ function PositionNotesBox({ notes }: { notes: readonly CoursePositionNote[] }) {
             {note.count > 1 ? `${note.count} fois` : "une fois"} ({QUALITY_LABEL[note.quality].toLowerCase()}) au lieu de{" "}
             <span className="font-mono">{note.expectedSan.join(" ou ")}</span> —{" "}
             {note.gameIds.map((gameId, index) => (
-              <a key={gameId} href={`/analyse/${gameId}?course=${note.openingId}&reviewPly=${note.ply}`} className="text-accent hover:underline">
+              <AppLink key={gameId} href={`/analyse/${gameId}?course=${note.openingId}&reviewPly=${note.ply}`} className="text-accent hover:underline">
                 {index > 0 ? ", " : ""}partie {index + 1}
-              </a>
+              </AppLink>
             ))}
           </li>
         ))}

@@ -52,16 +52,14 @@ describe("Programme : progression cloisonnée par utilisateur", () => {
     expect(payload).not.toBeNull();
     expect(payload!.phaseId).toBe(PHASE_2.id);
     expect(payload!.puzzles.length).toBeGreaterThan(0);
+    // La démonstration du coach n'est jamais un exercice que l'élève aura à résoudre.
+    expect(payload!.puzzles.map((p) => p.puzzle.puzzle_id)).not.toContain(payload!.demo!.puzzle.puzzle_id);
     sessionA = payload!.sessionId;
 
     for (const p of payload!.puzzles) {
       await programmeQ.recordProgrammeResult(A, { sessionId: sessionA, puzzleId: p.puzzle.puzzle_id, sourceDayKey: p.sourceDayKey, role: p.role, skeletonOk: true, solved: true });
     }
-    const outcome = await programmeQ.completeProgrammeSession(A, {
-      sessionId: sessionA,
-      checklist: ["fait"],
-      reconsolidation: { note: "séance de A", selfRating: "reussi" },
-    });
+    const outcome = await programmeQ.completeProgrammeSession(A, sessionA);
     expect(outcome.attempted).toBe(payload!.puzzles.length);
     expect(outcome.succeeded).toBe(payload!.puzzles.length);
 
@@ -70,6 +68,7 @@ describe("Programme : progression cloisonnée par utilisateur", () => {
     expect(overviewA.phaseId).toBe(PHASE_2.id);
     expect(overviewA.stats.completedSessions).toBe(1);
     expect(overviewA.week[0].done).toBe(true);
+    expect(overviewA.library).toHaveLength(1);
     expect(overviewA.phases.map((p) => p.status)).toEqual(["validee", "en_cours", "verrouillee", "verrouillee", "verrouillee"]);
   });
 
@@ -103,7 +102,7 @@ describe("Programme : progression cloisonnée par utilisateur", () => {
       programmeQ.recordProgrammeResult(B, { sessionId: sessionA, puzzleId: "intrus", sourceDayKey: "S8J1", role: "puzzle", skeletonOk: true, solved: true }),
     ).rejects.toThrow("Séance introuvable");
     await expect(
-      programmeQ.completeProgrammeSession(B, { sessionId: sessionA, checklist: [], reconsolidation: { note: "", selfRating: null } }),
+      programmeQ.completeProgrammeSession(B, sessionA),
     ).rejects.toThrow("Séance introuvable");
     expect((await programmeRows(A)).results.some((r) => r.puzzleId === "intrus")).toBe(false);
   });

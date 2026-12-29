@@ -7,7 +7,7 @@
  * reprend là où tu t'étais arrêté.
  */
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import type { CoursePositionNote } from "@/core/curriculum/course-game-match";
 import { findOpeningCourseTree } from "@/core/curriculum/opening-course-trees";
 import { CourseTreeViewer, type CourseTreeFocus } from "@/client/features/learn/course-tree-viewer";
@@ -54,9 +54,9 @@ export function OpeningCourse({
           <BackLink href={`/ouvertures/${openingId}`}>{name}</BackLink>
           <h1 className="font-display text-[26px] leading-tight font-extrabold tracking-tight sm:text-[34px]">Cours : {name}</h1>
         </div>
-        <Link href={`/rapport/ouvertures/${openingId}`} className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
+        <AppLink href={`/rapport/ouvertures/${openingId}`} className="inline-flex min-h-11 items-center text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline">
           Mes parties dans cette ouverture
-        </Link>
+        </AppLink>
       </div>
       {tree ? (
         <CourseTreeViewer key={restoredKey} tree={tree} initialFocus={focus} positionNotes={positionNotes} onPositionChange={remember} />

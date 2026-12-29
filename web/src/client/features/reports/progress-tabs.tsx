@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BookOpen, ChartLine, Timer } from "lucide-react";
+import { useUrlState } from "@/client/navigation/use-trail";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PROGRESS_TABS, type ProgressTab } from "./progress-tab";
+import { parseProgressTab, PROGRESS_TABS, type ProgressTab } from "./progress-tab";
 
 const TAB: Record<ProgressTab, { label: string; icon: typeof Timer }> = {
   jeu: { label: "Mon jeu", icon: ChartLine },
@@ -16,16 +17,12 @@ const TAB: Record<ProgressTab, { label: string; icon: typeof Timer }> = {
  * (`?onglet=`) : le retour depuis une fiche retombe sur le bon.
  */
 export function ProgressTabs({ initial, panels }: { initial: ProgressTab; panels: Record<ProgressTab, ReactNode> }) {
-  const [tab, setTab] = useState<ProgressTab>(initial);
-
-  function select(value: string) {
-    const next = value as ProgressTab;
-    setTab(next);
-    window.history.replaceState(null, "", next === "jeu" ? "/rapport" : `/rapport?onglet=${next}`);
-  }
+  const { params, setUrl } = useUrlState();
+  const value = params.get("onglet");
+  const tab = value === null ? initial : parseProgressTab(value);
 
   return (
-    <Tabs value={tab} onValueChange={select}>
+    <Tabs value={tab} onValueChange={(next) => setUrl({ onglet: next })}>
       <TabsList aria-label="Sections de Progrès">
         {PROGRESS_TABS.map((value) => {
           const { label, icon: Icon } = TAB[value];

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useUrlState } from "@/client/navigation/use-trail";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { searchGames } from "@/server/actions/games";
 import type { GameSummary } from "@/server/queries/games";
@@ -60,9 +61,12 @@ export function GamesSearchList({
   hasMore: boolean;
   pageSize: number;
 }) {
-  const [query, setQuery] = useState("");
+  // Recherche gardée dans l'adresse : revenir d'une partie retrouve les résultats.
+  const { params, setUrl } = useUrlState();
+  const [query, setQuery] = useState(params.get("q") ?? "");
   const debouncedQuery = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const isSearching = debouncedQuery.length > 0;
+  useEffect(() => setUrl({ q: debouncedQuery || null }), [debouncedQuery, setUrl]);
 
   const [searchState, setSearchState] = useState<SearchState>({ status: "idle" });
   const requestIdRef = useRef(0);

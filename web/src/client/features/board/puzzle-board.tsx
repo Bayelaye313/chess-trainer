@@ -34,7 +34,7 @@
  * `SolvablePuzzle` (`core/puzzle/solve-state.ts`).
  */
 import { BookOpen, Eye, GraduationCap, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SquareRenderer } from "react-chessboard";
 import { PlayableChessboard } from "./playable-chessboard";
@@ -446,14 +446,14 @@ export function PuzzleBoard({
                   <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>
                     Cours à revoir :{" "}
-                    <Link
+                    <AppLink
                       href={courseToReview.href}
                       target="_blank"
                       rel="noopener"
                       className="font-medium text-foreground underline underline-offset-2 hover:text-best"
                     >
                       {courseToReview.title} ↗
-                    </Link>
+                    </AppLink>
                   </span>
                 </p>
               )}

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/app-link";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Route, TriangleAlert } from "lucide-react";
 import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
@@ -167,9 +167,9 @@ export function SetupPanel({
                 ? `Avec les ${color === "w" ? "Blancs" : "Noirs"}, départ tiré parmi : ${[...new Set(linesForColor.map((line) => line.label))].join(", ")}.`
                 : `Aucune ligne de ton répertoire avec les ${color === "w" ? "Blancs" : "Noirs"} : départ classique.`}
             </p>
-            <Link href="/plus#plan" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+            <AppLink href="/plus#plan" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
               Changer le plan
-            </Link>
+            </AppLink>
           </div>
         </div>
       )}

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, CircleCheck, Shield } from "lucide-react";
+import { AppLink } from "@/components/ui/app-link";
+import { ArrowRight, CircleCheck, Shield } from "lucide-react";
 import type { OpeningTrap } from "@/core/curriculum/traps";
 import { DIFFICULTY_ORDER } from "@/core/curriculum/traps";
+import { useUrlState } from "@/client/navigation/use-trail";
+import { BackButton } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -65,7 +67,10 @@ function FamilyRow({ family, traps, solvedIds, onOpen }: { family: string; traps
  * aux ouvertures de ton répertoire), les autres familles repliées.
  */
 export function PiegesScreen({ traps, repertoireFamilies = [] }: { traps: readonly OpeningTrap[]; repertoireFamilies?: readonly string[] }) {
-  const [selectedFamily, setSelectedFamily] = useState<string | null>(null);
+  const { params, setUrl } = useUrlState();
+  const requested = params.get("famille");
+  const selectedFamily = traps.some((trap) => trap.family === requested) ? requested : null;
+  const openFamily = (famille: string | null) => setUrl({ famille }, "push");
   const [solvedIds, setSolvedIds] = useState<ReadonlySet<string>>(() => new Set());
   // Progression en localStorage : lue après montage (absente au rendu serveur).
   useEffect(() => {
@@ -92,10 +97,7 @@ export function PiegesScreen({ traps, repertoireFamilies = [] }: { traps: readon
       <div>
         <PageHeader
           back={
-            <button type="button" onClick={() => setSelectedFamily(null)} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-foreground-muted hover:text-foreground">
-              <ArrowLeft aria-hidden="true" className="size-4" />
-              Pièges
-            </button>
+            <BackButton onClick={() => openFamily(null)}>Pièges</BackButton>
           }
           title={displayOpeningName(selectedFamily)}
           description="Chaque série s'enchaîne du piège le plus simple au plus difficile."
@@ -107,11 +109,11 @@ export function PiegesScreen({ traps, repertoireFamilies = [] }: { traps: readon
             const first = sorted.find((trap) => !solvedIds.has(trap.id)) ?? sorted[0];
             return (
               <li key={gambit}>
-                <Link href={`/pieges/${first.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted">
+                <AppLink href={`/pieges/${first.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted">
                   <span className="min-w-0 flex-1 truncate font-medium">{gambit}</span>
                   <Progress solved={solved} total={sorted.length} />
                   <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
-                </Link>
+                </AppLink>
               </li>
             );
           })}
@@ -146,7 +148,7 @@ export function PiegesScreen({ traps, repertoireFamilies = [] }: { traps: readon
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
                 {mine.map(([family, list]) => (
-                  <FamilyRow key={family} family={family} traps={list} solvedIds={solvedIds} onOpen={() => setSelectedFamily(family)} />
+                  <FamilyRow key={family} family={family} traps={list} solvedIds={solvedIds} onOpen={() => openFamily(family)} />
                 ))}
               </ul>
             )}
@@ -155,7 +157,7 @@ export function PiegesScreen({ traps, repertoireFamilies = [] }: { traps: readon
             <Disclosure summary="Autres ouvertures" meta={`${others.length} familles`} className="border-b">
               <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
                 {others.map(([family, list]) => (
-                  <FamilyRow key={family} family={family} traps={list} solvedIds={solvedIds} onOpen={() => setSelectedFamily(family)} />
+                  <FamilyRow key={family} family={family} traps={list} solvedIds={solvedIds} onOpen={() => openFamily(family)} />
                 ))}
               </ul>
             </Disclosure>
