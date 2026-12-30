@@ -5,7 +5,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { getEndgameLessons, listWinningEndgames, recordEndgameAnswer } = await import("./winning-endgames");
+const { getEndgameLessons, getEndgameProgress, getReturningEndgame, listWinningEndgames, recordEndgameAnswer } = await import("./winning-endgames");
 const { seedUsers } = await import("@/test/test-db");
 
 await seedUsers(db, "a", "b");
@@ -52,4 +52,31 @@ it("liste les finales gagnantes non gagnées et retient ce qui a été gagné", 
   expect(await recordEndgameAnswer("a", { ...answer, ply: 2 })).toBe(false);
   expect(await recordEndgameAnswer("a", { ...answer, seconds: Number.NaN })).toBe(false);
   expect(await db.select().from(trainingEvents)).toMatchObject([{ score: 0, seconds: 1800, sourceGameId: "temps" }, { score: 1 }, { entityId: "temps:1:pendule" }]);
+});
+
+it("fait revenir une finale ratée, et mesure les finales gagnantes avant et depuis", async () => {
+  await seedUsers(db, "c");
+  expect(await getEndgameProgress("c")).toMatchObject({ gamesSince: null, measures: [{ before: { bad: 0, total: 0 } }], practice: { available: 0, won: 0 } });
+  await seedGame("c", "c-nulle", 3, "1/2-1/2");
+  await seedGame("c", "c-gagnee", 4, "1-0");
+  expect(await getReturningEndgame("c")).toBeNull();
+
+  const attempt = (id: string, day: number, score: number, entityId = "c-nulle:1", userId = "c") =>
+    db.insert(trainingEvents).values({ id, userId, kind: "endgame", entityId, sourceGameId: "c-nulle", score, seconds: 60, occurredAt: new Date(Date.UTC(2026, 11, day, 9)) });
+  const on = (day: number) => getReturningEndgame("c", new Date(Date.UTC(2026, 11, day, 12)));
+  // Ratée avec la pendule seulement : elle ne revient pas.
+  await attempt("t0", 5, 0, "c-nulle:1:pendule");
+  expect(await on(6)).toBeNull();
+  await attempt("t1", 6, 0);
+  // Une finale qui n'existe plus est ignorée.
+  await attempt("t2", 5, 0, "c-nulle:99");
+  expect(await on(6)).toBeNull();
+  expect(await on(7)).toMatchObject({ position: { id: "c-nulle:1", gameId: "c-nulle" }, doneAt: null });
+  expect(await getReturningEndgame("a", new Date(Date.UTC(2026, 11, 7)))).toBeNull();
+
+  await seedGame("c", "c-perdue", 7, "0-1");
+  await attempt("t3", 7, 1);
+  expect(await on(7)).toMatchObject({ position: { id: "c-nulle:1", isWon: true }, doneAt: new Date(Date.UTC(2026, 11, 7, 9)) });
+  expect(await on(8)).toBeNull();
+  expect(await getEndgameProgress("c")).toMatchObject({ gamesSince: 1, gamesPerGroup: 0, measures: [{ before: { bad: 1, total: 2 }, after: null, verdict: null }], practice: { available: 2, won: 1 } });
 });

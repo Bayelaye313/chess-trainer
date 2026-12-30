@@ -6,6 +6,7 @@ import type { Chess } from "chess.js";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { moveClock } from "@/core/chess/move-times";
 import type { GamePhase } from "@/core/chess/types";
+import { startOfUtcDay } from "./priority";
 
 /** Chances de gain à partir desquelles la finale est gagnante, en points. */
 export const WINNING = 80;
@@ -79,6 +80,38 @@ export function readEscape(board: Chess, chances: number): Exclude<EscapeReason,
   if (board.isThreefoldRepetition()) return "repetition";
   if (board.isDraw()) return "fifty_moves";
   return chances < ESCAPED ? "worse" : null;
+}
+
+/** Jours avant qu'une finale ratée ne revienne : le lendemain, puis de moins en moins vite tant qu'elle résiste. */
+const RETURN_DAYS = [1, 3, 7];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface EndgameAttempt {
+  id: string;
+  isWon: boolean;
+  at: Date;
+}
+
+export interface ReturningEndgame {
+  id: string;
+  /** Première réponse d'aujourd'hui ; `null` tant qu'elle reste à refaire. */
+  doneAt: Date | null;
+}
+
+/** Les finales ratées à refaire aujourd'hui, celles déjà refaites en tête, puis celles qui attendent depuis le plus longtemps. Essais sans pendule seulement. */
+export function findReturningEndgames(attempts: readonly EndgameAttempt[], now: Date): ReturningEndgame[] {
+  const today = startOfUtcDay(now);
+  const due = [...Map.groupBy(attempts, ({ id }) => id)].flatMap(([id, all]) => {
+    const sorted = all.toSorted((a, b) => a.at.getTime() - b.at.getTime());
+    const earlier = sorted.filter(({ at }) => at < today);
+    const last = earlier.at(-1);
+    if (!last || last.isWon) return [];
+    const failedSince = earlier.slice(earlier.findLastIndex(({ isWon }) => isWon) + 1);
+    const failedDays = new Set(failedSince.map(({ at }) => startOfUtcDay(at).getTime())).size;
+    const dueAt = startOfUtcDay(last.at).getTime() + RETURN_DAYS[Math.min(failedDays, RETURN_DAYS.length) - 1] * DAY_MS;
+    return dueAt <= today.getTime() ? [{ id, doneAt: sorted.find(({ at }) => at >= today)?.at ?? null, dueAt }] : [];
+  });
+  return due.toSorted((a, b) => Number(b.doneAt !== null) - Number(a.doneAt !== null) || a.dueAt - b.dueAt).map(({ id, doneAt }) => ({ id, doneAt }));
 }
 
 /** Ce que le joueur a déjà fait de cette finale : gagnée d'une traite sans pendule, puis avec son temps. */

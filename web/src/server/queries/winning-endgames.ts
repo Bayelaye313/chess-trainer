@@ -6,11 +6,13 @@ import "server-only";
  * « partie:demi-coup », suivi de « :pendule » s'il est chronométré ; `score` = 1
  * si la finale est gagnée d'une traite, 0 dès que le gain s'échappe.
  */
-import { and, desc, eq, isNotNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { parseTimeControl } from "@/core/chess/move-times";
 import { countGestures, endgameKind, missedGesture, SERIOUS_LOSS, type EndgameKind, type GestureCount } from "@/core/training/endgame-method";
-import { findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/training/winning-endgame";
+import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
+import { findReturningEndgames, findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/training/winning-endgame";
+import { formatTimeControl } from "@/lib/time-control";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 
@@ -37,8 +39,10 @@ export interface EndgamePosition extends EndgameProgress {
 
 const entityIdOf = (gameId: string, ply: number, isTimed: boolean) => `${gameId}:${ply}${isTimed ? ":pendule" : ""}`;
 
-/** À gagner d'abord, de la plus récente à la plus ancienne. */
-export async function listWinningEndgames(userId: string): Promise<EndgamePosition[]> {
+const hasWon = ({ playerColor, result }: { playerColor: "w" | "b"; result: string | null }) => result === (playerColor === "w" ? "1-0" : "0-1");
+
+/** À gagner d'abord, de la plus récente à la plus ancienne. `onlyGames` évite de relire toutes les parties. */
+export async function listWinningEndgames(userId: string, onlyGames?: readonly string[]): Promise<EndgamePosition[]> {
   const s = userScope(userId);
   const [rows, answers] = await Promise.all([
     db
@@ -69,6 +73,7 @@ export async function listWinningEndgames(userId: string): Promise<EndgamePositi
         and(
           s.owns(moves, games),
           ne(games.source, "local"),
+          onlyGames && inArray(games.id, [...onlyGames]),
           // Sans résultat connu, la comparaison vaut NULL : la partie est écartée.
           or(and(eq(games.playerColor, "w"), ne(games.result, "1-0")), and(eq(games.playerColor, "b"), ne(games.result, "0-1"))),
         ),
@@ -113,6 +118,79 @@ export async function listWinningEndgames(userId: string): Promise<EndgamePositi
     ];
   });
   return sortEndgames(positions);
+}
+
+/** Les essais sans pendule, seuls à décider si une finale est acquise. */
+async function listAttempts(userId: string) {
+  const rows = await db
+    .select({ id: trainingEvents.entityId, gameId: trainingEvents.sourceGameId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+    .from(trainingEvents)
+    .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "endgame"), isNotNull(trainingEvents.score)));
+  return rows.filter(({ id }) => !id.endsWith(":pendule")).map(({ score, ...row }) => ({ ...row, isWon: score === 1 }));
+}
+
+/** La finale ratée que la séance d'aujourd'hui fait refaire, même une fois refaite ; `null` s'il n'y en a pas. */
+export async function getReturningEndgame(userId: string, now = new Date()): Promise<{ position: EndgamePosition; doneAt: Date | null } | null> {
+  const attempts = await listAttempts(userId);
+  const returning = findReturningEndgames(attempts, now);
+  if (returning.length === 0) return null;
+  const ids = new Set(returning.map(({ id }) => id));
+  const gameIds = new Set(attempts.flatMap(({ id, gameId }) => (gameId && ids.has(id) ? [gameId] : [])));
+  const positions = await listWinningEndgames(userId, [...gameIds]);
+  // Une partie supprimée, ou réanalysée autrement, ne revient plus.
+  for (const { id, doneAt } of returning) {
+    const position = positions.find((one) => one.id === id);
+    if (position) return { position, doneAt };
+  }
+  return null;
+}
+
+export interface EndgameProgressReport extends ProgressComparison<"escaped"> {
+  /** Finales à reprendre, et celles gagnées d'une traite sans pendule. */
+  practice: { available: number; won: number };
+}
+
+/** Finales gagnantes que le joueur n'a pas gagnées, avant et depuis son premier essai. */
+export async function getEndgameProgress(userId: string): Promise<EndgameProgressReport> {
+  const s = userScope(userId);
+  const [rows, attempts] = await Promise.all([
+    db
+      .select({
+        gameId: games.id,
+        playedAt: games.playedAt,
+        timeControl: games.timeControl,
+        playerColor: games.playerColor,
+        result: games.result,
+        ply: moves.ply,
+        byPlayer: moves.byPlayer,
+        phase: moves.phase,
+        cpBefore: moves.cpBefore,
+        mateBefore: moves.mateBefore,
+        cpAfter: moves.cpAfter,
+        mateAfter: moves.mateAfter,
+        clockMs: moves.clockMs,
+        thinkSeconds: moves.thinkSeconds,
+      })
+      .from(moves)
+      .innerJoin(games, eq(moves.gameId, games.id))
+      .where(and(s.owns(moves, games), ne(games.source, "local"), isNotNull(games.result)))
+      .orderBy(games.id, moves.ply),
+    listAttempts(userId),
+  ]);
+  const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies) => {
+    const [game] = plies;
+    const isWinning = findWinningEndgame(plies, game.playerColor, game.timeControl) !== null;
+    return {
+      playedAt: game.playedAt,
+      speed: formatTimeControl(game.timeControl).split(" ")[0],
+      tallies: { escaped: { bad: Number(isWinning && !hasWon(game)), total: Number(isWinning) } },
+    };
+  });
+  const since = attempts.length > 0 ? new Date(Math.min(...attempts.map(({ at }) => at.getTime()))) : null;
+  return {
+    ...compareAround(played, since, ["escaped"]),
+    practice: { available: played.filter(({ tallies }) => tallies.escaped.bad > 0).length, won: new Set(attempts.filter(({ isWon }) => isWon).map(({ id }) => id)).size },
+  };
 }
 
 export interface EndgameLessons {

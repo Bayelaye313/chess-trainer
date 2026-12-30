@@ -8,6 +8,7 @@ import { endgameCourse, type EndgameCourse, type EndgameGesture, type EndgameKin
 import type { EscapeReason } from "@/core/training/winning-endgame";
 import type { EndgameLessons, EndgamePosition } from "@/server/queries/winning-endgames";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { GameClock } from "@/client/features/play/game-clock";
@@ -175,7 +176,8 @@ function Lessons({ lessons: { games, gestures } }: { lessons: EndgameLessons }) 
 interface SessionProps {
   position: EndgamePosition;
   positions: readonly EndgamePosition[];
-  lessons: EndgameLessons;
+  /** Absentes dans la séance du jour, qui ne fait refaire qu'une finale. */
+  lessons?: EndgameLessons;
   onSelect: (id: string) => void;
 }
 
@@ -183,14 +185,14 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
   const router = useRouter();
   const { phase, fen, line, escape, escapes, clock, isTimed, moveCount, begin, resume, onPieceDrop } = useEndgameSession(position, () => router.refresh());
   const topRef = useRef<HTMLDivElement>(null);
-  const actionRef = useRef<HTMLButtonElement>(null);
+  const liveRef = useRef<HTMLDivElement>(null);
   const { playerColor, clockMs, escapeSan } = position;
   const lastUci = line.at(-1) ?? position.previousUci;
   const next = positions.find(({ id, isWon }) => id !== position.id && !isWon);
 
   // Au clavier, la suite est la seule action possible quand le jeu s'arrête.
   useEffect(() => {
-    if (phase === "escaped" || phase === "won") actionRef.current?.focus({ preventScroll: true });
+    if (phase === "escaped" || phase === "won") liveRef.current?.querySelector<HTMLElement>("[data-primary-action]")?.focus({ preventScroll: true });
   }, [phase]);
 
   // Sur mobile, l'échiquier doit être entier à l'écran.
@@ -220,7 +222,7 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
       </section>
 
       <div className="space-y-6">
-        <div aria-live="polite" className="space-y-3">
+        <div ref={liveRef} aria-live="polite" className="space-y-3">
           {phase === "ready" && (
             <>
               <h2 className="font-display text-xl font-bold tracking-tight">Contre {displayOpponentName(position.opponentName)}, tu étais gagnant</h2>
@@ -274,7 +276,7 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
               <div className="space-y-2 text-sm">
                 <EscapeText escape={escape} />
               </div>
-              <Button ref={actionRef} variant="primary" onClick={resume}>
+              <Button data-primary-action variant="primary" onClick={resume}>
                 <RotateCcw aria-hidden="true" />
                 {escape.reason === "time" ? "Recommencer" : "Reprendre juste avant"}
               </Button>
@@ -289,16 +291,16 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
               <p className="text-sm">
                 {escapes === 0
                   ? `En ${moveCount} coup${moveCount > 1 ? "s" : ""}, sans laisser échapper le gain${isTimed ? ", avec le temps de ta partie" : ""}.`
-                  : `Le gain s'est échappé ${escapes} fois en route. Refais-la d'une traite pour qu'elle compte comme gagnée.`}
+                  : `Le gain s'est échappé ${escapes} fois en route. ${lessons ? "Refais-la d'une traite pour qu'elle compte comme gagnée." : "Elle reviendra dans une prochaine séance."}`}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <SeriesEnd>
                 {escapes > 0 ? (
-                  <Button ref={actionRef} variant="primary" onClick={() => start(isTimed)}>
+                  <Button data-primary-action variant="primary" onClick={() => start(isTimed)}>
                     <RotateCcw aria-hidden="true" />
                     La refaire d&apos;une traite
                   </Button>
                 ) : !isTimed && clockMs !== null ? (
-                  <Button ref={actionRef} variant="primary" onClick={() => start(true)}>
+                  <Button data-primary-action variant="primary" onClick={() => start(true)}>
                     <Timer aria-hidden="true" />
                     La refaire avec ton temps ({formatClock(clockMs)})
                   </Button>
@@ -309,13 +311,13 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
                     <ArrowRight aria-hidden="true" />
                   </Button>
                 )}
-              </div>
+              </SeriesEnd>
             </>
           )}
           {!isStopped && phase !== "failed" && escapes > 0 && <p className="text-xs text-foreground-muted">Gain échappé {escapes} fois pendant cet essai.</p>}
         </div>
 
-        {isStopped ? (
+        {isStopped && lessons ? (
           <>
             <Picker positions={positions} selectedId={position.id} onSelect={onSelect} />
             <Lessons lessons={lessons} />
@@ -331,8 +333,8 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
   );
 }
 
-/** « Gagne ta finale » (`/entrainer/finales`). */
-export function EndgameScreen({ positions, lessons }: { positions: readonly EndgamePosition[]; lessons: EndgameLessons }) {
+/** « Gagne ta finale » (`/entrainer/finales`), et la finale à refaire de la séance du jour, sans `lessons`. */
+export function EndgameScreen({ positions, lessons }: { positions: readonly EndgamePosition[]; lessons?: EndgameLessons }) {
   // Le choix reste, même quand la liste se met à jour après un essai.
   const [selectedId, setSelectedId] = useState(positions[0].id);
   const [visit, setVisit] = useState(0);

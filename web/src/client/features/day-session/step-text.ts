@@ -6,6 +6,7 @@ const TEXT: Record<DayStepId, { title: string; detail: string; unit: string }> =
   debrief: { title: "Débrief", detail: "Les coups qui t'ont coûté le plus cher dans ta dernière session, un par partie.", unit: "moment" },
   rappels: { title: "Est-ce que ça reste ?", detail: "Des positions de débrief que tu n'avais pas trouvées, quelques jours après.", unit: "position" },
   objectif: { title: "Ton objectif", detail: "L'exercice de ton objectif, en série courte.", unit: "position" },
+  finale: { title: "Ta finale à refaire", detail: "Une finale gagnante qui t'a échappé à l'entraînement. Cette fois, gagne-la d'une traite.", unit: "finale" },
   erreurs: { title: "Tes erreurs", detail: "Des erreurs de tes parties, avant que tu ne les oublies.", unit: "exercice" },
 };
 
