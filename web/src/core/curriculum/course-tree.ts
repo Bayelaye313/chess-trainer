@@ -54,6 +54,11 @@ import { ISOLANI_DEUX_CAMPS } from "./course-trees/jh-module-2-jouer-contre-l-is
 import { CARLSBAD } from "./course-trees/jh-module-3-la-structure-carlsbad";
 import { MAROCZY } from "./course-trees/jh-module-4-la-structure-maroczy";
 import { HERISSON } from "./course-trees/jh-module-5-le-herisson-hedgehog";
+import { CHAINE_FRANCAISE } from "./course-trees/jh-module-6-la-chaine-de-pions-en-francais";
+import { PIONS_DOUBLES_JUGER } from "./course-trees/jh-module-7-structures-a-pions-doubles";
+import { ROQUES_OPPOSES } from "./course-trees/jh-module-8-le-roque-oppose-et-l-attaque-de-pions";
+import { MINORITE_ATTAQUE } from "./course-trees/jh-module-9-la-minorite-d-attaque";
+import { SACRIFICE_QUALITE } from "./course-trees/jh-module-10-le-sacrifice-positionnel-de-qualite";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -328,6 +333,11 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "jh-module-3-la-structure-carlsbad": CARLSBAD,
   "jh-module-4-la-structure-maroczy": MAROCZY,
   "jh-module-5-le-herisson-hedgehog": HERISSON,
+  "jh-module-6-la-chaine-de-pions-en-francais": CHAINE_FRANCAISE,
+  "jh-module-7-structures-a-pions-doubles": PIONS_DOUBLES_JUGER,
+  "jh-module-8-le-roque-oppose-et-l-attaque-de-pions": ROQUES_OPPOSES,
+  "jh-module-9-la-minorite-d-attaque": MINORITE_ATTAQUE,
+  "jh-module-10-le-sacrifice-positionnel-de-qualite": SACRIFICE_QUALITE,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },

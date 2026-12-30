@@ -8,6 +8,11 @@ const IDS = [
   "jh-module-3-la-structure-carlsbad",
   "jh-module-4-la-structure-maroczy",
   "jh-module-5-le-herisson-hedgehog",
+  "jh-module-6-la-chaine-de-pions-en-francais",
+  "jh-module-7-structures-a-pions-doubles",
+  "jh-module-8-le-roque-oppose-et-l-attaque-de-pions",
+  "jh-module-9-la-minorite-d-attaque",
+  "jh-module-10-le-sacrifice-positionnel-de-qualite",
 ];
 
 describe("modules de Jesper Hall", () => {
