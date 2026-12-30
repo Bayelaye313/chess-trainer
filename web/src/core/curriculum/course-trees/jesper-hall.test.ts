@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { collectNodes, mainLine } from "@/core/chess/move-tree";
+import { COURSE_TREES } from "../course-tree";
+
+const IDS = [
+  "jh-module-1-structures-de-pions-symetriques",
+  "jh-module-2-jouer-contre-l-isolani",
+  "jh-module-3-la-structure-carlsbad",
+  "jh-module-4-la-structure-maroczy",
+  "jh-module-5-le-herisson-hedgehog",
+];
+
+describe("modules de Jesper Hall", () => {
+  for (const id of IDS) {
+    it(`${id} : une introduction par chapitre, un commentaire par coup`, () => {
+      for (const { title, root } of COURSE_TREES[id].chapters) {
+        for (const node of collectNodes(root)) expect(node.comment, `${title} ${node.san}`).toBeTruthy();
+      }
+    });
+
+    it(`${id} : une position par chapitre, menée jusqu'au bout, puis « À retenir »`, () => {
+      const { chapters } = COURSE_TREES[id];
+      expect(chapters.length).toBeGreaterThanOrEqual(7);
+      expect(chapters.at(-1)!.title).toBe("À retenir");
+      expect(new Set(chapters.map(({ root }) => root.fen)).size).toBe(chapters.length);
+      for (const { title, root } of chapters) expect(mainLine(root).length, title).toBeGreaterThanOrEqual(3);
+    });
+  }
+});

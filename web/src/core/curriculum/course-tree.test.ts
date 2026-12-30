@@ -7,6 +7,9 @@ import { COURSE_TREES } from "./course-tree";
 const SQUARE = /^[a-h][1-8]$/;
 const THEME_IDS = new Set(CURRICULUM_THEMES.map((theme) => theme.id));
 
+/** Parties annotées par leurs auteurs, dont la raison d'être est leurs variantes. */
+const RAV = /^jh-module-2[1-5]-/;
+
 describe("COURSE_TREES", () => {
   it("ne cible que des thèmes qui existent réellement dans le catalogue", () => {
     for (const themeId of Object.keys(COURSE_TREES)) {
@@ -33,7 +36,7 @@ describe("COURSE_TREES", () => {
   // juste en dessous — un chapitre peut y être une simple position commentée.
   it("chaque partie RAV de Jesper Hall porte une vraie variante (au moins un nœud avec plus d'un enfant)", () => {
     for (const [themeId, tree] of Object.entries(COURSE_TREES)) {
-      if (!themeId.startsWith("jh-")) continue;
+      if (!RAV.test(themeId)) continue;
       for (const chapter of tree.chapters) {
         const hasBranch = collectNodes(chapter.root).some((n) => n.children.length > 1);
         expect(hasBranch, `${themeId} (${chapter.title})`).toBe(true);
@@ -41,9 +44,9 @@ describe("COURSE_TREES", () => {
     }
   });
 
-  it("cours commentés (hors Jesper Hall) : chaque chapitre a une introduction et chaque coup, variantes comprises, son explication", () => {
+  it("cours commentés (hors parties RAV) : chaque chapitre a une introduction et chaque coup, variantes comprises, son explication", () => {
     for (const [themeId, tree] of Object.entries(COURSE_TREES)) {
-      if (themeId.startsWith("jh-")) continue;
+      if (RAV.test(themeId)) continue;
       for (const chapter of tree.chapters) {
         expect(chapter.root.comment, `${themeId} (${chapter.title}) : introduction`).toBeTruthy();
         for (const node of collectNodes(chapter.root)) {

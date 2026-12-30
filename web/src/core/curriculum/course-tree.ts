@@ -49,6 +49,11 @@ import { TECHNIQUE_DE_SIMPLIFICATION } from "./course-trees/pm-la-technique-de-s
 import { CASES_DE_COULEUR } from "./course-trees/pm-le-complexe-de-cases-de-couleur";
 import { FORTERESSE_DEFENSIVE } from "./course-trees/pm-la-forteresse-defensive";
 import { SUPERIORITE_AILE_DAME } from "./course-trees/pm-la-superiorite-de-l-aile-dame";
+import { PIONS_SYMETRIQUES } from "./course-trees/jh-module-1-structures-de-pions-symetriques";
+import { ISOLANI_DEUX_CAMPS } from "./course-trees/jh-module-2-jouer-contre-l-isolani";
+import { CARLSBAD } from "./course-trees/jh-module-3-la-structure-carlsbad";
+import { MAROCZY } from "./course-trees/jh-module-4-la-structure-maroczy";
+import { HERISSON } from "./course-trees/jh-module-5-le-herisson-hedgehog";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -318,6 +323,11 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "pm-le-complexe-de-cases-de-couleur": CASES_DE_COULEUR,
   "pm-la-forteresse-defensive": FORTERESSE_DEFENSIVE,
   "pm-la-superiorite-de-l-aile-dame": SUPERIORITE_AILE_DAME,
+  "jh-module-1-structures-de-pions-symetriques": PIONS_SYMETRIQUES,
+  "jh-module-2-jouer-contre-l-isolani": ISOLANI_DEUX_CAMPS,
+  "jh-module-3-la-structure-carlsbad": CARLSBAD,
+  "jh-module-4-la-structure-maroczy": MAROCZY,
+  "jh-module-5-le-herisson-hedgehog": HERISSON,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },
