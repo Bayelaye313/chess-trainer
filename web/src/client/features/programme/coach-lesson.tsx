@@ -15,8 +15,7 @@ import { replayPlies } from "@/core/chess/replay";
 import { CoachSays, CoachStage } from "./coach-stage";
 import { isTerminal, SolveBoard, useCoachSolver } from "./solve-board";
 
-/** `warning` : quand l'idée ne marche pas, dit avant de passer à la suite. */
-export function CoachLesson({ payload, warning, onDone }: { payload: Pick<ProgrammeSessionPayload, "brief" | "demo" | "cours">; warning?: string; onDone: () => void }) {
+export function CoachLesson({ payload, onDone }: { payload: Pick<ProgrammeSessionPayload, "brief" | "demo" | "cours">; onDone: () => void }) {
   const [trying, setTrying] = useState(false);
   /** Au retour d'un essai, la démonstration reprend au premier coup. */
   const [firstStep, setFirstStep] = useState(0);
@@ -34,7 +33,7 @@ export function CoachLesson({ payload, warning, onDone }: { payload: Pick<Progra
   return (
     <div className="space-y-6">
       {trying ? (
-        <YourTurn demo={demo} reflexe={brief.reflexe} warning={warning} onReplay={() => setTrying(false)} onDone={onDone} />
+        <YourTurn demo={demo} reflexe={brief.reflexe} onReplay={() => setTrying(false)} onDone={onDone} />
       ) : (
         <Demonstration
           brief={brief}
@@ -134,7 +133,7 @@ function Demonstration({ brief, demo, firstStep, onTry }: { brief: CoachBrief; d
   );
 }
 
-function YourTurn({ demo, reflexe, warning, onReplay, onDone }: { demo: CoachDemo; reflexe: string; warning?: string; onReplay: () => void; onDone: () => void }) {
+function YourTurn({ demo, reflexe, onReplay, onDone }: { demo: CoachDemo; reflexe: string; onReplay: () => void; onDone: () => void }) {
   const solver = useCoachSolver(demo.puzzle);
   const over = isTerminal(solver);
   return (
@@ -142,11 +141,6 @@ function YourTurn({ demo, reflexe, warning, onReplay, onDone }: { demo: CoachDem
       {over ? (
         <CoachSays tone={solver.phase === "solved" ? "success" : "warning"} title={solver.phase === "solved" ? "Exactement. Retiens ce réflexe :" : "Pas grave, l'important est le réflexe :"}>
           <p>{reflexe}</p>
-          {warning && (
-            <p>
-              <strong>Attention :</strong> {warning}
-            </p>
-          )}
         </CoachSays>
       ) : (
         <CoachSays tone={solver.lastWrongUci ? "warning" : "neutral"} title={solver.lastWrongUci ? "Ce n'est pas le coup que je t'ai montré." : "À toi. Rejoue ce que tu viens de voir."}>

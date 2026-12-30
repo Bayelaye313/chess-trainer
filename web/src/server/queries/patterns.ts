@@ -9,6 +9,7 @@ import { asc, eq, isNotNull } from "drizzle-orm";
 import { Chess } from "chess.js";
 import { findPattern, PATTERNS, type Pattern } from "@/core/patterns/catalog";
 import { PATTERN_CONTENT } from "@/core/patterns/content";
+import { coursePuzzles, patternCourse } from "@/core/patterns/course";
 import { demoOf } from "@/core/patterns/demo";
 import { isDue, patternMemory, type PatternAttempt, type PatternMemory } from "@/core/patterns/memory";
 import { interleave, patternChoices, pickPuzzles, RECALL_PATTERNS, recallTargets, seriesTargets } from "@/core/patterns/practice";
@@ -99,14 +100,13 @@ export async function getPatternLesson(userId: string, patternId: string): Promi
   const mine = attempts.get(patternId) ?? [];
   const { stage } = patternMemory(mine);
   const { champions, puzzles } = PATTERN_CONTENT[patternId];
-  const demo = demoOf(patternId);
-  const pool = puzzles.filter(({ id }) => id !== demo.id);
+  const seen = coursePuzzles(patternId);
+  const pool = puzzles.filter(({ id }) => !seen.has(id));
   return {
     id: patternId,
     brief: { titre: pattern.titre, idee: pattern.signal, question: pattern.question, reflexe: pattern.reflexe },
-    piege: pattern.piege,
     isKnown: stage > 0,
-    demo: fromPuzzle(demo),
+    course: patternCourse(patternId),
     champions: champions.map(toMoment),
     ownGames: missed.get(patternId)?.examples ?? [],
     series: pickPuzzles(pool, seriesTargets(rating, stage), lastScores(mine)).map(fromPuzzle),
