@@ -2,7 +2,7 @@ import { CircleCheck, Minus, TriangleAlert, type LucideIcon } from "lucide-react
 import type { MeanMeasure, MeanVerdict } from "@/core/training/opening-time-progress";
 import { PROGRESS_MIN_GAMES, type ProgressComparison, type ProgressMeasure, type ProgressVerdict, type Tally } from "@/core/training/pressure-progress";
 
-const VERDICT: Record<ProgressVerdict, { label: string; icon: LucideIcon; className: string }> = {
+export const PROGRESS_VERDICT: Record<ProgressVerdict, { label: string; icon: LucideIcon; className: string }> = {
   better: { label: "Nettement moins souvent", icon: CircleCheck, className: "text-success" },
   worse: { label: "Nettement plus souvent", icon: TriangleAlert, className: "text-danger" },
   unclear: { label: "Écart que le hasard peut expliquer", icon: Minus, className: "text-foreground-muted" },
@@ -23,7 +23,7 @@ function Rate({ bad, total }: Tally) {
 
 /** Une mesure avant / depuis le début d'un entraînement. */
 export function MeasureRow({ title, detail, measure: { before, after, verdict } }: { title: string; detail: string; measure: ProgressMeasure<string> }) {
-  const result = verdict && VERDICT[verdict];
+  const result = verdict && PROGRESS_VERDICT[verdict];
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
       <div className="min-w-0">

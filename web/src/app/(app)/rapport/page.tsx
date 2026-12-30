@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { RETENTION_MIN } from "@/core/training/debrief";
-import { ListOrdered } from "lucide-react";
+import { CalendarDays, ListOrdered } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -79,11 +79,17 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
         description="Ce que disent tes parties analysées."
         className="pb-0"
         action={
-          // Les grands écrans ont déjà « Mes parties » dans le menu latéral.
-          <ButtonLink href="/parties" className="xl:hidden">
-            <ListOrdered aria-hidden="true" />
-            Mes parties
-          </ButtonLink>
+          <>
+            <ButtonLink href="/rapport/semaine">
+              <CalendarDays aria-hidden="true" />
+              Ta semaine
+            </ButtonLink>
+            {/* Les grands écrans ont déjà « Mes parties » dans le menu latéral. */}
+            <ButtonLink href="/parties" className="xl:hidden">
+              <ListOrdered aria-hidden="true" />
+              Mes parties
+            </ButtonLink>
+          </>
         }
       />
       {overview.gamesAnalysed === 0 ? (

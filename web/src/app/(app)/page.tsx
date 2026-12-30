@@ -9,12 +9,14 @@ import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
 import { RecentGamesList } from "@/client/features/home/recent-games-list";
 import { WelcomeCard } from "@/client/features/guide/welcome-card";
+import { WeekCard } from "@/client/features/home/week-card";
 import { TodaySession } from "@/client/features/home/today-session";
 import { TrainingPlan } from "@/client/features/reviews/training-recommendations-card";
 import { getDaySession } from "@/server/queries/day-session";
 import { listGamesSummary } from "@/server/queries/games";
 import { listDeckOverviews } from "@/server/queries/reviews";
 import { listTrainingRecommendations } from "@/server/queries/training";
+import { getFinishedWeek } from "@/server/queries/week-report";
 import { getTrainingPreferences } from "@/server/queries/settings";
 
 // Séance du jour, cartes dues et parties récentes évoluent en continu
@@ -39,10 +41,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const preferences = await getTrainingPreferences(userId);
   // Les exercices tactiques sont dans la séance ; la liste ne garde que le reste.
   const goals = preferences.goals.filter((goal) => goal !== "tactics");
-  const [{ games }, decks, recommendations] = await Promise.all([
+  const [{ games }, decks, recommendations, week] = await Promise.all([
     listGamesSummary(userId, 1),
     listDeckOverviews(userId),
     goals.length > 0 ? listTrainingRecommendations(userId, undefined, undefined, { ...preferences, goals }) : [],
+    getFinishedWeek(userId),
   ]);
   // Seulement ce qui est à REVOIR : les cartes jamais ouvertes arrivent par la séance.
   const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
@@ -53,6 +56,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
       <div className="space-y-6">
         <TodaySession session={session} />
+        <WeekCard week={week} />
         <DebriefCard data={session.debrief} />
         <ObjectiveCard data={session.objective} isInSession={session.steps.some(({ id }) => id === "objectif")} />
         <WelcomeCard />

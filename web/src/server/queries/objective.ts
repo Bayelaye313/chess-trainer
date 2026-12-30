@@ -4,7 +4,7 @@ import { db } from "@/server/db";
 import { SETTING_KEYS } from "@/server/db/settings-keys";
 import { settings, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { TrainingEventKind } from "@/server/db/schema/training";
-import { chooseObjective, followObjective, nextObjectives, OBJECTIVES, type ObjectiveId, type ObjectiveProgress, type Verdict } from "@/core/training/objective";
+import { chooseObjective, followObjective, nextObjectives, OBJECTIVES, type GameCosts, type ObjectiveId, type ObjectiveProgress, type Verdict } from "@/core/training/objective";
 import { gameCosts } from "@/core/training/point-costs";
 import { startOfUtcDay } from "@/core/training/priority";
 import { formatTimeControl } from "@/lib/time-control";
@@ -72,6 +72,13 @@ async function listExercises(userId: string, id: ObjectiveId, since: Date): Prom
   return rows.map(({ at }) => at);
 }
 
+/** Les points perdus dans chaque partie, de la plus ancienne à la plus récente. */
+export async function loadGameCosts(userId: string): Promise<GameCosts[]> {
+  return (await loadCostedGames(userId))
+    .map((game) => ({ playedAt: game.playedAt, speed: formatTimeControl(game.timeControl).split(" ")[0], player: gameCosts(game, true), opponent: gameCosts(game, false) }))
+    .sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
+}
+
 /** L'objectif en cours et les précédents, sans rien recalculer. */
 export async function getObjectiveState(userId: string): Promise<ObjectiveState> {
   const { id, past } = await readHeld(userId);
@@ -84,10 +91,7 @@ export async function getObjectiveState(userId: string): Promise<ObjectiveState>
  * laisse la place au suivant dès que les parties ont répondu.
  */
 export async function getObjective(userId: string, now = new Date()): Promise<{ current: Objective | null; news: PastObjective | null }> {
-  const [held, played] = await Promise.all([readHeld(userId), loadCostedGames(userId)]);
-  const games = played
-    .map((game) => ({ playedAt: game.playedAt, speed: formatTimeControl(game.timeControl).split(" ")[0], player: gameCosts(game, true), opponent: gameCosts(game, false) }))
-    .sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
+  const [held, games] = await Promise.all([readHeld(userId), loadGameCosts(userId)]);
 
   let { past } = held;
   if (held.id) {

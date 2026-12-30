@@ -156,7 +156,7 @@ export async function getDebriefPositions(userId: string, objective: ObjectiveId
 }
 
 /** Tous les essais comptés, position par position, du plus ancien au plus récent. */
-async function loadAttempts(userId: string, entityId?: string): Promise<Map<string, DebriefAttempt[]>> {
+export async function loadDebriefAttempts(userId: string, entityId?: string): Promise<Map<string, DebriefAttempt[]>> {
   const rows = await db
     .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
     .from(trainingEvents)
@@ -171,7 +171,7 @@ async function loadAttempts(userId: string, entityId?: string): Promise<Map<stri
  * jour : les poser ici aussi serait les demander deux fois.
  */
 export async function getDueRecalls(userId: string, now = new Date()): Promise<DebriefPosition[]> {
-  const due = new Map([...(await loadAttempts(userId))].flatMap(([id, attempts]) => {
+  const due = new Map([...(await loadDebriefAttempts(userId))].flatMap(([id, attempts]) => {
     const at = nextRecall(attempts);
     return at && at <= now ? [[id, at] as const] : [];
   }));
@@ -207,7 +207,7 @@ export async function getDueRecalls(userId: string, now = new Date()): Promise<D
 export async function listDebriefDay(userId: string, now = new Date()): Promise<{ moments: Date[]; recalls: Date[] }> {
   const today = startOfUtcDay(now);
   const day: { moments: Date[]; recalls: Date[] } = { moments: [], recalls: [] };
-  for (const attempts of (await loadAttempts(userId)).values()) {
+  for (const attempts of (await loadDebriefAttempts(userId)).values()) {
     attempts.forEach(({ at }, index) => {
       if (at >= today && at <= now) day[index === 0 ? "moments" : "recalls"].push(at);
     });
@@ -217,7 +217,7 @@ export async function listDebriefDay(userId: string, now = new Date()): Promise<
 
 /** Ce que deviennent, aux rappels, les positions ratées au débrief. */
 export async function getRetention(userId: string): Promise<Retention> {
-  return computeRetention([...(await loadAttempts(userId)).values()]);
+  return computeRetention([...(await loadDebriefAttempts(userId)).values()]);
 }
 
 export interface DebriefAnswer {
@@ -244,7 +244,7 @@ export async function recordDebriefAnswer(userId: string, { gameId, ply, outcome
       .from(moves)
       .where(s.where(moves, eq(moves.gameId, gameId), eq(moves.ply, ply), eq(moves.byPlayer, true)))
       .limit(1),
-    loadAttempts(userId, entityId).then((all) => all.get(entityId) ?? []),
+    loadDebriefAttempts(userId, entityId).then((all) => all.get(entityId) ?? []),
   ]);
   if (!position) return false;
   const due = nextRecall(attempts);
