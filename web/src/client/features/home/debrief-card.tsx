@@ -60,13 +60,15 @@ function MomentRow({ moment: { gameId, opponentName, ply, san, kind, before, aft
   );
 }
 
-/** « Ta dernière session » : le score, l'objectif, et un coup à revoir par partie. */
+/** « Ta dernière session » : le score, l'objectif, et les coups à revoir une fois rejoués dans la séance. */
 export function DebriefCard({ data }: { data: SessionDebrief | null }) {
   if (!data) return null;
   const { playedAt, games, points, analysed, moments, gamesWithMoment, objective } = data;
   const waiting = games - analysed;
   const others = gamesWithMoment - moments.length;
   const left = moments.filter(({ outcome }) => outcome === null).length;
+  /** La liste mène à la solution : elle attend que tout soit rejoué. */
+  const isReplayed = moments.length > 0 && left === 0;
   const found = moments.filter(({ outcome }) => outcome === "found" || outcome === "second").length;
   return (
     <section aria-labelledby="debrief-titre">
@@ -89,24 +91,23 @@ export function DebriefCard({ data }: { data: SessionDebrief | null }) {
               {moments.length === 0
                 ? "Aucune vraie faute à revoir : bien joué."
                 : `${plural(moments.length, "moment")} à revoir${moments.length > 1 ? ", un seul par partie" : " : le coup qui t'a coûté le plus cher"}.${others > 0 ? ` ${plural(others, "autre")} ${others > 1 ? "parties en ont" : "partie en a"} un aussi.` : ""}`}
+              {left > 0 && ` ${left < moments.length ? `Il en reste ${left}` : moments.length > 1 ? `Ces ${moments.length} moments sont` : "Il est"} dans ta séance du jour.`}
             </p>
           )}
           {waiting > 0 && <p className="text-sm text-foreground-muted">{waiting > 1 ? `${waiting} parties attendent encore leur analyse.` : "Une partie attend encore son analyse."}</p>}
-          {moments.length > 0 && (
+          {isReplayed && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <ButtonLink href="/debrief" className="w-full sm:w-auto">
-                {left === 0 ? "Tout rejouer" : left < moments.length ? `Reprendre (${left} sur ${moments.length})` : moments.length > 1 ? `Rejouer ces ${moments.length} moments` : "Rejouer ce moment"}
+                {moments.length > 1 ? "Tout rejouer" : "Le rejouer"}
                 <ArrowRight aria-hidden="true" />
               </ButtonLink>
-              {left === 0 && (
-                <p className="text-sm">
-                  Débrief terminé : {found} sur {moments.length} {found > 1 ? "retrouvés" : "retrouvé"}.
-                </p>
-              )}
+              <p className="text-sm">
+                Débrief terminé : {found} sur {moments.length} {found > 1 ? "retrouvés" : "retrouvé"}.
+              </p>
             </div>
           )}
         </div>
-        {moments.length > 0 && (
+        {isReplayed && (
           <ul className="divide-y divide-border border-t border-border">
             {moments.map((moment) => (
               <MomentRow key={moment.gameId} moment={moment} />

@@ -27,7 +27,7 @@ export interface SafePosition extends SafeCandidate {
 }
 
 /** Une série ; vide si aucun piège ou aucun coup sûr n'est connu. */
-export async function drawSafeMoves(userId: string): Promise<SafePosition[]> {
+export async function drawSafeMoves(userId: string, size?: number): Promise<SafePosition[]> {
   const s = userScope(userId);
   const [rows, answers] = await Promise.all([
     db
@@ -81,7 +81,7 @@ export async function drawSafeMoves(userId: string): Promise<SafePosition[]> {
     return refutation ? [{ ...base, refutation, replyUci: reply.bestUci }] : [];
   });
   // Le dernier essai sur une position l'emporte.
-  return drawSafeSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])));
+  return drawSafeSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])), undefined, size);
 }
 
 export interface SafeAnswer {

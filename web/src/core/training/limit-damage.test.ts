@@ -28,6 +28,7 @@ it("tire au plus cinq positions, une par partie, dont trois fautes enchaînées"
   expect(drawn.map(({ id }) => id)).not.toContain("b0");
   expect(drawHoldSession(make("a", 2, false), new Map())).toHaveLength(2);
   expect(drawHoldSession([], new Map())).toEqual([]);
+  expect(drawHoldSession([...make("a", 10, false), ...make("b", 10, true)], new Map(), undefined, 2)).toHaveLength(2);
 });
 
 describe("judgeHold", () => {

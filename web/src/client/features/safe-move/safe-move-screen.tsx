@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { ArrowRight, CircleCheck, CircleX, Loader2, Minus, ShieldCheck, TimerOff, TriangleAlert, type LucideIcon } from "lucide-react";
 import { SAFE_SECONDS, type SafeOutcome } from "@/core/training/safe-move";
 import { drawSafeMoves } from "@/server/actions/safe-move";
 import type { SafePosition } from "@/server/queries/safe-move";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { displayOpeningName } from "@/client/features/openings/opening-display";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Countdown } from "@/client/features/training/countdown";
 import { StartButton } from "@/client/features/training/start-button";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { useSeriesSummary } from "@/client/features/training/use-series-summary";
+import { AppLink } from "@/components/ui/app-link";
+import { ReturnLink } from "@/components/ui/back-link";
+import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { useSafeSession, type SafeResult } from "./use-safe-session";
 
@@ -88,7 +91,7 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Safe
           const { short, icon: Icon, className } = OUTCOME[outcome ?? "unverified"];
           return (
             <li key={position.id}>
-              <Link href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
+              <AppLink href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
                 <span className={cx("inline-flex w-28 shrink-0 items-center gap-1.5 font-medium", className)}>
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {short}
@@ -100,7 +103,7 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Safe
                   </span>
                 </span>
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
-              </Link>
+              </AppLink>
             </li>
           );
         })}
@@ -110,20 +113,20 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Safe
           La série suivante n&apos;a pas pu être préparée. Réessaie.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <SeriesEnd>
         <Button variant="primary" onClick={onAgain} disabled={loading}>
           {loading && <Loader2 aria-hidden="true" className="animate-spin" />}
           Nouvelle série
         </Button>
-        <ButtonLink href="/entrainer">Retour à Réviser</ButtonLink>
-      </div>
+        <ReturnLink href="/entrainer">Réviser</ReturnLink>
+      </SeriesEnd>
     </section>
   );
 }
 
 const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), endSquare: uci.slice(2, 4), color });
 
-function Session({ positions, onAgain, loading, failed }: { positions: readonly SafePosition[]; onAgain: () => void; loading: boolean; failed: boolean }) {
+function Session({ positions, onFinish, onAgain, loading, failed }: { positions: readonly SafePosition[]; onFinish: (results: readonly SafeResult[]) => void; onAgain: () => void; loading: boolean; failed: boolean }) {
   const session = useSafeSession(positions);
   const { phase, position, index, fen, results } = session;
   const topRef = useRef<HTMLDivElement>(null);
@@ -236,6 +239,7 @@ function Session({ positions, onAgain, loading, failed }: { positions: readonly 
                 variant="primary"
                 onClick={() => {
                   if (index + 1 < positions.length) showBoard();
+                  else onFinish(results);
                   session.next();
                 }}
               >
@@ -256,17 +260,22 @@ export function SafeMoveScreen({ initialPositions }: { initialPositions: SafePos
   const [series, setSeries] = useState({ id: 0, positions: initialPositions });
   const [loading, startLoading] = useTransition();
   const [failed, setFailed] = useState(false);
+  const { saved, keep, forget } = useSeriesSummary<SafeResult>("coup-sur");
 
   function again() {
     startLoading(async () => {
       try {
         const positions = await drawSafeMoves();
         setFailed(positions.length === 0);
-        if (positions.length > 0) setSeries(({ id }) => ({ id: id + 1, positions }));
+        if (positions.length === 0) return;
+        setSeries(({ id }) => ({ id: id + 1, positions }));
+        forget();
       } catch {
         setFailed(true);
       }
     });
   }
-  return <Session key={series.id} positions={series.positions} onAgain={again} loading={loading} failed={failed} />;
+  if (saved === "loading") return null;
+  if (saved) return <Summary results={saved} onAgain={again} loading={loading} failed={failed} />;
+  return <Session key={series.id} positions={series.positions} onFinish={keep} onAgain={again} loading={loading} failed={failed} />;
 }

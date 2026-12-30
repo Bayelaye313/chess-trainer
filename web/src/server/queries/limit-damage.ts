@@ -31,7 +31,7 @@ export interface HoldPosition extends HoldCandidate {
 }
 
 /** Une série ; vide sans faute connue. */
-export async function drawHoldPositions(userId: string): Promise<HoldPosition[]> {
+export async function drawHoldPositions(userId: string, size?: number): Promise<HoldPosition[]> {
   const s = userScope(userId);
   const [rows, answers] = await Promise.all([
     db
@@ -82,7 +82,7 @@ export async function drawHoldPositions(userId: string): Promise<HoldPosition[]>
     })),
   );
   // Le dernier essai sur une position l'emporte.
-  return drawHoldSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])));
+  return drawHoldSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])), undefined, size);
 }
 
 export interface HoldAnswer {

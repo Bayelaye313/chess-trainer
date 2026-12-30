@@ -39,7 +39,6 @@ import { categorizeDeck, isPuzzleWorthy } from "@/core/chess/decks";
 import {
   composeErrorSession,
   ERROR_SESSION_SIZE,
-  estimateMinutes,
   rankWeaknesses,
   type ErrorCard,
   type PlayedMove,
@@ -238,19 +237,16 @@ export interface ErrorSessionOverview {
   /** Exercices de la séance du jour ; 0 : aucune carte à travailler. */
   total: number;
   done: number;
-  /** Durée estimée de ce qui reste. */
-  minutesLeft: number;
   weaknesses: Weakness[];
 }
 
-/** La carte « Séance du jour » de l'accueil. */
+/** Les cartes d'erreurs de la séance du jour. */
 export async function getErrorSessionOverview(userId: string, now: Date = new Date()): Promise<ErrorSessionOverview> {
   const data = await loadErrorData(userId, now);
   const progress = await getDailyProgress(userId, now, data);
   return {
     total: progress.puzzleIds.length,
     done: progress.doneIds.length,
-    minutesLeft: estimateMinutes(progress.remainingIds.length),
     weaknesses: data.weaknesses,
   };
 }

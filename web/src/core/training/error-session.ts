@@ -60,8 +60,6 @@ const MAX_REVIEWS = 4;
 const MAX_PER_GAME = 2;
 /** Une erreur pèse moitié moins après un mois : la séance suit le niveau actuel. */
 const HALF_LIFE_DAYS = 30;
-/** Un exercice, lecture de la correction comprise. */
-const MINUTES_PER_PUZZLE = 1.5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Partage des nouvelles cartes entre les points faibles, du plus coûteux au moins coûteux. */
@@ -176,8 +174,4 @@ export function composeErrorSession(
   fill(() => nextFresh(() => true));
   fill(() => reviews.find((item) => !pickedIds.has(item.id)));
   return picked.map((card) => card.id);
-}
-
-export function estimateMinutes(puzzles: number): number {
-  return Math.ceil(puzzles * MINUTES_PER_PUZZLE);
 }

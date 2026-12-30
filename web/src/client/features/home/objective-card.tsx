@@ -63,10 +63,14 @@ function CurrentObjective({ objective: { id, cost, practice, workedToday } }: { 
       </p>
       {practice ? <Progress {...practice} /> : <p className="mt-2 text-sm">C&apos;est l&apos;une des erreurs qui te coûtent le plus. Fais l&apos;exercice, puis joue : tes parties diront s&apos;il marche.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <ButtonLink href={exercise.href} className="w-full sm:w-auto">
-          {exercise.label}
-          <ArrowRight aria-hidden="true" />
-        </ButtonLink>
+        {id === "flag" ? (
+          <ButtonLink href={exercise.href} className="w-full sm:w-auto">
+            {exercise.label}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
+        ) : (
+          !workedToday && <p className="text-sm text-foreground-muted">Son exercice, « {exercise.label} », est dans ta séance du jour.</p>
+        )}
         {workedToday && (
           <p className="flex items-center gap-1.5 text-sm text-success">
             <CircleCheck aria-hidden="true" className="size-4 shrink-0" />

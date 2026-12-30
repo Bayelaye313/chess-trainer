@@ -11,7 +11,7 @@ import { formatTimeControl } from "@/lib/time-control";
 import { loadCostedGames } from "@/server/queries/point-costs";
 
 /** Trace laissée par l'exercice de chaque objectif. */
-const EXERCISE_EVENT: Record<ObjectiveId, TrainingEventKind> = { big_error: "safe_move", missed_chance: "opportunity", chained: "limit_damage", flag: "game" };
+export const EXERCISE_EVENT: Record<ObjectiveId, TrainingEventKind> = { big_error: "safe_move", missed_chance: "opportunity", chained: "limit_damage", flag: "game" };
 
 export interface Objective extends ObjectiveProgress {
   workedToday: boolean;

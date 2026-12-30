@@ -6,6 +6,7 @@ import type { DebriefPosition } from "@/server/queries/debrief";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { StartButton } from "@/client/features/training/start-button";
 import { useSeriesSummary } from "@/client/features/training/use-series-summary";
@@ -133,8 +134,10 @@ function Summary({ results, isRecall }: { results: readonly DebriefResult[]; isR
           );
         })}
       </ul>
-      {counted.some(({ outcome }) => outcome !== "found") && <p className="text-sm text-foreground-muted">Ce que tu n&apos;as pas trouvé du premier coup reviendra dans quelques jours, ici ou dans ta séance du jour.</p>}
-      <ReturnLink href="/">Aujourd&apos;hui</ReturnLink>
+      {counted.some(({ outcome }) => outcome !== "found") && <p className="text-sm text-foreground-muted">Ce que tu n&apos;as pas trouvé du premier coup reviendra dans ta séance, dans quelques jours.</p>}
+      <SeriesEnd>
+        <ReturnLink href="/">Aujourd&apos;hui</ReturnLink>
+      </SeriesEnd>
     </section>
   );
 }
@@ -274,7 +277,7 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
   );
 }
 
-/** Le débrief de la dernière session (`/debrief`), ou ses positions ratées quelques jours après (`/debrief/rappels`). */
+/** Le débrief de la dernière session (`/debrief`), ou ses positions ratées quelques jours après, dans la séance du jour. */
 export function DebriefScreen({ initialPositions, isRecall = false, empty }: { initialPositions: DebriefPosition[]; isRecall?: boolean; empty: ReactNode }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [positions] = useState(initialPositions);

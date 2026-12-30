@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, puzzles, reviewLogs, reviews, trainingEvents } = await import("@/server/db/schema");
-const { getDebrief, getDebriefPositions, getDueRecalls, getRetention, recordDebriefAnswer } = await import("./debrief");
+const { countDebriefDay, getDebrief, getDebriefPositions, getDueRecalls, getRetention, recordDebriefAnswer } = await import("./debrief");
 const { initialReviewFields } = await import("@/server/srs/fsrs");
 const { seedUsers } = await import("@/test/test-db");
 
@@ -87,6 +87,9 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   expect(await recordDebriefAnswer("d", { ...answer, gameId: "d2", outcome: "second" }, NOW)).toBe(true);
   expect((await getDebriefPositions("d", null, NOW)).map(({ id }) => id).toSorted()).toEqual(["d1:4", "d2:4"]);
 
+  expect(await countDebriefDay("d", NOW)).toEqual({ moments: 2, recalls: 0 });
+  expect(await countDebriefDay("a", NOW)).toEqual({ moments: 0, recalls: 0 });
+
   // Trois jours plus tard : d1 a une carte, la séance du jour s'en charge ; d2 revient ici.
   const later = (days: number) => new Date(NOW.getTime() + days * 24 * 60 * MINUTE);
   const due = async (days: number, userId = "d") => (await getDueRecalls(userId, later(days))).map(({ id }) => id);
@@ -100,6 +103,7 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   expect(position.after).toBeLessThan(10);
   expect(await due(3)).toEqual(["d2:4"]);
   expect(await recordDebriefAnswer("d", recall, later(3))).toBe(true);
+  expect(await countDebriefDay("d", later(3))).toEqual({ moments: 0, recalls: 1 });
   expect(await recordDebriefAnswer("d", recall, later(3))).toBe(false);
   expect(await due(12)).toEqual([]);
   expect(await due(13)).toEqual(["d2:4"]);

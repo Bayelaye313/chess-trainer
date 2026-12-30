@@ -12,6 +12,7 @@ import { REASON_PLIES, replayLine, type ExchangeLead } from "@/core/analysis/fau
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { computeDebrief, computeRetention, DEBRIEF_SCORE, nextRecall, type Debrief, type DebriefAttempt, type DebriefMoment, type DebriefOutcome, type Retention } from "@/core/training/debrief";
 import type { ObjectiveId } from "@/core/training/objective";
+import { startOfUtcDay } from "@/core/training/priority";
 import { toSeries } from "@/core/training/warm-up-effect";
 import { submitPuzzleAnswer } from "@/server/queries/spaced-repetition";
 import { isLostOnTime } from "@/server/queries/time-pressure";
@@ -200,6 +201,18 @@ export async function getDueRecalls(userId: string, now = new Date()): Promise<D
         });
     })
     .toSorted((a, b) => due.get(a.id)!.getTime() - due.get(b.id)!.getTime());
+}
+
+/** Les positions rejouées aujourd'hui : au débrief (premier essai), ou à un rappel. */
+export async function countDebriefDay(userId: string, now = new Date()): Promise<{ moments: number; recalls: number }> {
+  const today = startOfUtcDay(now);
+  const day = { moments: 0, recalls: 0 };
+  for (const attempts of (await loadAttempts(userId)).values()) {
+    attempts.forEach(({ at }, index) => {
+      if (at >= today && at <= now) day[index === 0 ? "moments" : "recalls"] += 1;
+    });
+  }
+  return day;
 }
 
 /** Ce que deviennent, aux rappels, les positions ratées au débrief. */

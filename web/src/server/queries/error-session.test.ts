@@ -55,7 +55,7 @@ describe("séance du jour tirée des erreurs", () => {
       await submitPuzzleAnswer("a", { puzzleId: id, grade: index === 0 ? "again" : "good" }, NOW);
     }
     expect(await getNextDuePuzzle("a", "daily", NOW)).toBeNull();
-    expect(await getErrorSessionOverview("a", NOW)).toMatchObject({ total: 6, done: 6, minutesLeft: 0 });
+    expect(await getErrorSessionOverview("a", NOW)).toMatchObject({ total: 6, done: 6 });
     // Purger des cartes douteuses n'efface pas les erreurs des statistiques.
     await db.delete(puzzles);
     expect((await getErrorSessionOverview("a", NOW)).weaknesses.map((w) => w.errors)).toEqual([2, 3]);

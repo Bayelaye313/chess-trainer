@@ -47,6 +47,7 @@ describe("drawSafeSession", () => {
     expect(safeOf(drawSafeSession([...many(2, "p", "Qxd4", true), ...many(9, "calme", "Nf3", false)], new Map()))).toHaveLength(2);
     expect(drawSafeSession([...many(5, "p", "Qxd4", true), make("seul", "Nf3", false)], new Map())).toHaveLength(2);
     expect(drawSafeSession(many(9, "calme", "Nf3", false), new Map())).toEqual([]);
+    for (const size of [3, 6]) expect(drawSafeSession([...many(9, "p", "Qxd4", true), ...many(9, "s", "Nf3", false)], new Map(), undefined, size)).toHaveLength(size);
     expect(drawSafeSession(many(9, "p", "Qxd4", true), new Map())).toEqual([]);
   });
 
