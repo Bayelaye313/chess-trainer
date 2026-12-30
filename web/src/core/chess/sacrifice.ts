@@ -9,7 +9,7 @@ const MIN_OFFER = 2;
  * jusqu'au bout (chacun reprend avec sa pièce la moins chère et s'arrête quand
  * il y perd). Coups LÉGAUX seulement : une pièce clouée ne prend rien.
  */
-function exchangeGain(board: Chess, square: Square): number {
+export function exchangeGain(board: Chess, square: Square): number {
   const captures = board.moves({ verbose: true }).filter((reply) => reply.to === square && reply.captured);
   if (captures.length === 0) return 0;
   const cheapest = captures.reduce((a, b) => (recaptureValueOf({ type: b.piece }) < recaptureValueOf({ type: a.piece }) ? b : a));
