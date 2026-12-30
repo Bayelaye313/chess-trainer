@@ -1,10 +1,11 @@
+import { and, eq, inArray } from "drizzle-orm";
 import { expect, it, vi } from "vitest";
 
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { listWinningEndgames, recordEndgameAnswer } = await import("./winning-endgames");
+const { getEndgameLessons, listWinningEndgames, recordEndgameAnswer } = await import("./winning-endgames");
 const { seedUsers } = await import("@/test/test-db");
 
 await seedUsers(db, "a", "b");
@@ -30,8 +31,14 @@ it("liste les finales gagnantes non gagnées et retient ce qui a été gagné", 
 
   expect(await listWinningEndgames("a")).toMatchObject([
     { id: "temps:1", ending: "timeout", escapeSan: "c3", clockMs: 62_000, incrementMs: 2000, attempts: 0, isWon: false, isWonOnTime: false, previousUci: null },
-    { id: "nulle:1", ending: "draw" },
+    { id: "nulle:1", ending: "draw", kind: "bare_king" },
   ]);
+  // La faute, sans meilleur coup connu, ne montre aucun geste.
+  expect(await getEndgameLessons("a")).toEqual({ games: 4, gestures: [] });
+  // Le meilleur coup de la faute était un coup de roi, dans deux parties à soi.
+  await db.update(moves).set({ bestUci: "e1d2" }).where(and(eq(moves.ply, 3), inArray(moves.gameId, ["nulle", "gagnee", "bot", "autre"])));
+  expect(await getEndgameLessons("a")).toEqual({ games: 4, gestures: [{ gesture: "king", games: 2 }] });
+  expect(await getEndgameLessons("b")).toEqual({ games: 1, gestures: [] });
 
   const answer = { gameId: "temps", ply: 1, isTimed: false, isWon: true, seconds: 40 };
   expect(await recordEndgameAnswer("a", { ...answer, isWon: false, seconds: 9999 })).toBe(true);

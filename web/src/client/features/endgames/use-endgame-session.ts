@@ -6,6 +6,7 @@ import { Chess, type Move } from "chess.js";
 import { moveInputFromUci, uciOf } from "@/core/analysis/evaluate-move";
 import { moveSound } from "@/core/analysis/move-fx";
 import { punchClock, remainingMs, runClock, type ClockState } from "@/core/chess/clock";
+import { endgameKind, missedGesture, type EndgameGesture, type EndgameKind } from "@/core/training/endgame-method";
 import { MIN_CLOCK_MS, readEscape, type EscapeReason } from "@/core/training/winning-endgame";
 import { useEngine } from "@/client/engine/engine-context";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
@@ -27,7 +28,7 @@ export type EndgamePhase =
 export interface Escape {
   reason: EscapeReason;
   /** Le coup en cause ; `null` quand le temps est tombé. */
-  move: { uci: string; san: string; bestUci: string | null; bestSan: string | null; replySan: string | null } | null;
+  move: { uci: string; san: string; bestUci: string | null; bestSan: string | null; replySan: string | null; kind: EndgameKind; gesture: EndgameGesture | null } | null;
   chances: { before: number; after: number } | null;
 }
 
@@ -159,9 +160,10 @@ export function useEndgameSession(position: EndgamePosition, onRecorded: () => v
           // La correction se lit sur la position où le bon coup existait.
           setLine(line);
           const isBest = bestUci === uciOf(move);
+          const gesture = reason === "worse" ? missedGesture({ fen: move.before, playedUci: uciOf(move), bestUci, replyUci: reply && uciOf(reply) }) : null;
           lose({
             reason,
-            move: { uci: uciOf(move), san: move.san, bestUci: isBest ? null : bestUci, bestSan: isBest ? null : bestSan, replySan: reply?.san ?? null },
+            move: { uci: uciOf(move), san: move.san, bestUci: isBest ? null : bestUci, bestSan: isBest ? null : bestSan, replySan: reply?.san ?? null, kind: endgameKind(move.before), gesture },
             chances: { before, after },
           });
           return;

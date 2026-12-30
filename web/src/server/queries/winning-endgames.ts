@@ -7,7 +7,9 @@ import "server-only";
  * si la finale est gagnée d'une traite, 0 dès que le gain s'échappe.
  */
 import { and, desc, eq, isNotNull, ne, or } from "drizzle-orm";
+import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { parseTimeControl } from "@/core/chess/move-times";
+import { countGestures, endgameKind, missedGesture, SERIOUS_LOSS, type EndgameKind, type GestureCount } from "@/core/training/endgame-method";
 import { findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/training/winning-endgame";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
@@ -18,6 +20,7 @@ export interface EndgamePosition extends EndgameProgress {
   /** Demi-coup à rejouer en premier. */
   ply: number;
   fen: string;
+  kind: EndgameKind;
   /** Le coup adverse qui vient d'être joué. */
   previousUci: string | null;
   playerColor: "w" | "b";
@@ -93,6 +96,7 @@ export async function listWinningEndgames(userId: string): Promise<EndgamePositi
         gameId,
         ply: start.ply,
         fen: start.fenBefore,
+        kind: endgameKind(start.fenBefore),
         previousUci: plies.find(({ ply }) => ply === start.ply - 1)?.uci ?? null,
         playerColor,
         opponentName,
@@ -109,6 +113,47 @@ export async function listWinningEndgames(userId: string): Promise<EndgamePositi
     ];
   });
   return sortEndgames(positions);
+}
+
+export interface EndgameLessons {
+  /** Parties arrivées en finale et analysées. */
+  games: number;
+  gestures: GestureCount[];
+}
+
+/** Les gestes manqués sur les grosses fautes de finale du joueur, toutes parties en ligne confondues. */
+export async function getEndgameLessons(userId: string): Promise<EndgameLessons> {
+  const s = userScope(userId);
+  const rows = await db
+    .select({
+      gameId: moves.gameId,
+      playerColor: games.playerColor,
+      ply: moves.ply,
+      byPlayer: moves.byPlayer,
+      uci: moves.uci,
+      bestUci: moves.bestUci,
+      fen: moves.fenBefore,
+      cpBefore: moves.cpBefore,
+      mateBefore: moves.mateBefore,
+      cpAfter: moves.cpAfter,
+      mateAfter: moves.mateAfter,
+    })
+    .from(moves)
+    .innerJoin(games, eq(moves.gameId, games.id))
+    .where(and(s.owns(moves, games), ne(games.source, "local"), eq(moves.phase, "endgame"), or(isNotNull(moves.cpBefore), isNotNull(moves.mateBefore)), or(isNotNull(moves.cpAfter), isNotNull(moves.mateAfter))))
+    .orderBy(moves.gameId, moves.ply);
+
+  const mistakes = rows.flatMap((move, index) => {
+    if (!move.byPlayer) return [];
+    const { gameId, fen, uci, bestUci, ply } = move;
+    const isWhite = move.playerColor === "w";
+    const loss = winPercentFromWhitePov(move.cpBefore, move.mateBefore, isWhite) - winPercentFromWhitePov(move.cpAfter, move.mateAfter, isWhite);
+    if (loss < SERIOUS_LOSS) return [];
+    const next = rows.at(index + 1);
+    const replyUci = next?.gameId === gameId && next.ply === ply + 1 ? next.bestUci : null;
+    return [{ gameId, gesture: missedGesture({ fen, playedUci: uci, bestUci, replyUci }) }];
+  });
+  return { games: new Set(rows.map(({ gameId }) => gameId)).size, gestures: countGestures(mistakes) };
 }
 
 export interface EndgameAnswer {

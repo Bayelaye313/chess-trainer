@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CircleCheck, CircleX, Loader2, RotateCcw, Timer } from "lucide-react";
 import { formatClock } from "@/core/chess/clock";
+import { endgameCourse, type EndgameCourse, type EndgameGesture, type EndgameKind } from "@/core/training/endgame-method";
 import type { EscapeReason } from "@/core/training/winning-endgame";
-import type { EndgamePosition } from "@/server/queries/winning-endgames";
+import type { EndgameLessons, EndgamePosition } from "@/server/queries/winning-endgames";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { displayOpponentName } from "@/client/features/play/bot-display";
@@ -29,11 +30,37 @@ const ESCAPE_TITLE: Record<EscapeReason, string> = {
   time: "Ton temps est tombé",
 };
 
+const KIND: Record<EndgameKind, string> = {
+  bare_king: "roi seul à mater",
+  pawns: "finale de pions",
+  rooks: "finale de tours",
+  opposite_bishops: "fous de couleurs opposées",
+  minors: "finale de pièces mineures",
+  rook_minor: "tours et pièces mineures",
+  queens: "finale avec dames",
+};
+
+const GESTURE: Record<EndgameGesture, { title: string; rule: string }> = {
+  hanging: { title: "Surveille tes pièces", rule: "Avant de jouer, regarde ce qu'il peut prendre." },
+  take: { title: "Regarde les prises", rule: "Une de ses pièces pouvait être gagnée tout de suite." },
+  king: { title: "Active ton roi", rule: "En finale, il attaque et défend comme une pièce. Amène-le vers les pions et le centre." },
+  push: { title: "Pousse ton pion passé", rule: "Aucun pion ne peut plus l'arrêter : l'adversaire doit s'en occuper sans cesse." },
+  stop: { title: "Arrête son pion passé", rule: "Prends-le, ou place une pièce devant lui avant qu'il soit trop près de la promotion." },
+};
+
+const CourseLink = ({ course }: { course: EndgameCourse }) => (
+  <AppLink href={course.href} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground-muted hover:text-foreground">
+    Cours : {course.title}
+    <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+  </AppLink>
+);
+
 const San = ({ children }: { children: string }) => <span className="font-mono font-semibold">{children}</span>;
 const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), endSquare: uci.slice(2, 4), color });
 
 function EscapeText({ escape: { reason, move, chances } }: { escape: Escape }) {
   if (!move) return <p>La position était encore gagnante. Avec peu de temps, joue les coups simples : avance le pion passé, rapproche le roi.</p>;
+  const course = endgameCourse(move.kind, move.gesture);
   return (
     <>
       {reason === "stalemate" && (
@@ -68,6 +95,12 @@ function EscapeText({ escape: { reason, move, chances } }: { escape: Escape }) {
           Un coup qui garde le gain : <San>{move.bestSan}</San>.
         </p>
       )}
+      {move.gesture && (
+        <p>
+          <strong>{GESTURE[move.gesture].title}.</strong> {GESTURE[move.gesture].rule}
+        </p>
+      )}
+      {course && <CourseLink course={course} />}
     </>
   );
 }
@@ -96,7 +129,7 @@ function Picker({ positions, selectedId, onSelect }: { positions: readonly Endga
               <span className="min-w-0">
                 <span className="block truncate font-medium">{displayOpponentName(position.opponentName)}</span>
                 <span className="block text-xs text-foreground-muted">
-                  <RelativeDate date={position.playedAt} /> · {ENDING[position.ending]}
+                  <RelativeDate date={position.playedAt} /> · {KIND[position.kind]} · {ENDING[position.ending]}
                 </span>
               </span>
               <span className={cx("flex shrink-0 items-center gap-1.5 text-xs", position.isWon ? "text-success" : "text-foreground-muted")}>
@@ -111,13 +144,42 @@ function Picker({ positions, selectedId, onSelect }: { positions: readonly Endga
   );
 }
 
+/** Sans dire dans quelle finale : ce serait souffler la réponse. */
+function Lessons({ lessons: { games, gestures } }: { lessons: EndgameLessons }) {
+  if (gestures.length === 0) return null;
+  return (
+    <section aria-labelledby="gestes-titre">
+      <h2 id="gestes-titre" className="font-display text-xl font-bold tracking-tight">
+        Ce qui t&apos;échappe en finale
+      </h2>
+      <p className="mt-1 mb-3 text-sm text-foreground-muted">Tes grosses fautes, sur {games} parties arrivées en finale.</p>
+      <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        {gestures.map(({ gesture, games: count }) => {
+          const course = endgameCourse(null, gesture);
+          return (
+            <li key={gesture} className="px-4 py-3 text-sm">
+              <p className="flex items-baseline justify-between gap-3">
+                <span className="font-medium">{GESTURE[gesture].title}</span>
+                <span className="shrink-0 text-xs text-foreground-muted tabular-nums">{count} parties</span>
+              </p>
+              <p className="mt-0.5 text-foreground-muted">{GESTURE[gesture].rule}</p>
+              {course && <CourseLink course={course} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 interface SessionProps {
   position: EndgamePosition;
   positions: readonly EndgamePosition[];
+  lessons: EndgameLessons;
   onSelect: (id: string) => void;
 }
 
-function Session({ position, positions, onSelect }: SessionProps) {
+function Session({ position, positions, lessons, onSelect }: SessionProps) {
   const router = useRouter();
   const { phase, fen, line, escape, escapes, clock, isTimed, moveCount, begin, resume, onPieceDrop } = useEndgameSession(position, () => router.refresh());
   const topRef = useRef<HTMLDivElement>(null);
@@ -163,7 +225,7 @@ function Session({ position, positions, onSelect }: SessionProps) {
             <>
               <h2 className="font-display text-xl font-bold tracking-tight">Contre {displayOpponentName(position.opponentName)}, tu étais gagnant</h2>
               <p className="text-sm text-foreground-muted">
-                Coup {Math.ceil(position.ply / 2)}, avec les {playerColor === "w" ? "Blancs" : "Noirs"}. Partie {ENDING[position.ending]}
+                Coup {Math.ceil(position.ply / 2)}, avec les {playerColor === "w" ? "Blancs" : "Noirs"} ({KIND[position.kind]}). Partie {ENDING[position.ending]}
                 {escapeSan && (
                   <>
                     {" "}: le gain s&apos;est échappé un peu plus loin, sur <San>{escapeSan}</San>
@@ -254,7 +316,10 @@ function Session({ position, positions, onSelect }: SessionProps) {
         </div>
 
         {isStopped ? (
-          <Picker positions={positions} selectedId={position.id} onSelect={onSelect} />
+          <>
+            <Picker positions={positions} selectedId={position.id} onSelect={onSelect} />
+            <Lessons lessons={lessons} />
+          </>
         ) : (
           <AppLink href={`/analyse/${position.gameId}?reviewPly=${position.ply}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-foreground-muted hover:text-foreground">
             Voir la partie
@@ -267,7 +332,7 @@ function Session({ position, positions, onSelect }: SessionProps) {
 }
 
 /** « Gagne ta finale » (`/entrainer/finales`). */
-export function EndgameScreen({ positions }: { positions: readonly EndgamePosition[] }) {
+export function EndgameScreen({ positions, lessons }: { positions: readonly EndgamePosition[]; lessons: EndgameLessons }) {
   // Le choix reste, même quand la liste se met à jour après un essai.
   const [selectedId, setSelectedId] = useState(positions[0].id);
   const [visit, setVisit] = useState(0);
@@ -277,6 +342,7 @@ export function EndgameScreen({ positions }: { positions: readonly EndgamePositi
       key={`${position.id} ${visit}`}
       position={position}
       positions={positions}
+      lessons={lessons}
       onSelect={(id) => {
         setSelectedId(id);
         setVisit((count) => count + 1);
