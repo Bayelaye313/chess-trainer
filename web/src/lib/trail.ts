@@ -33,6 +33,7 @@ const ROUTES: readonly Route[] = [
   { pattern: /^\/entrainer\/reflechir$/, label: "Réfléchir ou jouer ?", parent: () => "/entrainer" },
   { pattern: /^\/entrainer\/coup-sur$/, label: "Ce coup est-il sûr ?", parent: () => "/entrainer" },
   { pattern: /^\/entrainer\/limite-la-casse$/, label: "Limite la casse", parent: () => "/entrainer" },
+  { pattern: /^\/entrainer\/echanger$/, label: "Échanger ou garder ?", parent: () => "/entrainer" },
   { pattern: /^\/entrainer\/finales$/, label: "Gagne ta finale", parent: () => "/entrainer" },
   { pattern: /^\/entrainer\/que-menace-t-il$/, label: "Que menace-t-il ?", parent: () => "/entrainer" },
   { pattern: /^\/apprendre$/, label: "Académie", root: true },

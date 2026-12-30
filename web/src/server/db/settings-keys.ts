@@ -7,4 +7,6 @@ export const SETTING_KEYS = {
   objective: "training.objective",
   /** Durée voulue de la séance, et quand elle a été choisie — voir `server/queries/day-session.ts`. */
   sessionLength: "training.session-length",
+  /** Échanges au choix net, déjà vérifiés par le moteur — voir `server/queries/trade-bank.ts`. */
+  tradeBank: "training.trade-bank",
 } as const;

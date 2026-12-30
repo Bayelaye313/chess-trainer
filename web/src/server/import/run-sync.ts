@@ -5,6 +5,7 @@ import type { PlatformLink } from "@/server/db/schema";
 import { platformLinks, userScope } from "@/server/db/user-scope";
 import { getNodeStockfishAnalyser, type NodeStockfishAnalyser } from "@/server/engine/node-stockfish-analyser";
 import { startPuzzleAudit } from "./audit-puzzles";
+import { startTradeCheck } from "./check-trades";
 import { analyseImportedGame } from "./analyse-game";
 import { IMPORT_ANALYSIS_DEPTH } from "./constants";
 import { fillMissingMoveTimes } from "./move-times";
@@ -150,6 +151,7 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
     }
     // À chaque synchro, même sans partie nouvelle : reprend un contrôle interrompu.
     startPuzzleAudit(userId);
+    startTradeCheck(userId);
 
     return {
       results,
