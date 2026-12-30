@@ -82,13 +82,18 @@ export function chainMoves<Move extends ChainMove>(moves: readonly Move[], byPla
 }
 
 const tally = (moves: ReturnType<typeof chainMoves>): Tally => ({ bad: moves.filter((move) => move.isFault).length, total: moves.length });
+/** Fautes d'un camp dans une partie, juste après une autre ou non. */
+export function chainRates(moves: ReturnType<typeof chainMoves>): ChainRates {
+  return { after: tally(moves.filter(({ previous }) => previous)), otherwise: tally(moves.filter(({ previous }) => !previous)) };
+}
+
 const sum = (tallies: readonly Tally[]): Tally => ({ bad: tallies.reduce((all, { bad }) => all + bad, 0), total: tallies.reduce((all, { total }) => all + total, 0) });
 
 export function computeErrorChains(games: readonly ChainGame[]): ChainReport {
   const read = (byPlayer: boolean) =>
     games.map((game) => {
       const moves = chainMoves(game.moves, byPlayer);
-      return { game, moves, after: tally(moves.filter(({ previous }) => previous)), otherwise: tally(moves.filter(({ previous }) => !previous)) };
+      return { game, moves, ...chainRates(moves) };
     });
   const rates = (group: ReturnType<typeof read>): ChainRates => ({ after: sum(group.map(({ after }) => after)), otherwise: sum(group.map(({ otherwise }) => otherwise)) });
 

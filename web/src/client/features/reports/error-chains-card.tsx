@@ -4,8 +4,10 @@ import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { displayOpponentName } from "@/client/features/play/bot-display";
-import { CHAIN_FAULT, CHAINS_MIN_GAMES, type ChainReport, type ErrorChain } from "@/core/training/error-chains";
+import { CHAIN_FAULT, CHAINS_MIN_GAMES, type ErrorChain } from "@/core/training/error-chains";
 import type { Tally } from "@/core/training/pressure-progress";
+import type { ChainsOverview } from "@/server/queries/error-chains";
+import { MeasureRow, plural, progressIntro } from "./progress-measure";
 
 const LISTED = 20;
 const percent = ({ bad, total }: Tally) => (total === 0 ? "—" : `${Math.round((100 * bad) / total)}\u00a0%`);
@@ -46,8 +48,38 @@ const INTRO: Record<"chains" | "unclear" | "missing", string> = {
   missing: `Trop peu de fautes ou de parties analysées pour le dire : il faut au moins ${CHAINS_MIN_GAMES} parties.`,
 };
 
+/** Les fautes en chaîne, avant et depuis le premier exercice. */
+function Progress({ progress, worked }: Pick<ChainsOverview, "progress" | "worked">) {
+  const [after, otherwise] = progress.measures;
+  const isInconclusive = after.verdict === "unclear" || after.verdict === "rare";
+  return (
+    <div className="mt-5">
+      <h3 className="font-semibold">{progress.gamesSince === null ? "Enchaînes-tu moins ?" : "Depuis « Limite la casse »"}</h3>
+      <p className="mt-0.5 text-sm text-foreground-muted">
+        {progressIntro(progress, { first: "ton premier exercice", practice: "les exercices", start: "Fais une première série" })}
+        {isInconclusive && " Ces moments sont rares : même deux fois moins de fautes en chaîne peut demander 200 à 300 parties avant de se voir ici."}
+      </p>
+      <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
+        <MeasureRow title="Fautes juste après une faute" detail="dans les deux coups qui suivent" measure={after} />
+        {after.after && <MeasureRow title="Fautes le reste du temps" detail="pour comparer : si les deux baissent, tu progresses partout, pas seulement après une faute" measure={otherwise} />}
+      </ul>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ButtonLink href="/entrainer/limite-la-casse">
+          Limite la casse
+          <ArrowRight aria-hidden="true" />
+        </ButtonLink>
+        {worked > 0 && (
+          <p className="text-sm text-foreground-muted">
+            {plural(worked, "position")} {worked > 1 ? "travaillées" : "travaillée"}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** « Enchaînes-tu les fautes ? » (page Progrès). */
-export function ErrorChainsCard({ data: { verdict, player, opponent, chains } }: { data: ChainReport }) {
+export function ErrorChainsCard({ data: { verdict, player, opponent, chains, progress, worked } }: { data: ChainsOverview }) {
   return (
     <section aria-labelledby="enchainement-titre">
       <h2 id="enchainement-titre" className="font-display text-xl font-bold tracking-tight">
@@ -73,14 +105,9 @@ export function ErrorChainsCard({ data: { verdict, player, opponent, chains } }:
           <p className="mt-2 text-xs text-foreground-muted">
             Faute : un coup qui te retire au moins {CHAIN_FAULT} points de chances de gain, tant que la partie est disputée. Les fautes se regroupent aussi parce que certains moments d&apos;une partie sont plus difficiles : tout l&apos;écart ne vient pas de toi.
           </p>
-          {chains.length > 0 && (
-            <ButtonLink href="/entrainer/limite-la-casse" className="mt-3">
-              Limite la casse
-              <ArrowRight aria-hidden="true" />
-            </ButtonLink>
-          )}
         </>
       )}
+      {((verdict && chains.length > 0) || worked > 0) && <Progress progress={progress} worked={worked} />}
     </section>
   );
 }
