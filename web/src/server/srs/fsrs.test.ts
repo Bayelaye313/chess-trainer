@@ -45,6 +45,12 @@ describe("scheduleReview", () => {
     expect(card.state).toBe(3); // Relearning
   });
 
+  it("ne fait jamais revenir une carte le jour même", () => {
+    for (const grade of ["again", "hard", "good"] as const) {
+      expect(scheduleReview(reviewFrom(initialReviewFields(NOW)), grade, NOW).card.due).toEqual(new Date("2026-08-15T00:00:00Z"));
+    }
+  });
+
   it("conserve le nombre de répétitions déjà accumulé sur la carte", () => {
     const review: Review = {
       puzzleId: "p1",

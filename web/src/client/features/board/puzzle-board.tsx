@@ -35,7 +35,7 @@
  */
 import { BookOpen, Eye, GraduationCap, TriangleAlert } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { SquareRenderer } from "react-chessboard";
 import { PlayableChessboard } from "./playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, LAST_MOVE_TINT, LICHESS_BRUSH, qualityRingColor, SquareCircle } from "@/client/features/board/board-theme";
@@ -74,6 +74,7 @@ export function PuzzleBoard({
   coachComment = null,
   onGraded,
   onComplete,
+  surprise,
 }: {
   puzzle: SolvablePuzzle;
   /**
@@ -95,6 +96,8 @@ export function PuzzleBoard({
    * feuille de route Zone 2, validation de la Practice Arena.
    */
   onComplete?: (solved: boolean) => void;
+  /** Vérification sans prévenir : aucune aide avant le premier coup, et ce texte à la fin. */
+  surprise?: (isFound: boolean) => ReactNode;
 }) {
   const { engine } = useEngine();
   const solver = usePuzzleSolver({ engine, puzzle });
@@ -178,7 +181,7 @@ export function PuzzleBoard({
     showPreSolveCoach && preSolveHasInsight
       ? buildPreSolveCoachMessage({ setupSan: preSolveSetupSan, pattern: preSolvePattern, motifs: preSolveMotifs, playerMoveCount })
       : null;
-  const recognitionAids = showPreSolveCoach
+  const recognitionAids = showPreSolveCoach && !surprise
     ? buildRecognitionAids(solver.fen, solver.playerColor, puzzle.motifs ?? [])
     : null;
 
@@ -515,7 +518,7 @@ export function PuzzleBoard({
                   </button>
                 </div>
               ) : solver.phase === "failed" && solver.revealing ? null : !onComplete ? (
-                <AnswerVerdict grade={grade} isSaving={graded} onNext={handleNext} />
+                <AnswerVerdict grade={grade} isSaving={graded} onNext={handleNext} note={surprise?.(grade !== "again")} />
               ) : graded ? (
                 <p className="text-center text-sm text-foreground-muted">
                   Chargement…

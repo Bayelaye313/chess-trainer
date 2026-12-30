@@ -4,6 +4,7 @@
  */
 import { CircleCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 import type { ReviewGrade } from "@/core/puzzle/auto-grade";
 
 const VERDICT: Record<ReviewGrade, { title: string; next: string }> = {
@@ -13,7 +14,7 @@ const VERDICT: Record<ReviewGrade, { title: string; next: string }> = {
   easy: { title: "Trouvé tout de suite", next: "Tu la connais bien : cette carte va s'espacer plus vite que les autres." },
 };
 
-export function AnswerVerdict({ grade, isSaving, onNext }: { grade: ReviewGrade; isSaving: boolean; onNext: () => void }) {
+export function AnswerVerdict({ grade, isSaving, onNext, note }: { grade: ReviewGrade; isSaving: boolean; onNext: () => void; /** Remplace la phrase sur le retour de la carte. */ note?: ReactNode }) {
   const { title, next } = VERDICT[grade];
   const isMissed = grade === "again";
   const Icon = isMissed ? RotateCcw : CircleCheck;
@@ -24,7 +25,7 @@ export function AnswerVerdict({ grade, isSaving, onNext }: { grade: ReviewGrade;
           <Icon aria-hidden="true" className={`size-5 shrink-0 ${isMissed ? "text-foreground-muted" : "text-success"}`} />
           {title}
         </p>
-        <p className="mt-1 text-sm text-foreground-muted">{next}</p>
+        <p className="mt-1 text-sm text-foreground-muted">{note ?? next}</p>
       </div>
       <Button variant="primary" onClick={onNext} disabled={isSaving} className="shrink-0">
         {isSaving ? "Enregistrement…" : "Continuer"}

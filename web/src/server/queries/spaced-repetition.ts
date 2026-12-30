@@ -20,7 +20,7 @@ import { Chess } from "chess.js";
  * `extractPuzzlesFromGame` — une partie détectée en tâche de fond doit
  * alimenter les decks sans action supplémentaire de l'utilisateur.
  */
-import { and, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/server/db";
 import type { MoveRow, NewPuzzle } from "@/server/db/schema";
 import {
@@ -40,10 +40,10 @@ import {
   composeErrorSession,
   ERROR_SESSION_SIZE,
   rankWeaknesses,
-  type ErrorCard,
   type PlayedMove,
   type Weakness,
 } from "@/core/training/error-session";
+import { canTestIdea, pendingIdeas, retainedSince, type IdeaCard } from "@/core/training/idea-test";
 import { loadPlayerMoves } from "@/server/queries/player-errors";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { IMPORT_ANALYSIS_DEPTH } from "@/server/import/constants";
@@ -153,7 +153,7 @@ function utcDayBounds(now: Date): { start: Date; end: Date } {
 }
 
 interface ErrorData {
-  cards: ErrorCard[];
+  cards: IdeaCard[];
   /** Erreurs du joueur, toutes parties confondues. */
   errors: PlayedMove[];
   weaknesses: Weakness[];
@@ -162,7 +162,7 @@ interface ErrorData {
 /** Les cartes de révision, et les points faibles tirés des coups des parties. */
 export async function loadErrorData(userId: string, now: Date): Promise<ErrorData> {
   const s = userScope(userId);
-  const [rows, playedAt, played] = await Promise.all([
+  const [rows, playedAt, played, logs, tests] = await Promise.all([
     db
       .select({
         id: puzzles.id,
@@ -184,13 +184,19 @@ export async function loadErrorData(userId: string, now: Date): Promise<ErrorDat
       .where(s.owns(reviews, puzzles)),
     db.select({ id: games.id, playedAt: games.playedAt }).from(games).where(s.where(games)),
     loadPlayerMoves(s, or(inArray(moves.quality, ["blunder", "inaccuracy"]), eq(moves.mateMissed, true))),
+    db.select({ puzzleId: reviewLogs.puzzleId, state: reviewLogs.state, at: reviewLogs.reviewedAt }).from(reviewLogs).where(s.where(reviewLogs)).orderBy(asc(reviewLogs.reviewedAt), asc(reviewLogs.id)),
+    db.select({ puzzleId: trainingEvents.entityId, at: trainingEvents.occurredAt }).from(trainingEvents).where(s.where(trainingEvents, eq(trainingEvents.kind, "idea"))),
   ]);
+  const history = Map.groupBy(logs, ({ puzzleId }) => puzzleId);
+  const testedAt = new Map(tests.map(({ puzzleId, at }) => [puzzleId, at]));
   const dates = new Map(playedAt.map((game) => [game.id, game.playedAt]));
   const details = new Map(played.map((move) => [move.moveId, move.detail]));
-  const cards: ErrorCard[] = rows.map(({ auditedAt, createdAt, moveId, ...row }) => ({
+  const cards: IdeaCard[] = rows.map(({ auditedAt, createdAt, moveId, ...row }) => ({
     ...row,
     detail: moveId === null ? undefined : details.get(moveId),
     audited: auditedAt !== null,
+    retainedAt: retainedSince(row.state, history.get(row.id) ?? []),
+    testedAt: testedAt.get(row.id) ?? null,
     occurredAt: (row.gameId ? dates.get(row.gameId) : null) ?? createdAt,
   }));
   const errors = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
@@ -222,7 +228,7 @@ export async function ensureDailySet(userId: string, now: Date = new Date(), dat
   }
 
   const { cards, weaknesses } = data ?? (await loadErrorData(userId, now));
-  const added = composeErrorSession(cards, weaknesses, now, end).filter((id) => !previous.includes(id));
+  const added = composeErrorSession(cards, weaknesses, now, end, pendingIdeas(cards), canTestIdea).filter((id) => !previous.includes(id));
   const puzzleIds = [...previous, ...added].slice(0, ERROR_SESSION_SIZE);
   if (added.length > 0) {
     await db
@@ -446,6 +452,8 @@ export interface SubmitPuzzleAnswerInput {
   /** Coup effectivement joué sur cette tentative, pour rejouer la séance plus tard. */
   playedUci?: string | null;
   solvedMs?: number | null;
+  /** La carte vérifiait une idée (`DeckPuzzle.ideaTest`). */
+  isIdeaTest?: boolean;
 }
 
 /**
@@ -484,6 +492,10 @@ export async function submitPuzzleAnswer(
       occurredAt: now,
     }),
   );
+  // Une carte déjà travaillée ne vérifie plus rien, quoi que dise le client.
+  if (input.isIdeaTest && current.state === 0) {
+    await db.insert(trainingEvents).values(s.own({ id: crypto.randomUUID(), kind: "idea" as const, entityId: input.puzzleId, score: input.grade === "again" ? 0 : 1, occurredAt: now }));
+  }
   await completePuzzleRecommendation(userId, input.puzzleId, now);
 
   return true;

@@ -12,7 +12,7 @@ import { PuzzleBoard } from "@/client/features/board/puzzle-board";
 import { SeriesEnd } from "@/client/features/day-session/series-end";
 import type { ReviewGrade } from "@/core/puzzle/auto-grade";
 import { formatRelativeDate } from "@/lib/relative-time";
-import { QUALITY_LABEL, WEAKNESS_LABEL } from "@/lib/labels";
+import { IDEA_LABEL, QUALITY_LABEL, WEAKNESS_LABEL } from "@/lib/labels";
 import { describeMoveClock } from "@/lib/time-control";
 import { getNextPuzzle, submitPuzzleAnswer } from "@/server/actions/practice";
 import type { DeckPuzzle } from "@/server/queries/reviews";
@@ -20,20 +20,31 @@ import type { DeckPuzzle } from "@/server/queries/reviews";
 type SessionState = { status: "loading" } | { status: "error" } | { status: "done" } | { status: "puzzle"; puzzle: DeckPuzzle };
 
 function PuzzleOrigin({ puzzle }: { puzzle: DeckPuzzle }) {
-  const { origin } = puzzle;
+  const { origin, ideaTest } = puzzle;
   if (!origin) return null;
   const mistake = origin.quality === "blunder" || origin.quality === "inaccuracy" ? ` (${QUALITY_LABEL[origin.quality].toLowerCase()})` : "";
   return (
     <p className="text-sm text-foreground-muted">
-      <span className="font-medium text-foreground">{WEAKNESS_LABEL[origin.weakness]}</span>
-      {origin.playedAt && ` · Ta partie ${origin.opponent ? `contre ${origin.opponent}, ` : ""}${formatRelativeDate(new Date(origin.playedAt))}`}
+      {/* Nommer l'erreur donnerait l'idée à vérifier. */}
+      {!ideaTest && <span className="font-medium text-foreground">{WEAKNESS_LABEL[origin.weakness]} · </span>}
+      {origin.playedAt && `Ta partie ${origin.opponent ? `contre ${origin.opponent}, ` : ""}${formatRelativeDate(new Date(origin.playedAt))} · `}
       {origin.playedSan && (
         <>
-          {" · "}Tu avais joué <span className="font-mono text-foreground">{origin.playedSan}</span>
+          Tu avais joué <span className="font-mono text-foreground">{origin.playedSan}</span>
           {mistake}. {origin.clock && `${describeMoveClock(origin.clock)}. `}Trouve mieux.
         </>
       )}
     </p>
+  );
+}
+
+function describeIdeaTest({ idea, opponent, playedAt }: NonNullable<DeckPuzzle["ideaTest"]>, isFound: boolean) {
+  const source = `ta partie${opponent ? ` contre ${opponent}` : ""}${playedAt ? `, ${formatRelativeDate(new Date(playedAt))}` : ""}`;
+  return (
+    <>
+      <span className="font-medium text-foreground">C&apos;était une vérification.</span> Même idée que dans {source} : {IDEA_LABEL[idea]}.{" "}
+      {isFound ? "Tu l'as retrouvée dans une position que tu n'avais jamais travaillée." : "Tu connais l'autre position, mais l'idée ne vient pas encore seule."}
+    </>
   );
 }
 
@@ -58,7 +69,7 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
 
   async function handleGraded(puzzle: DeckPuzzle, grade: ReviewGrade, playedUci: string | null, solvedMs: number) {
     try {
-      await submitPuzzleAnswer({ puzzleId: puzzle.id, grade, playedUci, solvedMs });
+      await submitPuzzleAnswer({ puzzleId: puzzle.id, grade, playedUci, solvedMs, isIdeaTest: puzzle.ideaTest !== null });
       setGrades((previous) => [...previous, grade]);
       // Une séance courte ne prend que les premières cartes du jour.
       const next = doneAtStart + grades.length + 1 < total ? await getNextPuzzle("daily") : null;
@@ -135,6 +146,7 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
             key={state.puzzle.id}
             puzzle={state.puzzle}
             coachComment={state.puzzle.coachComment}
+            surprise={state.puzzle.ideaTest ? describeIdeaTest.bind(null, state.puzzle.ideaTest) : undefined}
             onGraded={(grade, playedUci, solvedMs) => handleGraded(state.puzzle, grade, playedUci, solvedMs)}
           />
         </>

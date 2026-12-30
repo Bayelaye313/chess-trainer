@@ -10,7 +10,8 @@ import { loadDebriefAttempts } from "@/server/queries/debrief";
 import { getObjectiveState, loadGameCosts, type PastObjective } from "@/server/queries/objective";
 import type { ObjectiveId } from "@/core/training/objective";
 
-export type WorkKind = TrainingEventKind | "programme";
+/** `idea` double la réponse à une carte : ce n'est pas un exercice de plus. */
+export type WorkKind = Exclude<TrainingEventKind, "idea"> | "programme";
 
 /** Les exercices faits entre deux dates. Une partie contre un bot n'en est un que si elle reprend une vraie partie. */
 async function listWork(userId: string, start: Date, end: Date): Promise<WorkEvent<WorkKind>[]> {
@@ -28,7 +29,7 @@ async function listWork(userId: string, start: Date, end: Date): Promise<WorkEve
   // Un moment du débrief fait aussi avancer la carte de la même position : c'est un seul exercice.
   const debriefs = new Set(events.filter(({ kind }) => kind === "debrief").map(({ at, seconds }) => `${at.getTime()} ${Math.round(seconds ?? 0)}`));
   return [
-    ...events.filter(({ kind, at, seconds }) => kind !== "puzzle" || !debriefs.has(`${at.getTime()} ${Math.round(seconds ?? 0)}`)),
+    ...events.filter((event): event is typeof event & { kind: WorkKind } => event.kind !== "idea").filter(({ kind, at, seconds }) => kind !== "puzzle" || !debriefs.has(`${at.getTime()} ${Math.round(seconds ?? 0)}`)),
     ...programme.map((result) => ({ ...result, kind: "programme" as const })),
   ];
 }

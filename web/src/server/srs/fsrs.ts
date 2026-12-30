@@ -98,9 +98,13 @@ export interface ScheduledReview {
   log: Omit<NewReviewLog, "puzzleId" | "playedUci" | "solvedMs">;
 }
 
+/** Minuit UTC, comme la séance du jour. */
+const startOfNextDay = (now: Date) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+
 /**
  * Calcule le prochain état FSRS d'une carte après une réponse du joueur, notée
- * par `core/puzzle/auto-grade.ts`.
+ * par `core/puzzle/auto-grade.ts`. Jamais de retour le même jour : la solution
+ * vient d'être vue, la retrouver dix minutes après ne dit rien de la mémoire.
  *
  * Pure : ne lit ni n'écrit la base — l'appelant (`spaced-repetition.ts`)
  * persiste `card` et `log` séparément, `log` ayant besoin d'être complété
@@ -110,7 +114,7 @@ export function scheduleReview(review: Review, grade: ReviewGrade, now: Date): S
   const { card, log } = fsrs().next(reviewToCard(review), now, GRADE_TO_RATING[grade]);
 
   return {
-    card: cardToReviewFields(card),
+    card: { ...cardToReviewFields(card), due: new Date(Math.max(card.due.getTime(), startOfNextDay(now))) },
     log: {
       rating: log.rating,
       state: log.state,
