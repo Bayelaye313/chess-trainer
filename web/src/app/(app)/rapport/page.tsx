@@ -28,7 +28,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
-import { getObjectiveId } from "@/server/queries/objective";
+import { getObjectiveState } from "@/server/queries/objective";
 import { getPointCosts } from "@/server/queries/point-costs";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
@@ -62,7 +62,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getDefeats(userId),
     getErrorChains(userId),
     getPointCosts(userId),
-    getObjectiveId(userId),
+    getObjectiveState(userId),
   ]);
 
   return (

@@ -1,8 +1,10 @@
 import { ArrowRight, Target } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
 import type { ObjectiveId } from "@/core/training/objective";
+import type { ObjectiveState } from "@/server/queries/objective";
 import { COSTS_MIN_GAMES, FAULT_COSTS, SMALL_COSTS, type Cost, type CostId, type PointCosts } from "@/core/training/point-costs";
 import { COST_TEXT, formatCost } from "./cost-text";
+import { ObjectiveVerdict } from "./objective-verdict";
 
 const VERSUS = { more: { label: "nettement plus qu'eux", className: "text-danger" }, less: { label: "nettement moins qu'eux", className: "text-success" } } as const;
 
@@ -77,7 +79,7 @@ function CostTable({ title, costs, objective }: { title: string; costs: readonly
 }
 
 /** « Où partent tes points » (page Progrès). */
-export function PointCostsCard({ data: { games, costs, total, rushed }, objective }: { data: PointCosts; objective: ObjectiveId | null }) {
+export function PointCostsCard({ data: { games, costs, total, rushed }, objective: { id, past } }: { data: PointCosts; objective: ObjectiveState }) {
   const pick = (ids: readonly CostId[]) => costs.filter(({ id }) => ids.includes(id));
   return (
     <section aria-labelledby="couts-titre">
@@ -93,7 +95,7 @@ export function PointCostsCard({ data: { games, costs, total, rushed }, objectiv
           <p className="mt-0.5 text-sm text-foreground-muted">
             Ce que tes erreurs te coûtent en moyenne par partie, une victoire valant 1 point : {formatCost(total.player)} au total, contre {formatCost(total.opponent)} pour tes adversaires.
           </p>
-          <CostTable title="Ce qui se travaille" costs={pick(FAULT_COSTS)} objective={objective} />
+          <CostTable title="Ce qui se travaille" costs={pick(FAULT_COSTS)} objective={id} />
           <CostTable title="Petites pertes, coup après coup" costs={pick(SMALL_COSTS)} />
           {rushed >= 0.01 && (
             <p className="mt-3 text-sm">
@@ -103,6 +105,19 @@ export function PointCostsCard({ data: { games, costs, total, rushed }, objectiv
           <p className="mt-2 text-xs text-foreground-muted">
             Calculé sur {games} parties, d&apos;après les chances de gain du moteur. Chaque coup n&apos;est compté qu&apos;une fois. Les montants sont arrondis, et deux coûts proches ne se départagent pas. Les petites pertes sont en partie inévitables : personne ne joue comme le moteur.
           </p>
+        </>
+      )}
+      {past.length > 0 && (
+        <>
+          <h3 className="mt-6 font-semibold">Tes objectifs passés</h3>
+          <ul className="mt-2 divide-y divide-border rounded-lg border border-border bg-surface">
+            {past.map((verdict) => (
+              <li key={verdict.at} className="px-4 py-3">
+                <ObjectiveVerdict verdict={verdict} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-foreground-muted">Un écart net ne prouve pas à lui seul que l&apos;exercice en est la cause.</p>
         </>
       )}
     </section>
