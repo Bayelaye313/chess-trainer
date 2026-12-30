@@ -1,0 +1,747 @@
+{
+ "fourchette-cavalier": {
+  "blancs": "Steinitz",
+  "noirs": "Zukertort",
+  "lieu": "World Championship 1st",
+  "annee": "1886",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nc3 Nc6 f4 exf4 d4 d5 exd5 Qh4+ Ke2 Qe7+ Kf2 Qh4+ g3 fxg3+ Kg2 Nxd4 hxg3 Qg4 Qe1+ Be7 Bd3 Nf5 Nf3 Bd7 Bf4 f6 Ne4 Ngh6 Bxh6 Nxh6 Rxh6 gxh6 Nxf6+ Kf7 Nxg4",
+  "tournants": [
+   {
+    "ply": 23,
+    "mieux": "Kf8 Bf4 Bf5 Qf2 Bf6"
+   },
+   {
+    "ply": 29,
+    "mieux": "h5 Bxc7 Kf8 Nf2 Qg6"
+   },
+   {
+    "ply": 33,
+    "mieux": "f5 Nf2 Qb4 Qxb4 Bxb4"
+   }
+  ]
+ },
+ "fourchette-dame": {
+  "blancs": "Larsen",
+  "noirs": "Karpov",
+  "lieu": "Amsterdam",
+  "annee": "1980",
+  "resultat": "0-1",
+  "coups": "Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 c4 Be7 Nc3 O-O d4 Ne4 Qc2 Nxc3 Qxc3 c5 Rd1 d6 Be3 Nd7 Rac1 Rc8 d5 exd5 cxd5 Re8 b4 Bf6 Qb3 cxb4 Rxc8 Qxc8 Qxb4 Qc2 Rc1 Qxe2 Qxd6 Nf8 Nd4 Bxd4 Bxd4 Qd2 Qf4 Re1+",
+  "tournants": [
+   {
+    "ply": 40,
+    "mieux": "Qa3 Bxd5 Nd2 Bxg2 Kxg2"
+   }
+  ]
+ },
+ "fourchette-pion": {
+  "blancs": "Alekhine",
+  "noirs": "Steiner",
+  "lieu": "Kemeri",
+  "annee": "1937",
+  "resultat": "1-0",
+  "coups": "d4 Nf6 Nf3 e6 Bg5 c5 c3 h6 Bxf6 Qxf6 e4 Qd8 d5 Qc7 Na3 a6 Nc4 b5 Ne3 e5 a4 bxa4 Qxa4 Be7 Rd1 O-O d6",
+  "tournants": [
+   {
+    "ply": 25,
+    "mieux": "Bb7 Nf5 Bf6 Bc4 O-O"
+   }
+  ]
+ },
+ "decouverte": {
+  "blancs": "Botvinnik",
+  "noirs": "Lasker",
+  "lieu": "Moscow",
+  "annee": "1936",
+  "resultat": "1-0",
+  "coups": "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O d4 Nbd7 Nc3 dxc4 e4 c6 a4 a5 Qe2 Nb6 Rd1 Bb4 Ne5 Qe7 Be3 Bd7 Nxc4 Nxc4 Qxc4 b5 Qe2 Rab8 axb5 cxb5 e5 Ne8 d5 exd5 Nxd5 Qxe5 Nxb4",
+  "tournants": [
+   {
+    "ply": 37,
+    "mieux": "Bxc3 d6 Qd8 bxc3 Rc8"
+   }
+  ]
+ },
+ "echec-double": {
+  "blancs": "Anderssen",
+  "noirs": "Suhle",
+  "lieu": "Breslau",
+  "annee": "1859",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Bc5 O-O d6 d4 exd4 cxd4 Bb6 d5 Na5 Bb2 Nf6 Bd3 Bg4 Nc3 c6 Ne2 O-O Qd2 Rc8 Qg5 Bxf3 gxf3 cxd5 Kh1 Nc4 Rg1 Ne8 Qxg7+ Nxg7 Rxg7+ Kh8 Rg8+ Kxg8 Rg1+ Qg5 Rxg5#",
+  "tournants": [
+   {
+    "ply": 33,
+    "mieux": "Ne8 Qxd8 Bxd8 exd5 Rc5"
+   },
+   {
+    "ply": 35,
+    "mieux": "g6 Bxf6 Ne5 Bxd8 Rfxd8"
+   }
+  ]
+ },
+ "clouage": {
+  "blancs": "Smyslov",
+  "noirs": "Botvinnik",
+  "lieu": "Moscow",
+  "annee": "1954",
+  "resultat": "1-0",
+  "coups": "e4 e6 d3 c5 Nd2 Nc6 g3 g6 Bg2 Bg7 Ngf3 Nge7 O-O O-O c3 d6 a4 f5 Qb3 d5 exd5 exd5 Re1 f4 Nf1 Bg4 gxf4 Bxf3 Bxf3 Kh8 Bd2 Bh6 Re6 Bxf4 Rae1 Bxd2 Nxd2 Nf5 Bg2 Nh4 Qxd5 Nxg2 Qxg2 Qxd3 Ne4 Rf5 Nd6 Rf3 Nxb7 Raf8 Nxc5 Qf5 Re8 Kg8 Rxf8+",
+  "tournants": []
+ },
+ "enfilade": {
+  "blancs": "Tal",
+  "noirs": "Benko",
+  "lieu": "Amsterdam",
+  "annee": "1964",
+  "resultat": "1-0",
+  "coups": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Bc4 Ngf6 Ng5 e6 Qe2 Nb6 Bb3 h6 N5f3 Be7 Nh3 c5 Be3 Nbd5 O-O-O Nxe3 fxe3 Qc7 Ne5 a6 g4 Bd6 g5 hxg5 Nxg5 Bxe5 dxe5 Qxe5 Rd8+ Ke7 Rxh8 Qxg5 Qd2",
+  "tournants": []
+ },
+ "piece-en-prise": {
+  "blancs": "Smyslov",
+  "noirs": "Botvinnik",
+  "lieu": "Moscow",
+  "annee": "1954",
+  "resultat": "1-0",
+  "coups": "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Ba5 b4 cxd4 Qg4 Ne7 bxa5 dxc3 Qxg7 Rg8 Qxh7 Nd7 Nf3 Nf8 Qd3 Qxa5 h4 Bd7 Bg5 Rc8 Nd4 Nf5 Rb1 Rc4 Nxf5 exf5 Rxb7 Re4+ Qxe4 dxe4 Rb8+ Bc8 Bb5+ Qxb5 Rxb5 Ne6 Bf6 Rxg2 h5 Ba6 h6",
+  "tournants": [
+   {
+    "ply": 35,
+    "mieux": "Qxa3 Be2 Qa1+ Qd1 Qxd1+"
+   },
+   {
+    "ply": 44,
+    "mieux": "Rh3 Nxg5 Rxc3 Nf3+ gxf3"
+   }
+  ]
+ },
+ "eliminer-defenseur": {
+  "blancs": "Ivanchuk",
+  "noirs": "Anand",
+  "lieu": "Linares",
+  "annee": "1998",
+  "resultat": "0-1",
+  "coups": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bg5 e6 Qd2 Be7 O-O-O O-O f3 Nxd4 Qxd4 a6 h4 b5 Kb1 Qc7 h5 h6 Bh4 Bb7 Ne2 Rac8 Qd2 Rfd8 Re1 e5 Bxf6 Bxf6 Nc3 Bg5 Qd1 Qa5 Nd5 Bxd5 exd5 Rxc2 Kxc2 Qxa2 f4 Rc8+ Kd2 Bxf4+ Ke2 Qxb2+ Kf3 Rc1",
+  "tournants": [
+   {
+    "ply": 38,
+    "mieux": "Qd3 Qa5 Rd1 Rc4 g3"
+   },
+   {
+    "ply": 44,
+    "mieux": "Bd3 Rc1+ Qxc1 Bxc1 Rxc1"
+   }
+  ]
+ },
+ "deviation": {
+  "blancs": "Alekhine",
+  "noirs": "Lasker",
+  "lieu": "Zuerich",
+  "annee": "1934",
+  "resultat": "1-0",
+  "coups": "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bg5 Nbd7 e3 O-O Rc1 c6 Bd3 dxc4 Bxc4 Nd5 Bxe7 Qxe7 Ne4 N5f6 Ng3 e5 O-O exd4 Nf5 Qd8 N3xd4 Ne5 Bb3 Bxf5 Nxf5 Qb6 Qd6 Ned7 Rfd1 Rad8 Qg3 g6 Qg5 Kh8 Nd6 Kg7 e4 Ng8 Rd3 f6 Nf5+ Kh8 Qxg6",
+  "tournants": []
+ },
+ "attraction": {
+  "blancs": "Capablanca",
+  "noirs": "Steiner",
+  "lieu": "Los Angeles",
+  "annee": "1933",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6 Bg5 Bxc3 bxc3 Ne7 Nh4 c6 Bc4 Be6 Bxf6 gxf6 Bxe6 fxe6 Qg4+ Kf7 f4 Rg8 Qh5+ Kg7 fxe5 dxe5 Rxf6 Kxf6 Rf1+ Nf5 Nxf5 exf5 Rxf5+ Ke7 Qf7+ Kd6 Rf6+ Kc5 Qxb7 Qb6 Rxc6+ Qxc6 Qb4#",
+  "tournants": [
+   {
+    "ply": 19,
+    "mieux": "d5 Bb3 Qd6 Qf3 a5"
+   },
+   {
+    "ply": 47,
+    "mieux": "Kb5+ Rxb6+ axb6 a3 Rgd8"
+   }
+  ]
+ },
+ "interference": {
+  "blancs": "Polgar",
+  "noirs": "Topalov",
+  "lieu": "Mexico City",
+  "annee": "2010",
+  "resultat": "1-0",
+  "coups": "e4 e5 f4 exf4 Bc4 d5 exd5 Qh4+ Kf1 Bd6 Nf3 Qh5 Nc3 Ne7 d4 O-O Kf2 Nd7 Re1 Nb6 Bb3 Nexd5 Nxd5 Nxd5 c4 Ne3 Bxe3 fxe3+ Rxe3 Bf5 c5 Bf4 Re7 Bg4 Re4 Qf5 Bc2 Bh5 Re5 Bxf3 Kxf3 Qf6 Rf5 Qh6 Rxf4 Rae8 Qd3 f5 h4 Re4 Qd2 Re7 Re1",
+  "tournants": [
+   {
+    "ply": 37,
+    "mieux": "Bh6 h3 Bxf3 Qxf3 Qd7"
+   }
+  ]
+ },
+ "piece-piegee": {
+  "blancs": "Fischer",
+  "noirs": "Bednarski",
+  "lieu": "La Habana",
+  "annee": "1966",
+  "resultat": "1-0",
+  "coups": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 e6 Bb3 Nbd7 f4 Nc5 f5 Nfxe4 fxe6 Qh4+ g3 Nxg3 Nf3 Qh5 exf7+ Kd8 Rg1 Nf5 Nd5 Qxf7 Bg5+ Ke8 Qe2+ Be6 Nf4 Kd7 O-O-O Qe8 Bxe6+ Nxe6 Qe4 g6 Nxe6",
+  "tournants": []
+ },
+ "intermezzo": {
+  "blancs": "P. Morphy",
+  "noirs": "E. Morphy",
+  "lieu": "New Orleans",
+  "annee": "1856",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Bb5 Bc5 c3 Qe7 O-O Nf6 d4 Bb6 Bg5 h6 Bxf6 gxf6 d5 Nd8 Nh4 c6 Nf5 Qc5 b4 Qf8 dxc6 dxc6 Nd6+ Ke7 Qd3 cxb5 Nxc8+ Rxc8 Rd1 Qg7 Qd7+ Kf8 Qxc8",
+  "tournants": [
+   {
+    "ply": 29,
+    "mieux": "Ne6 Nf5+ Ke8 Bc4 Nf4"
+   }
+  ]
+ },
+ "degagement": {
+  "blancs": "Spassky",
+  "noirs": "Tal",
+  "lieu": "Montreal",
+  "annee": "1979",
+  "resultat": "0-1",
+  "coups": "d4 Nf6 c4 e6 Nf3 b6 e3 Bb7 Bd3 d5 b3 Bd6 O-O O-O Bb2 Nbd7 Nbd2 Qe7 Rc1 Rad8 Qc2 c5 cxd5 exd5 dxc5 bxc5 Qc3 Rfe8 Rfd1 d4 exd4 cxd4 Qa5 Ne5 Nxe5 Bxe5 Nc4 Rd5 Qd2 Bxh2+ Kxh2 Rh5+ Kg1 Ng4",
+  "tournants": [
+   {
+    "ply": 40,
+    "mieux": "Kf1 Qd7 Re1 Rh5 Rxe8+"
+   }
+  ]
+ },
+ "coup-tranquille": {
+  "blancs": "Anand",
+  "noirs": "Kramnik",
+  "lieu": "Sofia",
+  "annee": "2005",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7 c4 Nb4 Be2 O-O Nc3 Bf5 a3 Nxc3 bxc3 Nc6 Re1 Re8 cxd5 Qxd5 Bf4 Rac8 Qc1 Na5 c4 Qe4 Bd1 Qd3 Re3 Qxc4 Re5",
+  "tournants": []
+ },
+ "pion-dame": {
+  "blancs": "Rubinstein",
+  "noirs": "Marshall",
+  "lieu": "Warsaw",
+  "annee": "1908",
+  "resultat": "1-0",
+  "coups": "d4 d5 Nf3 c6 c4 e6 e3 Bd6 Nc3 f5 Ne5 Bxe5 dxe5 Nh6 f4 O-O Be2 b6 O-O Bb7 b3 Na6 Ba3 Rf7 Bd6 Rd7 b4 Nf7 cxd5 exd5 b5 Nc7 bxc6 Bxc6 Bxc7 Rxc7 Bf3 Kh8 Nxd5 Rd7 e6 Rd6 exf7 Bxd5 Bxd5 Qd7 Bxa8 Rxd1 f8=Q#",
+  "tournants": [
+   {
+    "ply": 43,
+    "mieux": "Qd7 Nb4 Rxd1 Raxd1 Qxf7"
+   },
+   {
+    "ply": 45,
+    "mieux": "Rc8 Qf3 Rxd5 f8=R+ Qxf8"
+   },
+   {
+    "ply": 47,
+    "mieux": "Qe7 Qb3 a5 Bf3 a4"
+   }
+  ]
+ },
+ "en-passant": {
+  "blancs": "Kasparov",
+  "noirs": "Short",
+  "lieu": "Zurich",
+  "annee": "2001",
+  "resultat": "1-0",
+  "coups": "e4 e6 d4 d5 Nd2 c5 Ngf3 Nf6 e5 Nfd7 c3 b6 Bb5 Be7 O-O O-O Re1 a5 Nf1 Ba6 a4 Bxb5 axb5 Re8 Ng3 Nf8 Nh5 Nbd7 g3 Ng6 h4 Ndf8 Kg2 Qd7 Bh6 gxh6 Qd2 f5 exf6 Bd8 Qxh6 Ra7 Ng5 Qxb5 f7+ Rxf7 Nxf7",
+  "tournants": [
+   {
+    "ply": 43,
+    "mieux": "cxd4 cxd4 Nxh4+ gxh4 Ng6"
+   }
+  ]
+ },
+ "faible-f7": {
+  "blancs": "Ivanchuk",
+  "noirs": "Anand",
+  "lieu": "Reggio Emilia",
+  "annee": "1988",
+  "resultat": "0-1",
+  "coups": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Be7 O-O Nc6 Re1 Bg4 c3 f5 Qb3 Qd6 Nfd2 O-O-O f3 Bh4 Rf1 Bh3 Qc2 Qg6 Nb3 Rhf8 Na3 Rde8 Kh1 Nf2+ Rxf2 Bxg2+",
+  "tournants": [
+   {
+    "ply": 29,
+    "mieux": "Rde8 Bf4 Re6 Na3 Rhe8"
+   },
+   {
+    "ply": 30,
+    "mieux": "Kh1 a5 a4 Qh5 gxh3"
+   },
+   {
+    "ply": 31,
+    "mieux": "f4 Nc5 Rde8 Kh1 Bf5"
+   },
+   {
+    "ply": 32,
+    "mieux": "Bf4 Rf6 Kh1 Bg5 Bxg5"
+   },
+   {
+    "ply": 34,
+    "mieux": "Qxf2 Bxf2 gxh3 Re1 Bf4"
+   }
+  ]
+ },
+ "sacrifice-grec": {
+  "blancs": "Polgar",
+  "noirs": "Karpov",
+  "lieu": "Hoogeveen",
+  "annee": "2003",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Be7 O-O Nc6 c4 Nb4 Be2 O-O a3 Nc6 cxd5 Qxd5 Nc3 Nxc3 bxc3 Qd6 Rb1 b6 Re1 Be6 Bd3 Rae8 Rb5 Na5 Rbe5 Nc6 R5e2 Bd7 d5 Na5 Ne5 Bf6 Bf4 Bxe5 Bxe5 Qxa3 Re3 Qc5 Bxh7+ Kxh7 Qh5+",
+  "tournants": [
+   {
+    "ply": 47,
+    "mieux": "g6 Bxc7 Rxe3 Rxe3 Nb7"
+   }
+  ]
+ },
+ "sacrifice-dame": {
+  "blancs": "Zukertort",
+  "noirs": "Anderssen",
+  "lieu": "Breslau",
+  "annee": "1865",
+  "resultat": "1-0",
+  "coups": "e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O Qe7 Nc3 gxf3 d4 d6 Nd5 Qd7 Qxf3 Nc6 Qxf4 Nd8 Qg3 f6 Qxg8 Rxg8 Nxf6+ Ke7 Nxg8+ Ke8 Nf6+ Ke7 Nxd7 Bxd7 Bg5+",
+  "tournants": [
+   {
+    "ply": 9,
+    "mieux": "gxf3 d4 Nc6 Qxf3 Qf6"
+   },
+   {
+    "ply": 21,
+    "mieux": "Ne6 Bg5 Bg7 e5 c6"
+   }
+  ]
+ },
+ "roi-expose": {
+  "blancs": "Petrosian",
+  "noirs": "Spassky",
+  "lieu": "Moscow",
+  "annee": "1966",
+  "resultat": "1-0",
+  "coups": "Nf3 Nf6 g3 g6 c4 Bg7 Bg2 O-O O-O Nc6 Nc3 d6 d4 a6 d5 Na5 Nd2 c5 Qc2 e5 b3 Ng4 e4 f5 exf5 gxf5 Nd1 b5 f3 e4 Bb2 exf3 Bxf3 Bxb2 Qxb2 Ne5 Be2 f4 gxf4 Bh3 Ne3 Bxf1 Rxf1 Ng6 Bg4 Nxf4 Rxf4 Rxf4 Be6+ Rf7 Ne4 Qh4 Nxd6 Qg5+ Kh1 Ra7 Bxf7+ Rxf7 Qh8+",
+  "tournants": [
+   {
+    "ply": 55,
+    "mieux": "Qg7 Bxf7+ Kh8 Qc1 Rf8"
+   },
+   {
+    "ply": 56,
+    "mieux": "Nef5 Nxc4 bxc4 Rc7 Nxf7"
+   }
+  ]
+ },
+ "mat-couloir": {
+  "blancs": "P. Morphy",
+  "noirs": "A. Morphy",
+  "lieu": "New Orleans",
+  "annee": "1849",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Bc5 d4 exd4 cxd4 Bb6 O-O Na5 Bd3 d5 exd5 Qxd5 Ba3 Be6 Nc3 Qd7 d5 Bxd5 Nxd5 Qxd5 Bb5+ Qxb5 Re1+ Ne7 Rb1 Qa6 Rxe7+ Kf8 Qd5 Qc4 Rxf7+ Kg8 Rf8#",
+  "tournants": [
+   {
+    "ply": 27,
+    "mieux": "O-O-O Nxb6+ axb6 Ne5 Qe8"
+   },
+   {
+    "ply": 32,
+    "mieux": "Bxe7 Qd7 Bf6+ Qe6 Rxe6+"
+   },
+   {
+    "ply": 33,
+    "mieux": "Qd7 Rxe7+ Qxe7 Bxe7 Kxe7"
+   }
+  ]
+ },
+ "mat-etouffe": {
+  "blancs": "Timman",
+  "noirs": "Short",
+  "lieu": "Tilburg",
+  "annee": "1990",
+  "resultat": "1-0",
+  "coups": "d4 e6 c4 f5 g3 Nf6 Bg2 Be7 Nf3 d5 O-O O-O b3 Bd7 Ba3 Nc6 Qc1 a5 Bxe7 Qxe7 Nc3 Be8 Qe3 dxc4 bxc4 Rd8 Rfd1 Ng4 Qf4 Bf7 Rab1 e5 dxe5 Rxd1+ Rxd1 Qc5 Ng5 Bxc4 Nd5 Nd8 e6 Bxd5 Rxd5 Qa3 Rd7 Nc6 Bxc6 bxc6 e7 Re8 Qc4+ Kh8 Nf7+ Kg8 Nh6+ Kh8 Qg8+ Rxg8 Nf7#",
+  "tournants": [
+   {
+    "ply": 39,
+    "mieux": "Bxe2 Ne6 Qc2 Rc1 Qb2"
+   },
+   {
+    "ply": 49,
+    "mieux": "Qxe7 Rxe7 Kh8 Ne6 Rb8"
+   }
+  ]
+ },
+ "mat-anastasia": {
+  "blancs": "Lasker",
+  "noirs": "Fortuijn",
+  "lieu": "Nederland",
+  "annee": "1908",
+  "resultat": "1-0",
+  "coups": "e4 d5 exd5 Qxd5 Nc3 Qa5 b4 Qe5+ Be2 c6 Nf3 Qc7 O-O Bg4 d4 e6 b5 Bd6 h3 Bf5 bxc6 Nxc6 Nb5 Qd7 Nxd6+ Qxd6 c4 Nge7 a4 O-O Ba3 Qd7 d5 exd5 cxd5 Na5 Bb5 Qd8 Re1 Ng6 Bxf8 Qxf8 Nd4 a6 Nxf5 axb5 axb5 b6 d6 Rd8 Qd5 Nf4 Qe4 Ne6 Ra4 Nc5 Ne7+ Kh8 Qxh7+ Kxh7 Rh4#",
+  "tournants": [
+   {
+    "ply": 35,
+    "mieux": "Nxd5 Bxf8 Nc3 Qe1 Nxe2+"
+   },
+   {
+    "ply": 57,
+    "mieux": "Qxe7 Qxe7 Rf8 d7 g6"
+   }
+  ]
+ },
+ "mat-epaulette": {
+  "blancs": "Spassky",
+  "noirs": "Macskasy",
+  "lieu": "Tel Aviv",
+  "annee": "1964",
+  "resultat": "1-0",
+  "coups": "e4 g6 d4 Bg7 c4 d6 Nc3 Nc6 Be3 e5 d5 Nd4 Nge2 Nxe2 Bxe2 f5 exf5 Bxf5 g4 Bd7 h4 Nh6 Ne4 Nf7 Qd2 h6 O-O-O b6 f3 Qe7 Kb1 O-O-O b4 c5 Qb2 Kc7 Qa3 Rb8 Qxa7+ Rb7 Qa3 Rhb8 Ka1 Kd8 Rb1 Bc8 Qd3 Ra8 Bd1 Rba7 Bb3 Bd7 Rb2 Ba4 Rhh2 Bxb3 Rxb3 Ra4 Qb1 Ke8 bxc5 bxc5 g5 hxg5 hxg5 R4a7 Rhb2 Nd8 Rb6 Rd7 Qh1 Ra3 Bc1 Kf8 Rh2 Rd3 Rh8+ Kf7 Qh7 Rd1 Qg8#",
+  "tournants": [
+   {
+    "ply": 73,
+    "mieux": "Ra4 Qf1 Kf8 Qe2 Ra8"
+   },
+   {
+    "ply": 79,
+    "mieux": "Qf8 Rxf8+ Kxf8 Kb2 Rxf3"
+   }
+  ]
+ },
+ "mat-opera": {
+  "blancs": "Lasker",
+  "noirs": "Wuensche",
+  "lieu": "USA tour sim",
+  "annee": "1902",
+  "resultat": "1-0",
+  "coups": "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Bg7 d4 Nf6 Nc3 d6 Nd3 a6 Bxf4 Nbd7 Be2 Nb6 O-O h6 Nf2 h5 Bg5 Nbd7 e5 dxe5 dxe5 Nxe5 Qxd8+ Kxd8 Nfe4 Nd7 Nxf6 Bxf6 Rxf6 Ke8 Re1 Nxf6 Bxf6 Rh6 Bb5+ Kf8 Re8#",
+  "tournants": [
+   {
+    "ply": 15,
+    "mieux": "Nh5 Nxf4 Ng3 Rh2 O-O"
+   },
+   {
+    "ply": 23,
+    "mieux": "Nh5 Bh2 g3 Bxh5 gxh2+"
+   },
+   {
+    "ply": 41,
+    "mieux": "Be6 Bxh8 Rd8 Bd3 Kf8"
+   }
+  ]
+ },
+ "mat-morphy": {
+  "blancs": "Shirov",
+  "noirs": "Cuhra",
+  "lieu": "Czech Republic",
+  "annee": "2025",
+  "resultat": "1-0",
+  "coups": "d4 d5 c4 c6 Nf3 Nf6 e3 e6 b3 Nbd7 Bd3 Bb4+ Nbd2 Ne4 Bb2 f5 a3 Bd6 Ne5 O-O O-O Qf6 f4 g5 Bxe4 dxe4 Qe1 gxf4 Rxf4 Bxe5 dxe5 Qg7 b4 b6 Qe2 Kh8 Nb3 c5 Rd1 Bb7 Qd2 Rad8 bxc5 Qg8 Qd6 Nxc5 Nxc5 bxc5 Rxf5 Rfe8 Rdf1 Qg7 Rf7 Qh6 Rxb7 Rxd6 exd6+ e5 Re7 Rd8 Bxe5+ Kg8 d7 Qh5 Rg7+ Kh8 Rg5#",
+  "tournants": [
+   {
+    "ply": 55,
+    "mieux": "Qxe3+ Kh1 Qe2 Rg1 Rxd6"
+   },
+   {
+    "ply": 63,
+    "mieux": "Qg6 h3 h6 Kh2 a6"
+   }
+  ]
+ },
+ "mat-pillsbury": {
+  "blancs": "Kristensen",
+  "noirs": "Shirov",
+  "lieu": "Lund",
+  "annee": "2018",
+  "resultat": "0-1",
+  "coups": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3 Nf6 e5 d5 Be2 d3 exf6 dxe2 Qxe2+ Kf8 fxg7+ Kxg7 O-O Re8 Qd3 h6 Nbd2 Bg4 Nb3 Bb6 Nbd4 Qf6 Be3 Qg6 Qd2 Kh7 Nh4 Qf6 Qd3+ Kh8 Nhf5 Ne5 Qc2 c5 Nxh6 cxd4 cxd4 Nf3+ gxf3 Bxf3 h3 Qxh6 Bxh6 Rg8+ Kh2 Rg2+ Kh1 Rag8 Qf5 Rg1+ Kh2 R8g2#",
+  "tournants": [
+   {
+    "ply": 46,
+    "mieux": "Kh1 Bh5 Qf5 Qxf5 Nxf5"
+   },
+   {
+    "ply": 48,
+    "mieux": "Nf5 Qg6+ Bg5 Qxg5+ Ng3"
+   }
+  ]
+ },
+ "mat-boden": {
+  "blancs": "Zukertort",
+  "noirs": "Anderssen",
+  "lieu": "Breslau",
+  "annee": "1865",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Bb5 Nge7 c3 d6 d4 Bd7 O-O Ng6 Ng5 h6 Nxf7 Kxf7 Bc4+ Ke7 Qh5 Qe8 Qg5+ hxg5 Bxg5#",
+  "tournants": [
+   {
+    "ply": 17,
+    "mieux": "Ke8 Qh5 Qf6 f4 exd4"
+   },
+   {
+    "ply": 19,
+    "mieux": "Bc8 Qxg6 Qe8 Qxe8+ Kxe8"
+   }
+  ]
+ },
+ "mat-deux-fous": {
+  "blancs": "Short",
+  "noirs": "Murray",
+  "lieu": "Bunratty",
+  "annee": "2020",
+  "resultat": "1-0",
+  "coups": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 d6 f3 e5 Nb3 Be7 Be3 O-O Qd2 a5 Bb5 Na7 Bd3 Bd7 a3 Bc6 Qf2 Nc8 Rd1 Qd7 O-O b5 Kh1 Qb7 Ne2 a4 Nd2 d5 exd5 Nxd5 Ng3 Nd6 Bc5 Nf4 Rfe1 Qc7 Bf1 Rac8 c3 f6 Nde4 Nxe4 fxe4 g6 Bb6 Qb7 Be3 Ne6 Bd3 Rfd8 Bb1 Kg7 Ba2 Rxd1 Rxd1 Rd8 Rxd8 Nxd8 Nh5+ Kh8 Bh6 gxh5 Qg3 Bxe4 Bg7#",
+  "tournants": [
+   {
+    "ply": 63,
+    "mieux": "Nf4 Bxf4 exf4 Qxf4 Rd8"
+   },
+   {
+    "ply": 69,
+    "mieux": "Bd5 Bxd5 Nf7 Bxb7 Nxh6"
+   }
+  ]
+ },
+ "mat-balestra": {
+  "blancs": "Pillsbury",
+  "noirs": "Lasker",
+  "lieu": "St Petersburg",
+  "annee": "1895",
+  "resultat": "0-1",
+  "coups": "d4 d5 c4 e6 Nc3 Nf6 Nf3 c5 Bg5 cxd4 Qxd4 Nc6 Qh4 Be7 O-O-O Qa5 e3 Bd7 Kb1 h6 cxd5 exd5 Nd4 O-O Bxf6 Bxf6 Qh5 Nxd4 exd4 Be6 f4 Rac8 f5 Rxc3 fxe6 Ra3 exf7+ Rxf7 bxa3 Qb6+ Bb5 Qxb5+ Ka1 Rc7 Rd2 Rc4 Rhd1 Rc3 Qf5 Qc4 Kb2 Rxa3 Qe6+ Kh7 Kxa3 Qc3+ Ka4 b5+ Kxb5 Qc4+ Ka5 Bd8+ Qb6 Bxb6#",
+  "tournants": [
+   {
+    "ply": 43,
+    "mieux": "Qc4 Qg4 Re7 Qh3 Bxd4+"
+   },
+   {
+    "ply": 46,
+    "mieux": "Re1 Qa5 Re8+ Kh7 Qf5+"
+   },
+   {
+    "ply": 47,
+    "mieux": "Qc6 Kb1 Bg5 Qe2 Bxd2"
+   },
+   {
+    "ply": 50,
+    "mieux": "Kb1 Qb5+ Rb2 Qc6 Re1"
+   },
+   {
+    "ply": 54,
+    "mieux": "Qf5+ Kg8 Kb1 Bxd4 Rh1"
+   }
+  ]
+ },
+ "mat-arabe": {
+  "blancs": "Karpov",
+  "noirs": "Stojanovic",
+  "lieu": "Valjevo",
+  "annee": "2007",
+  "resultat": "1-0",
+  "coups": "e4 e6 d4 d5 Nc3 dxe4 Nxe4 Bd7 Nf3 Bc6 Bd3 Nd7 O-O Ngf6 Ng3 Be7 Re1 O-O Qe2 b6 Ba6 Rb8 c4 Bb7 Bxb7 Rxb7 Ne5 Qc8 Nc6 Re8 Bg5 Bf8 Bxf6 Nxf6 Nh5 Nd7 Qg4 Kh8 Re3 Nb8 Rg3 f5 Qh4 Nxc6 Nf6 h6 Qxh6+ gxh6 Rg8#",
+  "tournants": [
+   {
+    "ply": 41,
+    "mieux": "e5 Qxc8 Rxc8 Nxe5 f6"
+   },
+   {
+    "ply": 43,
+    "mieux": "h6 Nf6 Nd7 Nxe8 Qxe8"
+   }
+  ]
+ },
+ "mat-crochet": {
+  "blancs": "Kotronias",
+  "noirs": "Polgar",
+  "lieu": "Corfu",
+  "annee": "1990",
+  "resultat": "0-1",
+  "coups": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be2 a6 O-O Nf6 Kh1 Nxd4 Qxd4 Bc5 Qd3 h5 f4 Ng4 b4 Bxb4 Bb2 d6 Qd4 Bxc3 Bxc3 e5 fxe5 dxe5 Qa4+ Bd7 Qa3 Rc8 Bb4 Qxc2 Qf3 f5 Bd3 Qa4 Rab1 f4 g3 Qxa2 Be2 Bb5 Qb3 Qxb3 Bxb5+ axb5 Rxb3 fxg3 Rxg3 Rc4 Ra3 Rh6 Ra8+ Kd7 Rf7+ Kc6 Bd2 Rd6 Bg5 Rd1+ Kg2 Rc2+ Kh3 Rxh2+ Kg3 Rg1+ Kf3 Rf2#",
+  "tournants": [
+   {
+    "ply": 44,
+    "mieux": "Qe2 Be6 h3 Ne3 Rf3"
+   },
+   {
+    "ply": 62,
+    "mieux": "Ba5 Kc5 Rd8 Rxe4 h3"
+   },
+   {
+    "ply": 64,
+    "mieux": "Bc3 Kb6 Ba5+ Kc5 Kg2"
+   },
+   {
+    "ply": 66,
+    "mieux": "Rf1 Rxf1+ Kg2 Rf7 Rc8+"
+   }
+  ]
+ },
+ "mat-vukovic": {
+  "blancs": "Kasparov",
+  "noirs": "Simon",
+  "lieu": "Zuerich",
+  "annee": "1988",
+  "resultat": "1-0",
+  "coups": "d4 d5 c4 dxc4 e4 e5 Nf3 exd4 Bxc4 Bg4 Qb3 Nh6 Bxh6 Be6 Bxe6 fxe6 Bf4 Bc5 Qxe6+ Qe7 Qxe7+ Kxe7 Nbd2 Nc6 O-O-O Nb4 Kb1 Nd3 Bg3 Kd7 Nb3 Bb6 Rxd3 c5 Rhd1 c4 Ne5+ Ke7 Nxc4 Rac8 Nxb6 axb6 Nxd4 Kf7 Nf5 g6 Rd7+ Ke8 Ng7+ Kf8 Ne6+ Ke8 Rxb7 Ra8 Bh4 g5 Bxg5 Rg8 Re7#",
+  "tournants": [
+   {
+    "ply": 11,
+    "mieux": "Qe7 O-O c5 Bg5 f6"
+   }
+  ]
+ },
+ "mat-queue-aronde": {
+  "blancs": "Lasker",
+  "noirs": "Breyer",
+  "lieu": "Budapest",
+  "annee": "1911",
+  "resultat": "0-1",
+  "coups": "e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Nf6 Nf3 Bb4+ Nc3 O-O Be2 Ne4 Bd2 Bxc3 bxc3 Nc6 O-O Qa5 Qc2 Bf5 Bd3 Rfe8 Be1 Qd5 c4 Qd6 d5 Ne5 Bxe4 Nxf3+ gxf3 Qg6+ Kh1 Rxe4 Qc3 Rh4 Rg1 Rxh2+ Kxh2 Qh5+ Kg3 Qg5+ Kh2 Qh4+ Kg2 Qh3#",
+  "tournants": [
+   {
+    "ply": 32,
+    "mieux": "Nxe5 Qxe5 Bb4 Qf6 Rad1"
+   },
+   {
+    "ply": 40,
+    "mieux": "Qe5 Qh5 Qg3 Rh3 Qg2"
+   }
+  ]
+ },
+ "mat-gueridon": {
+  "blancs": "Keres",
+  "noirs": "Fischer",
+  "lieu": "Bled/Zagreb/Belgrade",
+  "annee": "1959",
+  "resultat": "0-1",
+  "coups": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7 Be2 b5 Bxf6 Nxf6 e5 Bb7 exf6 Bxf3 Bxf3 Bxf6 Bxa8 d5 Bxd5 Bxd4 Rxd4 exd5 Nxd5 Qc5 Re1+ Kf8 c3 h5 f5 Rh6 f6 gxf6 Nf4 h4 Rd8+ Kg7 Ree8 Qg1+ Kd2 Qf2+ Ne2 Rg6 g3 f5 Rg8+ Kf6 Rxg6+ fxg6 gxh4 Qxh2 Rd4 Qh1 Kc2 Ke5 a4 Qf1 Nc1 Qg2+ Kb3 bxa4+ Ka3 Qc2 Nd3+ Kf6 Nc5 Qc1 Rxa4 Qe3 Nxa6 f4 Rd4 Kf5 Nb4 Qe7 Kb3 Qxh4 Nd3 g5 c4 Qg3 c5 f3 Kc4 f2 Nxf2 Qxf2 c6 Qxb2 Kc5 Qc3+ Kd5 g4 Rc4 Qe5#",
+  "tournants": [
+   {
+    "ply": 102,
+    "mieux": "Rc4 Qa5+ Kd4 Qc7 Ke3"
+   },
+   {
+    "ply": 104,
+    "mieux": "Ra4 g3 Kd6 g2 Ra8"
+   }
+  ]
+ },
+ "mat-triangle": {
+  "blancs": "Topalov",
+  "noirs": "Lukas",
+  "lieu": "Frankfurt",
+  "annee": "1997",
+  "resultat": "1-0",
+  "coups": "Nf3 d5 d4 e6 c4 Nf6 Nc3 c6 Bg5 dxc4 e4 b5 e5 h6 Bh4 g5 Nxg5 hxg5 Bxg5 Nbd7 exf6 Bb7 g3 c5 d5 Qb6 Bg2 O-O-O O-O b4 Rb1 Bh6 Bxh6 Rxh6 dxe6 Nxf6 Bxb7+ Qxb7 exf7 Rf8 Qd6 Rxf7 Qe6+ Kb8 Rbd1 Rfh7 Rd8+ Kc7 Qd6#",
+  "tournants": [
+   {
+    "ply": 34,
+    "mieux": "Qe2 Nxf6 Qxc4 bxc3 bxc3"
+   },
+   {
+    "ply": 35,
+    "mieux": "Bxg2 e7 Rdh8 Nd5 Bxd5"
+   },
+   {
+    "ply": 42,
+    "mieux": "Rbd1 Rh8 Nd5 Rfh7 Qxc5+"
+   },
+   {
+    "ply": 45,
+    "mieux": "a6 Nd5 Ka7 f3 c3"
+   }
+  ]
+ },
+ "mat-cochons": {
+  "blancs": "Ivanchuk",
+  "noirs": "Nilssen",
+  "lieu": "Sitges",
+  "annee": "2022",
+  "resultat": "1-0",
+  "coups": "d4 Nf6 c4 g6 Nc3 d5 Bf4 Bg7 e3 O-O Rc1 c5 dxc5 Be6 Nf3 Nc6 Be2 h6 Qb3 dxc4 Qxb7 Rc8 e4 Qa5 O-O Qxc5 h3 Na5 Qa6 Rc6 Be3 Qxe3 Qxa5 Qb6 Qxb6 Rxb6 Na4 Ra6 Nc5 Rxa2 Nxe6 fxe6 Bxc4 Rxb2 Bxe6+ Kh7 e5 Nh5 Rc7 Nf4 Rxe7 a5 Rd1 Nxe6 Rxe6 a4 Ra6 Re2 Rd7 Re4 Raa7 Rg8 h4 Kh8 g3 Bf8 Rh7#",
+  "tournants": [
+   {
+    "ply": 25,
+    "mieux": "Nh5 Bd2 Rc7 b4 cxb3"
+   },
+   {
+    "ply": 65,
+    "mieux": "a3 Rf7 Re2 Rxa3 Rf8"
+   }
+  ]
+ },
+ "mat-coin": {
+  "blancs": "Muehrenberg",
+  "noirs": "Lasker",
+  "lieu": "Copenhagen",
+  "annee": "1927",
+  "resultat": "1-0",
+  "coups": "e4 e5 Nf3 Nc6 Bb5 g6 O-O Bg7 c3 Nge7 d4 exd4 Nxd4 O-O Bg5 h6 Bh4 Qe8 Nxc6 Nxc6 Bxc6 bxc6 Qc2 d6 Nd2 Bd7 f4 a5 f5 g5 Bg3 f6 Rae1 Rf7 Qd1 Qb8 Nc4 Qb5 b3 a4 Kh1 axb3 axb3 Ra2 Bxd6 Bc8 Bg3 Rd7 Qh5 Kf8 Rb1 Qc5 Rfd1 Qa7 Rxd7 Bxd7 Qd1 Ke8 Qh5+ Kf8 Qd1 Ke8 h3 Bc8 Kh2 Ba6 Qh5+ Ke7 Qg6 Bf8 Qh7+ Kd8 Rd1+ Kc8 Qd7+ Kb8 Qe8+ Kb7 Rd7 Qb8 Rxc7+ Ka8 Nb6#",
+  "tournants": [
+   {
+    "ply": 43,
+    "mieux": "Rb8 Nd2 c5 h4 Ra8"
+   },
+   {
+    "ply": 46,
+    "mieux": "Ba3 Bf8 Bxf8 Rxf8 Qh5"
+   },
+   {
+    "ply": 50,
+    "mieux": "e5 Qd5 Ne3 Qf7 Qf3"
+   },
+   {
+    "ply": 51,
+    "mieux": "c5 Rfe1 Qc6 h3 Ba6"
+   },
+   {
+    "ply": 53,
+    "mieux": "Rxd1+ Qxd1 Qe7 Qf3 Kg8"
+   },
+   {
+    "ply": 54,
+    "mieux": "e5 Rxd1+ Rxd1 Ra1 e6"
+   },
+   {
+    "ply": 74,
+    "mieux": "Rd7 Bg7 Qxg7 Qg1+ Kxg1"
+   }
+  ]
+ },
+ "mat-boite": {
+  "blancs": "Bronstein",
+  "noirs": "Kim",
+  "lieu": "Daugavpils",
+  "annee": "1978",
+  "resultat": "0-1",
+  "coups": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6 Nd5 f5 Nxb5 axb5 Bxb5 Bd7 exf5 Rb8 a4 Qg5 Ne3 Nd4 Bxd7+ Kxd7 Qd3 Bg7 O-O Rhc8 a5 Rb4 Kh1 e4 Qa3 Nc6 c3 Rb5 b4 Be5 Qa4 Qf4 g3 Qf3+ Kg1 Rcb8 Rfc1 h5 Qb3 Ke7 Re1 h4 Nd5+ Rxd5 Qxd5 hxg3 f6+ Kxf6 fxg3 Bxg3 Rf1 Bxh2+ Kxh2 Rh8+ Kg1 Rh1#",
+  "tournants": [
+   {
+    "ply": 20,
+    "mieux": "Bxb5 axb5 Nxb5 Rb8 Nbc7+"
+   },
+   {
+    "ply": 52,
+    "mieux": "a6 Bxc3 a7 Nxa7 Qxa7+"
+   },
+   {
+    "ply": 58,
+    "mieux": "Qc4 hxg3 hxg3 Bxg3 fxg3"
+   },
+   {
+    "ply": 62,
+    "mieux": "fxg3 Qxc3 f6+ Kd8 Rac1"
+   },
+   {
+    "ply": 64,
+    "mieux": "Qxe5+ Nxe5 fxg3 Ke6 Rf1"
+   }
+  ]
+ }
+}

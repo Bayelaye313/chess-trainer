@@ -44,7 +44,14 @@ export function CoachFeedbackPanel({
         </p>
       )}
 
-      {feedback.comment && <p className="mt-2 leading-7 text-foreground">{feedback.comment}</p>}
+      {feedback.comment
+        ?.split("\n")
+        .filter((line) => line.trim() !== "")
+        .map((line, index) => (
+          <p key={index} className="mt-2.5 leading-7 text-foreground">
+            {line}
+          </p>
+        ))}
 
       {feedback.tip && (
         <div className="mt-3 flex items-start gap-2.5 rounded-md bg-surface-muted px-4 py-3">

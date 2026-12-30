@@ -1,15 +1,17 @@
 "use client";
 
 /**
- * Le cours d'un pattern : le coach montre, un champion l'a joué, tes parties
- * l'ont eu, puis une série du plus simple à ton niveau.
+ * Le cours d'un pattern, chapitre par chapitre dans le lecteur de l'Académie ;
+ * puis un champion l'a joué, tes parties l'ont eu, et une série du plus simple
+ * à ton niveau.
  */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useUrlState } from "@/client/navigation/use-trail";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
-import { CoachLesson } from "@/client/features/programme/coach-lesson";
+import { CourseTreeViewer, type CourseTreeFocus } from "@/client/features/learn/course-tree-viewer";
+import { readCoursePosition, saveReadingPosition } from "@/client/features/openings/course-position";
 import { CoachSays } from "@/client/features/programme/coach-stage";
 import { OwnGameStep } from "@/client/features/programme/own-game-step";
 import type { PatternLessonPayload } from "@/core/patterns/types";
@@ -17,7 +19,7 @@ import { savePatternResult } from "@/server/actions/patterns";
 import { PatternPuzzle, SeriesProgress, type PatternPuzzleResult } from "./pattern-puzzle";
 
 const STEPS = [
-  { id: "idee", label: "L'idée" },
+  { id: "cours", label: "Le cours" },
   { id: "champion", label: "Un champion" },
   { id: "parties", label: "Tes parties" },
   { id: "serie", label: "La série" },
@@ -33,10 +35,10 @@ interface PatternLessonProps {
 }
 
 export function PatternLesson({ lesson, initialStep, backLabel, onExit, onNextPattern }: PatternLessonProps) {
-  const { brief, piege, demo, champions, ownGames, series } = lesson;
+  const { id: patternId, brief, course, champions, ownGames, series } = lesson;
   const steps = STEPS.filter(({ id }) => (id === "champion" ? champions.length > 0 : id === "parties" ? ownGames.length > 0 : true));
   const { setUrl } = useUrlState();
-  const [current, setCurrent] = useState<StepId>(() => steps.find(({ id }) => id === initialStep)?.id ?? "idee");
+  const [current, setCurrent] = useState<StepId>(() => steps.find(({ id }) => id === initialStep)?.id ?? "cours");
   const goTo = (id: StepId) => {
     setCurrent(id);
     setUrl({ etape: id });
@@ -77,12 +79,19 @@ export function PatternLesson({ lesson, initialStep, backLabel, onExit, onNextPa
         </nav>
       </header>
 
-      {current === "idee" && <CoachLesson payload={{ brief, demo: { puzzle: demo, onTopic: true }, cours: null }} warning={piege} onDone={next} />}
+      {current === "cours" && <CourseStep patternId={patternId} course={course} onDone={next} />}
       {current === "champion" && <ChampionStep champions={champions} question={brief.question} onDone={next} />}
       {current === "parties" && <OwnGameStep examples={ownGames} brief={brief} onDone={next} />}
       {current === "serie" && <SeriesStep lesson={lesson} items={series} onExit={onExit} onNextPattern={onNextPattern} />}
     </div>
   );
+}
+
+/** Reprend au chapitre où l'élève s'était arrêté (la leçon n'est jamais rendue par le serveur). */
+function CourseStep({ patternId, course, onDone }: { patternId: string; course: PatternLessonPayload["course"]; onDone: () => void }) {
+  const [initialFocus] = useState(() => readCoursePosition(`pattern:${patternId}`) ?? undefined);
+  const remember = useCallback((position: CourseTreeFocus) => saveReadingPosition(`pattern:${patternId}`, position), [patternId]);
+  return <CourseTreeViewer tree={course} initialFocus={initialFocus} onPositionChange={remember} onFinish={onDone} />;
 }
 
 function ChampionStep({ champions, question, onDone }: { champions: PatternLessonPayload["champions"]; question: string; onDone: () => void }) {

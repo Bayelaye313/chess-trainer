@@ -4,8 +4,9 @@ import { scopedGet, scopedSet } from "@/client/storage/user-storage";
 import type { CourseTreeFocus } from "@/client/features/learn/course-tree-viewer";
 
 /**
- * Dernière position lue dans chaque cours d'ouverture (`localStorage`), et
- * dernier cours ouvert (raccourci « Reprendre le cours » d'Aujourd'hui).
+ * Dernière position lue dans chaque cours (`localStorage`) — ouverture, ou
+ * pattern de l'Académie sous la clé `pattern:<id>` —, et
+ * dernier cours d'ouverture ouvert (raccourci « Reprendre le cours » d'Aujourd'hui).
  */
 const POSITION_KEY = (openingId: string) => `chess-trainer:course-position:${openingId}`;
 export const LAST_COURSE_KEY = "chess-trainer:last-course";
@@ -26,12 +27,20 @@ export function readCoursePosition(openingId: string): CourseTreeFocus | null {
   }
 }
 
-export function saveCoursePosition(openingId: string, openingName: string, focus: CourseTreeFocus): void {
+export function saveReadingPosition(courseId: string, focus: CourseTreeFocus): void {
   try {
-    scopedSet("local", POSITION_KEY(openingId), JSON.stringify(focus));
-    scopedSet("local", LAST_COURSE_KEY, JSON.stringify({ openingId, openingName, ...focus } satisfies LastCourse));
+    scopedSet("local", POSITION_KEY(courseId), JSON.stringify(focus));
   } catch {
     // Stockage indisponible : le cours repartira simplement du début.
+  }
+}
+
+export function saveCoursePosition(openingId: string, openingName: string, focus: CourseTreeFocus): void {
+  saveReadingPosition(openingId, focus);
+  try {
+    scopedSet("local", LAST_COURSE_KEY, JSON.stringify({ openingId, openingName, ...focus } satisfies LastCourse));
+  } catch {
+    // Stockage indisponible : pas de raccourci « Reprendre le cours ».
   }
 }
 

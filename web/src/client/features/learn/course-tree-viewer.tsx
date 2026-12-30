@@ -145,9 +145,12 @@ export function CourseTreeViewer({
   initialFocus,
   positionNotes = [],
   onPositionChange,
+  onFinish,
 }: {
   tree: CourseTree;
   onComplete?: () => void;
+  /** À la fin du dernier chapitre : un bouton « Continuer » vers la suite de la leçon. */
+  onFinish?: () => void;
   /** Appelé à chaque changement de chapitre ou de nœud (mémorisation de la position de lecture). */
   onPositionChange?: (focus: CourseTreeFocus) => void;
   initialFocus?: CourseTreeFocus;
@@ -242,12 +245,26 @@ export function CourseTreeViewer({
     if (currentNode.children.length > 0) select(currentNode.children[0].id);
   }, [currentNode, select]);
 
+  const topRef = useRef<HTMLDivElement>(null);
   const goToChapter = useCallback(
     (index: number) => {
       cancelReply();
       dispatch({ type: "chapter", index, rootId: tree.chapters[index].root.id });
     },
     [cancelReply, tree],
+  );
+  const isLastChapter = state.chapterIndex === tree.chapters.length - 1;
+  /** Au bout d'une ligne : chapitre suivant (échiquier ramené à l'écran, surtout au téléphone), ou la suite de la leçon. */
+  const goOn = () => {
+    if (isLastChapter) return onFinish?.();
+    goToChapter(state.chapterIndex + 1);
+    topRef.current?.scrollIntoView({ block: "start" });
+  };
+  const goOnButton = lineFinished && (!isLastChapter || onFinish) && (
+    <Button variant="primary" onClick={goOn}>
+      {isLastChapter ? "Continuer" : "Chapitre suivant"}
+      <ArrowRight aria-hidden="true" />
+    </Button>
   );
   /** Saute à une position notée (chapitre + nœud), en lecture : c'est là que l'encart « Dans tes parties » s'affiche. */
   const goToNote = useCallback(
@@ -303,8 +320,8 @@ export function CourseTreeViewer({
   // Dernier chapitre ouvert au moins une fois = cours terminé (navigation
   // libre : rien à « finir » dans un arbre qu'on explore dans tous les sens).
   useEffect(() => {
-    if (state.chapterIndex === tree.chapters.length - 1) onComplete?.();
-  }, [state.chapterIndex, tree.chapters.length, onComplete]);
+    if (isLastChapter) onComplete?.();
+  }, [isLastChapter, onComplete]);
 
   function canDragPiece({ piece }: PieceHandlerArgs): boolean {
     return playerToMove && piece.pieceType.startsWith(playerColor);
@@ -381,12 +398,7 @@ export function CourseTreeViewer({
           <CircleCheck aria-hidden="true" className="size-4" />
           Ligne terminée.
         </p>
-        {state.chapterIndex < tree.chapters.length - 1 && (
-          <Button variant="primary" onClick={() => goToChapter(state.chapterIndex + 1)}>
-            Chapitre suivant
-            <ArrowRight aria-hidden="true" />
-          </Button>
-        )}
+        {goOnButton}
       </div>
     ) : awaitingRead ? (
       <div className="flex items-center justify-between gap-2">
@@ -438,7 +450,7 @@ export function CourseTreeViewer({
     ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1240px]">
+    <div ref={topRef} className="mx-auto w-full max-w-[1240px] scroll-mt-20">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <div className="w-full shrink-0 md:w-[480px] lg:w-[600px]">
           <div className="flex gap-2">
@@ -504,7 +516,7 @@ export function CourseTreeViewer({
                 <span className="shrink-0 font-mono text-xs text-foreground-subtle">
                   {state.chapterIndex + 1}/{tree.chapters.length}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{chapter.title}</span>
+                <span className="min-w-0 flex-1 py-1.5 font-medium">{chapter.title}</span>
                 <span className="shrink-0 text-xs text-foreground-muted">Chapitres</span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle transition-transform group-open:rotate-180" />
               </summary>
@@ -521,7 +533,7 @@ export function CourseTreeViewer({
                       }`}
                     >
                       <span className="w-5 shrink-0 text-right font-mono text-xs text-foreground-subtle">{index + 1}</span>
-                      <span className="min-w-0 truncate">{c.title}</span>
+                      <span className="min-w-0">{c.title}</span>
                     </button>
                   </li>
                 ))}
@@ -531,6 +543,11 @@ export function CourseTreeViewer({
           ) : (
             <p className="text-sm font-semibold text-foreground">{chapter.title}</p>
           )}
+          {/* L'explication d'abord, juste sous l'échiquier au téléphone ; la liste des coups ensuite. */}
+          {!playing && notesHere.length > 0 && <PositionNotesBox notes={notesHere} />}
+          {coachMessage && <CourseCoachBubble message={coachMessage} />}
+          <CoachFeedbackPanel feedback={feedback} chapterTitle={chapter.title} prompt={prompt} hideEngine={playing} />
+          {!playing && goOnButton}
           {playing ? (
             // Mode jeu : l'arbre complet donnerait la solution — on n'affiche que les coups déjà joués, comme le gamebook Lichess.
             <p className="paper-surface min-h-[3rem] rounded-lg border border-border px-5 py-3 font-mono text-sm text-foreground">
@@ -539,9 +556,6 @@ export function CourseTreeViewer({
           ) : (
             <MoveTreeViewer root={root} currentId={currentNode.id} onSelect={select} />
           )}
-          {!playing && notesHere.length > 0 && <PositionNotesBox notes={notesHere} />}
-          {coachMessage && <CourseCoachBubble message={coachMessage} />}
-          <CoachFeedbackPanel feedback={feedback} chapterTitle={chapter.title} prompt={prompt} hideEngine={playing} />
           {positionNotes.length > 0 && <PositionNotesIndex notes={positionNotes} chapters={tree.chapters} onSelect={goToNote} />}
         </div>
       </div>
