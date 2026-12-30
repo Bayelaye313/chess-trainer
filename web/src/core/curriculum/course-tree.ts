@@ -27,6 +27,13 @@ import { LE_FOU_CONTRE_TROIS_PIONS } from "./course-trees/pm-le-fou-contre-trois
 import { FACE_AU_ROI_SEUL } from "./course-trees/eg-face-au-roi-seul";
 import { FINALES_DE_PIONS } from "./course-trees/eg-finales-de-pions";
 import { MATS_DE_FORCE_ECRASANTE } from "./course-trees/eg-mats-de-force-ecrasante";
+import { CASES_CLAIRES_ET_SOMBRES } from "./course-trees/mg-cases-claires-et-cases-sombres";
+import { LES_CAVALIERS } from "./course-trees/mg-les-cavaliers";
+import { LES_FOUS } from "./course-trees/mg-les-fous";
+import { PIONS_PAS_DES_PERSONNES } from "./course-trees/mg-les-pions-ne-sont-pas-des-personnes";
+import { LES_TOURS } from "./course-trees/mg-les-tours";
+import { PARLE_A_TES_PIECES } from "./course-trees/mg-parle-a-tes-pieces";
+import { SACRIFIER_LA_QUALITE } from "./course-trees/mg-toujours-sacrifier-la-qualite";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -274,6 +281,13 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "eg-mats-de-force-ecrasante": MATS_DE_FORCE_ECRASANTE,
   "eg-face-au-roi-seul": FACE_AU_ROI_SEUL,
   "eg-finales-de-pions-le-duel-des-rois": FINALES_DE_PIONS,
+  "mg-cases-claires-et-cases-sombres": CASES_CLAIRES_ET_SOMBRES,
+  "mg-les-cavaliers": LES_CAVALIERS,
+  "mg-les-fous": LES_FOUS,
+  "mg-les-pions-ne-sont-pas-des-personnes": PIONS_PAS_DES_PERSONNES,
+  "mg-les-tours": LES_TOURS,
+  "mg-parle-a-tes-pieces": PARLE_A_TES_PIECES,
+  "mg-toujours-sacrifier-la-qualite": SACRIFIER_LA_QUALITE,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },
