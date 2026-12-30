@@ -16,6 +16,7 @@ import "server-only";
  * (`completedCount`) — voir le docstring de `userThemeProgress`.
  */
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { isReplacedCategory } from "@/core/patterns/bridge";
 import { db } from "@/server/db";
 import { curriculumPuzzles, curriculumThemes } from "@/server/db/schema";
 import { userScope, userThemeProgress } from "@/server/db/user-scope";
@@ -107,7 +108,8 @@ export interface CurriculumCategoryOverview extends CurriculumCategoryMeta {
 }
 
 /**
- * Vue complète pour l'écran d'accueil de l'académie : les 6 catégories, dans
+ * Les cours de stratégie de l'Académie (sans les catégories remplacées par la
+ * collection de patterns, voir `core/patterns/bridge.ts`), dans
  * l'ordre du catalogue, chacune avec ses thèmes et la progression de
  * l'utilisateur. `completedCount` est plafonné à `totalPuzzles` — au cas où
  * un import réduirait plus tard le total annoncé d'un thème déjà entamé.
@@ -139,7 +141,7 @@ export async function listCurriculumOverview(userId: string): Promise<Curriculum
     themesByCategory.set(theme.category, list);
   }
 
-  return CURRICULUM_CATEGORIES.map((category) => ({
+  return CURRICULUM_CATEGORIES.filter(({ id }) => !isReplacedCategory(id)).map((category) => ({
     ...category,
     themes: themesByCategory.get(category.id) ?? [],
   }));

@@ -21,7 +21,7 @@ const LINE_PLIES = 6;
 const positionId = (gameId: string, ply: number) => `${gameId}:${ply}`;
 
 /** Les erreurs coûteuses des parties importées, avec le coup adverse qui précède. */
-async function missedChances(userId: string) {
+export async function missedChances(userId: string) {
   const s = userScope(userId);
   const rows = await db
     .select({
@@ -57,43 +57,48 @@ async function missedChances(userId: string) {
   return missed.map((row) => ({ ...row, opponent: previous.get(positionId(row.gameId, row.ply - 1)) ?? null }));
 }
 
-type MissedChance = Awaited<ReturnType<typeof missedChances>>[number];
+export type MissedChance = Awaited<ReturnType<typeof missedChances>>[number];
 
-function conceptLine({ fen, bestUci, bestPv, motifs, opponent, uci, win }: MissedChance): ConceptLine {
+export function conceptLine({ fen, bestUci, bestPv, motifs, opponent, uci, win }: MissedChance): ConceptLine {
   return { fen, line: bestPv?.[0] === bestUci ? bestPv.slice(0, LINE_PLIES) : [bestUci!], motifs: motifs ?? [], previous: opponent ?? undefined, played: uci, win };
 }
 
-/** Une position par partie ; les plus coûteuses d'abord, celles déjà retrouvées en dernier. */
-export async function findOwnGameExamples(userId: string, metaphorId: string): Promise<OwnGameExample[]> {
-  const s = userScope(userId);
-  const [missed, solved] = await Promise.all([
-    missedChances(userId),
-    db
-      .selectDistinct({ id: trainingEvents.entityId })
-      .from(trainingEvents)
-      .where(s.where(trainingEvents, eq(trainingEvents.kind, "review"), eq(trainingEvents.score, 1))),
-  ]);
-  const found = new Set(solved.map(({ id }) => id));
-  const isFound = ({ gameId, ply }: MissedChance) => Number(found.has(positionId(gameId, ply)));
-  const candidates = missed.sort((a, b) => isFound(a) - isFound(b) || b.loss - a.loss || b.playedAt.getTime() - a.playedAt.getTime());
+/** Positions que le joueur a déjà retrouvées en les rejouant. */
+export async function foundPositions(userId: string): Promise<ReadonlySet<string>> {
+  const rows = await db
+    .selectDistinct({ id: trainingEvents.entityId })
+    .from(trainingEvents)
+    .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "review"), eq(trainingEvents.score, 1)));
+  return new Set(rows.map(({ id }) => id));
+}
 
+/** Les plus coûteuses d'abord, celles déjà retrouvées en dernier. */
+export function sortExamples(missed: readonly MissedChance[], found: ReadonlySet<string>): MissedChance[] {
+  const isFound = ({ gameId, ply }: MissedChance) => Number(found.has(positionId(gameId, ply)));
+  return [...missed].sort((a, b) => isFound(a) - isFound(b) || b.loss - a.loss || b.playedAt.getTime() - a.playedAt.getTime());
+}
+
+export const toExample = (row: MissedChance): OwnGameExample => ({
+  gameId: row.gameId,
+  ply: row.ply,
+  playerColor: row.playerColor,
+  opponentName: row.opponentName,
+  playedAt: row.playedAt,
+  opponent: row.opponent,
+  fen: row.fen,
+  bestUci: row.bestUci!,
+  playedUci: row.uci,
+  playedSan: row.san,
+});
+
+/** Une position par partie. */
+export async function findOwnGameExamples(userId: string, metaphorId: string): Promise<OwnGameExample[]> {
+  const [missed, found] = await Promise.all([missedChances(userId), foundPositions(userId)]);
   const chosen: OwnGameExample[] = [];
-  for (const row of candidates) {
+  for (const row of sortExamples(missed, found)) {
     if (chosen.length === MAX_EXAMPLES) break;
     if (chosen.some(({ gameId }) => gameId === row.gameId)) continue;
-    if (!showsConcept(metaphorId, conceptLine(row))) continue;
-    chosen.push({
-      gameId: row.gameId,
-      ply: row.ply,
-      playerColor: row.playerColor,
-      opponentName: row.opponentName,
-      playedAt: row.playedAt,
-      opponent: row.opponent,
-      fen: row.fen,
-      bestUci: row.bestUci!,
-      playedUci: row.uci,
-      playedSan: row.san,
-    });
+    if (showsConcept(metaphorId, conceptLine(row))) chosen.push(toExample(row));
   }
   return chosen;
 }
@@ -104,18 +109,23 @@ export interface MissedConcept {
   games: number;
 }
 
+/** Change dès qu'une partie est analysée. */
+export async function analysedVersion(userId: string): Promise<string> {
+  const s = userScope(userId);
+  const [{ games: gameCount, last }] = await db
+    .select({ games: count(), last: sql<number | null>`max(${games.analysedAt})` })
+    .from(games)
+    .where(s.where(games, isNotNull(games.analysedAt)));
+  return `${gameCount}:${last}`;
+}
+
 /** Relire toutes les erreurs prend une seconde ou deux : gardé tant que les parties ne changent pas. */
 const missedConceptsCache = new Map<string, { version: string; concepts: MissedConcept[] }>();
 const MAX_CACHED_USERS = 50;
 
 /** Idées manquées dans les parties du joueur, les plus fréquentes d'abord. */
 export async function getMissedConcepts(userId: string): Promise<MissedConcept[]> {
-  const s = userScope(userId);
-  const [{ games: gameCount, last }] = await db
-    .select({ games: count(), last: sql<number | null>`max(${games.analysedAt})` })
-    .from(games)
-    .where(s.where(games, isNotNull(games.analysedAt)));
-  const version = `${gameCount}:${last}`;
+  const version = await analysedVersion(userId);
   const cached = missedConceptsCache.get(userId);
   if (cached?.version === version) return cached.concepts;
 

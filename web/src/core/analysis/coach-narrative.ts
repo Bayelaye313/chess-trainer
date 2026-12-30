@@ -44,7 +44,7 @@ export type CoachMessageTag =
 export interface CoachMessage {
   tag: CoachMessageTag;
   text: string;
-  /** Motif à recommander en Académie — seulement pour `tag: "missed_tactic"`, voir `core/curriculum/motif-theme.ts`. */
+  /** Motif à recommander en Académie — seulement pour `tag: "missed_tactic"`, voir `core/patterns/bridge.ts`. */
   motif?: Motif;
 }
 

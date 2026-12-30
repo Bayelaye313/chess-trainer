@@ -2,7 +2,7 @@ import type { CoachBrief } from "./coach-briefs";
 import type { PlayOut } from "./guidance";
 import type { Metaphor } from "./metaphors";
 import type { PlannedRole } from "./session-plan";
-import type { BlindfoldExercise, ProgrammePuzzle } from "./types";
+import type { BlindfoldExercise, CoachPosition, ProgrammePuzzle } from "./types";
 
 /**
  * Formes échangées entre le serveur (`server/queries/programme.ts`) et l'écran
@@ -87,7 +87,7 @@ export interface SessionPuzzle {
 }
 
 export interface CoachDemo {
-  puzzle: ProgrammePuzzle;
+  puzzle: CoachPosition;
   /** La position illustre vraiment le concept (`showsConcept`) ; sinon c'est un exercice facile du jour. */
   onTopic: boolean;
 }

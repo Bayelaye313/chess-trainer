@@ -47,6 +47,7 @@ import { CourseCoachBubble } from "@/client/features/learn/course-coach-bubble";
 import type { MoveQuality } from "@/core/chess/types";
 import { buildPreSolveCoachMessage } from "@/core/puzzle/pre-solve-coach";
 import { buildProgressCoachMessage } from "@/core/puzzle/progress-coach";
+import { patternHref } from "@/core/patterns/bridge";
 import { identifyPuzzlePattern } from "@/core/puzzle/puzzle-pattern";
 import { buildRecognitionAids } from "@/core/puzzle/recognition-aids";
 import { solutionMoveQuality } from "@/core/puzzle/solution-quality";
@@ -228,7 +229,7 @@ export function PuzzleBoard({
   // d'erreur ⚠️, qui reste prioritaire sur `practicalHint`), seulement après
   // un premier essai raté, puis jusqu'à la fin du puzzle.
   const courseToReview =
-    hasFailed && pattern?.theme ? { title: pattern.theme.title, href: `/apprendre?themeId=${pattern.theme.themeId}` } : null;
+    hasFailed && pattern?.course ? { title: pattern.course.titre, href: patternHref(pattern.course.id) } : null;
 
   const hintClassName =
     solver.phase === "failed"
