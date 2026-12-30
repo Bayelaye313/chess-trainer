@@ -66,7 +66,7 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   const positions = await getDebriefPositions("d", "big_error", NOW);
   expect(positions).toHaveLength(2);
   expect(positions.find(({ gameId }) => gameId === "d1")).toMatchObject({
-    id: "d1:4", playerColor: "b", fenStart: FEN, previousUci: "d1h5", previousSan: "Qh5", fen: AFTER, uci: "e8e7", replySan: "Qxe5#", bestUci: "b8c6", bestSan: "Nc6", line: ["Nc6", "Bc4", "g6"],
+    id: "d1:4", playerColor: "b", fenStart: FEN, previousUci: "d1h5", previousSan: "Qh5", fen: AFTER, uci: "e8e7", replySan: "Qxe5#", bestUci: "b8c6", bestSan: "Nc6", bestLine: ["b8c6", "f1c4", "g7g6"], refutation: ["h5e5"], lead: null,
   });
 
   const answer = { gameId: "d1", ply: 4, outcome: "missed" as const, playedUci: "g7g6", seconds: 9999 };

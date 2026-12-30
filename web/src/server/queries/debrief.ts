@@ -8,11 +8,11 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/server/db";
 import { games, moves, puzzles, reviews, trainingEvents, userScope } from "@/server/db/user-scope";
+import { REASON_PLIES, replayLine, type ExchangeLead } from "@/core/analysis/fault-reason";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { computeDebrief, computeRetention, DEBRIEF_SCORE, nextRecall, type Debrief, type DebriefAttempt, type DebriefMoment, type DebriefOutcome, type Retention } from "@/core/training/debrief";
 import type { ObjectiveId } from "@/core/training/objective";
 import { toSeries } from "@/core/training/warm-up-effect";
-import { toSanLine } from "@/server/queries/opportunities";
 import { submitPuzzleAnswer } from "@/server/queries/spaced-repetition";
 import { isLostOnTime } from "@/server/queries/time-pressure";
 
@@ -97,20 +97,28 @@ export interface DebriefPosition extends Pick<DebriefMoment, "gameId" | "opponen
   replySan: string | null;
   bestUci: string;
   bestSan: string;
-  /** Suite du moteur, meilleur coup compris. */
-  line: string[];
+  /** Suites du moteur, en UCI : le meilleur coup compris, puis ce qui suit le coup de la partie (vide s'il a fini la partie). */
+  bestLine: string[];
+  refutation: string[];
+  /** Les prises qui viennent de se jouer, s'il y en a. */
+  lead: ExchangeLead | null;
 }
 
 type MoveRow = typeof moves.$inferSelect;
 
-/** `null` : la correction n'est pas lisible. `played` : les coups de la partie, au moins ceux qui entourent la position. */
+const lineOf = (move: MoveRow | undefined) => (!move ? [] : move.bestPv.length > 0 ? move.bestPv : move.bestUci ? [move.bestUci] : []).slice(0, REASON_PLIES);
+
+/** `null` : la correction n'est pas lisible. `played` : tous les coups de la partie. */
 function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after">, playerColor: "w" | "b", played: readonly MoveRow[]): DebriefPosition | null {
   const at = (wanted: number) => played.find((move) => move.ply === wanted);
   const move = at(ply);
   if (!move?.bestUci) return null;
   const previous = at(ply - 1);
-  const line = toSanLine(move.fenBefore, move.bestPv.length > 0 ? move.bestPv : [move.bestUci]);
-  if (line.length === 0) return null;
+  const bestLine = lineOf(move);
+  const [first] = replayLine(move.fenBefore, bestLine);
+  if (!first) return null;
+  const captures: MoveRow[] = [];
+  for (let before = previous; before?.san.includes("x"); before = at(before.ply - 1)) captures.unshift(before);
   return {
     gameId,
     opponentName,
@@ -127,8 +135,10 @@ function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMo
     san: move.san,
     replySan: at(ply + 1)?.bestSan ?? null,
     bestUci: move.bestUci,
-    bestSan: move.bestSan ?? line[0],
-    line,
+    bestSan: move.bestSan ?? first.san,
+    bestLine,
+    refutation: lineOf(at(ply + 1)),
+    lead: captures.length > 0 ? { fen: captures[0].fenBefore, moves: captures.map(({ uci }) => uci) } : null,
   };
 }
 

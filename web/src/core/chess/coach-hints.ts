@@ -57,7 +57,7 @@ export interface KingThreat {
 const THREAT_RANK: Record<KingThreatKind, number> = { mate: 3, wins_material: 2, fork: 1 };
 
 /** Position identique avec le trait inversé (« coup nul ») — `null` si chess.js la refuse. */
-function withTurnFlipped(board: Chess): Chess | null {
+export function withTurnFlipped(board: Chess): Chess | null {
   const fields = board.fen().split(" ");
   fields[1] = fields[1] === "w" ? "b" : "w";
   fields[3] = "-";

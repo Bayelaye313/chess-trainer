@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Loader2, Minus } from "lucide-react";
 import type { DebriefPosition } from "@/server/queries/debrief";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
@@ -14,7 +14,9 @@ import { ReturnLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { DEBRIEF_OUTCOME } from "./outcome";
-import { useDebriefSession, type DebriefResult, type DebriefTry } from "./use-debrief-session";
+import { describeFaultReason, replayLine } from "@/core/analysis/fault-reason";
+import { LineExplorer, StepButtons, type ShownStep } from "./line-explorer";
+import { reasonOf, useDebriefSession, type DebriefResult, type DebriefThreat, type DebriefTry } from "./use-debrief-session";
 
 const UNVERIFIED = { title: "Coup non vérifié", short: "Non compté", icon: Minus, className: "text-foreground-muted" };
 const verdictOf = ({ outcome }: DebriefResult) => (outcome ? DEBRIEF_OUTCOME[outcome] : UNVERIFIED);
@@ -22,8 +24,10 @@ const verdictOf = ({ outcome }: DebriefResult) => (outcome ? DEBRIEF_OUTCOME[out
 const San = ({ children }: { children: string }) => <span className="font-mono font-semibold">{children}</span>;
 const percent = (value: number) => `${Math.round(value)}\u00a0%`;
 
-/** Ce que coûte un essai raté, et pourquoi. */
-function TryLine({ attempt: { uci, san, before, after, replySan }, position }: { attempt: DebriefTry; position: DebriefPosition }) {
+/** Ce que coûte un essai raté, et pourquoi. `isOver` : la solution est affichée, on peut parler de ce que le bon coup gagnait. */
+function TryLine({ attempt: { uci, san, before, after, replySan, reason }, position, isOver = false }: { attempt: DebriefTry; position: DebriefPosition; isOver?: boolean }) {
+  // À la fin, « Pourquoi ? » explique déjà le coup de la partie.
+  const says = reason && (isOver ? uci !== position.uci : reason.kind === "mated" || (reason.kind === "loses" && !reason.instead));
   return (
     <p>
       <San>{san}</San>
@@ -33,18 +37,19 @@ function TryLine({ attempt: { uci, san, before, after, replySan }, position }: {
           , à cause de <San>{replySan}</San>
         </>
       )}
-      .
+      .{says && ` ${describeFaultReason(reason)}`}
     </p>
   );
 }
 
-function Explanation({ result: { position, outcome, failed, otherSan } }: { result: DebriefResult }) {
-  const { san, uci, before, after, replySan, bestSan, line } = position;
+function Explanation({ result: { position, outcome, failed, otherSan }, threat }: { result: DebriefResult; threat: DebriefThreat | null }) {
+  const { san, uci, before, after, replySan, bestSan } = position;
+  const reason = reasonOf(position);
   const isFound = outcome === "found" || outcome === "second";
   return (
     <>
       {outcome === null && <p>Le moteur n&apos;a pas répondu. Cet essai ne compte pas.</p>}
-      {!isFound && failed.map((attempt, index) => <TryLine key={index} attempt={attempt} position={position} />)}
+      {!isFound && failed.map((attempt, index) => <TryLine key={index} attempt={attempt} position={position} isOver />)}
       {!failed.some((attempt) => attempt.uci === uci) && (
         <p>
           Dans ta partie, tu avais joué <San>{san}</San> : de {percent(before)} à <strong>{percent(after)}</strong> de chances de gain
@@ -58,8 +63,27 @@ function Explanation({ result: { position, outcome, failed, otherSan } }: { resu
       )}
       <p>
         {isFound ? otherSan ? <><San>{otherSan}</San> est bon aussi. Le moteur préférait </> : "C'était bien " : "Il fallait jouer "}
-        <San>{bestSan}</San>.{line.length > 1 && <span className="text-foreground-muted"> La suite : {line.slice(1).join(" ")}.</span>}
+        <San>{bestSan}</San>.
       </p>
+      {reason && (
+        <div>
+          <h3 className="font-semibold">
+            Pourquoi <span className="font-mono">{san}</span> était une faute
+          </h3>
+          <p className="mt-0.5">{describeFaultReason(reason)}</p>
+          {threat && (
+            <p className="mt-1">
+              {threat.text === undefined ? (
+                <span className="text-foreground-muted">Je cherche ce que menace {threat.replySan}…</span>
+              ) : (
+                <>
+                  <San>{threat.replySan}</San> a l&apos;air tranquille{threat.text ? <>, mais ce coup menace <strong>{threat.text}</strong>.</> : " : il ne menace ni mat ni matériel tout de suite."}
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -119,7 +143,16 @@ const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), e
 
 function Session({ positions, isRecall, onFinish }: { positions: readonly DebriefPosition[]; isRecall: boolean; onFinish: (results: readonly DebriefResult[]) => void }) {
   const session = useDebriefSession(positions);
-  const { phase, position, index, fen, failed, results } = session;
+  const { phase, position, index, fen, failed, results, threat } = session;
+  const [shown, setShown] = useState<ShownStep | null>(null);
+  const lines = useMemo(
+    () => [
+      { title: "Après ton coup de la partie", steps: replayLine(position.fen, [position.uci, ...position.refutation]) },
+      { title: "Avec le bon coup", steps: replayLine(position.fen, position.bestLine) },
+    ],
+    [position],
+  );
+  const step = shown && lines[shown.line].steps[shown.step];
   const topRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -141,26 +174,34 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
     if (window.matchMedia("(max-width: 1023px)").matches) topRef.current?.scrollIntoView();
   };
 
+  const showStep = (next: ShownStep | null) => {
+    setShown(next);
+    if (next) showBoard();
+  };
+
   return (
     <div ref={topRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,592px)_minmax(300px,1fr)] lg:items-start">
+      <div>
       <section aria-label="Position" className="on-brand brand-panel board-stage mx-auto w-full max-w-[592px]">
         <PlayableChessboard
           options={{
             ...ESPORT_BOARD_OPTIONS,
             id: "debrief-board",
-            position: fen,
+            position: step ? step.fen : fen,
             boardOrientation: playerColor === "w" ? "white" : "black",
             animationDurationInMs: phase === "intro" ? SETUP_MOVE_ANIMATION_MS : ESPORT_BOARD_OPTIONS.animationDurationInMs,
             allowDragging: phase === "playing",
             canDragPiece: ({ piece }) => phase === "playing" && piece.pieceType.startsWith(playerColor),
             onPieceDrop: session.onPieceDrop,
-            squareStyles: fen === position.fen && phase !== "start" && previousUci ? lastMoveSquareStyles(previousUci.slice(0, 2), previousUci.slice(2, 4)) : {},
-            arrows: result
+            squareStyles: step ? lastMoveSquareStyles(step.uci.slice(0, 2), step.uci.slice(2, 4)) : fen === position.fen && phase !== "start" && previousUci ? lastMoveSquareStyles(previousUci.slice(0, 2), previousUci.slice(2, 4)) : {},
+            arrows: step ? [] : result
               ? isFound ? [] : [arrow(uci, LICHESS_BRUSH.red), arrow(bestUci, LICHESS_BRUSH.green)]
               : phase === "playing" && lastTry ? [arrow(lastTry.uci, LICHESS_BRUSH.red)] : [],
           }}
         />
       </section>
+      {shown && <StepButtons lines={lines} shown={shown} onShow={showStep} className="mt-3 flex lg:hidden" />}
+      </div>
 
       <div className="space-y-4">
         {phase === "start" ? (
@@ -204,12 +245,13 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
                     {verdict.title}
                   </p>
                   <div className="space-y-2 text-sm">
-                    <Explanation result={result} />
+                    <Explanation result={result} threat={threat} />
                   </div>
                 </>
               )}
             </div>
             {phase === "playing" && <Button onClick={session.reveal}>Voir la solution</Button>}
+            {result && <LineExplorer lines={lines} ply={ply} shown={shown} onShow={showStep} />}
             {result && (
               <Button
                 ref={nextRef}
@@ -217,6 +259,7 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
                 onClick={() => {
                   if (isLast) onFinish(results);
                   else showBoard();
+                  setShown(null);
                   session.next();
                 }}
               >
