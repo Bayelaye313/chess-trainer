@@ -25,7 +25,7 @@ describe("resolveAuthoredCourseTree", () => {
   it("sert l'arbre RAV natif en priorité, sinon la leçon convertie, sinon null", () => {
     const nativeId = Object.keys(COURSE_TREES)[0];
     expect(resolveAuthoredCourseTree(nativeId)).toBe(COURSE_TREES[nativeId]);
-    const lessonId = Object.keys(COURSE_LESSONS)[0];
+    const lessonId = Object.keys(COURSE_LESSONS).find((id) => !COURSE_TREES[id])!;
     const converted = resolveAuthoredCourseTree(lessonId);
     expect(converted?.chapters).toHaveLength(COURSE_LESSONS[lessonId].steps.length);
     expect(resolveAuthoredCourseTree(lessonId)).toBe(converted); // mémoïsé

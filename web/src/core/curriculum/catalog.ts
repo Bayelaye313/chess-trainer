@@ -371,20 +371,10 @@ const PAWN_STRUCTURE_DESCRIPTIONS: Record<string, string> = {
 };
 
 /**
- * Catégorie `pawn_weaknesses` — un seul thème pour l'instant, mais d'une
- * nature différente des deux catégories ci-dessus : pas un texte de synthèse
- * + une position d'exemple, mais un vrai COURS À PLUSIEURS CHAPITRES
- * (`COURSE_LESSONS`, voir `course-lesson.ts`) reproduisant la structure
- * réelle de l'étude Lichess « Pawn Structure » de Yushan
- * (https://lichess.org/study/a8arx17S) — un sujet comme « Backward Pawn » y
- * est raconté en 17 chapitres réels successifs, chacun sa propre position de
- * maître et son propre commentaire, plutôt qu'un unique résumé. Seul « Le
- * pion arriéré » est repris ici : c'est le seul sujet de cette étude dont le
- * cours est assez étoffé (17 chapitres réels, contre 1 à 5 pour les autres)
- * pour justifier, à lui seul, un thème dédié — cahier des charges du
- * 2026-09-07 : « pas de thème sans base solide de cours ». Les autres sujets
- * (Isolated Pawn, Doubled Pawns, Pawn Duo/Island, Open File…) restent hors
- * catalogue tant qu'ils n'ont pas reçu le même traitement.
+ * Catégorie `pawn_weaknesses` — un seul thème, « Le pion arriéré », dont le cours
+ * complet est dans `course-trees/pw-le-pion-arriere.ts`. Les autres sujets (pion
+ * isolé, pions doublés, îlots…) restent hors catalogue tant qu'ils n'ont pas de
+ * vrai cours.
  */
 const PAWN_WEAKNESS_TITLES = ["Le pion arriéré"] as const;
 

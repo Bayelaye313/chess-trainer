@@ -34,6 +34,16 @@ import { PIONS_PAS_DES_PERSONNES } from "./course-trees/mg-les-pions-ne-sont-pas
 import { LES_TOURS } from "./course-trees/mg-les-tours";
 import { PARLE_A_TES_PIECES } from "./course-trees/mg-parle-a-tes-pieces";
 import { SACRIFIER_LA_QUALITE } from "./course-trees/mg-toujours-sacrifier-la-qualite";
+import { BENONI_ASYMETRIQUE } from "./course-trees/ps-formation-benoni-asymetrique";
+import { BENONI_SYMETRIQUE } from "./course-trees/ps-formation-benoni-symetrique";
+import { FORMATION_CARO_KANN } from "./course-trees/ps-formation-caro-kann";
+import { STRUCTURE_GRUNFELD } from "./course-trees/ps-la-structure-grunfeld";
+import { STRUCTURE_STONEWALL } from "./course-trees/ps-la-structure-stonewall";
+import { EST_INDIENNE_OUVERTE } from "./course-trees/ps-structure-est-indienne-ouverte";
+import { EST_INDIENNE_TYPE_I } from "./course-trees/ps-structure-est-indienne-type-i";
+import { EST_INDIENNE_TYPE_III } from "./course-trees/ps-structure-est-indienne-type-iii";
+import { FRANCAISE_TYPE_I } from "./course-trees/ps-structure-francaise-type-i";
+import { PION_ARRIERE } from "./course-trees/pw-le-pion-arriere";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -288,6 +298,16 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "mg-les-tours": LES_TOURS,
   "mg-parle-a-tes-pieces": PARLE_A_TES_PIECES,
   "mg-toujours-sacrifier-la-qualite": SACRIFIER_LA_QUALITE,
+  "ps-formation-benoni-asymetrique": BENONI_ASYMETRIQUE,
+  "ps-formation-benoni-symetrique": BENONI_SYMETRIQUE,
+  "ps-formation-caro-kann": FORMATION_CARO_KANN,
+  "ps-la-structure-grunfeld": STRUCTURE_GRUNFELD,
+  "ps-la-structure-stonewall": STRUCTURE_STONEWALL,
+  "ps-structure-est-indienne-ouverte": EST_INDIENNE_OUVERTE,
+  "ps-structure-est-indienne-type-i": EST_INDIENNE_TYPE_I,
+  "ps-structure-est-indienne-type-iii": EST_INDIENNE_TYPE_III,
+  "ps-structure-francaise-type-i": FRANCAISE_TYPE_I,
+  "pw-le-pion-arriere": PION_ARRIERE,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },
