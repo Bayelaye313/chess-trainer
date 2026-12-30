@@ -37,7 +37,7 @@ interface NavItem {
 
 /** Les 5 destinations (docs/redesign/direction.md §1). */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Aujourd'hui", icon: Sun, match: ["/seance"] },
+  { href: "/", label: "Aujourd'hui", icon: Sun, match: ["/seance", "/debrief"] },
   { href: "/jouer", label: "Jouer", icon: ChessKnight, match: ["/jouer"] },
   { href: "/ouvertures", label: "Ouvertures", icon: BookOpen, match: ["/ouvertures"] },
   { href: "/entrainer", label: "S'entraîner", icon: Target, match: TRAINING_SECTIONS.map((section) => section.href), children: TRAINING_SECTIONS },

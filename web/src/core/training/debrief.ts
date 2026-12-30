@@ -33,6 +33,12 @@ export interface DebriefMoment {
   isObjective: boolean;
 }
 
+/** Un moment rejoué : trouvé du premier coup, au second essai, ou pas. */
+export type DebriefOutcome = "found" | "second" | "missed";
+export const DEBRIEF_SCORE: Record<DebriefOutcome, number> = { found: 1, second: 0.5, missed: 0 };
+/** Essais avant la solution. */
+export const DEBRIEF_TRIES = 2;
+
 export interface Debrief {
   games: number;
   points: number;

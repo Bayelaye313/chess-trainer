@@ -3,8 +3,9 @@ import { expect, it, vi } from "vitest";
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
-const { games, moves } = await import("@/server/db/schema");
-const { getDebrief } = await import("./debrief");
+const { games, moves, puzzles, reviewLogs, reviews, trainingEvents } = await import("@/server/db/schema");
+const { getDebrief, getDebriefPositions, recordDebriefAnswer } = await import("./debrief");
+const { initialReviewFields } = await import("@/server/srs/fsrs");
 const { seedUsers } = await import("@/test/test-db");
 
 const MINUTE = 60_000;
@@ -42,4 +43,48 @@ it("s'efface après deux jours, sans couper une session en deux", async () => {
   await seedGame("c", "c2", ago(2 * DAY - 10));
   expect(await getDebrief("c", null, NOW)).toMatchObject({ games: 2, objective: null });
   expect(await getDebrief("c", null, new Date(NOW.getTime() + 20 * MINUTE))).toBeNull();
+});
+
+const FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+const AFTER = "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2";
+
+it("rejoue chaque moment une fois, et avance la carte de révision de la même position", async () => {
+  await seedUsers(db, "d");
+  for (const [index, id] of ["d1", "d2"].entries()) {
+    await seedGame("d", id, ago(30 - index), { source: "lichess" }, false);
+    const base = { userId: "d", gameId: id, quality: "blunder" as const, phase: "opening" as const };
+    await db.insert(moves).values([
+      { ...base, ply: 3, side: "w", byPlayer: false, uci: "d1h5", san: "Qh5", fenBefore: FEN, cpBefore: 0, cpAfter: 0 },
+      { ...base, ply: 4, side: "b", byPlayer: true, uci: "e8e7", san: "Ke7", bestUci: "b8c6", bestSan: "Nc6", bestPv: ["b8c6", "f1c4", "g7g6"], fenBefore: AFTER, cpBefore: 0, cpAfter: 900 },
+      { ...base, ply: 5, side: "w", byPlayer: false, uci: "h5e5", san: "Qxe5#", bestUci: "h5e5", bestSan: "Qxe5#", fenBefore: "x", cpBefore: 900, cpAfter: 900 },
+    ]);
+  }
+  const [move] = (await db.select().from(moves)).filter(({ gameId, ply }) => gameId === "d1" && ply === 4);
+  await db.insert(puzzles).values({ id: "carte", userId: "d", deck: "opening_mistakes", gameId: "d1", moveId: move.id, fenBefore: AFTER, solution: ["b8c6"], solutionSan: ["Nc6"], source: "local", createdAt: NOW });
+  await db.insert(reviews).values({ puzzleId: "carte", userId: "d", ...initialReviewFields(NOW) });
+
+  const positions = await getDebriefPositions("d", "big_error", NOW);
+  expect(positions).toHaveLength(2);
+  expect(positions.find(({ gameId }) => gameId === "d1")).toMatchObject({
+    id: "d1:4", playerColor: "b", fenStart: FEN, previousUci: "d1h5", previousSan: "Qh5", fen: AFTER, uci: "e8e7", replySan: "Qxe5#", bestUci: "b8c6", bestSan: "Nc6", line: ["Nc6", "Bc4", "g6"], outcome: null,
+  });
+
+  const answer = { gameId: "d1", ply: 4, outcome: "missed" as const, playedUci: "g7g6", seconds: 9999 };
+  expect(await recordDebriefAnswer("a", answer, NOW)).toBe(false);
+  expect(await recordDebriefAnswer("d", { ...answer, ply: 5 }, NOW)).toBe(false);
+  expect(await recordDebriefAnswer("d", { ...answer, outcome: "toString" as "missed" }, NOW)).toBe(false);
+  expect(await recordDebriefAnswer("d", { ...answer, playedUci: "n'importe quoi" }, NOW)).toBe(false);
+  expect(await recordDebriefAnswer("d", answer, NOW)).toBe(true);
+  // Seul le premier essai compte.
+  expect(await recordDebriefAnswer("d", { ...answer, outcome: "found" }, NOW)).toBe(false);
+
+  expect((await db.select().from(trainingEvents)).filter(({ kind }) => kind === "debrief")).toMatchObject([{ userId: "d", entityId: "d1:4", sourceGameId: "d1", score: 0, seconds: 600 }]);
+  expect(await db.select().from(reviewLogs)).toMatchObject([{ puzzleId: "carte", playedUci: "g7g6", rating: 1 }]);
+
+  expect((await getDebrief("d", null, NOW))?.moments.map(({ gameId, outcome }) => [gameId, outcome]).toSorted()).toEqual([["d1", "missed"], ["d2", null]]);
+  expect((await getDebriefPositions("d", null, NOW)).map(({ id }) => id)).toEqual(["d2:4"]);
+  // Sans carte de révision, la réponse compte aussi.
+  expect(await recordDebriefAnswer("d", { ...answer, gameId: "d2", outcome: "second" }, NOW)).toBe(true);
+  expect((await getDebriefPositions("d", null, NOW)).map(({ outcome }) => outcome).toSorted()).toEqual(["missed", "second"]);
+  expect(await getDebriefPositions("b", null, new Date("2027-01-30T12:00:00Z"))).toEqual([]);
 });

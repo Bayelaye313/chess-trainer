@@ -48,7 +48,7 @@ export interface OpportunityPosition {
 const LINE_PLIES = 5;
 const positionId = (gameId: string, ply: number) => `${gameId}:${ply}`;
 
-function toSanLine(fen: string, uciLine: readonly string[]): string[] {
+export function toSanLine(fen: string, uciLine: readonly string[]): string[] {
   const chess = new Chess(fen);
   const line: string[] = [];
   try {

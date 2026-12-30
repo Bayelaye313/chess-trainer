@@ -3,15 +3,14 @@
 /** Déroulé d'une série « Limite la casse » : la faute et sa réponse, trois coups contre le moteur, correction. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Move } from "chess.js";
-import { evaluateMove, moveInputFromUci, uciOf } from "@/core/analysis/evaluate-move";
-import type { PositionEvaluation } from "@/core/analysis/types";
+import { uciOf } from "@/core/analysis/evaluate-move";
 import { moveSound } from "@/core/analysis/move-fx";
-import { HOLD_MOVES, judgeHold } from "@/core/training/limit-damage";
+import { HOLD_MOVES } from "@/core/training/limit-damage";
 import { useEngine } from "@/client/engine/engine-context";
-import type { ChessEngine } from "@/client/engine/types";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { useMoveFx } from "@/client/features/games/use-move-fx";
+import { judgeMove, rememberAnalyses } from "@/client/features/training/judge-move";
 import { recordHoldAnswer } from "@/server/actions/limit-damage";
 import type { HoldPosition } from "@/server/queries/limit-damage";
 
@@ -49,34 +48,6 @@ export interface HoldResult {
 
 /** Le temps de voir la faute avant la réponse. */
 const INTRO_DELAY_MS = 900;
-/** Plafonné en temps : l'attente reste courte, même sur un téléphone lent. */
-const LIMIT = { depth: 16, movetimeMs: 1200 };
-
-type Analyse = (fen: string) => Promise<PositionEvaluation>;
-
-/** Chaque position n'est cherchée qu'une fois : la sienne pendant que le joueur réfléchit, la suivante pour juger ET répondre. */
-function rememberAnalyses(engine: ChessEngine | null): Analyse {
-  const known = new Map<string, Promise<PositionEvaluation>>();
-  return (fen) => {
-    const found = known.get(fen);
-    if (found) return found;
-    const search = engine ? engine.configure({}).then(() => engine.analyse(fen, LIMIT)) : Promise.reject(new Error("Moteur indisponible."));
-    known.set(fen, search);
-    // Un échec se retente au coup joué.
-    search.catch(() => known.delete(fen));
-    return search;
-  };
-}
-
-async function judge(analyse: Analyse, move: Move, playerColor: "w" | "b") {
-  const evaluated = await evaluateMove({ analyse }, move.before, uciOf(move), LIMIT);
-  const verdict = judgeHold(evaluated, playerColor);
-  if (!verdict) throw new Error("Position non évaluée.");
-  // La meilleure réponse : elle punit la faute, ou continue la partie.
-  const replyUci = new Chess(move.after).isGameOver() ? null : (await analyse(move.after)).bestMoveUci;
-  return { ...verdict, bestUci: evaluated.bestUci, bestSan: evaluated.bestSan, reply: replyUci ? new Chess(move.after).move(moveInputFromUci(replyUci)) : null };
-}
-
 export function useHoldSession(positions: readonly HoldPosition[]) {
   const { engine } = useEngine();
   const analyse = useMemo(() => rememberAnalyses(engine), [engine]);
@@ -155,7 +126,7 @@ export function useHoldSession(positions: readonly HoldPosition[]) {
     playFx(moveSound(move.san));
     setPhase("thinking");
 
-    judge(analyse, move, position.playerColor).then(
+    judgeMove(analyse, move, position.playerColor).then(
       ({ before, after, isFault, bestUci, bestSan, reply }) => {
         startChancesRef.current ??= before;
         const chances = { start: startChancesRef.current, end: after };

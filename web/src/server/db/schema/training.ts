@@ -8,8 +8,9 @@ import type { TrainingRecommendationType } from "@/core/training/recommendations
  * `think_or_play` : une position de « Réfléchir ou jouer ? » (`server/queries/think-or-play.ts`).
  * `safe_move` : une position de « Ce coup est-il sûr ? » (`server/queries/safe-move.ts`).
  * `limit_damage` : une position de « Limite la casse » (`server/queries/limit-damage.ts`).
+ * `debrief` : un moment de la dernière session, rejoué (`server/queries/debrief.ts`).
  */
-export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage";
+export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "debrief";
 
 /** Faits d'entraînement transversaux, indépendants du parcours UI qui les a produits. */
 export const trainingEvents = sqliteTable(

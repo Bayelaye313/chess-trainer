@@ -3,10 +3,12 @@ import { AppLink } from "@/components/ui/app-link";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { plural } from "@/client/features/reports/progress-measure";
-import type { Debrief, DebriefMoment } from "@/core/training/debrief";
+import { ButtonLink } from "@/components/ui/button";
+import { DEBRIEF_OUTCOME } from "@/client/features/debrief/outcome";
+import type { Debrief } from "@/core/training/debrief";
 import type { ObjectiveId } from "@/core/training/objective";
 import type { CostId } from "@/core/training/point-costs";
-import type { SessionDebrief } from "@/server/queries/debrief";
+import type { PlayedMoment, SessionDebrief } from "@/server/queries/debrief";
 
 /** Ce qui s'est passé à ce coup. Les petites pertes ne sont jamais des moments à revoir. */
 const KIND: Partial<Record<CostId, string>> = { big_error: "Grosse erreur", missed_chance: "Occasion manquée", chained: "Faute enchaînée", fault: "Faute" };
@@ -31,7 +33,8 @@ function ObjectiveLine({ objective: { id, games }, analysed }: { objective: NonN
   );
 }
 
-function MomentRow({ moment: { gameId, opponentName, ply, san, kind, before, after, isObjective } }: { moment: DebriefMoment }) {
+function MomentRow({ moment: { gameId, opponentName, ply, san, kind, before, after, isObjective, outcome } }: { moment: PlayedMoment }) {
+  const played = outcome && DEBRIEF_OUTCOME[outcome];
   return (
     <li>
       <AppLink href={`/analyse/${gameId}?reviewPly=${ply}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-surface-muted">
@@ -44,7 +47,14 @@ function MomentRow({ moment: { gameId, opponentName, ply, san, kind, before, aft
             {isObjective && <span className="text-accent"> (ton objectif)</span>} · {Math.round(before)}&nbsp;% de chances de gain, puis {Math.round(after)}&nbsp;%
           </span>
         </span>
-        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+        {played ? (
+          <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs ${played.className}`}>
+            <played.icon aria-hidden="true" className="size-4" />
+            {played.short}
+          </span>
+        ) : (
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
+        )}
       </AppLink>
     </li>
   );
@@ -56,6 +66,8 @@ export function DebriefCard({ data }: { data: SessionDebrief | null }) {
   const { playedAt, games, points, analysed, moments, gamesWithMoment, objective } = data;
   const waiting = games - analysed;
   const others = gamesWithMoment - moments.length;
+  const left = moments.filter(({ outcome }) => outcome === null).length;
+  const found = moments.filter(({ outcome }) => outcome === "found" || outcome === "second").length;
   return (
     <section aria-labelledby="debrief-titre">
       <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -80,6 +92,19 @@ export function DebriefCard({ data }: { data: SessionDebrief | null }) {
             </p>
           )}
           {waiting > 0 && <p className="text-sm text-foreground-muted">{waiting > 1 ? `${waiting} parties attendent encore leur analyse.` : "Une partie attend encore son analyse."}</p>}
+          {moments.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+              <ButtonLink href="/debrief" className="w-full sm:w-auto">
+                {left === 0 ? "Tout rejouer" : left < moments.length ? `Reprendre (${left} sur ${moments.length})` : moments.length > 1 ? `Rejouer ces ${moments.length} moments` : "Rejouer ce moment"}
+                <ArrowRight aria-hidden="true" />
+              </ButtonLink>
+              {left === 0 && (
+                <p className="text-sm">
+                  Débrief terminé : {found} sur {moments.length} {found > 1 ? "retrouvés" : "retrouvé"}.
+                </p>
+              )}
+            </div>
+          )}
         </div>
         {moments.length > 0 && (
           <ul className="divide-y divide-border border-t border-border">

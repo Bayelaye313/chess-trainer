@@ -19,6 +19,7 @@ interface Route {
 const ROUTES: readonly Route[] = [
   { pattern: /^\/$/, label: "Aujourd'hui", root: true },
   { pattern: /^\/seance$/, label: "Séance du jour", root: true },
+  { pattern: /^\/debrief$/, label: "Débrief", parent: () => "/" },
   { pattern: /^\/jouer$/, label: "Jouer", root: true },
   { pattern: /^\/jouer\/echauffement$/, label: "Échauffement", parent: () => "/jouer" },
   { pattern: /^\/jouer\/terminer$/, label: "Termine ta partie", parent: () => "/jouer" },
