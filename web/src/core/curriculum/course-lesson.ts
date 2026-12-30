@@ -3026,40 +3026,6 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       },
     ],
   },
-  "pm-evaluer-un-echange-de-pieces": {
-    steps: [
-      {
-        title: "Akiba Rubinstein – Oldrich Duras, 1908",
-        fen: "2r1kb1r/p3pppp/6b1/4N3/1P4P1/P3P3/1B3P1P/R3K2R w KQk - 1 18",
-        text: "Les deux fous noirs pourraient offrir une résistance gênante : Rubinstein évalue qu'il vaut mieux en échanger un, même au prix de céder la colonne h à la tour noire.",
-        moveSan: ["Nxg6", "hxg6", "Bd4"],
-      },
-      {
-        title: "Akiba Rubinstein – Oldrich Duras : coup 21",
-        fen: "2r1kb1r/4p1p1/p4pp1/8/1P1B2P1/P3P3/3K1P1P/R6R w k - 0 21",
-        text: "Le moment clé du thème : ce coup pose une vraie question d'évaluation aux Noirs — échanger les tours (ce qui simplifie vers une finale gagnante pour les Blancs) ou abandonner la colonne ouverte. Aucune des deux options ne convient aux Noirs.",
-        moveSan: ["Rac1", "Rxc1", "Rxc1"],
-      },
-      {
-        title: "Akiba Rubinstein – Oldrich Duras : coup 22",
-        fen: "4kb1r/4p1p1/p4pp1/8/1P1B2P1/P3P3/3K1P1P/2r4R w k - 0 22",
-        text: "Rubinstein reprend avec la tour, pas avec le roi : en finale, la tour doit rester active, pas immobile à h1 à garder un pion. C'est le point pédagogique central — la pièce qui reprend n'est jamais un détail anodin, elle détermine toute l'activité future.",
-        moveSan: ["Rxc1", "e5", "Bc5"],
-      },
-      {
-        title: "Akiba Rubinstein – Oldrich Duras : coup 27",
-        fen: "5k2/6p1/R4pp1/8/1P2p1P1/P3P3/4KPr1/8 b - - 0 27",
-        text: "Le matériel est désormais égal, mais Rubinstein a évalué depuis longtemps que ses deux pions passés connectés valent bien plus qu'un simple décompte de points.",
-        moveSan: ["Rxg4", "Ra7", "Rg1"],
-      },
-      {
-        title: "Akiba Rubinstein – Oldrich Duras : coup 39",
-        fen: "4R3/6p1/5p2/5k2/4p1p1/4P3/4KP2/8 w - - 3 39",
-        text: "La chaîne de décisions d'échange, depuis le dix-huitième coup jusqu'à la finale de tours, aura été la clé de toute la victoire de Rubinstein.",
-        moveSan: ["Kf1"],
-      },
-    ],
-  },
   // Les 3 thèmes ci-dessous (2026-09-11, 1er lot du « Palier Or ») sortent de
   // 3 parties de maîtres RÉELLES (aucun fichier PILOT n'existait pour ces
   // thèmes) sourcées sur le web puis rejouées et vérifiées coup par coup
@@ -3235,24 +3201,16 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       },
     ],
   },
-  // Les 3 thèmes ci-dessous (2026-09-11, 2e lot du « Palier Or ») sortent
-  // eux aussi de 3 parties de maîtres RÉELLES (aucun fichier PILOT
-  // n'existait pour ces thèmes) sourcées sur le web puis rejouées et
-  // vérifiées coup par coup avec chess.js avant rédaction :
+  // Le thème ci-dessous (2026-09-11, 2e lot du « Palier Or ») sort
+  // lui aussi d'une partie de maîtres RÉELLE (aucun fichier PILOT
+  // n'existait pour ce thème) sourcée sur le web puis rejouée et
+  // vérifiée coup par coup avec chess.js avant rédaction :
   //  - `pm-transformer-un-avantage` : Fabiano Caruana – Sam Shankland,
   //    Sinquefield Cup 2021 (PGN officiel du tournoi,
   //    theweekinchess.com/assets/files/pgn/sinqcup21.pgn) — un léger
   //    avantage d'espace se transforme, coup après coup, en attaque de mat.
-  //  - `pm-la-technique-de-simplification` : Magnus Carlsen – Ian
-  //    Nepomniachtchi, Championnat du Monde 2021, Partie 6, la plus longue
-  //    partie de l'histoire des Mondiaux (136 coups) — 26.Qxc8! Rxc8
-  //    27.Rxc8! échange la Dame contre deux Tours pour simplifier.
-  //  - `pm-le-complexe-de-cases-de-couleur` : Ludek Pachman – Bobby
-  //    Fischer, Olympiade de La Havane 1966 — les Blancs perdent tour à
-  //    tour leurs deux Fous puis leur dernier Cavalier, abandonnant à
-  //    jamais les cases claires au Fou noir (33...Bxa2!, 39...Bxa4!).
   // La vague de puzzles correspondante (`master-puzzles-dataset.ts`) mine
-  // d'autres points de décision réels de ces 3 mêmes parties.
+  // d'autres points de décision réels de cette même partie.
   "pm-transformer-un-avantage": {
     steps: [
       {
@@ -3299,115 +3257,16 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
       },
     ],
   },
-  "pm-la-technique-de-simplification": {
-    steps: [
-      {
-        title: "Carlsen – Nepomniachtchi, Championnat du Monde 2021, Partie 6 — la partie la plus longue de l'histoire des Mondiaux",
-        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Une Catalane calme où les Noirs acceptent de rendre le pion c5 pris au passage. Rien ne laisse présager que cette partie va durer 136 coups et devenir la plus longue de l'histoire des championnats du monde — Carlsen va simplement, méthodiquement, simplifier la position pendant des heures jusqu'à ce qu'une seule petite erreur suffise.",
-        moveSan: ["d4", "Nf6", "Nf3", "d5", "g3", "e6", "Bg2", "Be7", "O-O", "O-O", "b3", "c5", "dxc5", "Bxc5", "c4", "dxc4"],
-      },
-      {
-        title: "Premiers échanges : simplifier sans rien lâcher",
-        fen: "rnbq1rk1/pp3ppp/4pn2/2b5/2p5/1P3NP1/P3PPBP/RNBQ1RK1 w - - 0 9",
-        text: "17.Bxf6! échange le Fou contre le Cavalier noir, abîmant volontairement la structure de pions noire (17...gxf6). 18.Rac1! Nd4 19.Nxd4 Bxd4 poursuit les échanges — Carlsen ne cherche pas la complication, il cherche la position la plus simple possible où son léger avantage reste réel.",
-        moveSan: ["Qc2", "Qe7", "Nbd2", "Nc6", "Nxc4", "b5", "Nce5", "Nb4"],
-      },
-      {
-        title: "Le Roi vient au jeu tôt",
-        fen: "r1b2rk1/p3qppp/4pn2/1pb1N3/1n6/1P3NP1/P1Q1PPBP/R1B2RK1 w - - 2 13",
-        text: "20.Qa2! Bxg2 21.Kxg2 — les Blancs acceptent même de perdre leur Fou-roi si cela simplifie la position vers une finale où l'activité du Roi blanc compte plus que n'importe quelle pièce mineure. C'est une autre facette de la technique de simplification : ne jamais craindre d'échanger si la position qui en résulte est plus facile à jouer pour soi.",
-        moveSan: ["Qb2", "Bb7", "a3", "Nc6", "Nd3", "Bb6", "Bg5", "Rfd8"],
-      },
-      {
-        title: "Qxc8! — la Dame contre deux Tours",
-        fen: "r2r2k1/pb2qppp/1bn1pn2/1p4B1/8/PP1N1NP1/1Q2PPBP/R4RK1 w - - 5 17",
-        text: "25.Rd2 Rac8 26.Qxc8! Rxc8 27.Rxc8! est LE moment-clé du chapitre : les Blancs échangent volontairement leur Dame contre les deux Tours noires. Ce n'est pas un sacrifice — matériellement c'est équilibré — mais c'est une simplification radicale : Carlsen préfère une finale Dame contre deux Tours et Cavalier, plus simple à manier sur la durée, à une position où les pièces lourdes restent sur l'échiquier avec leurs complications propres.",
-        moveSan: ["Bxf6", "gxf6", "Rac1", "Nd4", "Nxd4", "Bxd4", "Qa2", "Bxg2"],
-      },
-      {
-        title: "La technique s'installe pour la longue durée",
-        fen: "r2r2k1/p3qp1p/4pp2/1p6/3b4/PP1N2P1/Q3PPbP/2R2RK1 w - - 0 21",
-        text: "Après les grands échanges, la partie entre dans sa phase de technique pure : chaque camp grignote, chaque camp manœuvre. 33...Bxa3 grappille un pion, mais la position reste extrêmement difficile à gagner pour l'un comme pour l'autre — c'est exactement le genre de finale simplifiée où seule une patience infinie fait la différence.",
-        moveSan: ["Kxg2", "Qb7+", "Kg1", "Qe4", "Qc2", "a5", "Rfd1", "Kg7", "Rd2", "Rac8"],
-      },
-      {
-        title: "Le grignotage continue, coup après coup",
-        fen: "2rr4/5pkp/4pp2/pp6/3bq3/PP1N2P1/2QRPP1P/2R3K1 w - - 4 26",
-        text: "Les pièces s'échangent encore par endroits, les pions tombent des deux côtés (39...Qxb4, 41...Qb3), mais la position reste globalement équilibrée sur le papier. C'est précisément dans ce genre de position — simplifiée, techniquement égale, mais psychologiquement épuisante — que la technique de Carlsen fait la différence sur la durée.",
-        moveSan: ["Qxc8", "Rxc8", "Rxc8", "Qd5", "b4", "a4", "e3", "Be5", "h4", "h5", "Kh2", "Bb2", "Rc5", "Qd6"],
-      },
-      {
-        title: "Vers le record : 136 coups avant la faute fatale",
-        fen: "8/5pk1/3qpp2/1pR4p/pP5P/P2NP1P1/1b1R1P1K/8 w - - 4 33",
-        text: "La partie va se poursuivre encore près de 70 coups sur ce même mode : manœuvres patientes, aucune complication inutile, la position toujours simplifiée à l'extrême. Nepomniachtchi tient bon pendant des heures, jusqu'à ce qu'une inexactitude, au bout de 136 coups, laisse enfin Carlsen porter le coup fatal — la partie la plus longue de l'histoire des championnats du monde, et l'une des démonstrations les plus pures de la technique de simplification.",
-        moveSan: ["Rd1", "Bxa3", "Rxb5", "Qd7", "Rc5", "e5", "Rc2", "Qd5", "Rdd2", "Qb3", "Ra2", "e4", "Nc5", "Qxb4", "Nxe4", "Qb3", "Rac2", "Bf8", "Nc5", "Qb5", "Nd3", "a3", "Nf4", "Qa5", "Ra2", "Bb4", "Rd3", "Kh6", "Rd1", "Qa4", "Rda1", "Bd6", "Kg1", "Qb3", "Ne2", "Qd3"],
-      },
-    ],
-  },
-  "pm-le-complexe-de-cases-de-couleur": {
-    steps: [
-      {
-        title: "Pachman – Fischer, Olympiade de La Havane 1966 — un seul Fou de chaque couleur va rester",
-        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Après une série d'échanges dans les douze premiers coups, les DEUX fous à cases noires quittent l'échiquier (8...Bxd4 9.exd4), puis le Fou à cases claires blanc disparaît à son tour (11.Bxc4 Nxc4!). Résultat : les Blancs ne conservent plus qu'un Fou à cases NOIRES, les Noirs qu'un Fou à cases CLAIRES. Toute la partie va désormais se jouer autour de ce déséquilibre de couleur.",
-        moveSan: ["d4", "Nf6", "Nf3", "c5", "c4", "cxd4", "Nxd4", "e6", "e3", "Nc6", "Be2", "d5", "Nc3", "Bc5", "O-O", "Bxd4", "exd4", "dxc4", "Be3", "Na5", "Bxc4", "Nxc4"],
-      },
-      {
-        title: "Les Dames s'échangent, la structure blanche se fixe sur les cases noires",
-        fen: "r1bqk2r/pp3ppp/4pn2/8/2nP4/2N1B3/PP3PPP/R2Q1RK1 w kq - 0 12",
-        text: "12.Qa4+ Bd7 13.Qxc4 Bc6 14.Bg5 Qa5 15.Qc5! propose l'échange des Dames. Après 15...Qxc5 16.dxc5, le pion blanc se fixe sur c5 — une case NOIRE, la couleur du seul Fou qu'il reste aux Blancs. Chaque nouveau pion blanc qui se fixera sur une case noire laissera un peu plus les cases claires sans défense.",
-        moveSan: ["Qa4+", "Bd7", "Qxc4", "Bc6", "Bg5", "Qa5", "Qc5", "Qxc5", "dxc5"],
-      },
-      {
-        title: "Le Fou noir manœuvre, les cases claires restent abandonnées",
-        fen: "r3k2r/pp3ppp/2b1pn2/2P3B1/8/2N5/PP3PPP/R4RK1 b kq - 0 16",
-        text: "Pendant une vingtaine de coups, le Fou blanc navigue entre e3, d4 et f2 — toujours sur des cases noires, jamais capable d'aider à défendre les cases claires. Fischer regroupe patiemment son Cavalier (Ne5, Nd7, Ne5, Ng6, Nf4) sans se presser : le complexe de cases claires ne va nulle part, il peut prendre tout son temps pour l'exploiter.",
-        moveSan: ["a5", "Rfd1", "h5", "h4", "Nd7", "Be3", "Ne5", "Bd4", "Nd7", "b3", "Rg8", "Be3", "Ne5", "f3", "Ng6", "Bf2", "Nf4", "Be3"],
-      },
-      {
-        title: "Nxd5 Bxd5 — plus aucune pièce blanche ne peut jamais toucher les cases claires",
-        fen: "r3k1r1/1p3pp1/2b1p3/p1P4p/5n1P/1PN1BP2/P5P1/R2R2K1 b q - 4 25",
-        text: "26.Nxd5! Bxd5 échange le dernier Cavalier blanc. À partir de cet instant précis, les Blancs n'ont plus AUCUNE pièce capable de contrôler une case claire — seulement des pions et un Fou à cases noires. Le complexe de cases claires est désormais une faiblesse permanente, structurelle, pour le reste de la partie.",
-        moveSan: ["Nd5", "Nxd5", "Bxd5"],
-      },
-      {
-        title: "Bxa2! — le Fou clair noir croque un premier pion",
-        fen: "r3k1r1/1p3pp1/4p3/p1Pb3p/7P/1P2BP2/P5P1/R2R2K1 w q - 0 27",
-        text: "Après un long regroupement des Tours et une marche du Roi blanc, 31...a4 32.Rxa4 Rxa4 33.bxa4 Bxa2! est la première récolte concrète : le pion a2, sur une case claire, tombe simplement parce qu'aucune pièce blanche ne pouvait plus jamais le défendre. C'est la conséquence directe, dix coups plus tard, de l'échange des Cavaliers.",
-        moveSan: ["Rd4", "Kd7", "Rc1", "Kc6", "Rc3", "f6", "f4", "Rgd8", "Kf2", "a4", "Rxa4", "Rxa4", "bxa4", "Bxa2"],
-      },
-      {
-        title: "Bxa4! — une seconde case claire tombe",
-        fen: "3r4/1p4p1/2k1pp2/2P4p/P4P1P/2R1B3/b4KP1/8 w - - 0 34",
-        text: "34.Rc2 Bd5 puis, après un nouveau regroupement, 39...Bxa4! récolte un second pion sur case claire. Le Fou noir se promène librement dans le camp blanc, sur des cases qu'aucune pièce blanche ne pourra plus jamais contester.",
-        moveSan: ["Rc2", "Bd5", "Rb2", "Ra8", "Rb4", "Ra5", "g3", "Kc7", "Bd4", "Bc6", "Be3", "Bxa4"],
-      },
-      {
-        title: "Position désespérée — l'abandon",
-        fen: "8/1pk3p1/4pp2/r1P4p/bR3P1P/4B1P1/5K2/8 w - - 0 40",
-        text: "40.Rd4 Bd7 41.Rd2 Ra8 42.Rb2 Rb8 43.Rd2 : les Blancs ne peuvent plus qu'attendre, deux pions de moins et un complexe de cases claires totalement abandonné. La partie fut ajournée puis abandonnée sans reprise — la démonstration de Fischer était déjà complète.",
-        moveSan: ["Rd4", "Bd7", "Rd2", "Ra8", "Rb2", "Rb8", "Rd2"],
-      },
-    ],
-  },
-  // Les 3 thèmes ci-dessous (2026-09-11, 3e et dernier lot du « Palier Or »)
-  // sortent eux aussi de 3 parties de maîtres RÉELLES (aucun fichier PILOT
-  // n'existait pour ces thèmes) sourcées sur le web puis rejouées et
-  // vérifiées coup par coup avec chess.js avant rédaction :
+  // Le thème ci-dessous (2026-09-11, 3e et dernier lot du « Palier Or »)
+  // sort lui aussi d'une partie de maîtres RÉELLE (aucun fichier PILOT
+  // n'existait pour ce thème) sourcée sur le web puis rejouée et
+  // vérifiée coup par coup avec chess.js avant rédaction :
   //  - `pm-le-fou-contre-trois-pions` : Bobby Fischer – Boris Spassky,
   //    Reykjavik 1972, Partie 1 — la référence de tous les livres qui
   //    discutent la règle « Fou = trois pions » (29...Bxh2?? piège le Fou
   //    noir, capturé pour seulement 2 pions).
-  //  - `pm-la-forteresse-defensive` : Jonathan Hawkins – Daniel Gormally,
-  //    2008 (étude Lichess « Fortresses », lichess.org/study/0ZcX3Bkx) —
-  //    1.e5 plante le premier pion d'une forteresse patiemment construite
-  //    jusqu'à la nulle théorique.
-  //  - `pm-la-superiorite-de-l-aile-dame` : Frank Marshall – Jose Raul
-  //    Capablanca, New York 1909, partie 23 du match — une majorité de
-  //    pions née au 4e coup, transformée en pion passé décisif (31...b3!).
   // La vague de puzzles correspondante (`master-puzzles-dataset.ts`) mine
-  // d'autres points de décision réels de ces 3 mêmes parties.
+  // d'autres points de décision réels de cette même partie.
   "pm-le-fou-contre-trois-pions": {
     steps: [
       {
@@ -3451,104 +3310,6 @@ export const COURSE_LESSONS: Record<string, CourseLesson> = {
         fen: "8/1p4p1/1P6/p2k1K2/P3p3/8/5B2/8 b - - 1 23",
         text: "45...g5 46.Kxg5! Le dernier pion noir tombe. Le Fou blanc, resté en sécurité toute la partie, a fini par valoir infiniment plus que les deux pions qu'il avait fallu sacrifier pour le piéger — Fischer abandonnera quelques coups plus tard. Depuis, cette partie est LA référence de tous les livres qui discutent la règle « Fou = trois pions ».",
         moveSan: ["g5", "Kxg5", "Kc4", "Kf5", "Kb4", "Kxe4", "Kxa4", "Kd5", "Kb4", "Kd6"],
-      },
-    ],
-  },
-  "pm-la-forteresse-defensive": {
-    steps: [
-      {
-        title: "Hawkins – Gormally, 2008 — planter un pion pour construire la forteresse à venir",
-        fen: "r4rk1/pp1qppb1/2n3p1/7p/3PP2P/2R1BP2/P3N1P1/1Q3K1R w - - 0 1",
-        text: "1.e5! restreint le Fou g7 noir et fixe un grand centre de pions — mais cette avancée, jouée dans une position où les Blancs sont objectivement moins bien, est aussi le premier pas d'un plan de défense à très long terme : créer des points d'appui fixes autour desquels bâtir, coup après coup, une forteresse imprenable.",
-        moveSan: ["e5", "e6", "Kf2", "Ne7", "Rb3", "b6", "Bg5", "Rac8"],
-      },
-      {
-        title: "Simplifier vers la finale la plus défendable",
-        fen: "2r2rk1/p2qnpb1/1p2p1p1/4P1Bp/3P3P/1R3P2/P3NKP1/1Q5R w - - 2 5",
-        text: "5.Qe4! propose l'échange des Dames — exactement ce qu'il faut quand on doit défendre une position inférieure : moins de pièces sur l'échiquier, moins de moyens pour l'adversaire de créer des complications imprévisibles.",
-        moveSan: ["Qe4", "Rc4", "g4", "hxg4", "fxg4", "Qd5", "Qf3", "Qxf3+"],
-      },
-      {
-        title: "h5-h6 : le pion qui va nourrir toute la forteresse",
-        fen: "5rk1/p3npb1/1p2p1p1/4P1B1/2rP2PP/1R3q2/P3NK2/7R w - - 0 9",
-        text: "10.h5! puis 12.h6! lancent le pion h très loin dans le camp noir. Ce pion n'est pas seulement une menace de promotion : il OBLIGE le Fou noir à rester cloué sur h8 pour l'empêcher d'avancer — la toute première pierre du mur défensif que les Blancs vont construire.",
-        moveSan: ["Rxf3", "Nd5", "h5", "gxh5", "gxh5", "Kh7", "h6", "Bh8"],
-      },
-      {
-        title: "Les péripéties tactiques ne changent rien au plan de fond",
-        fen: "5r1b/p4p1k/1p2p2P/3nP1B1/2rP4/5R2/P3NK2/7R w - - 1 13",
-        text: "Une série d'échanges et d'escarmouches tactiques fait tomber du matériel des deux côtés, mais le plan de fond reste identique : garder le pion h vivant et garder le Fou noir cloué à sa garde.",
-        moveSan: ["Nf4", "Rc2+", "Kg3", "Rg8", "Kh4", "Nxf4", "Rxf4", "Rg2"],
-      },
-      {
-        title: "h7 : le pion arrive à un coup de la promotion",
-        fen: "6rb/p4p1k/1p2p2P/4P1B1/3P1R1K/8/P5r1/7R w - - 1 17",
-        text: "18.h7! Le pion atteint la 7e rangée. Même très en retard au matériel, les Blancs disposent maintenant d'un atout qui vaut, à lui seul, presque une pièce : aucune finale n'est vraiment perdue tant qu'une telle menace de promotion reste vivante.",
-        moveSan: ["Rxf7+", "Kg6", "h7", "Ra8", "Re7", "Rxg5", "Rxe6+", "Kf5"],
-      },
-      {
-        title: "Construire le mur : Tour et Roi entourent le pion h7",
-        fen: "r6b/p6P/1p2R3/4Pkr1/3P3K/8/P7/7R w - - 1 21",
-        text: "Après une série d'échanges, la position se clarifie : Tour et Roi blancs prennent position pour garder le pion h7 et contenir la majorité noire à l'aile Dame. Chaque coup vise désormais un seul objectif : ne rien laisser passer.",
-        moveSan: ["Rf1+", "Kxe6", "Kxg5", "Rd8", "Rf4", "b5", "Kh6", "a5", "Rg4", "b4", "Rg8", "Ke7"],
-      },
-      {
-        title: "La forteresse tient : nulle théorique",
-        fen: "3r2Rb/4k2P/7K/p3P3/1p1P4/8/P7/8 w - - 2 27",
-        text: "Malgré un pion de moins puis deux, les Blancs manœuvrent avec une précision totale (34...Rb4! zugzwang évité de justesse) jusqu'à atteindre, au 35e coup, une finale Tour+pion contre Tour+Fou parfaitement nulle en théorie. La partie fut donnée nulle après 50 coups : la forteresse, patiemment construite depuis le tout premier coup 1.e5, a parfaitement tenu.",
-        moveSan: ["Kg5", "a4", "Kf5", "b3", "axb3", "axb3", "Ke4", "b2", "Rg1", "Rb8", "Rb1", "Ke6", "Kd3", "Kd5", "Kc3", "Rc8+", "Kxb2", "Kxd4"],
-      },
-    ],
-  },
-  "pm-la-superiorite-de-l-aile-dame": {
-    steps: [
-      {
-        title: "Marshall – Capablanca, New York 1909 (partie 23) — la majorité de pions naît dès l'ouverture",
-        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        text: "Après 3...c5 4.cxd5 exd5, la structure de pions est fixée dès le 4e coup : les Noirs auront une majorité de pions à l'aile Dame (a7, b7, c5 contre a2, b2 des Blancs), les Blancs une majorité au centre-Roi. Capablanca va démontrer, dans cette dernière partie du match, comment cette seule majorité suffit à gagner une partie de Grand Maître.",
-        moveSan: ["d4", "d5", "c4", "e6", "Nc3", "c5", "cxd5", "exd5", "Nf3", "Nc6", "g3", "Be6", "Bg2", "Be7", "O-O", "Nf6"],
-      },
-      {
-        title: "Les complications tactiques n'effacent pas l'avantage structurel",
-        fen: "r2qk2r/pp2bppp/2n1bn2/2pp4/3P4/2N2NP1/PP2PPBP/R1BQ1RK1 w kq - 5 9",
-        text: "Une série d'échanges tactiques autour du centre (9...Ne4, 11.Ne5, 12.Nxe4) fait tomber plusieurs pièces, mais la structure de pions posée au 4e coup reste identique : quoi qu'il arrive tactiquement, la majorité de pions à l'aile Dame de Capablanca reste intacte et attend son heure.",
-        moveSan: ["Bg5", "Ne4", "Bxe7", "Qxe7", "Ne5", "Nxd4", "Nxe4", "dxe4", "e3", "Nf3+", "Nxf3", "exf3", "Qxf3", "O-O"],
-      },
-      {
-        title: "Mobiliser la majorité : ...b5 puis ...c4",
-        fen: "r4rk1/pp2qppp/4b3/2p5/8/4PQP1/PP3PBP/R4RK1 w - - 1 16",
-        text: "18...b5! puis 19...c4! commencent la marche de la majorité. Ce n'est pas encore décisif, mais chaque pas de ces pions réduit d'autant l'espace de manœuvre des pièces blanches à l'aile Dame.",
-        moveSan: ["Rfc1", "Rab8", "Qe4", "Qc7", "Rc3", "b5", "a3", "c4"],
-      },
-      {
-        title: "Simplifier encore : moins de pièces, plus le pion avance vite",
-        fen: "1r3rk1/p1q2ppp/4b3/1p6/2p1Q3/P1R1P1P1/1P3PBP/R5K1 w - - 0 20",
-        text: "Capablanca échange une paire de Tours (21...Rxd1+) — exactement le bon réflexe quand on possède une majorité de pions : moins il reste de pièces adverses, plus les pions passés futurs seront difficiles à arrêter.",
-        moveSan: ["Bf3", "Rfd8", "Rd1", "Rxd1+", "Bxd1", "Rd8", "Bf3", "g6"],
-      },
-      {
-        title: "L'échange des Dames confirme le plan",
-        fen: "3r2k1/p1q2p1p/4b1p1/1p6/2p1Q3/P1R1PBP1/1P3P1P/6K1 w - - 0 24",
-        text: "24...Qe5! propose l'échange des Dames. Après 25.Qe4 Qxe4 26.Bxe4, les Dames quittent l'échiquier : sans elles, la majorité de pions à l'aile Dame devient l'unique facteur qui compte sur l'échiquier.",
-        moveSan: ["Qc6", "Qe5", "Qe4", "Qxe4", "Bxe4", "Rd1+", "Kg2", "a5"],
-      },
-      {
-        title: "b4 : la majorité devient un pion passé",
-        fen: "6k1/5p1p/4b1p1/pp6/2p1B3/P1R1P1P1/1P3PKP/3r4 w - - 0 28",
-        text: "27...b4! Après 28.axb4 axb4, les Noirs obtiennent un pion b passé et soutenu — la transformation complète de « majorité de pions » en « pion passé », l'aboutissement naturel de tout le plan initié dès le 4e coup.",
-        moveSan: ["Rc2", "b4", "axb4", "axb4", "Bf3", "Rb1", "Be2", "b3"],
-      },
-      {
-        title: "Le pion passé décide la partie",
-        fen: "6k1/5p1p/4b1p1/8/2p5/1p2P1P1/1PR1BPKP/1r6 w - - 2 31",
-        text: "31...b3! avance encore. Après 33...c3! 34.bxc3 b2!, le pion, désormais à un pas de la promotion, force la Tour blanche à un sacrifice de qualité pour l'arrêter (35.Rxb2 Rxd1) — les Noirs restent avec un matériel décisif.",
-        moveSan: ["Rd2", "Rc1", "Bd1", "c3", "bxc3", "b2", "Rxb2", "Rxd1", "Rc2", "Bf5", "Rb2", "Rc1", "Rb3", "Be4+", "Kh3", "Rc2"],
-      },
-      {
-        title: "La conversion technique",
-        fen: "6k1/5p1p/6p1/8/4b3/1RP1P1PK/2r2P1P/8 w - - 8 40",
-        text: "Le reste n'est plus que de la technique pure : Capablanca simplifie, active sa Tour et son Fou, et encaisse méthodiquement son avantage matériel et positionnel jusqu'à l'abandon de Marshall au 49e coup — la démonstration parfaite de la supériorité de l'aile Dame, du 4e coup jusqu'au tout dernier.",
-        moveSan: ["f4", "h5", "g4", "hxg4+", "Kxg4", "Rxh2", "Rb4", "f5+", "Kg3", "Re2", "Rc4", "Rxe3+", "Kh4", "Kg7", "Rc7+", "Kf6", "Rd7", "Bg2", "Rd6+", "Kg7"],
       },
     ],
   },

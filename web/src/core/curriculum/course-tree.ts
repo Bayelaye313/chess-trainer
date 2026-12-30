@@ -44,6 +44,11 @@ import { EST_INDIENNE_TYPE_I } from "./course-trees/ps-structure-est-indienne-ty
 import { EST_INDIENNE_TYPE_III } from "./course-trees/ps-structure-est-indienne-type-iii";
 import { FRANCAISE_TYPE_I } from "./course-trees/ps-structure-francaise-type-i";
 import { PION_ARRIERE } from "./course-trees/pw-le-pion-arriere";
+import { ECHANGE_DE_PIECES } from "./course-trees/pm-evaluer-un-echange-de-pieces";
+import { TECHNIQUE_DE_SIMPLIFICATION } from "./course-trees/pm-la-technique-de-simplification";
+import { CASES_DE_COULEUR } from "./course-trees/pm-le-complexe-de-cases-de-couleur";
+import { FORTERESSE_DEFENSIVE } from "./course-trees/pm-la-forteresse-defensive";
+import { SUPERIORITE_AILE_DAME } from "./course-trees/pm-la-superiorite-de-l-aile-dame";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -308,6 +313,11 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "ps-structure-est-indienne-type-iii": EST_INDIENNE_TYPE_III,
   "ps-structure-francaise-type-i": FRANCAISE_TYPE_I,
   "pw-le-pion-arriere": PION_ARRIERE,
+  "pm-evaluer-un-echange-de-pieces": ECHANGE_DE_PIECES,
+  "pm-la-technique-de-simplification": TECHNIQUE_DE_SIMPLIFICATION,
+  "pm-le-complexe-de-cases-de-couleur": CASES_DE_COULEUR,
+  "pm-la-forteresse-defensive": FORTERESSE_DEFENSIVE,
+  "pm-la-superiorite-de-l-aile-dame": SUPERIORITE_AILE_DAME,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },
