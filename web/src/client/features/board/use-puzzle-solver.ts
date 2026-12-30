@@ -106,6 +106,14 @@ export function usePuzzleSolver({
   /** Seconde phase de la réplique adverse (feuille de route Zone 2) : dispatch `OPPONENT_REPLY_PLAYED` différé jusqu'à la fin de l'animation de la pièce — tracké par ref pour être nettoyé à chaque cleanup. */
   const opponentStatusTimerRef = useRef<number | null>(null);
 
+  // Temps de réflexion, de la position prête à jouer au dernier coup joué : ni
+  // l'animation d'ouverture ni la lecture de la correction n'y entrent.
+  const readyAtRef = useRef<number | null>(null);
+  const [thinkingMs, setThinkingMs] = useState(0);
+  useEffect(() => {
+    if (!introPlaying) readyAtRef.current ??= performance.now();
+  }, [introPlaying]);
+
   const playerColor: "w" | "b" = turnOf(puzzle.fenBefore);
 
   // 0. Coup adverse d'introduction — même schéma en deux phases que la
@@ -230,6 +238,7 @@ export function usePuzzleSolver({
       } catch {
         return false;
       }
+      setThinkingMs(performance.now() - (readyAtRef.current ?? performance.now()));
       let uci = uciOf(move);
       let matchesSolution = isAcceptedPlayerMove(puzzle.solution, state.moveIndex, uci, chess.isCheckmate());
       // Coup équivalent (aussi bon selon Stockfish) : accepté, mais c'est le
@@ -304,7 +313,9 @@ export function usePuzzleSolver({
     /** Plis de `puzzle.solution` restants après le dernier coup consommé — voir `buildProgressCoachMessage`. */
     movesRemaining: puzzle.solution.length - state.moveIndex,
     firstPlayedUci: state.firstPlayedUci,
+    isFirstMoveMissed: state.isFirstMoveMissed,
     attemptsLeft: state.attemptsLeft,
+    thinkingMs,
     lastWrongUci: state.lastWrongUci,
     lastWrongHint: state.lastWrongHint,
     lastAlternative: state.lastAlternative,

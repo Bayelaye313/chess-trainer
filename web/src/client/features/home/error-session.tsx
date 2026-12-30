@@ -10,12 +10,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PuzzleBoard } from "@/client/features/board/puzzle-board";
 import { SeriesEnd } from "@/client/features/day-session/series-end";
+import type { ReviewGrade } from "@/core/puzzle/auto-grade";
 import { formatRelativeDate } from "@/lib/relative-time";
 import { QUALITY_LABEL, WEAKNESS_LABEL } from "@/lib/labels";
 import { describeMoveClock } from "@/lib/time-control";
 import { getNextPuzzle, submitPuzzleAnswer } from "@/server/actions/practice";
 import type { DeckPuzzle } from "@/server/queries/reviews";
-import type { ReviewGrade } from "@/server/srs/fsrs";
 
 type SessionState = { status: "loading" } | { status: "error" } | { status: "done" } | { status: "puzzle"; puzzle: DeckPuzzle };
 

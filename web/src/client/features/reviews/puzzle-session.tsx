@@ -10,9 +10,9 @@ import { CircleCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { DECKS, type DeckId } from "@/core/chess/decks";
+import type { ReviewGrade } from "@/core/puzzle/auto-grade";
 import { getNextPuzzle, submitPuzzleAnswer } from "@/server/actions/practice";
 import type { DeckPuzzle } from "@/server/queries/reviews";
-import type { ReviewGrade } from "@/server/srs/fsrs";
 import { PuzzleBoard } from "../board/puzzle-board";
 
 type SessionState = { status: "loading" } | { status: "empty" } | { status: "puzzle"; puzzle: DeckPuzzle };

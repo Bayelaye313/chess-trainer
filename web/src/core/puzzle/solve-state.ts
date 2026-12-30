@@ -104,6 +104,8 @@ export interface PuzzleSolveState {
   lastMove: PlyMark | null;
   /** Premier coup joué, quelle que soit son issue — pour la télémétrie de notation FSRS. */
   firstPlayedUci: string | null;
+  /** Le tout premier coup joué était hors-solution : le souvenir n'y était pas, même si la suite est trouvée. */
+  isFirstMoveMissed: boolean;
 
   /** Essais restants avant `"failed"` — voir `MAX_PUZZLE_ATTEMPTS`. */
   attemptsLeft: number;
@@ -160,6 +162,7 @@ export function initialSolveState(totalPlies: number): PuzzleSolveState {
     totalPlies,
     lastMove: null,
     firstPlayedUci: null,
+    isFirstMoveMissed: false,
     attemptsLeft: MAX_PUZZLE_ATTEMPTS,
     lastWrongUci: null,
     lastWrongHint: null,
@@ -247,14 +250,16 @@ function applyWhileSolving(state: PuzzleSolveState, event: PuzzleEvent): PuzzleS
     // (`chess.undo()`) avant de dispatcher cet événement. Seul le compteur
     // d'essais et l'indice bougent.
     const attemptsLeft = state.attemptsLeft - 1;
+    const isFirstMoveMissed = state.isFirstMoveMissed || state.firstPlayedUci === null;
     if (attemptsLeft > 0) {
-      return { ...state, attemptsLeft, firstPlayedUci, lastWrongUci: event.move.uci, lastWrongHint: event.hint };
+      return { ...state, attemptsLeft, firstPlayedUci, isFirstMoveMissed, lastWrongUci: event.move.uci, lastWrongHint: event.hint };
     }
     return {
       ...state,
       phase: "failed",
       attemptsLeft: 0,
       firstPlayedUci,
+      isFirstMoveMissed,
       lastWrongUci: event.move.uci,
       lastWrongHint: event.hint,
     };

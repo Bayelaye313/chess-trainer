@@ -28,14 +28,14 @@
  * `ThemeSession`) à chaque nouveau puzzle.
  *
  * Partagé par deux écrans, qui ne se distinguent qu'à la toute fin :
- * « Entraîner » (FSRS) passe `onGraded`, « Apprendre » (curriculum linéaire,
+ * « Entraîner » (FSRS) passe `onGraded` et reçoit la note déduite de la réponse, « Apprendre » (curriculum linéaire,
  * pas de notation) passe `onComplete`. Le solveur, l'échiquier, la jauge, les
  * flèches et les 3 essais sont IDENTIQUES dans les deux — voir le docstring de
  * `SolvablePuzzle` (`core/puzzle/solve-state.ts`).
  */
 import { BookOpen, Eye, GraduationCap, TriangleAlert } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { SquareRenderer } from "react-chessboard";
 import { PlayableChessboard } from "./playable-chessboard";
 import { ESPORT_BOARD_OPTIONS, LAST_MOVE_TINT, LICHESS_BRUSH, qualityRingColor, SquareCircle } from "@/client/features/board/board-theme";
@@ -51,12 +51,12 @@ import { patternHref } from "@/core/patterns/bridge";
 import { identifyPuzzlePattern } from "@/core/puzzle/puzzle-pattern";
 import { buildRecognitionAids } from "@/core/puzzle/recognition-aids";
 import { solutionMoveQuality } from "@/core/puzzle/solution-quality";
-import { hasFailedAttempt, type SolvablePuzzle, type SolvePhase } from "@/core/puzzle/solve-state";
+import { gradeAnswer, type ReviewGrade } from "@/core/puzzle/auto-grade";
+import { hasFailedAttempt, MAX_PUZZLE_ATTEMPTS, type SolvablePuzzle, type SolvePhase } from "@/core/puzzle/solve-state";
 import { CHECK_SQUARE_RING_COLOR, WRONG_MOVE_HINT_LABEL } from "@/lib/labels";
-import type { ReviewGrade } from "@/server/srs/fsrs";
+import { AnswerVerdict } from "./answer-verdict";
 import { EvaluationBar } from "./evaluation-bar";
 import { ExplorePanel } from "./explore-panel";
-import { GradePanel } from "./grade-panel";
 import { QualityBadge } from "./quality-badge";
 import { usePostSolveAnalysis } from "./use-post-solve-analysis";
 import { usePuzzleSolver } from "./use-puzzle-solver";
@@ -84,7 +84,7 @@ export function PuzzleBoard({
    * attendu en vert, cases clés) dessinés sur la position de départ.
    */
   coachComment?: string | null;
-  /** Mode Entraîner : note FSRS une fois le puzzle terminé (résolu ou raté). */
+  /** Mode Entraîner : la note déduite de la réponse, quand le joueur passe à la suite. */
   onGraded?: (grade: ReviewGrade, playedUci: string | null, solvedMs: number) => void;
   /**
    * Mode Apprendre : pas de FSRS, un seul bouton pour enchaîner — voir
@@ -110,14 +110,14 @@ export function PuzzleBoard({
   // puzzle suivant de façon asynchrone, ce composant reste monté (même `key`)
   // pendant ce court instant — verrou local pour ignorer un double clic.
   const [graded, setGraded] = useState(false);
-  // `Date.now()` est impur (interdit pendant le rendu) : l'horodatage de
-  // départ est pris dans un effet, pas dans l'initialiseur du ref.
-  const startedAtRef = useRef<number>(0);
-  useEffect(() => {
-    startedAtRef.current = Date.now();
-  }, []);
-
   const isTerminal = solver.phase === "solved" || solver.phase === "failed";
+  const grade = gradeAnswer({
+    isSolved: solver.phase === "solved",
+    isFirstMoveRight: !solver.isFirstMoveMissed,
+    mistakes: MAX_PUZZLE_ATTEMPTS - solver.attemptsLeft,
+    moveCount: Math.ceil(puzzle.solution.length / 2),
+    thinkingMs: solver.thinkingMs,
+  });
 
   // Nombre de coups DU JOUEUR à trouver (plis pairs de la solution) — sert à
   // clarifier qu'il s'agit d'une SUITE à enchaîner, pas d'un coup isolé
@@ -351,10 +351,10 @@ export function PuzzleBoard({
     </div>
   );
 
-  function handleGrade(grade: ReviewGrade) {
+  function handleNext() {
     if (graded || !onGraded) return;
     setGraded(true);
-    onGraded(grade, solver.firstPlayedUci, Date.now() - startedAtRef.current);
+    onGraded(grade, solver.firstPlayedUci, Math.round(solver.thinkingMs));
   }
 
   function handleComplete() {
@@ -514,11 +514,13 @@ export function PuzzleBoard({
                     Révéler la solution
                   </button>
                 </div>
-              ) : solver.phase === "failed" && solver.revealing ? null : graded ? (
+              ) : solver.phase === "failed" && solver.revealing ? null : !onComplete ? (
+                <AnswerVerdict grade={grade} isSaving={graded} onNext={handleNext} />
+              ) : graded ? (
                 <p className="text-center text-sm text-foreground-muted">
-                  {onComplete ? "Chargement…" : "Enregistrement…"}
+                  Chargement…
                 </p>
-              ) : onComplete ? (
+              ) : (
                 <div className="flex justify-center">
                   <button
                     type="button"
@@ -528,8 +530,6 @@ export function PuzzleBoard({
                     Continuer
                   </button>
                 </div>
-              ) : (
-                <GradePanel onGrade={handleGrade} />
               )}
             </div>
           )}

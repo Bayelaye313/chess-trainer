@@ -47,7 +47,7 @@ import {
 import { loadPlayerMoves } from "@/server/queries/player-errors";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { IMPORT_ANALYSIS_DEPTH } from "@/server/import/constants";
-import { initialReviewFields, scheduleReview, type ReviewGrade } from "@/server/srs/fsrs";
+import { GRADE_SCORE, initialReviewFields, scheduleReview, type ReviewGrade } from "@/server/srs/fsrs";
 
 /**
  * Construit le puzzle (contenu immuable) pour un coup qui mérite d'être
@@ -474,13 +474,12 @@ export async function submitPuzzleAnswer(
       solvedMs: input.solvedMs ?? null,
     }),
   );
-  const scoreByGrade: Record<ReviewGrade, number> = { again: 0, hard: 0.5, good: 0.8, easy: 1 };
   await db.insert(trainingEvents).values(
     s.own({
       id: crypto.randomUUID(),
       kind: "puzzle" as const,
       entityId: input.puzzleId,
-      score: scoreByGrade[input.grade],
+      score: GRADE_SCORE[input.grade],
       seconds: input.solvedMs == null ? undefined : input.solvedMs / 1000,
       occurredAt: now,
     }),
