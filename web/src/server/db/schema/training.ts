@@ -7,10 +7,11 @@ import type { TrainingRecommendationType } from "@/core/training/recommendations
  * `quick_decision` : une position de « Décide vite » (`server/queries/quick-decision.ts`).
  * `think_or_play` : une position de « Réfléchir ou jouer ? » (`server/queries/think-or-play.ts`).
  * `safe_move` : une position de « Ce coup est-il sûr ? » (`server/queries/safe-move.ts`).
+ * `pattern` : un exercice de l'Académie, `<pattern>:<exercice>` (`server/queries/patterns.ts`).
  * `limit_damage` : une position de « Limite la casse » (`server/queries/limit-damage.ts`).
  * `debrief` : un moment de la dernière session, rejoué (`server/queries/debrief.ts`).
  */
-export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "debrief";
+export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "pattern" | "debrief";
 
 /** Faits d'entraînement transversaux, indépendants du parcours UI qui les a produits. */
 export const trainingEvents = sqliteTable(

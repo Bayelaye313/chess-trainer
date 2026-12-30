@@ -322,14 +322,14 @@ export function showsConcept(metaphorId: string, source: ConceptLine): boolean {
  * décrivent la structure ou une façon de réfléchir : les trouver dans une
  * erreur ne dit pas que c'est ce qui a manqué.
  */
-const PLAYED_CONCEPTS = [
+export const PLAYED_CONCEPTS = [
   "nef", "tribune", "canon", "crypte", "bas-cote", "pierre-descellee", "escalier", "roi-jardinier", "breche", "epingle", "broche", "carrefour",
   "porte-derobee", "cage", "pilier-surcharge", "sanctuaire", "donjon-eventre", "belier", "chambre-close", "pont-levis", "soufflet", "ramonage",
   "vanne", "contre-mine", "cabestan", "mortier", "trebuchet",
 ] as const;
 
-/** Les idées que le meilleur coup de cette position mettait en œuvre. */
-export function conceptsPlayed(source: ConceptLine): string[] {
+/** Les idées que le meilleur coup de cette position mettait en œuvre. `among` : n'en chercher que quelques-unes, plus vite. */
+export function conceptsPlayed(source: ConceptLine, among: readonly string[] = PLAYED_CONCEPTS): string[] {
   const context = readContext(source);
-  return context ? PLAYED_CONCEPTS.filter((id) => DETECTORS[id](context)) : [];
+  return context ? among.filter((id) => DETECTORS[id](context)) : [];
 }

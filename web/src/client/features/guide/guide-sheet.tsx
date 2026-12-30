@@ -23,14 +23,14 @@ const GUIDE: readonly GuideEntry[] = [
   { goal: "Comprendre une partie jouée", href: "/parties", place: "Mes parties", detail: "Ouvre une partie : elle est analysée coup par coup.", icon: ListOrdered },
   { goal: "Ne plus refaire mes erreurs", href: "/entrainer", place: "Réviser", detail: "Tes erreurs reviennent en cartes, au bon moment.", icon: Layers },
   { goal: "Apprendre une ouverture", href: "/ouvertures", place: "Ouvertures", detail: "Un cours commenté, puis la ligne à rejouer de mémoire.", icon: BookOpen },
-  { goal: "Apprendre un thème nouveau", href: "/apprendre", place: "Académie", detail: "Un cours court, puis des exercices sur ce thème.", icon: GraduationCap },
+  { goal: "Reconnaître les patterns", href: "/apprendre", place: "Académie", detail: "Fourchette, mat du couloir… Un cours court, puis des rappels pour ne pas oublier.", icon: GraduationCap },
   { goal: "Éviter les pièges d'ouverture", href: "/pieges", place: "Pièges", detail: "La position piégée arrive : à toi de trouver la réponse.", icon: Shield },
   { goal: "Suivre un plan de longue durée", href: "/programme", place: "Programme", detail: "Une leçon par jour : le coach montre, tu joues.", icon: CalendarClock },
   { goal: "Voir si je progresse", href: "/rapport", place: "Progrès", detail: "Trois onglets : ton jeu, la pendule, tes ouvertures.", icon: ChartLine },
 ];
 
 const CONFUSIONS: readonly { terms: string; answer: string }[] = [
-  { terms: "Réviser ou Académie ?", answer: "Réviser reprend tes erreurs. L'Académie t'apprend quelque chose de nouveau." },
+  { terms: "Réviser ou Académie ?", answer: "Réviser reprend tes erreurs. L'Académie t'apprend un pattern, puis te le remontre avant que tu l'oublies." },
   { terms: "Séance du jour ou Réviser ?", answer: "La séance choisit pour toi quelques exercices. Réviser te laisse choisir le type d'erreur." },
   { terms: "Cours ou Drill ?", answer: "Le cours explique une ouverture. Le drill te la fait rejouer de mémoire." },
   { terms: "Séance du jour ou Programme ?", answer: "La séance dure quelques minutes et s'adapte à tes parties. Le Programme enseigne une idée par jour, dans l'ordre, sur 36 semaines." },

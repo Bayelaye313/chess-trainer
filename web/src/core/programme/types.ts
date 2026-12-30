@@ -72,6 +72,9 @@ export interface ProgrammePuzzle {
   verification: PuzzleVerification;
 }
 
+/** Ce qu'il faut pour jouer une position avec le coach, qu'elle vienne du Programme ou de l'Académie. */
+export type CoachPosition = Pick<ProgrammePuzzle, "puzzle_id" | "fen" | "solution_uci" | "alternatives" | "coup_installation" | "squelette_cases" | "squelette_coeur">;
+
 export interface BlindfoldExercise {
   source: PuzzleSource;
   puzzle_id: string;

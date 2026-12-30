@@ -5,11 +5,9 @@
  * états, même patron à niveaux que `openings/pieges-screen.tsx` (module →
  * thèmes → résolution) :
  *
- *  - `modules`  (NIVEAU 1) : `PlaybookLearnScreen` — couloirs Bronze/Argent/
- *    Or et fiches de leçon. Feuille de route Zone 1 (Direct-to-Lesson) : UN
- *    clic sur une fiche ouvre directement l'arène du thème (résolution par
- *    `directViewForTheme`), la sous-liste intermédiaire du module n'est plus
- *    jamais affichée depuis l'accueil.
+ *  - `modules`  (NIVEAU 1) : `PatternAcademy` — la collection de patterns
+ *    (rappel du jour, prochain pattern), puis les cours de stratégie repliés
+ *    (`CourseCatalog`). Un clic sur un thème ouvre directement son cours.
  *  - `themes`   (NIVEAU 2) : `CourseCurriculum` — l'accordéon des 3 paliers de
  *    compétence (Bronze/Argent/Or = `theme.level`) de cette catégorie, cahier
  *    des charges du 2026-09-09 : « toujours plier les 3 niveaux en 3 bulles ».
@@ -41,7 +39,9 @@ import { categoryLabel, ModuleIcon } from "./module-icon";
 import { ThemeLesson } from "./theme-lesson";
 import { ThemeReviewSession } from "./theme-review-session";
 import { ThemeSession } from "./theme-session";
-import { PlaybookLearnScreen } from "./playbook-learn-screen";
+import { CourseCatalog } from "./course-catalog";
+import { PatternAcademy } from "@/client/features/patterns/pattern-academy";
+import type { PatternOverview } from "@/core/patterns/types";
 
 type LearnView =
   | { kind: "modules" }
@@ -75,7 +75,7 @@ function findTheme(
   return category && theme ? { category, theme } : null;
 }
 
-export function LearnScreen({ initialCategories }: { initialCategories: CurriculumCategoryOverview[] }) {
+export function LearnScreen({ initialCategories, patterns }: { initialCategories: CurriculumCategoryOverview[]; patterns: PatternOverview }) {
   const router = useRouter();
   const { back } = useTrail();
   const { params, setUrl } = useUrlState();
@@ -205,9 +205,8 @@ export function LearnScreen({ initialCategories }: { initialCategories: Curricul
   }
 
   return (
-    <PlaybookLearnScreen
-      categories={categories}
-      onOpenTheme={(_, themeId) => openTheme(themeId)}
-    />
+    <PatternAcademy overview={patterns}>
+      <CourseCatalog categories={categories} onOpenTheme={(themeId) => openTheme(themeId)} />
+    </PatternAcademy>
   );
 }
