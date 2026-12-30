@@ -57,16 +57,23 @@ export interface PointCosts {
 
 const SMALL: Record<GamePhase, CostId> = { opening: "small_opening", middlegame: "small_middlegame", endgame: "small_endgame" };
 
-/** Points perdus par un camp dans une partie, ligne par ligne. */
-export function gameCosts({ timeControl, lostOnTime, moves }: CostedGame, byPlayer: boolean): Record<CostId, number> & { rushed: number } {
-  const costs = { ...(Object.fromEntries(COST_IDS.map((id) => [id, 0])) as Record<CostId, number>), rushed: 0 };
+export interface CostlyMove<Move extends CostedMove> {
+  move: Move;
+  id: CostId;
+  /** Chances de gain avant le coup, puis perdues, en points. */
+  before: number;
+  loss: number;
+}
+
+/** Les coups d'un camp qui ont coûté quelque chose, chacun sur une seule ligne. */
+export function costlyMoves<Move extends CostedMove>(moves: readonly Move[], byPlayer: boolean): CostlyMove<Move>[] {
   const isEvaluated = (move: CostedMove) => move.cpBefore !== null || move.mateBefore !== null;
   const lossOf = (move: CostedMove | undefined) => (move && isEvaluated(move) ? (winLoss(move, move.side) ?? 0) : 0);
   const chained = new Set(chainMoves(moves, byPlayer).flatMap(({ move, isFault, previous }) => (isFault && previous ? [move.ply] : [])));
 
-  moves.forEach((move, index) => {
+  return moves.flatMap((move, index) => {
     const loss = lossOf(move);
-    if (move.byPlayer !== byPlayer || loss === 0) return;
+    if (move.byPlayer !== byPlayer || loss === 0) return [];
     const before = winPercentFromWhitePov(move.cpBefore, move.mateBefore, move.side === "w");
     const id: CostId =
       loss < CHAIN_FAULT ? SMALL[move.phase]
@@ -74,10 +81,18 @@ export function gameCosts({ timeControl, lostOnTime, moves }: CostedGame, byPlay
       : chained.has(move.ply) ? "chained"
       : loss >= BIG_ERROR && before >= TENABLE ? "big_error"
       : "fault";
+    return [{ move, id, before, loss }];
+  });
+}
+
+/** Points perdus par un camp dans une partie, ligne par ligne. */
+export function gameCosts({ timeControl, lostOnTime, moves }: CostedGame, byPlayer: boolean): Record<CostId, number> & { rushed: number } {
+  const costs = { ...(Object.fromEntries(COST_IDS.map((id) => [id, 0])) as Record<CostId, number>), rushed: 0 };
+  for (const { move, id, loss } of costlyMoves(moves, byPlayer)) {
     costs[id] += loss / 100;
     const clock = moveClock(move, timeControl);
     if (clock && clock.beforeMs < LOW_CLOCK_MS) costs.rushed += loss / 100;
-  });
+  }
 
   if (byPlayer ? lostOnTime.player : lostOnTime.opponent) {
     // Ce que valait encore la position quand la pendule est tombée.

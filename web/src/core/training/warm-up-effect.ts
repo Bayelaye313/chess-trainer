@@ -36,8 +36,9 @@ export interface WarmUpEffect {
   verdict: ProgressVerdict | null;
 }
 
-function toSeries(games: readonly ScoredGame[]): ScoredGame[][] {
-  const series: ScoredGame[][] = [];
+/** De la plus ancienne à la plus récente. */
+export function toSeries<Game extends { playedAt: Date }>(games: readonly Game[]): Game[][] {
+  const series: Game[][] = [];
   let previous = -Infinity;
   for (const game of games.toSorted((a, b) => a.playedAt.getTime() - b.playedAt.getTime())) {
     const at = game.playedAt.getTime();
