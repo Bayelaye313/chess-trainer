@@ -24,6 +24,9 @@ import { LA_CENTRALISATION_DES_PIECES } from "./course-trees/pm-la-centralisatio
 import { LA_TRANSFORMATION_DUN_AVANTAGE } from "./course-trees/pm-transformer-un-avantage";
 import { LE_PION_PASSE_PROTEGE } from "./course-trees/pm-le-pion-passe-protege";
 import { LE_FOU_CONTRE_TROIS_PIONS } from "./course-trees/pm-le-fou-contre-trois-pions";
+import { FACE_AU_ROI_SEUL } from "./course-trees/eg-face-au-roi-seul";
+import { FINALES_DE_PIONS } from "./course-trees/eg-finales-de-pions";
+import { MATS_DE_FORCE_ECRASANTE } from "./course-trees/eg-mats-de-force-ecrasante";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -268,6 +271,9 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "pm-transformer-un-avantage": LA_TRANSFORMATION_DUN_AVANTAGE,
   "pm-le-pion-passe-protege": LE_PION_PASSE_PROTEGE,
   "pm-le-fou-contre-trois-pions": LE_FOU_CONTRE_TROIS_PIONS,
+  "eg-mats-de-force-ecrasante": MATS_DE_FORCE_ECRASANTE,
+  "eg-face-au-roi-seul": FACE_AU_ROI_SEUL,
+  "eg-finales-de-pions-le-duel-des-rois": FINALES_DE_PIONS,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },
