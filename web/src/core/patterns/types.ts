@@ -1,3 +1,4 @@
+import type { CourseTree } from "../curriculum/course-tree";
 import type { CoachBrief } from "../programme/coach-briefs";
 import type { OwnGameExample } from "../programme/dto";
 import type { CoachPosition } from "../programme/types";
@@ -60,10 +61,10 @@ export interface PatternOverview {
 export interface PatternLessonPayload {
   id: string;
   brief: CoachBrief;
-  piege: string;
   /** Déjà appris avant ce cours. */
   isKnown: boolean;
-  demo: CoachPosition;
+  /** Le cours complet, chapitre par chapitre. */
+  course: CourseTree;
   champions: ChampionMoment[];
   ownGames: OwnGameExample[];
   series: CoachPosition[];
