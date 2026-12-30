@@ -127,14 +127,25 @@ function compare(id: ObjectiveId, before: ReadonlyMap<string, GameCosts[]>, afte
   return { ...change, z: variance === 0 ? 0 : (change.share.after - change.share.before) / Math.sqrt(variance) };
 }
 
+/** Les cadences assez jouées avant pour servir de point de comparaison. */
+function comparableSpeeds(earlier: readonly GameCosts[]): Map<string, GameCosts[]> {
+  return new Map([...Map.groupBy(earlier.slice(-BEFORE_GAMES), ({ speed }) => speed)].filter(([, group]) => group.length >= MIN_SPEED_GAMES));
+}
+
+/** Un défaut avant et pendant une période, sans rien conclure ; `null` si aucune partie n'est comparable. */
+export function compareDefect(id: ObjectiveId, earlier: readonly GameCosts[], later: readonly GameCosts[]): (Change & { z: number; games: number }) | null {
+  const before = comparableSpeeds(earlier);
+  const after = later.filter(({ speed }) => before.has(speed));
+  return after.length > 0 ? { ...compare(id, before, after), games: after.length } : null;
+}
+
 /** `games` et `exercises` du plus ancien au plus récent ; `exercises` : ceux faits pour cet objectif. */
 export function followObjective(id: ObjectiveId, games: readonly GameCosts[], exercises: readonly Date[]): ObjectiveProgress | Verdict {
   const cost = { player: games.length ? mean(games.map(({ player }) => player[id])) : 0, opponent: games.length ? mean(games.map(({ opponent }) => opponent[id])) : 0 };
   const [start] = exercises;
   if (!start) return { id, cost, practice: null };
 
-  const earlier = games.filter(({ playedAt }) => playedAt <= start).slice(-BEFORE_GAMES);
-  const before = new Map([...Map.groupBy(earlier, ({ speed }) => speed)].filter(([, group]) => group.length >= MIN_SPEED_GAMES));
+  const before = comparableSpeeds(games.filter(({ playedAt }) => playedAt <= start));
   const since = games.filter(({ playedAt }) => playedAt > start);
   const comparable = since.filter(({ speed }) => before.has(speed));
 

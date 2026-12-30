@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeErrorSession, estimateMinutes, rankWeaknesses, severityOf, weaknessOf, type ErrorCard, type PlayedMove } from "./error-session";
+import { composeErrorSession, rankWeaknesses, severityOf, weaknessOf, type ErrorCard, type PlayedMove } from "./error-session";
 
 const NOW = new Date("2026-12-28T12:00:00Z");
 const DAY_END = new Date("2026-12-29T00:00:00Z");
@@ -107,6 +107,5 @@ describe("composeErrorSession", () => {
 
   it("reste vide sans carte", () => {
     expect(compose([])).toEqual([]);
-    expect(estimateMinutes(6)).toBe(9);
   });
 });

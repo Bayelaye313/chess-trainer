@@ -11,6 +11,7 @@ import type { OpportunityPosition } from "@/server/queries/opportunities";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH, SquareCircle } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { Countdown } from "@/client/features/training/countdown";
 import { StartButton } from "@/client/features/training/start-button";
@@ -154,7 +155,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           La série suivante n&apos;a pas pu être préparée. Réessaie.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <SeriesEnd>
         {!report && (
           <ButtonLink href="/jouer" variant="primary">
             Jouer contre un bot
@@ -165,7 +166,7 @@ function Summary({ results, report, onAgain, loading, failed }: { results: reado
           {report ? "Nouvelle série" : "Encore une série"}
         </Button>
         {report && <ReturnLink href="/entrainer">Réviser</ReturnLink>}
-      </div>
+      </SeriesEnd>
       {report ? <div className="border-t border-border pt-6">{report}</div> : <p className="text-sm text-foreground-muted">Tu joues sur Chess.com ou Lichess ? Lance ta partie là-bas, elle sera importée ici.</p>}
     </section>
   );

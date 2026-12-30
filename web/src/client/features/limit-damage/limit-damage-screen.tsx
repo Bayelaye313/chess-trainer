@@ -8,6 +8,7 @@ import type { HoldPosition } from "@/server/queries/limit-damage";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { StartButton } from "@/client/features/training/start-button";
 import { useSeriesSummary } from "@/client/features/training/use-series-summary";
@@ -120,13 +121,13 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Hold
           La série suivante n&apos;a pas pu être préparée. Réessaie.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <SeriesEnd>
         <Button variant="primary" onClick={onAgain} disabled={loading}>
           {loading && <Loader2 aria-hidden="true" className="animate-spin" />}
           Nouvelle série
         </Button>
         <ReturnLink href="/entrainer">Réviser</ReturnLink>
-      </div>
+      </SeriesEnd>
     </section>
   );
 }

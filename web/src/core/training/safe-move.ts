@@ -91,8 +91,8 @@ export interface SafeCandidate {
 const kindOf = ({ san, phase }: SafeCandidate) => `${phase}${/[+#]/.test(san) ? "échec" : san.includes("x") ? "prise" : "calme"}`;
 
 /** Autant de pièges que de coups sûrs, chaque piège avec un coup sûr du même genre : rien d'autre que la position ne trahit la réponse. */
-export function drawSafeSession<Candidate extends SafeCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random: () => number = Math.random): Candidate[] {
-  const traps = drawQuickSession(candidates.filter(({ refutation }) => refutation !== null), answers, random, SAFE_SESSION_SIZE / 2);
+export function drawSafeSession<Candidate extends SafeCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random: () => number = Math.random, size = SAFE_SESSION_SIZE): Candidate[] {
+  const traps = drawQuickSession(candidates.filter(({ refutation }) => refutation !== null), answers, random, Math.ceil(size / 2));
   const used = new Set(traps.map(({ gameId }) => gameId));
   const session: Candidate[] = [];
   for (const trap of traps) {
@@ -106,6 +106,7 @@ export function drawSafeSession<Candidate extends SafeCandidate>(candidates: rea
   return session
     .map((candidate) => ({ candidate, order: random() }))
     .sort((a, b) => a.order - b.order)
+    .slice(0, size)
     .map(({ candidate }) => candidate);
 }
 

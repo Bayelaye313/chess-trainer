@@ -31,9 +31,9 @@ const GUIDE: readonly GuideEntry[] = [
 
 const CONFUSIONS: readonly { terms: string; answer: string }[] = [
   { terms: "Réviser ou Académie ?", answer: "Réviser reprend tes erreurs. L'Académie t'apprend un pattern, puis te le remontre avant que tu l'oublies." },
-  { terms: "Séance du jour ou Réviser ?", answer: "La séance choisit pour toi quelques exercices. Réviser te laisse choisir le type d'erreur." },
+  { terms: "Séance du jour ou Réviser ?", answer: "La séance choisit pour toi ce qui compte le plus aujourd'hui et l'enchaîne. Réviser te laisse choisir le type d'erreur." },
   { terms: "Cours ou Drill ?", answer: "Le cours explique une ouverture. Le drill te la fait rejouer de mémoire." },
-  { terms: "Séance du jour ou Programme ?", answer: "La séance dure quelques minutes et s'adapte à tes parties. Le Programme enseigne une idée par jour, dans l'ordre, sur 36 semaines." },
+  { terms: "Séance du jour ou Programme ?", answer: "La séance s'adapte à tes parties. Le Programme enseigne une idée par jour, dans l'ordre, sur 36 semaines." },
 ];
 
 /** « Où aller ? » : le guide de l'application, ouvert depuis l'en-tête ou l'accueil. */

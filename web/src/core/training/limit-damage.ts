@@ -39,10 +39,10 @@ export interface HoldCandidate {
   isChained: boolean;
 }
 
-export function drawHoldSession<Candidate extends HoldCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random: () => number = Math.random): Candidate[] {
-  const chained = drawQuickSession(candidates.filter(({ isChained }) => isChained), answers, random, CHAINED_SHARE);
+export function drawHoldSession<Candidate extends HoldCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random: () => number = Math.random, size = HOLD_SESSION_SIZE): Candidate[] {
+  const chained = drawQuickSession(candidates.filter(({ isChained }) => isChained), answers, random, Math.min(size, CHAINED_SHARE));
   const used = new Set(chained.map(({ gameId }) => gameId));
-  const others = drawQuickSession(candidates.filter(({ gameId }) => !used.has(gameId)), answers, random, HOLD_SESSION_SIZE - chained.length);
+  const others = drawQuickSession(candidates.filter(({ gameId }) => !used.has(gameId)), answers, random, size - chained.length);
   return [...chained, ...others]
     .map((candidate) => ({ candidate, order: random() }))
     .sort((a, b) => a.order - b.order)

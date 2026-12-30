@@ -1,14 +1,15 @@
 "use client";
 
 /**
- * Séance du jour en cours : les exercices figés pour aujourd'hui, l'un après
- * l'autre (page `/seance`). Chacun rappelle la partie d'où vient l'erreur.
+ * Dernière étape de la séance (page `/seance`) : les cartes d'erreurs figées
+ * pour aujourd'hui, l'une après l'autre. Chacune rappelle la partie d'où vient l'erreur.
  * Quitter ne perd rien : la séance reprend au premier exercice non noté.
  */
-import { CircleCheck, X } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { PuzzleBoard } from "@/client/features/board/puzzle-board";
+import { SeriesEnd } from "@/client/features/day-session/series-end";
 import { formatRelativeDate } from "@/lib/relative-time";
 import { QUALITY_LABEL, WEAKNESS_LABEL } from "@/lib/labels";
 import { describeMoveClock } from "@/lib/time-control";
@@ -36,6 +37,7 @@ function PuzzleOrigin({ puzzle }: { puzzle: DeckPuzzle }) {
   );
 }
 
+/** `total` : les cartes de cette séance, celles déjà faites aujourd'hui comprises. */
 export function ErrorSession({ total, initialDone }: { total: number; initialDone: number }) {
   const [state, setState] = useState<SessionState>({ status: "loading" });
   const [grades, setGrades] = useState<ReviewGrade[]>([]);
@@ -58,7 +60,8 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
     try {
       await submitPuzzleAnswer({ puzzleId: puzzle.id, grade, playedUci, solvedMs });
       setGrades((previous) => [...previous, grade]);
-      const next = await getNextPuzzle("daily");
+      // Une séance courte ne prend que les premières cartes du jour.
+      const next = doneAtStart + grades.length + 1 < total ? await getNextPuzzle("daily") : null;
       setState(next ? { status: "puzzle", puzzle: next } : { status: "done" });
     } catch {
       setState({ status: "error" });
@@ -69,24 +72,15 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
   const toReview = grades.filter((grade) => grade === "again").length;
 
   return (
-    <section aria-labelledby="seance-en-cours" className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 id="seance-en-cours" className="font-display text-[26px] font-extrabold tracking-tight sm:text-[34px]">
-          Séance du jour
-          {state.status === "puzzle" && (
-            <span className="ml-2 font-mono text-sm font-normal text-foreground-muted">
-              {Math.min(total, done + 1)}/{total}
-            </span>
-          )}
-        </h1>
-        <ButtonLink href="/" variant="ghost" className="shrink-0">
-          <X aria-hidden="true" />
-          Fermer
-        </ButtonLink>
-      </div>
+    <section aria-label="Tes erreurs du jour" className="mx-auto max-w-[1100px] space-y-4">
+      {state.status === "puzzle" && (
+        <p className="text-sm text-foreground-muted">
+          Exercice {Math.min(total, done + 1)} sur {total}
+        </p>
+      )}
       <div
         role="progressbar"
-        aria-label="Avancement de la séance"
+        aria-label="Avancement des exercices"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
@@ -119,7 +113,7 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
         <div className="rounded-lg border border-border bg-surface p-8 text-center">
           <p className="flex items-center justify-center gap-2 text-lg font-semibold">
             <CircleCheck aria-hidden="true" className="size-5 text-success" />
-            Séance terminée
+            Tes erreurs du jour sont travaillées
           </p>
           {grades.length > 0 && (
             <p className="mt-1 text-sm text-foreground-muted">
@@ -128,11 +122,8 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
                 : `${toReview} exercice${toReview > 1 ? "s" : ""} à retravailler : ${toReview > 1 ? "ils reviendront" : "il reviendra"} vite dans une prochaine séance.`}
             </p>
           )}
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/" variant="primary">
-              Retour à l&apos;accueil
-            </ButtonLink>
-            <ButtonLink href="/jouer">Jouer une partie</ButtonLink>
+          <div className="mt-5 flex justify-center">
+            <SeriesEnd />
           </div>
         </div>
       )}

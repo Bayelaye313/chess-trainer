@@ -43,7 +43,7 @@ function Progress({ days, games, skipped, target, change }: NonNullable<Objectiv
   );
 }
 
-function CurrentObjective({ objective: { id, cost, practice, workedToday } }: { objective: Objective }) {
+function CurrentObjective({ objective: { id, cost, practice, workedToday }, isInSession }: { objective: Objective; isInSession: boolean }) {
   const { title, detail } = TEXT[id];
   const { exercise } = COST_TEXT[id];
   return (
@@ -63,10 +63,14 @@ function CurrentObjective({ objective: { id, cost, practice, workedToday } }: { 
       </p>
       {practice ? <Progress {...practice} /> : <p className="mt-2 text-sm">C&apos;est l&apos;une des erreurs qui te coûtent le plus. Fais l&apos;exercice, puis joue : tes parties diront s&apos;il marche.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <ButtonLink href={exercise.href} className="w-full sm:w-auto">
-          {exercise.label}
-          <ArrowRight aria-hidden="true" />
-        </ButtonLink>
+        {!isInSession ? (
+          <ButtonLink href={exercise.href} className="w-full sm:w-auto">
+            {exercise.label}
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
+        ) : (
+          !workedToday && <p className="text-sm text-foreground-muted">Son exercice, « {exercise.label} », est dans ta séance du jour.</p>
+        )}
         {workedToday && (
           <p className="flex items-center gap-1.5 text-sm text-success">
             <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
@@ -78,8 +82,8 @@ function CurrentObjective({ objective: { id, cost, practice, workedToday } }: { 
   );
 }
 
-/** « Ton objectif » : un seul défaut, un seul exercice, et le dernier verdict tant qu'il est récent. */
-export function ObjectiveCard({ data: { current, news } }: { data: Awaited<ReturnType<typeof getObjective>> }) {
+/** « Ton objectif » : un seul défaut, un seul exercice, et le dernier verdict tant qu'il est récent. `isInSession` : l'exercice est une étape de la séance du jour. */
+export function ObjectiveCard({ data: { current, news }, isInSession }: { data: Awaited<ReturnType<typeof getObjective>>; isInSession: boolean }) {
   if (!current && !news) return null;
   return (
     <section aria-labelledby="objectif-titre">
@@ -94,7 +98,7 @@ export function ObjectiveCard({ data: { current, news } }: { data: Awaited<Retur
       </div>
       <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
         {news && <ObjectiveVerdict verdict={news} />}
-        {current ? <CurrentObjective objective={current} /> : <p className="text-sm">Aucun autre défaut ne ressort de tes parties pour l&apos;instant.</p>}
+        {current ? <CurrentObjective objective={current} isInSession={isInSession} /> : <p className="text-sm">Aucun autre défaut ne ressort de tes parties pour l&apos;instant.</p>}
       </div>
     </section>
   );
