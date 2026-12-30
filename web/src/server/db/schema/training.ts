@@ -9,11 +9,12 @@ import type { TrainingRecommendationType } from "@/core/training/recommendations
  * `safe_move` : une position de « Ce coup est-il sûr ? » (`server/queries/safe-move.ts`).
  * `pattern` : un exercice de l'Académie, `<pattern>:<exercice>` (`server/queries/patterns.ts`).
  * `limit_damage` : une position de « Limite la casse » (`server/queries/limit-damage.ts`).
+ * `endgame` : une finale gagnante reprise jusqu'au mat (`server/queries/winning-endgames.ts`).
  * `threat` : une position de « Que menace-t-il ? » (`server/queries/find-threat.ts`).
  * `idea` : une carte neuve qui vérifie une idée déjà retenue ; double l'événement `puzzle` de la même réponse (`server/queries/idea-test.ts`).
  * `debrief` : un moment de la dernière session, rejoué (`server/queries/debrief.ts`).
  */
-export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "pattern" | "debrief" | "threat" | "idea";
+export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "pattern" | "debrief" | "threat" | "idea" | "endgame";
 
 /** Faits d'entraînement transversaux, indépendants du parcours UI qui les a produits. */
 export const trainingEvents = sqliteTable(

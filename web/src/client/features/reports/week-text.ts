@@ -6,6 +6,7 @@ export const WORK_LABEL: Record<WorkKind, string> = {
   safe_move: "Ce coup est-il sûr\u00a0?",
   opportunity: "Y a-t-il quelque chose\u00a0?",
   limit_damage: "Limite la casse",
+  endgame: "Gagne ta finale",
   threat: "Que menace-t-il\u00a0?",
   quick_decision: "Décide vite",
   think_or_play: "Réfléchir ou jouer\u00a0?",

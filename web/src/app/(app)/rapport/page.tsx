@@ -10,6 +10,7 @@ import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpenin
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
 import { DefeatsCard } from "@/client/features/reports/defeats-card";
 import { DiagnosisCard } from "@/client/features/reports/diagnosis-card";
+import { EndgameProgressCard } from "@/client/features/reports/endgame-progress-card";
 import { ErrorChainsCard } from "@/client/features/reports/error-chains-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { IdeasCard } from "@/client/features/reports/ideas-card";
@@ -43,6 +44,7 @@ import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
 import { getThinkingTime } from "@/server/queries/thinking-time";
 import { getTimePressure } from "@/server/queries/time-pressure";
 import { getWarmUpEffect } from "@/server/queries/warm-up";
+import { getEndgameProgress } from "@/server/queries/winning-endgames";
 
 export const metadata: Metadata = { title: "Progrès" };
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
@@ -54,7 +56,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -73,6 +75,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getRetention(userId),
     getQuietPunishments(userId),
     getIdeaProgress(userId),
+    getEndgameProgress(userId),
   ]);
 
   return (
@@ -118,6 +121,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                   <ProgressQuestions
                     questions={[
                       ...(ideas.length > 0 ? [{ id: "idees", isAnswered: ideas.some(({ status }) => status !== "learning"), card: <IdeasCard ideas={ideas} /> }] : []),
+                      ...(endgames.measures[0].before.total > 0 ? [{ id: "finales", isAnswered: isNet(endgames.measures[0].verdict), card: <EndgameProgressCard data={endgames} /> }] : []),
                       { id: "enchainement", isAnswered: chains.verdict === "chains", card: <ErrorChainsCard data={chains} /> },
                       { id: "coups-calmes", isAnswered: isNet(punishments.progress.measures[0].verdict), card: <QuietPunishmentCard data={punishments} /> },
                       { id: "tendances", isAnswered: trends.trends.some(({ verdict }) => verdict === "improving" || verdict === "worsening"), card: <ErrorTrendsCard data={trends} /> },

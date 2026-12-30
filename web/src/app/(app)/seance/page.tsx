@@ -5,6 +5,7 @@ import { DayStepHeader } from "@/client/features/day-session/day-step-header";
 import { DaySessionProvider, SeriesEnd } from "@/client/features/day-session/series-end";
 import { dayStepHref, dayStepText } from "@/client/features/day-session/step-text";
 import { DebriefScreen } from "@/client/features/debrief/debrief-screen";
+import { EndgameScreen } from "@/client/features/endgames/endgame-screen";
 import { ErrorSession } from "@/client/features/home/error-session";
 import { LimitDamageScreen } from "@/client/features/limit-damage/limit-damage-screen";
 import { OpportunityScreen } from "@/client/features/opportunities/opportunity-screen";
@@ -48,11 +49,12 @@ async function objectiveExercise(userId: string, id: ObjectiveId | null, left: n
   return positions.length > 0 && <OpportunityScreen initialPositions={positions} initialReport={report} />;
 }
 
-async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls }: DaySession): Promise<ReactNode> {
+async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls, endgame }: DaySession): Promise<ReactNode> {
   const objectiveId = objective.current?.id ?? null;
   if (id === "debrief") return <DebriefScreen initialPositions={(await getDebriefPositions(userId, objectiveId)).slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "rappels") return <DebriefScreen isRecall initialPositions={recalls.slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "objectif") return (await objectiveExercise(userId, objectiveId, left)) || NOTHING;
+  if (id === "finale") return endgame ? <EndgameScreen positions={[endgame.position]} /> : NOTHING;
   return <ErrorSession total={done + left} initialDone={done} />;
 }
 
