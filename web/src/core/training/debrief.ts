@@ -2,6 +2,7 @@
  * « Le débrief de ta session » : le résultat des parties enchaînées, et le coup
  * le plus coûteux de chacune.
  */
+import { addDays } from "@/core/patterns/memory";
 import { CHAIN_FAULT } from "./error-chains";
 import type { ObjectiveId } from "./objective";
 import { costlyMoves, gameCosts, type CostedGame, type CostedMove, type CostId } from "./point-costs";
@@ -38,6 +39,49 @@ export type DebriefOutcome = "found" | "second" | "missed";
 export const DEBRIEF_SCORE: Record<DebriefOutcome, number> = { found: 1, second: 0.5, missed: 0 };
 /** Essais avant la solution. */
 export const DEBRIEF_TRIES = 2;
+
+/** Jours avant chaque rappel d'une position qui n'a pas été trouvée du premier coup. */
+export const RECALL_DAYS = [3, 10] as const;
+
+export interface DebriefAttempt {
+  score: number;
+  at: Date;
+}
+
+/**
+ * Prochain rappel d'une position, d'après ses essais du plus ancien au plus
+ * récent. `null` : rien à rappeler, parce qu'elle a été trouvée d'emblée ou
+ * retrouvée à tous les rappels. Un rappel raté recommence au premier délai.
+ */
+export function nextRecall(attempts: readonly DebriefAttempt[]): Date | null {
+  const [first, ...recalls] = attempts;
+  if (!first || first.score === DEBRIEF_SCORE.found) return null;
+  const stage = recalls.reduce((count, { score }) => (score === DEBRIEF_SCORE.found ? count + 1 : 0), 0);
+  return stage < RECALL_DAYS.length ? addDays(attempts[attempts.length - 1].at, RECALL_DAYS[stage]) : null;
+}
+
+/** Rappels nécessaires avant d'annoncer un pourcentage. */
+export const RETENTION_MIN = 10;
+
+export interface Retention {
+  /** Positions pas trouvées du premier coup au débrief. */
+  missed: number;
+  /** Premier rappel de chacune : combien ont été retrouvées, sur combien de posées. */
+  first: { found: number; total: number };
+  /** Le rappel suivant, pour celles retrouvées au premier. */
+  second: { found: number; total: number };
+}
+
+export function computeRetention(positions: readonly (readonly DebriefAttempt[])[]): Retention {
+  const isFound = (attempt: DebriefAttempt) => attempt.score === DEBRIEF_SCORE.found;
+  const missed = positions.filter(([first]) => first && !isFound(first));
+  const tally = (attempts: readonly DebriefAttempt[]) => ({ found: attempts.filter(isFound).length, total: attempts.length });
+  return {
+    missed: missed.length,
+    first: tally(missed.flatMap(([, recall]) => recall ?? [])),
+    second: tally(missed.flatMap(([, recall, next]) => (recall && next && isFound(recall) ? [next] : []))),
+  };
+}
 
 export interface Debrief {
   games: number;

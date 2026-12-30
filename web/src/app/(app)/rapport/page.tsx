@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
+import { RETENTION_MIN } from "@/core/training/debrief";
 import { ListOrdered } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -13,6 +14,7 @@ import { ErrorChainsCard } from "@/client/features/reports/error-chains-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
+import { RetentionCard } from "@/client/features/reports/retention-card";
 import { PointCostsCard } from "@/client/features/reports/point-costs-card";
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
@@ -28,6 +30,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
+import { getRetention } from "@/server/queries/debrief";
 import { getObjectiveState } from "@/server/queries/objective";
 import { getPointCosts } from "@/server/queries/point-costs";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
@@ -47,7 +50,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -63,6 +66,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getErrorChains(userId),
     getPointCosts(userId),
     getObjectiveState(userId),
+    getRetention(userId),
   ]);
 
   return (
@@ -105,6 +109,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                       { id: "tendances", isAnswered: trends.trends.some(({ verdict }) => verdict === "improving" || verdict === "worsening"), card: <ErrorTrendsCard data={trends} /> },
                       { id: "occasions", isAnswered: isNet(opportunities.measures[0].verdict), card: <OpportunityProgressCard data={opportunities} /> },
                       { id: "echauffement", isAnswered: isNet(warmUp.verdict), card: <WarmUpCard data={warmUp} /> },
+                      ...(retention.missed > 0 ? [{ id: "memoire", isAnswered: retention.first.total >= RETENTION_MIN, card: <RetentionCard data={retention} /> }] : []),
                     ]}
                   />
                 </>

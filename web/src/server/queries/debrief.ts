@@ -2,12 +2,14 @@ import "server-only";
 /**
  * Le débrief de la dernière session. Chaque moment rejoué est un
  * `training_events` de type `debrief` : `entityId` = « partie:demi-coup »,
- * `score` selon `DEBRIEF_SCORE`. Seul le premier essai compte.
+ * `score` selon `DEBRIEF_SCORE`. Après le premier essai, seuls comptent ceux
+ * d'un rappel arrivé à échéance (`nextRecall`).
  */
 import { and, asc, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, puzzles, trainingEvents, userScope } from "@/server/db/user-scope";
-import { computeDebrief, DEBRIEF_SCORE, type Debrief, type DebriefMoment, type DebriefOutcome } from "@/core/training/debrief";
+import { games, moves, puzzles, reviews, trainingEvents, userScope } from "@/server/db/user-scope";
+import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
+import { computeDebrief, computeRetention, DEBRIEF_SCORE, nextRecall, type Debrief, type DebriefAttempt, type DebriefMoment, type DebriefOutcome, type Retention } from "@/core/training/debrief";
 import type { ObjectiveId } from "@/core/training/objective";
 import { toSeries } from "@/core/training/warm-up-effect";
 import { toSanLine } from "@/server/queries/opportunities";
@@ -82,7 +84,7 @@ export async function getDebrief(userId: string, objective: ObjectiveId | null, 
   return session && debriefOf(userId, session, objective);
 }
 
-export interface DebriefPosition extends PlayedMoment {
+export interface DebriefPosition extends Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "san" | "before" | "after"> {
   id: string;
   playerColor: "w" | "b";
   /** Position avant le coup adverse, puis ce coup ; identique à `fen` au premier coup de la partie. */
@@ -99,36 +101,100 @@ export interface DebriefPosition extends PlayedMoment {
   line: string[];
 }
 
+type MoveRow = typeof moves.$inferSelect;
+
+/** `null` : la correction n'est pas lisible. `played` : les coups de la partie, au moins ceux qui entourent la position. */
+function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after">, playerColor: "w" | "b", played: readonly MoveRow[]): DebriefPosition | null {
+  const at = (wanted: number) => played.find((move) => move.ply === wanted);
+  const move = at(ply);
+  if (!move?.bestUci) return null;
+  const previous = at(ply - 1);
+  const line = toSanLine(move.fenBefore, move.bestPv.length > 0 ? move.bestPv : [move.bestUci]);
+  if (line.length === 0) return null;
+  return {
+    gameId,
+    opponentName,
+    ply,
+    before,
+    after,
+    id: momentId({ gameId, ply }),
+    playerColor,
+    fenStart: previous?.fenBefore ?? move.fenBefore,
+    previousUci: previous?.uci ?? null,
+    previousSan: previous?.san ?? null,
+    fen: move.fenBefore,
+    uci: move.uci,
+    san: move.san,
+    replySan: at(ply + 1)?.bestSan ?? null,
+    bestUci: move.bestUci,
+    bestSan: move.bestSan ?? line[0],
+    line,
+  };
+}
+
 /** Les moments à rejouer : ceux qui restent, ou tous s'ils sont déjà faits. */
 export async function getDebriefPositions(userId: string, objective: ObjectiveId | null, now = new Date()): Promise<DebriefPosition[]> {
   const session = await loadSession(userId, now);
   if (!session) return [];
   const { moments } = await debriefOf(userId, session, objective);
   const left = moments.filter(({ outcome }) => outcome === null);
-  return (left.length > 0 ? left : moments).flatMap((moment): DebriefPosition[] => {
+  return (left.length > 0 ? left : moments).flatMap((moment) => {
     const game = session.games.find(({ id }) => id === moment.gameId)!;
-    const at = (ply: number) => game.moves.find((move) => move.ply === ply);
-    const move = at(moment.ply)!;
-    const previous = at(moment.ply - 1);
-    const line = toSanLine(move.fenBefore, move.bestPv.length > 0 ? move.bestPv : [move.bestUci!]);
-    if (line.length === 0) return [];
-    return [
-      {
-        ...moment,
-        id: momentId(moment),
-        playerColor: game.playerColor,
-        fenStart: previous?.fenBefore ?? move.fenBefore,
-        previousUci: previous?.uci ?? null,
-        previousSan: previous?.san ?? null,
-        fen: move.fenBefore,
-        uci: move.uci,
-        replySan: at(moment.ply + 1)?.bestSan ?? null,
-        bestUci: move.bestUci!,
-        bestSan: move.bestSan ?? line[0],
-        line,
-      },
-    ];
+    return toPosition(moment, game.playerColor, game.moves) ?? [];
   });
+}
+
+/** Tous les essais comptés, position par position, du plus ancien au plus récent. */
+async function loadAttempts(userId: string, entityId?: string): Promise<Map<string, DebriefAttempt[]>> {
+  const rows = await db
+    .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+    .from(trainingEvents)
+    .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "debrief"), entityId ? eq(trainingEvents.entityId, entityId) : undefined))
+    .orderBy(asc(trainingEvents.occurredAt));
+  return new Map([...Map.groupBy(rows, ({ id }) => id)].map(([id, list]) => [id, list.map(({ score, at }) => ({ score: score ?? 0, at }))]));
+}
+
+/**
+ * Les positions dont le rappel est arrivé, la plus en retard d'abord. Celles
+ * qui ont une carte de révision déjà travaillée reviennent dans la séance du
+ * jour : les poser ici aussi serait les demander deux fois.
+ */
+export async function getDueRecalls(userId: string, now = new Date()): Promise<DebriefPosition[]> {
+  const due = new Map([...(await loadAttempts(userId))].flatMap(([id, attempts]) => {
+    const at = nextRecall(attempts);
+    return at && at <= now ? [[id, at] as const] : [];
+  }));
+  if (due.size === 0) return [];
+
+  const s = userScope(userId);
+  const gameIds = [...new Set([...due.keys()].map((id) => id.slice(0, id.lastIndexOf(":"))))];
+  const [played, rows, cards] = await Promise.all([
+    db.select({ id: games.id, opponentName: games.opponentName, playerColor: games.playerColor }).from(games).where(s.where(games, inArray(games.id, gameIds))),
+    db.select().from(moves).where(s.where(moves, inArray(moves.gameId, gameIds))),
+    db
+      .select({ moveId: puzzles.moveId })
+      .from(reviews)
+      .innerJoin(puzzles, eq(reviews.puzzleId, puzzles.id))
+      .where(and(s.owns(reviews, puzzles), inArray(puzzles.gameId, gameIds), ne(reviews.state, 0))),
+  ]);
+  const carded = new Set(cards.map(({ moveId }) => moveId));
+  const byGame = Map.groupBy(rows, ({ gameId }) => gameId);
+  return played
+    .flatMap(({ id: gameId, opponentName, playerColor }) => {
+      const all = byGame.get(gameId) ?? [];
+      return all
+        .filter((move) => move.byPlayer && due.has(momentId(move)) && !carded.has(move.id))
+        .flatMap((move) => {
+          const chances = (cp: number | null, mate: number | null) => winPercentFromWhitePov(cp, mate, playerColor === "w");
+          return toPosition({ gameId, opponentName, ply: move.ply, before: chances(move.cpBefore, move.mateBefore), after: chances(move.cpAfter, move.mateAfter) }, playerColor, all) ?? [];
+        });
+    })
+    .toSorted((a, b) => due.get(a.id)!.getTime() - due.get(b.id)!.getTime());
+}
+
+/** Ce que deviennent, aux rappels, les positions ratées au débrief. */
+export async function getRetention(userId: string): Promise<Retention> {
+  return computeRetention([...(await loadAttempts(userId)).values()]);
 }
 
 export interface DebriefAnswer {
@@ -144,24 +210,22 @@ export interface DebriefAnswer {
 const MAX_SECONDS = 600;
 const GRADE = { found: "good", second: "hard", missed: "again" } as const;
 
-/** Ignoré (renvoie `false`) si la position n'est pas à cet utilisateur, si elle a déjà été rejouée, ou si la réponse est invalide : tout vient du client. */
+/** Ignoré (renvoie `false`) si la position n'est pas à cet utilisateur, si elle a déjà été rejouée sans que son rappel soit arrivé, ou si la réponse est invalide : tout vient du client. */
 export async function recordDebriefAnswer(userId: string, { gameId, ply, outcome, playedUci, seconds }: DebriefAnswer, now = new Date()): Promise<boolean> {
   if (!Object.hasOwn(DEBRIEF_SCORE, outcome) || !Number.isFinite(seconds) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(playedUci)) return false;
   const s = userScope(userId);
   const entityId = momentId({ gameId, ply });
-  const [[position], [answered]] = await Promise.all([
+  const [[position], attempts] = await Promise.all([
     db
       .select({ id: moves.id })
       .from(moves)
       .where(s.where(moves, eq(moves.gameId, gameId), eq(moves.ply, ply), eq(moves.byPlayer, true)))
       .limit(1),
-    db
-      .select({ id: trainingEvents.id })
-      .from(trainingEvents)
-      .where(s.where(trainingEvents, eq(trainingEvents.kind, "debrief"), eq(trainingEvents.entityId, entityId)))
-      .limit(1),
+    loadAttempts(userId, entityId).then((all) => all.get(entityId) ?? []),
   ]);
-  if (!position || answered) return false;
+  if (!position) return false;
+  const due = nextRecall(attempts);
+  if (attempts.length > 0 && (!due || due > now)) return false;
 
   const spent = Math.min(MAX_SECONDS, Math.max(0, seconds));
   await db.insert(trainingEvents).values(s.own({ id: crypto.randomUUID(), kind: "debrief" as const, entityId, sourceGameId: gameId, score: DEBRIEF_SCORE[outcome], seconds: spent, occurredAt: now }));

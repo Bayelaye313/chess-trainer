@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDebrief, type DebriefGame, type DebriefMove } from "./debrief";
+import { computeDebrief, computeRetention, nextRecall, type DebriefGame, type DebriefMove } from "./debrief";
 
 /** `evals` : centipions vus des Blancs, avant chaque demi-coup, puis après le dernier. Le joueur a les Blancs. */
 function game(id: string, evals: readonly number[], over: Partial<DebriefGame> = {}, move: Partial<DebriefMove> = {}): DebriefGame {
@@ -42,4 +42,27 @@ describe("computeDebrief", () => {
     expect(computeDebrief([game("a", []), game("b", [0, -300])], "big_error")).toMatchObject({ games: 2, analysed: 1, objective: { games: 1 } });
     expect(computeDebrief([game("a", [])], "big_error")).toMatchObject({ analysed: 0, objective: null, moments: [] });
   });
+});
+
+const on = (day: number, score: number, hour = 12) => ({ score, at: new Date(2026, 11, day, hour) });
+
+describe("nextRecall", () => {
+  it("ne rappelle que ce qui n'a pas été trouvé du premier coup", () => {
+    expect(nextRecall([])).toBeNull();
+    expect(nextRecall([on(1, 1)])).toBeNull();
+    // Dès le matin du troisième jour, même après un débrief du soir.
+    expect(nextRecall([on(1, 0, 23)])).toEqual(new Date(2026, 11, 4));
+    expect(nextRecall([on(1, 0.5)])).toEqual(new Date(2026, 11, 4));
+  });
+
+  it("espace après un succès, recommence après un échec, puis s'arrête", () => {
+    expect(nextRecall([on(1, 0), on(4, 1)])).toEqual(new Date(2026, 11, 14));
+    expect(nextRecall([on(1, 0), on(4, 1), on(14, 0.5)])).toEqual(new Date(2026, 11, 17));
+    expect(nextRecall([on(1, 0), on(4, 0), on(7, 1)])).toEqual(new Date(2026, 11, 17));
+    expect(nextRecall([on(1, 0), on(4, 1), on(14, 1)])).toBeNull();
+  });
+});
+
+it("computeRetention : compte le premier rappel, puis le suivant s'il était réussi", () => {
+  expect(computeRetention([[on(1, 1)], [on(1, 0)], [on(1, 0.5), on(4, 1), on(14, 0)], [on(1, 0), on(4, 0.5), on(7, 1)], [on(1, 0), on(4, 1)]])).toEqual({ missed: 4, first: { found: 2, total: 3 }, second: { found: 0, total: 1 } });
 });

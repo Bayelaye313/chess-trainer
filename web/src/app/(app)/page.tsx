@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { DebriefCard } from "@/client/features/home/debrief-card";
+import { RecallCard } from "@/client/features/home/recall-card";
 import { ObjectiveCard } from "@/client/features/home/objective-card";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
@@ -11,7 +12,7 @@ import { RecentGamesList } from "@/client/features/home/recent-games-list";
 import { WelcomeCard } from "@/client/features/guide/welcome-card";
 import { TodaySession } from "@/client/features/home/today-session";
 import { TrainingPlan } from "@/client/features/reviews/training-recommendations-card";
-import { getDebrief } from "@/server/queries/debrief";
+import { getDebrief, getDueRecalls } from "@/server/queries/debrief";
 import { listGamesSummary } from "@/server/queries/games";
 import { getObjective } from "@/server/queries/objective";
 import { listDeckOverviews } from "@/server/queries/reviews";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 const RECENT_GAMES = 3;
 
 /**
- * Aujourd'hui : la séance construite à partir des erreurs, le débrief de la dernière session, LE seul objectif, les raccourcis,
+ * Aujourd'hui : la séance construite à partir des erreurs, le débrief de la dernière session et ses rappels, LE seul objectif, les raccourcis,
  * le reste du plan et les 3 dernières parties. Le plan se règle dans
  * les Réglages ; la synchro des comptes n'a plus qu'une pastille d'en-tête.
  * `/?page=<n>` (ancienne pagination des parties) redirige vers `/parties`.
@@ -42,12 +43,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // Les exercices tactiques sont dans la séance ; la liste ne garde que le reste.
   const goals = preferences.goals.filter((goal) => goal !== "tactics");
   const loadObjective = getObjective(userId);
-  const [{ games }, decks, recommendations, objective, debrief] = await Promise.all([
+  const [{ games }, decks, recommendations, objective, debrief, recalls] = await Promise.all([
     listGamesSummary(userId, 1),
     listDeckOverviews(userId),
     goals.length > 0 ? listTrainingRecommendations(userId, undefined, undefined, { ...preferences, goals }) : [],
     loadObjective,
     loadObjective.then(({ current }) => getDebrief(userId, current?.id ?? null)),
+    getDueRecalls(userId),
   ]);
   // Seulement ce qui est à REVOIR : les cartes jamais ouvertes arrivent par la séance.
   const dueTotal = decks.reduce((sum, deck) => (deck.id === "daily" ? sum : sum + deck.dueCount), 0);
@@ -59,6 +61,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="space-y-6">
         <TodaySession overview={overview} />
         <DebriefCard data={debrief} />
+        <RecallCard due={recalls.length} />
         <ObjectiveCard data={objective} />
         <WelcomeCard />
         <HomeShortcuts dueTotal={dueTotal} />

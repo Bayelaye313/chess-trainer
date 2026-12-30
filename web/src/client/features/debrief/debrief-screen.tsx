@@ -64,13 +64,13 @@ function Explanation({ result: { position, outcome, failed, otherSan } }: { resu
   );
 }
 
-function Summary({ results }: { results: readonly DebriefResult[] }) {
+function Summary({ results, isRecall }: { results: readonly DebriefResult[]; isRecall: boolean }) {
   const counted = results.filter(({ outcome }) => outcome !== null);
   const count = (outcome: DebriefResult["outcome"]) => counted.filter((result) => result.outcome === outcome).length;
   return (
     <section aria-labelledby="bilan-titre" className="mx-auto max-w-[720px] space-y-5">
       <h2 id="bilan-titre" className="font-display text-xl font-bold tracking-tight">
-        Bilan du débrief
+        {isRecall ? "Bilan des rappels" : "Bilan du débrief"}
       </h2>
       <dl className="grid grid-cols-2 gap-4 border-y border-border py-4">
         {[
@@ -109,6 +109,7 @@ function Summary({ results }: { results: readonly DebriefResult[] }) {
           );
         })}
       </ul>
+      {counted.some(({ outcome }) => outcome !== "found") && <p className="text-sm text-foreground-muted">Ce que tu n&apos;as pas trouvé du premier coup reviendra dans quelques jours, ici ou dans ta séance du jour.</p>}
       <ReturnLink href="/">Aujourd&apos;hui</ReturnLink>
     </section>
   );
@@ -116,7 +117,7 @@ function Summary({ results }: { results: readonly DebriefResult[] }) {
 
 const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), endSquare: uci.slice(2, 4), color });
 
-function Session({ positions, onFinish }: { positions: readonly DebriefPosition[]; onFinish: (results: readonly DebriefResult[]) => void }) {
+function Session({ positions, isRecall, onFinish }: { positions: readonly DebriefPosition[]; isRecall: boolean; onFinish: (results: readonly DebriefResult[]) => void }) {
   const session = useDebriefSession(positions);
   const { phase, position, index, fen, failed, results } = session;
   const topRef = useRef<HTMLDivElement>(null);
@@ -127,7 +128,7 @@ function Session({ positions, onFinish }: { positions: readonly DebriefPosition[
     if (phase === "feedback") nextRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  if (phase === "summary") return <Summary results={results} />;
+  if (phase === "summary") return <Summary results={results} isRecall={isRecall} />;
 
   const result = phase === "feedback" ? results[results.length - 1] : null;
   const verdict = result && verdictOf(result);
@@ -164,9 +165,9 @@ function Session({ positions, onFinish }: { positions: readonly DebriefPosition[
       <div className="space-y-4">
         {phase === "start" ? (
           <>
-            <h2 className="font-display text-xl font-bold tracking-tight">Trouve mieux que dans ta partie</h2>
+            <h2 className="font-display text-xl font-bold tracking-tight">{isRecall ? "T'en souviens-tu ?" : "Trouve mieux que dans ta partie"}</h2>
             <p className="text-sm text-foreground-muted">
-              {positions.length === 1 ? "Une position" : `${positions.length} positions`} de ta dernière session. À chaque fois, tu t&apos;étais trompé à ce moment-là. Cherche un meilleur coup : tu as deux essais, et tout ton temps.
+              {positions.length === 1 ? "Une position" : `${positions.length} positions`} {isRecall ? `que tu n'avais pas ${positions.length === 1 ? "trouvée" : "trouvées"} du premier coup au débrief.` : "de ta dernière session. À chaque fois, tu t'étais trompé à ce moment-là."} Cherche un meilleur coup : tu as deux essais, et tout ton temps.
             </p>
             <StartButton
               onStart={() => {
@@ -230,13 +231,13 @@ function Session({ positions, onFinish }: { positions: readonly DebriefPosition[
   );
 }
 
-/** Le débrief de la dernière session (`/debrief`). */
-export function DebriefScreen({ initialPositions, empty }: { initialPositions: DebriefPosition[]; empty: ReactNode }) {
+/** Le débrief de la dernière session (`/debrief`), ou ses positions ratées quelques jours après (`/debrief/rappels`). */
+export function DebriefScreen({ initialPositions, isRecall = false, empty }: { initialPositions: DebriefPosition[]; isRecall?: boolean; empty: ReactNode }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [positions] = useState(initialPositions);
-  const { saved, keep } = useSeriesSummary<DebriefResult>("debrief");
+  const { saved, keep } = useSeriesSummary<DebriefResult>(isRecall ? "debrief-rappels" : "debrief");
   if (saved === "loading") return null;
-  if (saved) return <Summary results={saved} />;
+  if (saved) return <Summary results={saved} isRecall={isRecall} />;
   if (positions.length === 0) return empty;
-  return <Session positions={positions} onFinish={keep} />;
+  return <Session positions={positions} isRecall={isRecall} onFinish={keep} />;
 }

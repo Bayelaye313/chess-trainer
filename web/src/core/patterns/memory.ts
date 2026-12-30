@@ -26,7 +26,7 @@ const MIN_RECALL = 2;
 const PASS = 0.65;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+export const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
 /** `attempts` : un seul pattern, du plus ancien au plus récent. */
 export function patternMemory(attempts: readonly PatternAttempt[]): PatternMemory {

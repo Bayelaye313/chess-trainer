@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, puzzles, reviewLogs, reviews, trainingEvents } = await import("@/server/db/schema");
-const { getDebrief, getDebriefPositions, recordDebriefAnswer } = await import("./debrief");
+const { getDebrief, getDebriefPositions, getDueRecalls, getRetention, recordDebriefAnswer } = await import("./debrief");
 const { initialReviewFields } = await import("@/server/srs/fsrs");
 const { seedUsers } = await import("@/test/test-db");
 
@@ -66,7 +66,7 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   const positions = await getDebriefPositions("d", "big_error", NOW);
   expect(positions).toHaveLength(2);
   expect(positions.find(({ gameId }) => gameId === "d1")).toMatchObject({
-    id: "d1:4", playerColor: "b", fenStart: FEN, previousUci: "d1h5", previousSan: "Qh5", fen: AFTER, uci: "e8e7", replySan: "Qxe5#", bestUci: "b8c6", bestSan: "Nc6", line: ["Nc6", "Bc4", "g6"], outcome: null,
+    id: "d1:4", playerColor: "b", fenStart: FEN, previousUci: "d1h5", previousSan: "Qh5", fen: AFTER, uci: "e8e7", replySan: "Qxe5#", bestUci: "b8c6", bestSan: "Nc6", line: ["Nc6", "Bc4", "g6"],
   });
 
   const answer = { gameId: "d1", ply: 4, outcome: "missed" as const, playedUci: "g7g6", seconds: 9999 };
@@ -85,6 +85,27 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   expect((await getDebriefPositions("d", null, NOW)).map(({ id }) => id)).toEqual(["d2:4"]);
   // Sans carte de révision, la réponse compte aussi.
   expect(await recordDebriefAnswer("d", { ...answer, gameId: "d2", outcome: "second" }, NOW)).toBe(true);
-  expect((await getDebriefPositions("d", null, NOW)).map(({ outcome }) => outcome).toSorted()).toEqual(["missed", "second"]);
+  expect((await getDebriefPositions("d", null, NOW)).map(({ id }) => id).toSorted()).toEqual(["d1:4", "d2:4"]);
+
+  // Trois jours plus tard : d1 a une carte, la séance du jour s'en charge ; d2 revient ici.
+  const later = (days: number) => new Date(NOW.getTime() + days * 24 * 60 * MINUTE);
+  const due = async (days: number, userId = "d") => (await getDueRecalls(userId, later(days))).map(({ id }) => id);
+  const recall = { ...answer, gameId: "d2", outcome: "found" as const };
+  expect(await due(2)).toEqual([]);
+  expect(await recordDebriefAnswer("d", recall, later(2))).toBe(false);
+  expect(await due(3, "a")).toEqual([]);
+  const [position] = await getDueRecalls("d", later(3));
+  expect(position).toMatchObject({ id: "d2:4", playerColor: "b", fenStart: FEN, fen: AFTER, san: "Ke7", replySan: "Qxe5#", bestSan: "Nc6" });
+  expect(position.before).toBeCloseTo(50);
+  expect(position.after).toBeLessThan(10);
+  expect(await due(3)).toEqual(["d2:4"]);
+  expect(await recordDebriefAnswer("d", recall, later(3))).toBe(true);
+  expect(await recordDebriefAnswer("d", recall, later(3))).toBe(false);
+  expect(await due(12)).toEqual([]);
+  expect(await due(13)).toEqual(["d2:4"]);
+  expect(await recordDebriefAnswer("d", recall, later(13))).toBe(true);
+  expect(await due(300)).toEqual([]);
+  expect(await getRetention("d")).toEqual({ missed: 2, first: { found: 1, total: 1 }, second: { found: 1, total: 1 } });
+  expect(await getRetention("a")).toMatchObject({ missed: 0 });
   expect(await getDebriefPositions("b", null, new Date("2027-01-30T12:00:00Z"))).toEqual([]);
 });
