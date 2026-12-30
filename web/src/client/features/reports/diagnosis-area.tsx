@@ -28,7 +28,7 @@ interface AreaText {
 const PER_MOVE = "chances de gain perdues par coup";
 const SAVE_TIME = { href: "/entrainer/decide-vite", label: "Décide vite", why: "Essaie plutôt de garder du temps dès l'ouverture, pour ne pas finir sous la minute." };
 const REVIEW = { href: "/entrainer", label: "Réviser mes erreurs", why: "Essaie plutôt de réviser les erreurs de tes parties : elles viennent des mêmes positions." };
-/** Textes et exercice de chaque domaine, pour Progrès et « Aujourd'hui ». */
+/** Textes et exercice de chaque domaine. */
 export const AREA: Record<AreaId, AreaText> = {
   opening_time: { name: "Temps dans l'ouverture", weakness: "Tu perds trop de temps dans l'ouverture", measure: "pris pour tes 15 premiers coups", format: seconds, exercise: { href: "/entrainer/decide-vite", label: "Décide vite" }, alternative: { href: "/entrainer/reflechir", label: "Réfléchir ou jouer ?", why: "Essaie plutôt de repérer les positions calmes : plusieurs coups s'y valent presque toujours, une longue réflexion y sert rarement." } },
   opening: { name: "Coups d'ouverture", weakness: "Tes coups d'ouverture te coûtent", measure: PER_MOVE, format: points, exercise: { href: "/ouvertures", label: "Travailler mes ouvertures" } },

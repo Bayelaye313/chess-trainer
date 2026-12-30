@@ -8,7 +8,7 @@ import { openingLag } from "@/core/training/opening-time";
 import { startOfUtcDay } from "@/core/training/priority";
 import { isLostOnTime } from "@/server/queries/time-pressure";
 
-const EXERCISE_KINDS = ["quick_decision", "opportunity", "game", "think_or_play"] as const;
+const EXERCISE_KINDS = ["quick_decision", "opportunity", "game"] as const;
 type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 /** Trace laissée par l'exercice de chaque domaine ; les autres renvoient vers des pages générales, sans suivi possible. */
 const EXERCISE_EVENT: Partial<Record<AreaId, ExerciseKind>> = {
@@ -19,15 +19,10 @@ const EXERCISE_EVENT: Partial<Record<AreaId, ExerciseKind>> = {
   lost_on_time: "game",
 };
 
-/** Trace de l'exercice qui remplace le premier quand il ne suffit pas (`alternative` de `diagnosis-area.tsx`). */
-const ALTERNATIVE_EVENT: Partial<Record<AreaId, ExerciseKind>> = { opening_time: "think_or_play", low_clock: "quick_decision", lost_on_time: "quick_decision" };
-
 export interface Priority {
   area: Area;
   /** `null` : exercice jamais fait, ou sans suivi. */
   followUp: FollowUp | null;
-  /** L'exercice proposé a déjà servi aujourd'hui. */
-  workedToday: boolean;
 }
 
 export interface FollowedDiagnosis extends Diagnosis {
@@ -47,7 +42,7 @@ async function loadPractice(userId: string): Promise<Map<ExerciseKind, Date[]>> 
 }
 
 /** Le joueur contre ses adversaires humains, sur toutes ses parties terminées et analysées, et ce que ses exercices y changent. */
-export async function getDiagnosis(userId: string, now = new Date()): Promise<FollowedDiagnosis> {
+export async function getDiagnosis(userId: string): Promise<FollowedDiagnosis> {
   const practice = await loadPractice(userId);
   const rows = await db
     .select({
@@ -103,14 +98,9 @@ export async function getDiagnosis(userId: string, now = new Date()): Promise<Fo
     return [followUp(id, before, after, new Set(dates.map((date) => startOfUtcDay(date).getTime())).size)];
   });
   const area = choosePriority(diagnosis.areas, followUps);
-  const current = followUps.find(({ id }) => id === area?.id) ?? null;
   return {
     ...diagnosis,
-    priority: area && {
-      area,
-      followUp: current,
-      workedToday: datesOf((current?.stage === "stuck" ? ALTERNATIVE_EVENT : EXERCISE_EVENT)[area.id]).some((date) => date >= startOfUtcDay(now)),
-    },
+    priority: area && { area, followUp: followUps.find(({ id }) => id === area.id) ?? null },
     fixed: followUps.filter(({ stage }) => stage === "fixed"),
   };
 }

@@ -28,6 +28,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
+import { getObjectiveId } from "@/server/queries/objective";
 import { getPointCosts } from "@/server/queries/point-costs";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
@@ -46,7 +47,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -61,6 +62,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getDefeats(userId),
     getErrorChains(userId),
     getPointCosts(userId),
+    getObjectiveId(userId),
   ]);
 
   return (
@@ -90,7 +92,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               jeu: (
                 <>
                   <DiagnosisCard data={diagnosis} />
-                  <PointCostsCard data={costs} />
+                  <PointCostsCard data={costs} objective={objective} />
                   <DefeatsCard data={defeats} />
                   <QualitySummaryTable tally={qualityTally} />
                   <div className="grid gap-8 md:grid-cols-2">

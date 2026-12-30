@@ -37,23 +37,18 @@ it("compare le joueur à ses adversaires humains, à sa cadence principale", asy
   expect((await getDiagnosis("b")).areas.every(({ status }) => status === "rare")).toBe(true);
 });
 
-it("ne met en avant qu'un point faible, et sait s'il a été travaillé aujourd'hui", async () => {
-  const now = new Date("2026-12-20T15:00:00Z");
-  const work = (userId: string, id: string, occurredAt: string, over: Partial<typeof trainingEvents.$inferInsert> = {}) =>
-    db.insert(trainingEvents).values({ id, userId, kind: "game", entityId: id, sourceGameId: `${userId}1`, score: 1, occurredAt: new Date(occurredAt), ...over });
+it("ne met en avant qu'un point faible, et ne suit que les exercices terminés", async () => {
+  const work = (userId: string, id: string, over: Partial<typeof trainingEvents.$inferInsert> = {}) =>
+    db.insert(trainingEvents).values({ id, userId, kind: "game", entityId: id, sourceGameId: `${userId}1`, score: 1, occurredAt: new Date("2026-12-19T23:00:00Z"), ...over });
 
-  expect((await getDiagnosis("b", now)).priority).toBeNull();
-  expect((await getDiagnosis("a", now)).priority).toMatchObject({ area: { id: "lost_on_time" }, workedToday: false });
+  expect((await getDiagnosis("b")).priority).toBeNull();
+  await work("a", "partie-ordinaire", { sourceGameId: null });
+  await work("a", "reprise-abandonnée", { score: null });
+  await work("b", "autre-joueur");
+  expect((await getDiagnosis("a")).priority).toMatchObject({ area: { id: "lost_on_time" }, followUp: null });
 
-  await work("a", "hier", "2026-12-19T23:00:00Z");
-  await work("a", "partie-ordinaire", "2026-12-20T10:00:00Z", { sourceGameId: null });
-  await work("a", "reprise-abandonnée", "2026-12-20T10:00:00Z", { score: null });
-  await work("a", "autre-exercice", "2026-12-20T10:00:00Z", { kind: "quick_decision" });
-  await work("b", "autre-joueur", "2026-12-20T10:00:00Z");
-  expect((await getDiagnosis("a", now)).priority?.workedToday).toBe(false);
-
-  await work("a", "reprise", "2026-12-20T10:00:00Z");
-  expect((await getDiagnosis("a", now)).priority?.workedToday).toBe(true);
+  await work("a", "reprise");
+  expect((await getDiagnosis("a")).priority?.followUp).toMatchObject({ stage: "running", practiceDays: 1 });
 });
 
 it("passe au point suivant quand l'exercice a réglé le premier", async () => {
@@ -68,15 +63,12 @@ it("passe au point suivant quand l'exercice a réglé le premier", async () => {
   expect(priority?.area.id).toBe("lost_on_time");
 });
 
-it("suit l'exercice de remplacement quand le premier ne suffit pas", async () => {
+it("dit quand l'exercice ne suffit pas", async () => {
   await seedUsers(db, "d");
   for (let i = 0; i < 80; i += 1) await seedGame("d", i, 6 + (i % 2), { termination: "x resigned" });
-  const work = (id: string, kind: "quick_decision" | "think_or_play", at: number) =>
-    db.insert(trainingEvents).values({ id, userId: "d", kind, entityId: "d1:1", sourceGameId: "d1", score: 1, occurredAt: new Date(at) });
+  const work = (id: string, at: number) =>
+    db.insert(trainingEvents).values({ id, userId: "d", kind: "quick_decision", entityId: "d1:1", sourceGameId: "d1", score: 1, occurredAt: new Date(at) });
   const HOUR = 60 * 60 * 1000;
-  for (let day = 0; day < 5; day += 1) await work(`d-${day}`, "quick_decision", START + (20.5 + 24 * day) * HOUR);
-  const now = new Date(START + (20.5 + 24 * 4) * HOUR);
-  expect((await getDiagnosis("d", now)).priority).toMatchObject({ area: { id: "opening_time" }, followUp: { stage: "stuck" }, workedToday: false });
-  await work("d-autre", "think_or_play", now.getTime());
-  expect((await getDiagnosis("d", now)).priority?.workedToday).toBe(true);
+  for (let day = 0; day < 5; day += 1) await work(`d-${day}`, START + (20.5 + 24 * day) * HOUR);
+  expect((await getDiagnosis("d")).priority).toMatchObject({ area: { id: "opening_time" }, followUp: { stage: "stuck" } });
 });

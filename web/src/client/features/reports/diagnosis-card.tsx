@@ -66,7 +66,7 @@ export function DiagnosisCard({ data: { games, areas, priority, fixed } }: { dat
               </p>
               {priority.followUp && <p className="mt-1 text-sm">{followUpText(priority.followUp)}</p>}
             </div>
-            <ButtonLink href={exercise.href} variant="primary">
+            <ButtonLink href={exercise.href}>
               {exercise.label}
               <ArrowRight aria-hidden="true" />
             </ButtonLink>
