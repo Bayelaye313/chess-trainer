@@ -7,6 +7,7 @@ import { getCourseGameContext } from "@/server/queries/course-games";
 import { getAdjacentGameIds, getGameDetail } from "@/server/queries/games";
 import { getGameOpeningDeviation } from "@/server/queries/opening-mistakes";
 import { getOpeningDetail } from "@/server/queries/openings";
+import { getQueenNote } from "@/server/queries/queen-effect";
 
 export const metadata: Metadata = { title: "Revue de partie" };
 
@@ -49,6 +50,7 @@ export default async function GameDetailPage({
   // l'accueil (cahier des charges, action « Erreurs de partie »). Depuis le
   // Rapport d'une ouverture : les voisines dans cette ouverture seulement.
   const adjacent = courseContext ?? (await getAdjacentGameIds(userId, id));
+  const queenNote = await getQueenNote(userId, id);
 
   return (
     <EsportCanvas detail>
@@ -57,6 +59,7 @@ export default async function GameDetailPage({
       timeline={detail.timeline}
       overview={detail.overview}
       deviation={deviation}
+      queenNote={queenNote}
       initialPly={parseReviewPly(reviewPly, detail.timeline.length)}
       previousGameId={adjacent.previousGameId}
       nextGameId={adjacent.nextGameId}

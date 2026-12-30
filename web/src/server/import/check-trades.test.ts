@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import { expect, it, vi } from "vitest";
 import type { EngineLine } from "@/core/puzzle/game-puzzle-audit";
 
@@ -6,6 +7,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
 const { checkNewTrades, listUncheckedGames } = await import("./check-trades");
+const { getQueenEffect, getQueenNote, listFreeQueenTrades } = await import("@/server/queries/queen-effect");
 const { readTradeBank } = await import("@/server/queries/trade-bank");
 const { drawTrades, recordTradeAnswer } = await import("@/server/queries/trade-choice");
 const { seedUsers } = await import("@/test/test-db");
@@ -57,6 +59,29 @@ it("passe chaque partie au crible une seule fois, et ne garde que les choix nets
 
   expect(await checkNewTrades("b", async () => engine(20, 0))).toBe(0);
   expect((await readTradeBank("b")).games).toEqual(["autre"]);
+});
+
+it("retient les échanges de dames lancés par le joueur, même quand rien ne les départage", async () => {
+  await seedUsers(db, "c");
+  // Une seule façon d'échanger : dame contre dame, en d8.
+  const queens = "r2qk2r/ppp2ppp/8/8/8/8/PPP2PPP/R2QK2R w KQkq - 0 15";
+  const engineAt = (trade: number, keep: number) => ({ analyse: async (_f: string, _d: number, _l: number, among = ""): Promise<EngineLine[]> => [among === "d1d8" ? { kind: "cp", v: trade, pv: ["d1d8", "a8d8"] } : { kind: "cp", v: keep, pv: ["d1e2", "d8e7"] }], quit: () => {} });
+  const seedQueens = async (id: string, over: { byPlayer?: boolean; uci?: string; previousSan?: string } = {}) => {
+    await seedGame("c", id, 5, { previousSan: over.previousSan ?? "Qd8" });
+    await db.update(moves).set({ fenBefore: queens, side: "w", byPlayer: over.byPlayer ?? true, uci: over.uci ?? "d1d8", san: "Qxd8+" }).where(and(eq(moves.gameId, id), eq(moves.ply, 24)));
+  };
+  await seedQueens("libre");
+  await seedQueens("adversaire", { byPlayer: false });
+  await seedQueens("autre-coup", { uci: "d1e2" });
+  await seedQueens("apres-prise", { previousSan: "Qxd8" });
+  expect(await checkNewTrades("c", async () => engineAt(10, 0))).toBe(0);
+  expect(Object.keys((await readTradeBank("c")).queens)).toEqual(["libre:24"]);
+  expect(await listFreeQueenTrades("c")).toMatchObject([{ gameId: "libre", ply: 24, san: "Qxd8+", keepSan: "Qe2+", opponentName: "adv-libre" }]);
+  expect(await listFreeQueenTrades("c", "autre-coup")).toEqual([]);
+  expect(await listFreeQueenTrades("a")).toEqual([]);
+  // Trop peu de parties pour savoir si les dames l'aident : rien à signaler.
+  expect(await getQueenEffect("c")).toBeNull();
+  expect(await getQueenNote("c", "libre")).toBeNull();
 });
 
 it("propose une série équilibrée, et n'enregistre que des réponses valables", async () => {
