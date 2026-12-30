@@ -1,18 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Motif } from "@/core/chess/types";
 
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
-const { games, moves, puzzles, reviews } = await import("@/server/db/schema");
+const { games, moves, puzzles, reviews, trainingEvents } = await import("@/server/db/schema");
 const { initialReviewFields } = await import("@/server/srs/fsrs");
 const { ensureDailySet, getErrorSessionOverview, submitPuzzleAnswer } = await import("./spaced-repetition");
 const { getNextDuePuzzle } = await import("./reviews");
 const { seedUsers } = await import("@/test/test-db");
 
 const NOW = new Date("2026-12-28T08:00:00Z");
-await seedUsers(db, "a", "b");
+await seedUsers(db, "a", "b", "c");
 
-async function seedError(userId: string, id: string, quality: "blunder" | "inaccuracy" | "okay", phase: "endgame" | "middlegame") {
+async function seedError(userId: string, id: string, quality: "blunder" | "inaccuracy" | "okay", phase: "endgame" | "middlegame", motifs: Motif[] = []) {
   await db.insert(games).values({
     id: `g-${id}`, userId, source: "chesscom", externalId: id, pgn: "", initialFen: "8/8/8/8/8/8/8/8 w - - 0 1", finalFen: "8/8/8/8/8/8/8/8 w - - 0 1",
     playerColor: "w", opponentName: `adversaire-${id}`, playedAt: NOW, createdAt: NOW,
@@ -23,7 +24,7 @@ async function seedError(userId: string, id: string, quality: "blunder" | "inacc
   });
   await db.insert(puzzles).values({
     id, userId, deck: "positional_mistakes", gameId: `g-${id}`, fenBefore: "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
-    solution: ["h1h8"], solutionSan: ["Rh8+"], playedUci: "e1e2", playedSan: "Ke2", quality, phase, source: "local", createdAt: NOW, auditedAt: NOW,
+    solution: ["h1h8"], solutionSan: ["Rh8+"], playedUci: "e1e2", playedSan: "Ke2", quality, phase, motifs, source: "local", createdAt: NOW, auditedAt: NOW,
   });
   await db.insert(reviews).values({ ...initialReviewFields(NOW), userId, puzzleId: id });
 }
@@ -63,4 +64,26 @@ describe("séance du jour tirée des erreurs", () => {
     await seedError("a", "nouvelle", "blunder", "endgame");
     expect(await ensureDailySet("a", NOW)).toEqual(order);
   });
+});
+
+it("une fois une carte retenue, vérifie l'idée une seule fois sur une autre partie", async () => {
+  const at = (day: number) => new Date(NOW.getTime() + day * 24 * 60 * 60 * 1000);
+  await seedError("c", "source", "inaccuracy", "middlegame", ["fork"]);
+  expect((await getNextDuePuzzle("c", "daily", NOW))?.ideaTest).toBeNull();
+  await submitPuzzleAnswer("c", { puzzleId: "source", grade: "easy", isIdeaTest: false }, NOW);
+
+  await seedError("c", "meme-idee-1", "inaccuracy", "middlegame", ["fork"]);
+  await seedError("c", "meme-idee-2", "inaccuracy", "middlegame", ["fork"]);
+  const first = await getNextDuePuzzle("c", "daily", at(1));
+  expect(first?.ideaTest).toEqual({ idea: "fork", opponent: "adversaire-source", playedAt: NOW.toISOString() });
+  expect((await getNextDuePuzzle("c", "missed_tactics", at(1)))?.ideaTest).toBeUndefined();
+
+  await submitPuzzleAnswer("c", { puzzleId: first!.id, grade: "again", isIdeaTest: true }, at(1));
+  // Déjà travaillée : elle ne peut plus rien vérifier.
+  await submitPuzzleAnswer("c", { puzzleId: first!.id, grade: "good", isIdeaTest: true }, at(1));
+  expect((await db.select().from(trainingEvents)).filter(({ kind }) => kind === "idea")).toMatchObject([{ userId: "c", entityId: first!.id, score: 0 }]);
+
+  const second = await getNextDuePuzzle("c", "daily", at(1));
+  expect(second?.id).not.toBe(first!.id);
+  expect(second?.ideaTest).toBeNull();
 });

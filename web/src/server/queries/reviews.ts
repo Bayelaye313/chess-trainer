@@ -18,6 +18,7 @@ import { db } from "@/server/db";
 import { games, moves, puzzles, reviews, userScope, type UserScope } from "@/server/db/user-scope";
 import { DECKS, type DeckId } from "@/core/chess/decks";
 import { getDailyProgress } from "@/server/queries/spaced-repetition";
+import { getIdeaTest, type IdeaTest } from "@/server/queries/idea-test";
 import { loadPlayerMoves } from "@/server/queries/player-errors";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import { weaknessOf, type WeaknessId } from "@/core/training/error-session";
@@ -110,6 +111,8 @@ export interface DeckPuzzle {
   coachComment: string | null;
   /** D'où vient l'erreur, rappelé pendant la séance du jour. */
   origin: PuzzleOrigin | null;
+  /** Séance du jour seulement : cette carte neuve vérifie une idée déjà retenue. */
+  ideaTest: IdeaTest | null;
 }
 
 export interface PuzzleOrigin {
@@ -203,6 +206,7 @@ async function toDeckPuzzle(s: UserScope, row: PuzzleRow): Promise<DeckPuzzle> {
   ]);
   return {
     ...puzzle,
+    ideaTest: null,
     alternatives: alternatives ?? undefined,
     setupMove,
     origin: game
@@ -233,6 +237,7 @@ export async function getNextDuePuzzle(userId: string, deckId?: DeckId, now: Dat
     // L'ordre de la séance, pas celui des échéances.
     const rows = remainingIds.length === 0 ? [] : await puzzleRows(s, inArray(puzzles.id, remainingIds));
     row = rows.sort((a, b) => remainingIds.indexOf(a.id) - remainingIds.indexOf(b.id))[0];
+    return row ? { ...(await toDeckPuzzle(s, row)), ideaTest: await getIdeaTest(userId, row.id, now) } : null;
   } else {
     [row] = await puzzleRows(s, deckId ? and(eq(puzzles.deck, deckId), lte(reviews.due, now))! : lte(reviews.due, now)).limit(1);
   }

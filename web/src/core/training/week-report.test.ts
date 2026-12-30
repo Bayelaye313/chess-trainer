@@ -7,7 +7,7 @@ const at = (day: number, hour = 12) => new Date(MONDAY.getTime() + (day * 24 + h
 const NONE = { big_error: 0, missed_chance: 0, chained: 0, flag: 0 };
 const make = (count: number, playedAt: Date, bad: number, speed = "blitz", id: ObjectiveId = "big_error"): GameCosts[] =>
   Array.from({ length: count }, (_, i) => ({ playedAt, speed, player: { ...NONE, [id]: i < bad ? 0.3 : 0 }, opponent: NONE }));
-const report = (games: GameCosts[] = [], over: Partial<Parameters<typeof computeWeekReport<string>>[1]> = {}) => computeWeekReport(MONDAY, { events: [], comebacks: [], games, objective: null, ...over });
+const report = (games: GameCosts[] = [], over: Partial<Parameters<typeof computeWeekReport<string>>[1]> = {}) => computeWeekReport(MONDAY, { events: [], comebacks: [], ideas: [], games, objective: null, ...over });
 
 describe("semaine", () => {
   it("va du lundi au dimanche", () => {
@@ -24,11 +24,12 @@ describe("semaine", () => {
 it("ne compte que le travail de la semaine", () => {
   const events = [at(-1), at(0, 0), at(0), at(6, 23), at(7, 0)].map((date, i) => ({ kind: i === 1 ? "débrief" : "carte", at: date, seconds: i === 2 ? null : 90 }));
   const comebacks = [{ at: at(-1), isFound: true }, { at: at(1), isFound: true }, { at: at(2), isFound: false }];
-  expect(report([], { events, comebacks })).toEqual({
+  expect(report([], { events, comebacks, ideas: comebacks.slice(1) })).toEqual({
     days: [2, 0, 0, 0, 0, 0, 1],
     minutes: 3,
     work: [{ kind: "carte", count: 2 }, { kind: "débrief", count: 1 }],
     comebacks: { found: 1, total: 2 },
+    ideas: { found: 1, total: 2 },
     compared: 0,
     defects: [],
   });

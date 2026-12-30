@@ -12,6 +12,7 @@ import { DefeatsCard } from "@/client/features/reports/defeats-card";
 import { DiagnosisCard } from "@/client/features/reports/diagnosis-card";
 import { ErrorChainsCard } from "@/client/features/reports/error-chains-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
+import { IdeasCard } from "@/client/features/reports/ideas-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
 import { QuietPunishmentCard } from "@/client/features/reports/quiet-punishment-card";
@@ -33,6 +34,7 @@ import { getQuietPunishments } from "@/server/queries/quiet-punishment";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getRetention } from "@/server/queries/debrief";
+import { getIdeaProgress } from "@/server/queries/idea-test";
 import { getObjectiveState } from "@/server/queries/objective";
 import { getPointCosts } from "@/server/queries/point-costs";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
@@ -52,7 +54,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -70,6 +72,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getObjectiveState(userId),
     getRetention(userId),
     getQuietPunishments(userId),
+    getIdeaProgress(userId),
   ]);
 
   return (
@@ -114,6 +117,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                   </div>
                   <ProgressQuestions
                     questions={[
+                      ...(ideas.length > 0 ? [{ id: "idees", isAnswered: ideas.some(({ status }) => status !== "learning"), card: <IdeasCard ideas={ideas} /> }] : []),
                       { id: "enchainement", isAnswered: chains.verdict === "chains", card: <ErrorChainsCard data={chains} /> },
                       { id: "coups-calmes", isAnswered: isNet(punishments.progress.measures[0].verdict), card: <QuietPunishmentCard data={punishments} /> },
                       { id: "tendances", isAnswered: trends.trends.some(({ verdict }) => verdict === "improving" || verdict === "worsening"), card: <ErrorTrendsCard data={trends} /> },

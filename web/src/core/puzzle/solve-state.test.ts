@@ -59,6 +59,16 @@ describe("applyPuzzleEvent — solving", () => {
     expect(next.phase).toBe("solved");
   });
 
+  it("isFirstMoveMissed : seul le tout premier coup compte, et il ne se rattrape pas", () => {
+    const play = (state: ReturnType<typeof initialSolveState>, matchesSolution: boolean) =>
+      applyPuzzleEvent(state, { type: "PLAYER_MOVED", move: move(), matchesSolution, fenBefore: "start", hint: "generic" });
+
+    expect(play(play(initialSolveState(1), false), true)).toMatchObject({ phase: "solved", isFirstMoveMissed: true });
+
+    const afterReply = applyPuzzleEvent(play(initialSolveState(3), true), { type: "OPPONENT_REPLY_PLAYED", move: move() });
+    expect(play(afterReply, false)).toMatchObject({ attemptsLeft: 2, isFirstMoveMissed: false });
+  });
+
   it("firstPlayedUci se fige au premier coup et n'est jamais réécrit", () => {
     const afterFirst = applyPuzzleEvent(initialSolveState(3), {
       type: "PLAYER_MOVED",

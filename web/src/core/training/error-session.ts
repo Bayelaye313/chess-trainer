@@ -125,14 +125,17 @@ export function rankWeaknesses(
 
 /**
  * Exercices du jour : d'abord les cartes déjà travaillées à revoir avant
- * `dayEnd`, puis de nouvelles erreurs réparties entre les points faibles. Une
+ * `dayEnd`, puis une idée à vérifier (`idea-test.ts`), puis de nouvelles
+ * erreurs réparties entre les points faibles. Une
  * carte pas encore contrôlée attend son tour : l'audit suit chaque import.
  */
-export function composeErrorSession(
+export function composeErrorSession<Idea>(
   cards: readonly ErrorCard[],
   weaknesses: readonly Weakness[],
   now: Date,
   dayEnd: Date,
+  ideas: readonly Idea[] = [],
+  canTestIdea: (card: ErrorCard, idea: Idea) => boolean = () => false,
   size = ERROR_SESSION_SIZE,
 ): string[] {
   const picked: ErrorCard[] = [];
@@ -165,6 +168,9 @@ export function composeErrorSession(
       take(card);
     }
   };
+  // Une seule par séance : la place reste aux erreurs jamais travaillées.
+  const ideaCard = ideas.map((idea) => nextFresh((card) => canTestIdea(card, idea))).find((card) => card !== undefined);
+  if (ideaCard && picked.length < size) take(ideaCard);
   for (const turn of WEAKNESS_TURNS) {
     if (picked.length >= size) break;
     const weakness = weaknesses[turn];

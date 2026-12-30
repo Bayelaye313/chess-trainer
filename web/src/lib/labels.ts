@@ -144,6 +144,20 @@ export const WEAKNESS_LABEL: Record<WeaknessId, string> = {
   positional: "Erreurs de position",
 };
 
+/** L'idée à voir, pour les faiblesses qui en partagent une (`core/training/idea-test.ts`). */
+export const IDEA_LABEL: Partial<Record<WeaknessId, string>> = {
+  missed_mate: "un mat à trouver",
+  back_rank_mate: "un mat du couloir",
+  allowed_mate: "un mat à empêcher",
+  fork: "une fourchette",
+  pin: "un clouage",
+  skewer: "une enfilade",
+  discovered_attack: "une attaque à la découverte",
+  hanging_piece: "une pièce en prise",
+  lost_material: "du matériel à ne pas perdre",
+  missed_material: "du matériel à gagner",
+};
+
 export const PHASE_LABEL: Record<GamePhase, string> = {
   opening: "Ouverture",
   middlegame: "Milieu de partie",

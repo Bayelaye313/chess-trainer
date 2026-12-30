@@ -16,10 +16,10 @@ import "server-only";
  * fichier.
  */
 import { createEmptyCard, fsrs, Rating, type Card, type Grade, type State } from "ts-fsrs";
+import type { ReviewGrade } from "@/core/puzzle/auto-grade";
 import type { NewReviewLog, Review } from "@/server/db/schema/reviews";
 
-/** Vocabulaire du domaine pour les quatre réponses possibles à un puzzle. */
-export type ReviewGrade = "again" | "hard" | "good" | "easy";
+export type { ReviewGrade };
 
 const GRADE_TO_RATING: Record<ReviewGrade, Grade> = {
   again: Rating.Again,
@@ -27,6 +27,12 @@ const GRADE_TO_RATING: Record<ReviewGrade, Grade> = {
   good: Rating.Good,
   easy: Rating.Easy,
 };
+
+export const gradeOfRating = (rating: number): ReviewGrade | null =>
+  (Object.keys(GRADE_TO_RATING) as ReviewGrade[]).find((grade) => GRADE_TO_RATING[grade] === rating) ?? null;
+
+/** La même réponse, telle que `training_events` la garde. */
+export const GRADE_SCORE: Record<ReviewGrade, number> = { again: 0, hard: 0.5, good: 0.8, easy: 1 };
 
 /**
  * Colonnes FSRS de `reviews`, hors `puzzleId` (propre à l'appelant). Toutes
@@ -92,9 +98,13 @@ export interface ScheduledReview {
   log: Omit<NewReviewLog, "puzzleId" | "playedUci" | "solvedMs">;
 }
 
+/** Minuit UTC, comme la séance du jour. */
+const startOfNextDay = (now: Date) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+
 /**
- * Calcule le prochain état FSRS d'une carte après une réponse du joueur
- * (Encore / Difficile / Bon / Facile).
+ * Calcule le prochain état FSRS d'une carte après une réponse du joueur, notée
+ * par `core/puzzle/auto-grade.ts`. Jamais de retour le même jour : la solution
+ * vient d'être vue, la retrouver dix minutes après ne dit rien de la mémoire.
  *
  * Pure : ne lit ni n'écrit la base — l'appelant (`spaced-repetition.ts`)
  * persiste `card` et `log` séparément, `log` ayant besoin d'être complété
@@ -104,7 +114,7 @@ export function scheduleReview(review: Review, grade: ReviewGrade, now: Date): S
   const { card, log } = fsrs().next(reviewToCard(review), now, GRADE_TO_RATING[grade]);
 
   return {
-    card: cardToReviewFields(card),
+    card: { ...cardToReviewFields(card), due: new Date(Math.max(card.due.getTime(), startOfNextDay(now))) },
     log: {
       rating: log.rating,
       state: log.state,

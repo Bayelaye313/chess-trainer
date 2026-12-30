@@ -34,6 +34,8 @@ it("réunit le travail, la mémoire et les parties de la semaine", async () => {
   // La carte de la même position avance avec le débrief : un seul exercice.
   await work("d2-carte", "puzzle", at(1), { entityId: "p1" });
   await work("p", "puzzle", at(2), { entityId: "p1", seconds: 30 });
+  await work("idee", "idea", at(2), { entityId: "p1", score: 1, seconds: null });
+  await work("idee-ratee", "idea", at(-2), { entityId: "p2", score: 0, seconds: null });
   await work("reprise", "game", at(2), { sourceGameId: "g1", seconds: null });
   await work("contre-un-bot", "game", at(2), { seconds: null });
 
@@ -43,7 +45,7 @@ it("réunit le travail, la mémoire et les parties de la semaine", async () => {
   await db.insert(reviewLogs).values([{ ...log, rating: 1, reviewedAt: at(-1) }, { ...log, rating: 1, reviewedAt: at(2, 9) }, { ...log, rating: 3, reviewedAt: at(2, 10) }]);
 
   const week = await getWeekReport("a", null, at(3));
-  expect(week).toMatchObject({ days: [0, 1, 2, 0, 0, 0, 0], minutes: 2, comebacks: { found: 1, total: 2 }, games: { played: 2, points: 1.5 }, hasEarlier: true, isCurrent: true, defects: [] });
+  expect(week).toMatchObject({ days: [0, 1, 2, 0, 0, 0, 0], minutes: 2, comebacks: { found: 1, total: 2 }, ideas: { found: 1, total: 1 }, games: { played: 2, points: 1.5 }, hasEarlier: true, isCurrent: true, defects: [] });
   expect(week.work.toSorted((a, b) => a.kind.localeCompare(b.kind))).toEqual([{ kind: "debrief", count: 1 }, { kind: "game", count: 1 }, { kind: "puzzle", count: 1 }]);
 
   // Une semaine passée se relit, une semaine à venir n'existe pas encore.

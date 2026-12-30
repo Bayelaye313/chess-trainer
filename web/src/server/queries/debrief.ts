@@ -231,7 +231,8 @@ export interface DebriefAnswer {
 }
 
 const MAX_SECONDS = 600;
-const GRADE = { found: "good", second: "hard", missed: "again" } as const;
+/** Comme pour une carte (`core/puzzle/auto-grade.ts`) : seul le premier coup compte. */
+const GRADE = { found: "good", second: "again", missed: "again" } as const;
 
 /** Ignoré (renvoie `false`) si la position n'est pas à cet utilisateur, si elle a déjà été rejouée sans que son rappel soit arrivé, ou si la réponse est invalide : tout vient du client. */
 export async function recordDebriefAnswer(userId: string, { gameId, ply, outcome, playedUci, seconds }: DebriefAnswer, now = new Date()): Promise<boolean> {
