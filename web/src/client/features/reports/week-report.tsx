@@ -1,4 +1,5 @@
 import { CircleCheck, Target } from "lucide-react";
+import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { SectionTitle } from "@/components/ui/page-header";
@@ -58,26 +59,40 @@ function Work({ week: { days, minutes, work, isCurrent } }: { week: UserWeek }) 
   );
 }
 
-function Memory({ week: { comebacks: { found, total }, isCurrent } }: { week: UserWeek }) {
+function MemoryRow({ title, tally: { found, total }, children }: { title: string; tally: UserWeek["ideas"]; children: ReactNode }) {
+  return (
+    <li className="flex items-start justify-between gap-4 p-4">
+      <div className="min-w-0">
+        <p className="font-medium">{title}</p>
+        <p className="mt-0.5 text-sm text-foreground-muted">{children}</p>
+      </div>
+      {total > 0 && (
+        <p className="shrink-0 text-lg font-semibold">
+          <span className="font-mono">{found}</span> sur <span className="font-mono">{total}</span>
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** Deux questions à ne pas confondre : la position revient-elle en mémoire, et l'idée marche-t-elle ailleurs ? */
+function Memory({ week: { comebacks, ideas, isCurrent } }: { week: UserWeek }) {
+  const missed = comebacks.total - comebacks.found;
   return (
     <section aria-labelledby="memoire-titre">
       <SectionTitle id="memoire-titre">Ce que tu as retenu</SectionTitle>
-      <div className="rounded-lg border border-border bg-surface p-4">
-        {total === 0 ? (
-          <p className="text-sm text-foreground-muted">
-            {isCurrent ? "Aucune position n'est encore revenue cette semaine." : "Aucune position n'est revenue cette semaine-là."} Celles que tu travailles reviennent quelques jours plus tard : c&apos;est là qu&apos;on voit si elles restent.
-          </p>
-        ) : (
-          <>
-            <p className="text-lg font-semibold">
-              {found === 0 ? "Aucune" : <span className="font-mono">{found}</span>} sur <span className="font-mono">{total}</span> {found > 1 ? "retrouvées" : "retrouvée"}
-            </p>
-            <p className="mt-1 text-sm text-foreground-muted">
-              Des positions déjà travaillées un autre jour, revenues dans ta séance.{found < total && ` ${found === 0 ? (total > 1 ? "Elles reviendront" : "Elle reviendra") : total - found > 1 ? "Les autres reviendront" : "L'autre reviendra"} vite.`}
-            </p>
-          </>
-        )}
-      </div>
+      <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <MemoryRow title="Tu te souviens de la position" tally={comebacks}>
+          {comebacks.total === 0
+            ? `${isCurrent ? "Aucune position n'est encore revenue cette semaine." : "Aucune position n'est revenue cette semaine-là."} Celles que tu travailles reviennent un autre jour : c'est là qu'on voit si elles restent.`
+            : `Des positions déjà travaillées un autre jour, retrouvées à leur retour.${missed > 0 ? ` ${missed > 1 ? "Les ratées reviendront" : "La ratée reviendra"} vite.` : ""}`}
+        </MemoryRow>
+        <MemoryRow title="Tu as compris l'idée" tally={ideas}>
+          {ideas.total === 0
+            ? `${isCurrent ? "Pas encore de vérification cette semaine." : "Aucune vérification cette semaine-là."} Quand une position est retenue, la même idée t'est demandée sans prévenir dans une autre de tes parties.`
+            : "La même idée, dans une position que tu n'avais jamais travaillée."}
+        </MemoryRow>
+      </ul>
     </section>
   );
 }

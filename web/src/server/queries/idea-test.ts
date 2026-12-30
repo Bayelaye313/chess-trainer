@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import type { WeaknessId } from "@/core/training/error-session";
-import { canTestIdea, pendingIdeas } from "@/core/training/idea-test";
+import { canTestIdea, pendingIdeas, readIdeaProgress, type IdeaProgress } from "@/core/training/idea-test";
 import { db } from "@/server/db";
 import { games, userScope } from "@/server/db/user-scope";
 import { loadErrorData } from "@/server/queries/spaced-repetition";
@@ -14,10 +14,15 @@ export interface IdeaTest {
   playedAt: string | null;
 }
 
+/** Où en est chaque idée, pour la page Progrès. */
+export async function getIdeaProgress(userId: string, now = new Date()): Promise<IdeaProgress[]> {
+  return readIdeaProgress((await loadErrorData(userId, now)).cards);
+}
+
 export async function getIdeaTest(userId: string, puzzleId: string, now: Date): Promise<IdeaTest | null> {
   const { cards } = await loadErrorData(userId, now);
   const card = cards.find(({ id }) => id === puzzleId);
-  const pending = card && pendingIdeas(cards).find((idea) => canTestIdea(card, idea));
+  const pending = card && pendingIdeas(cards, now).find((idea) => canTestIdea(card, idea));
   if (!pending) return null;
   const { gameId } = pending.source;
   const [game] = gameId

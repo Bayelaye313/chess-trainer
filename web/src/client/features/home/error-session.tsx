@@ -43,7 +43,7 @@ function describeIdeaTest({ idea, opponent, playedAt }: NonNullable<DeckPuzzle["
   return (
     <>
       <span className="font-medium text-foreground">C&apos;était une vérification.</span> Même idée que dans {source} : {IDEA_LABEL[idea]}.{" "}
-      {isFound ? "Tu l'as retrouvée dans une position que tu n'avais jamais travaillée." : "Tu connais l'autre position, mais l'idée ne vient pas encore seule."}
+      {isFound ? "Tu l'as retrouvée dans une position que tu n'avais jamais travaillée." : "Tu connais l'autre position, mais l'idée ne vient pas encore seule. On y reviendra."}
     </>
   );
 }

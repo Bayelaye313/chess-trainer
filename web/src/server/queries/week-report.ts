@@ -70,9 +70,13 @@ export async function getWeekReport(userId: string, wanted: Date | null, now = n
   const start = wanted && wanted < current ? wanted : current;
   const end = addWeeks(start, 1);
   const s = userScope(userId);
-  const [events, comebacks, costs, { id: objective, past }, played, [firstGame], [firstEvent]] = await Promise.all([
+  const [events, comebacks, ideas, costs, { id: objective, past }, played, [firstGame], [firstEvent]] = await Promise.all([
     listWork(userId, start, end),
     listComebacks(userId),
+    db
+      .select({ at: trainingEvents.occurredAt, score: trainingEvents.score })
+      .from(trainingEvents)
+      .where(s.where(trainingEvents, eq(trainingEvents.kind, "idea"), gte(trainingEvents.occurredAt, start), lt(trainingEvents.occurredAt, end))),
     loadGameCosts(userId),
     getObjectiveState(userId),
     db.select({ result: games.result, playerColor: games.playerColor }).from(games).where(s.where(games, isOnline(start, end))),
@@ -81,7 +85,7 @@ export async function getWeekReport(userId: string, wanted: Date | null, now = n
   ]);
   const points = played.reduce((sum, { result, playerColor }) => sum + (result === "1/2-1/2" ? 0.5 : Number(result === (playerColor === "w" ? "1-0" : "0-1"))), 0);
   return {
-    ...computeWeekReport(start, { events, comebacks, games: costs, objective }),
+    ...computeWeekReport(start, { events, comebacks, ideas: ideas.map(({ at, score }) => ({ at, isFound: score === 1 })), games: costs, objective }),
     start,
     isCurrent: start.getTime() === current.getTime(),
     hasEarlier: [firstGame?.at, firstEvent?.at].some((at) => at && at < start),

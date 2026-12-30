@@ -36,7 +36,7 @@ export interface WorkEvent<Kind extends string> {
   seconds: number | null;
 }
 
-/** Une position déjà travaillée un autre jour, qui revient. */
+/** Une réponse qui juge la mémoire : position déjà travaillée un autre jour, ou idée à retrouver ailleurs. */
 export interface Comeback {
   at: Date;
   isFound: boolean;
@@ -58,6 +58,8 @@ export interface WeekReport<Kind extends string> {
   /** Du plus travaillé au moins travaillé. */
   work: { kind: Kind; count: number }[];
   comebacks: { found: number; total: number };
+  /** Idées vérifiées sur une position jamais travaillée. */
+  ideas: { found: number; total: number };
   /** Parties de la semaine comparables à celles d'avant ; aucun défaut sous `COSTS_MIN_GAMES`. */
   compared: number;
   defects: DefectWeek[];
@@ -74,12 +76,15 @@ function readDefect(id: ObjectiveId, earlier: readonly GameCosts[], week: readon
 /** `games` du plus ancien au plus récent. L'objectif en cours passe en premier. */
 export function computeWeekReport<Kind extends string>(
   start: Date,
-  { events, comebacks, games, objective }: { events: readonly WorkEvent<Kind>[]; comebacks: readonly Comeback[]; games: readonly GameCosts[]; objective: ObjectiveId | null },
+  { events, comebacks, ideas, games, objective }: { events: readonly WorkEvent<Kind>[]; comebacks: readonly Comeback[]; ideas: readonly Comeback[]; games: readonly GameCosts[]; objective: ObjectiveId | null },
 ): WeekReport<Kind> {
   const end = addWeeks(start, 1);
   const isInWeek = (at: Date) => at >= start && at < end;
   const done = events.filter(({ at }) => isInWeek(at));
-  const back = comebacks.filter(({ at }) => isInWeek(at));
+  const tally = (list: readonly Comeback[]) => {
+    const inWeek = list.filter(({ at }) => isInWeek(at));
+    return { found: inWeek.filter(({ isFound }) => isFound).length, total: inWeek.length };
+  };
   const days = Array.from({ length: 7 }, () => 0);
   for (const { at } of done) days[Math.floor((at.getTime() - start.getTime()) / DAY_MS)] += 1;
 
@@ -90,7 +95,8 @@ export function computeWeekReport<Kind extends string>(
     days,
     minutes: Math.round(done.reduce((sum, { seconds }) => sum + (seconds ?? 0), 0) / 60),
     work: [...Map.groupBy(done, ({ kind }) => kind)].map(([kind, list]) => ({ kind, count: list.length })).toSorted((a, b) => b.count - a.count),
-    comebacks: { found: back.filter(({ isFound }) => isFound).length, total: back.length },
+    comebacks: tally(comebacks),
+    ideas: tally(ideas),
     compared: compareDefect(OBJECTIVES[0], earlier, week)?.games ?? 0,
     defects: order.flatMap((id) => readDefect(id, earlier, week) ?? []),
   };

@@ -185,10 +185,10 @@ export async function loadErrorData(userId: string, now: Date): Promise<ErrorDat
     db.select({ id: games.id, playedAt: games.playedAt }).from(games).where(s.where(games)),
     loadPlayerMoves(s, or(inArray(moves.quality, ["blunder", "inaccuracy"]), eq(moves.mateMissed, true))),
     db.select({ puzzleId: reviewLogs.puzzleId, state: reviewLogs.state, at: reviewLogs.reviewedAt }).from(reviewLogs).where(s.where(reviewLogs)).orderBy(asc(reviewLogs.reviewedAt), asc(reviewLogs.id)),
-    db.select({ puzzleId: trainingEvents.entityId, at: trainingEvents.occurredAt }).from(trainingEvents).where(s.where(trainingEvents, eq(trainingEvents.kind, "idea"))),
+    db.select({ puzzleId: trainingEvents.entityId, at: trainingEvents.occurredAt, score: trainingEvents.score }).from(trainingEvents).where(s.where(trainingEvents, eq(trainingEvents.kind, "idea"))),
   ]);
   const history = Map.groupBy(logs, ({ puzzleId }) => puzzleId);
-  const testedAt = new Map(tests.map(({ puzzleId, at }) => [puzzleId, at]));
+  const testOf = new Map(tests.map(({ puzzleId, at, score }) => [puzzleId, { at, isFound: score === 1 }]));
   const dates = new Map(playedAt.map((game) => [game.id, game.playedAt]));
   const details = new Map(played.map((move) => [move.moveId, move.detail]));
   const cards: IdeaCard[] = rows.map(({ auditedAt, createdAt, moveId, ...row }) => ({
@@ -196,7 +196,7 @@ export async function loadErrorData(userId: string, now: Date): Promise<ErrorDat
     detail: moveId === null ? undefined : details.get(moveId),
     audited: auditedAt !== null,
     retainedAt: retainedSince(row.state, history.get(row.id) ?? []),
-    testedAt: testedAt.get(row.id) ?? null,
+    test: testOf.get(row.id) ?? null,
     occurredAt: (row.gameId ? dates.get(row.gameId) : null) ?? createdAt,
   }));
   const errors = played.map((move) => ({ ...move, occurredAt: dates.get(move.gameId) ?? now }));
@@ -228,7 +228,7 @@ export async function ensureDailySet(userId: string, now: Date = new Date(), dat
   }
 
   const { cards, weaknesses } = data ?? (await loadErrorData(userId, now));
-  const added = composeErrorSession(cards, weaknesses, now, end, pendingIdeas(cards), canTestIdea).filter((id) => !previous.includes(id));
+  const added = composeErrorSession(cards, weaknesses, now, end, pendingIdeas(cards, now), canTestIdea).filter((id) => !previous.includes(id));
   const puzzleIds = [...previous, ...added].slice(0, ERROR_SESSION_SIZE);
   if (added.length > 0) {
     await db
