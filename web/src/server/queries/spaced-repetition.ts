@@ -237,6 +237,8 @@ export interface ErrorSessionOverview {
   /** Exercices de la séance du jour ; 0 : aucune carte à travailler. */
   total: number;
   done: number;
+  /** Quand ceux déjà faits l'ont été. */
+  doneAt: Date[];
   weaknesses: Weakness[];
 }
 
@@ -247,6 +249,7 @@ export async function getErrorSessionOverview(userId: string, now: Date = new Da
   return {
     total: progress.puzzleIds.length,
     done: progress.doneIds.length,
+    doneAt: progress.doneAt,
     weaknesses: data.weaknesses,
   };
 }
@@ -256,6 +259,8 @@ export interface DailyProgress {
   puzzleIds: string[];
   /** Puzzles de la sélection déjà notés aujourd'hui (au moins un `review_logs`). */
   doneIds: string[];
+  /** Première note du jour de chacun. */
+  doneAt: Date[];
   /** Ceux qui restent à faire — ce que sert le deck « Puzzles du jour ». */
   remainingIds: string[];
 }
@@ -269,16 +274,19 @@ export interface DailyProgress {
 export async function getDailyProgress(userId: string, now: Date = new Date(), data?: ErrorData): Promise<DailyProgress> {
   const s = userScope(userId);
   const puzzleIds = await ensureDailySet(userId, now, data);
-  if (puzzleIds.length === 0) return { puzzleIds, doneIds: [], remainingIds: [] };
+  if (puzzleIds.length === 0) return { puzzleIds, doneIds: [], doneAt: [], remainingIds: [] };
   const { start } = utcDayBounds(now);
   const logged = await db
-    .selectDistinct({ puzzleId: reviewLogs.puzzleId })
+    .select({ puzzleId: reviewLogs.puzzleId, at: reviewLogs.reviewedAt })
     .from(reviewLogs)
-    .where(s.where(reviewLogs, inArray(reviewLogs.puzzleId, puzzleIds), gte(reviewLogs.reviewedAt, start)));
-  const done = new Set(logged.map((row) => row.puzzleId));
+    .where(s.where(reviewLogs, inArray(reviewLogs.puzzleId, puzzleIds), gte(reviewLogs.reviewedAt, start)))
+    .orderBy(desc(reviewLogs.reviewedAt));
+  // Du plus récent au plus ancien : la première note du jour l'emporte.
+  const done = new Map(logged.map((row) => [row.puzzleId, row.at]));
   return {
     puzzleIds,
     doneIds: puzzleIds.filter((id) => done.has(id)),
+    doneAt: [...done.values()],
     remainingIds: puzzleIds.filter((id) => !done.has(id)),
   };
 }

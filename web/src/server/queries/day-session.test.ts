@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { getDaySession } = await import("./day-session");
+const { chooseSessionLength, getDaySession } = await import("./day-session");
 const { recordDebriefAnswer } = await import("./debrief");
 const { seedUsers } = await import("@/test/test-db");
 
@@ -43,4 +43,27 @@ it("avance avec les réponses du jour, et garde les étapes finies", async () =>
   expect(await steps("a", ago(-72))).toEqual(["rappels 0+1", "objectif 0+6"]);
   await recordDebriefAnswer("a", { gameId: "hier", ply: 3, outcome: "found", playedUci: "g1f3", seconds: 5 }, ago(-72));
   expect(await steps("a", ago(-72))).toEqual(["rappels 1+0", "objectif 0+6"]);
+});
+
+it("retient la durée choisie, et la fait repartir de zéro à chaque choix et chaque jour", async () => {
+  await seedUsers(db, "c");
+  for (let i = 0; i < 5; i++) await seedGame("c", `c${i}`, ago(2 - i * 0.2));
+  const later = (seconds: number) => new Date(NOW.getTime() + seconds * 1000);
+  const replay = (id: string, at: Date) => recordDebriefAnswer("c", { gameId: id, ply: 3, outcome: "missed", playedUci: "a2a3", seconds: 5 }, at);
+
+  expect(await steps("c")).toEqual(["debrief 0+5"]);
+  expect(await chooseSessionLength("c", 7 as 5, NOW)).toBe(false);
+  expect(await chooseSessionLength("c", 5, later(1))).toBe(true);
+  expect(await steps("c", later(2))).toEqual(["debrief 0+3"]);
+  expect((await getDaySession("a", NOW)).length).toBeNull();
+
+  for (const id of ["c0", "c1", "c2"]) await replay(id, later(10));
+  expect(await getDaySession("c", later(20))).toMatchObject({ steps: [{ done: 3, left: 0 }], minutesLeft: 0, allMinutesLeft: 3, length: 5 });
+  // Choisie de nouveau, elle redonne du temps.
+  await chooseSessionLength("c", 5, later(30));
+  expect(await steps("c", later(31))).toEqual(["debrief 3+2"]);
+
+  // Le lendemain, la durée est encore là et le compte repart.
+  for (let i = 5; i < 10; i++) await seedGame("c", `c${i}`, ago(-20 - i * 0.2));
+  expect(await getDaySession("c", ago(-23))).toMatchObject({ steps: [{ id: "debrief", done: 0, left: 3 }], length: 5 });
 });

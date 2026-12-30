@@ -54,7 +54,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="space-y-6">
         <TodaySession session={session} />
         <DebriefCard data={session.debrief} />
-        <ObjectiveCard data={session.objective} />
+        <ObjectiveCard data={session.objective} isInSession={session.steps.some(({ id }) => id === "objectif")} />
         <WelcomeCard />
         <HomeShortcuts dueTotal={dueTotal} />
         <TrainingPlan recommendations={recommendations} />

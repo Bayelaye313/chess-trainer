@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarCheck, ChessKnight, CircleCheck } from "lucide-react";
 import { dayStepHref, dayStepText, describeLeft } from "@/client/features/day-session/step-text";
+import { LengthPicker } from "@/client/features/day-session/length-picker";
 import { AppLink } from "@/components/ui/app-link";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -36,7 +37,7 @@ function StepRow({ step, number, objective, detail }: { step: DayStep; number: n
 }
 
 /** Séance du jour : tout ce qu'il y a à travailler, dans l'ordre, et UN bouton pour l'enchaîner. */
-export function TodaySession({ session: { steps, minutesLeft, objective, cards } }: { session: DaySession }) {
+export function TodaySession({ session: { steps, minutesLeft, allMinutesLeft, lengths, length, objective, cards } }: { session: DaySession }) {
   if (steps.length === 0) {
     return (
       <section aria-labelledby="seance-titre">
@@ -88,8 +89,12 @@ export function TodaySession({ session: { steps, minutesLeft, objective, cards }
       ) : (
         <p className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-foreground">
           <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
-          Séance terminée, reviens demain
+          {allMinutesLeft > 0 ? `Tes ${length} minutes sont faites` : "Séance terminée, reviens demain"}
         </p>
+      )}
+
+      {lengths.length > 0 && allMinutesLeft > 0 && (
+        <LengthPicker title={next ? "Combien de temps as-tu ?" : `Encore du temps ? Il reste environ ${allMinutesLeft} min en tout.`} lengths={lengths} selected={next ? length : undefined} />
       )}
 
       <ol className="mt-4 divide-y divide-border">

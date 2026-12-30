@@ -90,8 +90,9 @@ export function DebriefCard({ data }: { data: SessionDebrief | null }) {
             <p className="text-sm text-foreground-muted">
               {moments.length === 0
                 ? "Aucune vraie faute à revoir : bien joué."
-                : `${plural(moments.length, "moment")} à revoir${moments.length > 1 ? ", un seul par partie" : " : le coup qui t'a coûté le plus cher"}.${others > 0 ? ` ${plural(others, "autre")} ${others > 1 ? "parties en ont" : "partie en a"} un aussi.` : ""}`}
-              {left > 0 && ` ${left < moments.length ? `Il en reste ${left}` : moments.length > 1 ? `Ces ${moments.length} moments sont` : "Il est"} dans ta séance du jour.`}
+                : `${plural(moments.length, "moment")} à revoir${moments.length > 1 ? ", un seul par partie" : " : le coup qui t'a coûté le plus cher"}.`}
+              {left > 0 && ` ${left < moments.length ? `Il t'en reste ${left} à rejouer` : moments.length > 1 ? "Rejoue-les" : "Rejoue-le"} dans ta séance du jour.`}
+              {others > 0 && ` ${plural(others, "autre")} ${others > 1 ? "parties en ont" : "partie en a"} un aussi.`}
             </p>
           )}
           {waiting > 0 && <p className="text-sm text-foreground-muted">{waiting > 1 ? `${waiting} parties attendent encore leur analyse.` : "Une partie attend encore son analyse."}</p>}

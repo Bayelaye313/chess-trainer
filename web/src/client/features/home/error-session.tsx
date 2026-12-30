@@ -37,6 +37,7 @@ function PuzzleOrigin({ puzzle }: { puzzle: DeckPuzzle }) {
   );
 }
 
+/** `total` : les cartes de cette séance, celles déjà faites aujourd'hui comprises. */
 export function ErrorSession({ total, initialDone }: { total: number; initialDone: number }) {
   const [state, setState] = useState<SessionState>({ status: "loading" });
   const [grades, setGrades] = useState<ReviewGrade[]>([]);
@@ -59,7 +60,8 @@ export function ErrorSession({ total, initialDone }: { total: number; initialDon
     try {
       await submitPuzzleAnswer({ puzzleId: puzzle.id, grade, playedUci, solvedMs });
       setGrades((previous) => [...previous, grade]);
-      const next = await getNextPuzzle("daily");
+      // Une séance courte ne prend que les premières cartes du jour.
+      const next = doneAtStart + grades.length + 1 < total ? await getNextPuzzle("daily") : null;
       setState(next ? { status: "puzzle", puzzle: next } : { status: "done" });
     } catch {
       setState({ status: "error" });

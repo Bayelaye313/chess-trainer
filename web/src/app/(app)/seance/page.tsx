@@ -48,12 +48,12 @@ async function objectiveExercise(userId: string, id: ObjectiveId | null, left: n
   return positions.length > 0 && <OpportunityScreen initialPositions={positions} initialReport={report} />;
 }
 
-async function stepScreen(userId: string, { id, left }: DayStep, { objective, recalls, cards }: DaySession): Promise<ReactNode> {
+async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls }: DaySession): Promise<ReactNode> {
   const objectiveId = objective.current?.id ?? null;
-  if (id === "debrief") return <DebriefScreen initialPositions={await getDebriefPositions(userId, objectiveId)} empty={NOTHING} />;
+  if (id === "debrief") return <DebriefScreen initialPositions={(await getDebriefPositions(userId, objectiveId)).slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "rappels") return <DebriefScreen isRecall initialPositions={recalls.slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "objectif") return (await objectiveExercise(userId, objectiveId, left)) || NOTHING;
-  return <ErrorSession total={cards.total} initialDone={cards.done} />;
+  return <ErrorSession total={done + left} initialDone={done} />;
 }
 
 /**
@@ -64,20 +64,21 @@ export default async function SeancePage({ searchParams }: { searchParams: Promi
   const { id: userId } = await requireUser();
   const { etape } = await searchParams;
   const session = await getDaySession(userId);
-  const { steps } = session;
+  const { steps, minutesLeft, allMinutesLeft } = session;
   if (steps.length === 0) redirect("/");
 
   const objective = session.objective.current?.id ?? null;
   // Son exercice est une partie : elle vient après la séance.
   const play = objective === "flag" ? COST_TEXT.flag.exercise : { href: "/jouer", label: "Jouer une partie" };
+  const hasMore = allMinutesLeft > minutesLeft;
   const current = steps.find(({ id }) => id === etape);
   const next = nextDayStep(steps, current?.id);
   if (!current) {
     if (next) redirect(dayStepHref(next.id));
     return (
       <div className="mx-auto w-full max-w-[1200px]">
-        <PageHeader title="Séance du jour" description="Tout est fait pour aujourd'hui. La suite se joue dans tes parties." />
-        <DaySessionProvider next={null} play={play}>
+        <PageHeader title="Séance du jour" description={hasMore ? "Le temps que tu avais est bien employé." : "Tout est fait pour aujourd'hui. La suite se joue dans tes parties."} />
+        <DaySessionProvider next={null} play={play} hasMore={hasMore}>
           <SeriesEnd />
         </DaySessionProvider>
       </div>
@@ -86,7 +87,7 @@ export default async function SeancePage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto w-full max-w-[1200px]">
       {/* D'une étape à l'autre, l'écran repart de zéro. */}
-      <DaySessionProvider key={current.id} next={next && { href: dayStepHref(next.id), label: dayStepText(next.id, objective).title }} play={play}>
+      <DaySessionProvider key={current.id} next={next && { href: dayStepHref(next.id), label: dayStepText(next.id, objective).title }} play={play} hasMore={hasMore}>
         <DayStepHeader steps={steps} current={current} objective={objective} />
         {await stepScreen(userId, current, session)}
       </DaySessionProvider>

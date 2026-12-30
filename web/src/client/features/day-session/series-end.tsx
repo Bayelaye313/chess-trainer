@@ -14,14 +14,16 @@ interface DaySessionPlace {
   next: Target | null;
   /** Où aller jouer, une fois la séance finie. */
   play: Target;
+  /** La séance a été raccourcie : il reste de quoi travailler. */
+  hasMore: boolean;
 }
 
 const DaySessionContext = createContext<(DaySessionPlace & { isEnded: boolean; setEnded: (isEnded: boolean) => void }) | null>(null);
 
 /** Les exercices affichés dedans mènent à l'étape suivante de la séance. */
-export function DaySessionProvider({ next, play, children }: DaySessionPlace & { children: ReactNode }) {
+export function DaySessionProvider({ next, play, hasMore, children }: DaySessionPlace & { children: ReactNode }) {
   const [isEnded, setEnded] = useState(false);
-  return <DaySessionContext value={{ next, play, isEnded, setEnded }}>{children}</DaySessionContext>;
+  return <DaySessionContext value={{ next, play, hasMore, isEnded, setEnded }}>{children}</DaySessionContext>;
 }
 
 /** Une fois la série finie, « Étape suivante » prend le relais. */
@@ -44,7 +46,7 @@ export function SeriesEnd({ children }: { children?: ReactNode }) {
     return () => setEnded?.(false);
   }, [setEnded]);
   if (!place) return <div className="flex flex-wrap gap-2">{children}</div>;
-  const { next, play } = place;
+  const { next, play, hasMore } = place;
   if (next) {
     return (
       <div className="flex flex-wrap gap-2">
@@ -62,6 +64,7 @@ export function SeriesEnd({ children }: { children?: ReactNode }) {
         <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
         Ta séance est terminée
       </p>
+      {hasMore && <p className="text-sm text-foreground-muted">Encore du temps ? Tu peux la prolonger depuis l&apos;accueil.</p>}
       <div className="flex flex-wrap gap-2">
         <ButtonLink href={play.href} variant="primary" data-primary-action>
           <ChessKnight aria-hidden="true" />

@@ -203,13 +203,13 @@ export async function getDueRecalls(userId: string, now = new Date()): Promise<D
     .toSorted((a, b) => due.get(a.id)!.getTime() - due.get(b.id)!.getTime());
 }
 
-/** Les positions rejouées aujourd'hui : au débrief (premier essai), ou à un rappel. */
-export async function countDebriefDay(userId: string, now = new Date()): Promise<{ moments: number; recalls: number }> {
+/** Quand des positions ont été rejouées aujourd'hui : au débrief (premier essai), ou à un rappel. */
+export async function listDebriefDay(userId: string, now = new Date()): Promise<{ moments: Date[]; recalls: Date[] }> {
   const today = startOfUtcDay(now);
-  const day = { moments: 0, recalls: 0 };
+  const day: { moments: Date[]; recalls: Date[] } = { moments: [], recalls: [] };
   for (const attempts of (await loadAttempts(userId)).values()) {
     attempts.forEach(({ at }, index) => {
-      if (at >= today && at <= now) day[index === 0 ? "moments" : "recalls"] += 1;
+      if (at >= today && at <= now) day[index === 0 ? "moments" : "recalls"].push(at);
     });
   }
   return day;
