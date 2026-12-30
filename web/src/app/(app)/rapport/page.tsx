@@ -13,6 +13,7 @@ import { ErrorChainsCard } from "@/client/features/reports/error-chains-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
+import { PointCostsCard } from "@/client/features/reports/point-costs-card";
 import { PressureProgressCard } from "@/client/features/reports/pressure-progress-card";
 import { parseProgressTab } from "@/client/features/reports/progress-tab";
 import { ProgressTabs } from "@/client/features/reports/progress-tabs";
@@ -27,6 +28,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
+import { getPointCosts } from "@/server/queries/point-costs";
 import { getPressureProgress } from "@/server/queries/pressure-progress";
 import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
 import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
@@ -44,7 +46,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -58,6 +60,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getDiagnosis(userId),
     getDefeats(userId),
     getErrorChains(userId),
+    getPointCosts(userId),
   ]);
 
   return (
@@ -87,6 +90,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
               jeu: (
                 <>
                   <DiagnosisCard data={diagnosis} />
+                  <PointCostsCard data={costs} />
                   <DefeatsCard data={defeats} />
                   <QualitySummaryTable tally={qualityTally} />
                   <div className="grid gap-8 md:grid-cols-2">
