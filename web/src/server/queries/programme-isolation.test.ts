@@ -69,7 +69,7 @@ describe("Programme : progression cloisonnée par utilisateur", () => {
     expect(overviewA.stats.completedSessions).toBe(1);
     expect(overviewA.week[0].done).toBe(true);
     expect(overviewA.library).toHaveLength(1);
-    expect(overviewA.phases.map((p) => p.status)).toEqual(["validee", "en_cours", "verrouillee", "verrouillee", "verrouillee"]);
+    expect(overviewA.phases.map((p) => p.status)).toEqual(["derriere", "en_cours", "plus_loin", "plus_loin", "plus_loin"]);
   });
 
   it("B reste au jour 1 de la phase 1 et ne voit pas la séance de A", async () => {
@@ -81,7 +81,7 @@ describe("Programme : progression cloisonnée par utilisateur", () => {
     expect(overviewB.library).toEqual([]);
     expect(overviewB.inProgressSessionId).toBeNull();
     expect(overviewB.week.some((d) => d.done)).toBe(false);
-    expect(overviewB.phases.map((p) => p.status)).toEqual(["en_cours", "verrouillee", "verrouillee", "verrouillee", "verrouillee"]);
+    expect(overviewB.phases.map((p) => p.status)).toEqual(["en_cours", "plus_loin", "plus_loin", "plus_loin", "plus_loin"]);
 
     // B démarre son propre jour 1 : nouvelle séance, aucun résultat hérité de A.
     const payloadB = await programmeQ.startOrResumeSession(B);

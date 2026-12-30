@@ -45,9 +45,11 @@ export function CoachLesson({ payload, onDone }: { payload: ProgrammeSessionPayl
           }}
         />
       )}
-      <Disclosure summary="Le cours complet" meta={cours.metaphor.nom} className="border-b">
-        <p className="max-w-[68ch] text-base leading-relaxed text-foreground-muted">{cours.texte}</p>
-      </Disclosure>
+      {cours && (
+        <Disclosure summary="Le cours complet" meta={cours.metaphor.nom} className="border-b">
+          <p className="max-w-[68ch] text-base leading-relaxed text-foreground-muted">{cours.texte}</p>
+        </Disclosure>
+      )}
     </div>
   );
 }

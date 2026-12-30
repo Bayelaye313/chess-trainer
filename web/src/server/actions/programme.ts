@@ -6,10 +6,15 @@ import type {
   ProgrammeSessionPayload,
   RecordProgrammeResultInput,
 } from "@/core/programme/dto";
-import { completeProgrammeSession, recordProgrammeResult, startOrResumeSession } from "@/server/queries/programme";
+import { chooseProgrammePhase, completeProgrammeSession, recordProgrammeResult, startOrResumeSession } from "@/server/queries/programme";
 
-export async function startProgrammeSession(): Promise<ProgrammeSessionPayload | null> {
-  return startOrResumeSession((await requireUser()).id);
+/** `key` : une leçon précise (`S3J5`) ou `RETRY_KEY` ; par défaut, la leçon du jour. */
+export async function startProgrammeSession(key?: string): Promise<ProgrammeSessionPayload | null> {
+  return startOrResumeSession((await requireUser()).id, key);
+}
+
+export async function chooseProgrammeStage(phaseIndex: number): Promise<void> {
+  await chooseProgrammePhase((await requireUser()).id, phaseIndex);
 }
 
 export async function saveProgrammeResult(input: RecordProgrammeResultInput): Promise<void> {

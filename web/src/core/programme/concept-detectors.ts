@@ -148,7 +148,8 @@ const lost = ({ source }: Context) => (source.win ? source.win.before - source.w
 const played = ({ source }: Context) => (source.played ? tryMove(source.fen, source.played) : null);
 const matesAt = ({ moves }: Context) => moves.findIndex(({ san }) => san.endsWith("#"));
 
-const DETECTORS: Record<string, (c: Context) => boolean> = {
+type Detector = (c: Context) => boolean;
+const DETECTORS: Record<string, Detector> = {
   nef: (c) => usesHeavy(c) && fileState(c, c.best.to) === "open" && (fileOf(c.best.from) !== fileOf(c.best.to) || rankOf(c.best.from) !== rankOf(c.best.to)),
   tribune: (c) => usesHeavy(c) && relativeRank(c.best.to, c.me) === 6,
   canon: (c) =>
@@ -194,7 +195,8 @@ const DETECTORS: Record<string, (c: Context) => boolean> = {
   "donjon-eventre": (c) => !endgame(c) && isCheck(c.best) && shieldPawns(c, c.them) <= 1,
   belier: (c) => !endgame(c) && c.best.piece === "p" && Math.abs(fileOf(c.best.to) - fileOf(kingOf(c.before, c.them))) <= 1 && relativeRank(c.best.to, c.me) >= 3,
   "chambre-close": (c) => matesAt(c) >= 0,
-  "pont-levis": (c) => isSacrifice(c.before, c.best) && (c.moves[1]?.piece === "k" || c.moves[1]?.piece === "q") && c.moves[1].to === c.best.to,
+  // Le calcul du sacrifice coûte cher : en dernier.
+  "pont-levis": (c) => (c.moves[1]?.piece === "k" || c.moves[1]?.piece === "q") && c.moves[1].to === c.best.to && isSacrifice(c.before, c.best),
   "tour-sentinelle": (c) => rookEnding(c) && c.best.piece === "r",
   "pont-lucena": (c) => rookEnding(c) && pieces(c.before, c.me).some(({ type, square }) => type === "p" && isPassed(c.position, square, c.me)),
   "rempart-philidor": (c) => rookEnding(c) && c.best.piece === "r" && pieces(c.before, c.them).filter(({ type }) => type === "p").length >= pieces(c.before, c.me).filter(({ type }) => type === "p").length,
@@ -279,22 +281,21 @@ const imbalance = ({ position }: Context) => count(position, "N") !== count(posi
 
 export const DETECTED_CONCEPTS: readonly string[] = Object.keys(DETECTORS);
 
-/** La position illustre-t-elle ce concept ? `false` si elle est illisible. */
-export function showsConcept(metaphorId: string, source: ConceptLine): boolean {
-  const detect = DETECTORS[metaphorId];
+/** Lecture de la position, partagée entre les concepts : c'est elle qui coûte. `null` si elle est illisible. */
+function readContext(source: ConceptLine): Context | null {
   const position = parsePosition(source.fen);
-  if (!detect || !position || source.line.length === 0) return false;
+  if (!position || source.line.length === 0) return null;
   const before = new Chess(source.fen);
   const replay = new Chess(source.fen);
   const moves: Move[] = [];
   try {
     for (const uci of source.line) moves.push(replay.move(moveInput(uci)));
   } catch {
-    if (moves.length === 0) return false;
+    if (moves.length === 0) return null;
   }
   const [best] = moves;
   const me = before.turn();
-  return detect({
+  return {
     before,
     after: new Chess(best.after),
     moves,
@@ -305,5 +306,30 @@ export function showsConcept(metaphorId: string, source: ConceptLine): boolean {
     position,
     motifs: source.motifs ?? [],
     source,
-  });
+  };
+}
+
+/** La position illustre-t-elle ce concept ? `false` si elle est illisible. */
+export function showsConcept(metaphorId: string, source: ConceptLine): boolean {
+  const detect: Detector | undefined = DETECTORS[metaphorId];
+  if (!detect) return false;
+  const context = readContext(source);
+  return context !== null && detect(context);
+}
+
+/**
+ * Concepts où c'est le bon coup lui-même qui applique l'idée. Les autres
+ * décrivent la structure ou une façon de réfléchir : les trouver dans une
+ * erreur ne dit pas que c'est ce qui a manqué.
+ */
+const PLAYED_CONCEPTS = [
+  "nef", "tribune", "canon", "crypte", "bas-cote", "pierre-descellee", "escalier", "roi-jardinier", "breche", "epingle", "broche", "carrefour",
+  "porte-derobee", "cage", "pilier-surcharge", "sanctuaire", "donjon-eventre", "belier", "chambre-close", "pont-levis", "soufflet", "ramonage",
+  "vanne", "contre-mine", "cabestan", "mortier", "trebuchet",
+] as const;
+
+/** Les idées que le meilleur coup de cette position mettait en œuvre. */
+export function conceptsPlayed(source: ConceptLine): string[] {
+  const context = readContext(source);
+  return context ? PLAYED_CONCEPTS.filter((id) => DETECTORS[id](context)) : [];
 }

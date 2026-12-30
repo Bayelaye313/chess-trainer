@@ -1,4 +1,5 @@
 import type { CoachBrief } from "./coach-briefs";
+import type { PlayOut } from "./guidance";
 import type { Metaphor } from "./metaphors";
 import type { PlannedRole } from "./session-plan";
 import type { BlindfoldExercise, ProgrammePuzzle } from "./types";
@@ -13,6 +14,26 @@ export interface ProgrammeStats {
   /** Taux de réussite (squelette + solution) des 10 dernières séances, `null` sans donnée. */
   rollingSuccess: number | null;
   completedSessions: number;
+  /** Jours d'affilée avec une leçon terminée. */
+  streak: number;
+}
+
+export interface LessonNode {
+  /** Clé du jour (`S3J5`), à passer à `startProgrammeSession`. */
+  key: string;
+  semaine: number;
+  jour: number;
+  titre: string;
+  isReview: boolean;
+  /** 0 = pas encore faite. */
+  stars: 0 | 1 | 2 | 3;
+}
+
+/** Une leçon conseillée parce que l'idée a manqué dans les parties du joueur. */
+export interface NeededLesson extends LessonNode {
+  brief: CoachBrief;
+  /** Parties où le bon coup appliquait cette idée, et où le joueur a joué autre chose. */
+  games: number;
 }
 
 export interface ProgrammeOverview {
@@ -26,12 +47,22 @@ export interface ProgrammeOverview {
   /** Ce que le coach enseigne aujourd'hui ; au jour 7 (`isReview`), la révision de la semaine. */
   today: { isReview: boolean; brief: CoachBrief } | null;
   stats: ProgrammeStats;
+  /** Position que le coach joue en boucle sur l'accueil ; jamais un exercice de la séance. */
+  preview: { fen: string; line: string[] } | null;
+  /** Classement le plus joué récemment, et l'étape du parcours qui lui correspond ; `null` sans partie classée. */
+  level: { rating: number; phaseIndex: number } | null;
+  needs: NeededLesson[];
+  /** Exercices dont le dernier essai a échoué. */
+  retryCount: number;
   /** Les 7 jours de la semaine courante, pour la frise. */
-  week: { jour: number; titre: string; done: boolean }[];
+  week: (LessonNode & { done: boolean })[];
   /** Leçons terminées, dans l'ordre. */
   library: { id: string; brief: CoachBrief }[];
+  /** Séance ouverte sur la leçon du jour. */
   inProgressSessionId: string | null;
-  /** Les 5 phases : validée (derrière le curseur), en cours, ou verrouillée jusqu'au bilan de la précédente. */
+  /** Toutes les séances ouvertes : clés de jour, ou `RETRY_KEY`. */
+  openKeys: string[];
+  /** Les 5 étapes, toutes accessibles : derrière le curseur, en cours, ou plus loin. */
   phases: {
     index: number;
     titre: string;
@@ -41,9 +72,13 @@ export interface ProgrammeOverview {
     semaineFin: number;
     /** Jours dont le contenu est généré (sur `(semaineFin − semaineDebut + 1) × 7`). */
     joursGeneres: number;
-    status: "validee" | "en_cours" | "verrouillee";
+    status: "derriere" | "en_cours" | "plus_loin";
+    lessons: LessonNode[];
   }[];
 }
+
+/** Séance « à refaire » : elle ne correspond à aucun jour du parcours. */
+export const RETRY_KEY = "REPRISE";
 
 export interface SessionPuzzle {
   role: PlannedRole;
@@ -74,6 +109,8 @@ export interface OwnGameExample {
 }
 
 export interface ProgrammeSessionPayload {
+  /** `retry` : les exercices ratés, sans leçon. */
+  kind: "lesson" | "review" | "retry";
   sessionId: string;
   dayKey: string;
   semaine: number;
@@ -82,7 +119,7 @@ export interface ProgrammeSessionPayload {
   phaseId: string;
   brief: CoachBrief;
   /** Le cours complet et son image, pour qui veut aller plus loin. */
-  cours: { metaphor: Metaphor; texte: string };
+  cours: { metaphor: Metaphor; texte: string } | null;
   /** Position que le coach joue devant l'élève ; `null` au jour 7. */
   demo: CoachDemo | null;
   /** Le concept du jour dans les parties de l'élève, vide s'il ne s'y est pas présenté. */
@@ -90,6 +127,8 @@ export interface ProgrammeSessionPayload {
   /** Jour 7 : les leçons de la semaine à retrouver de mémoire. */
   recall: { id: string; brief: CoachBrief }[];
   puzzles: SessionPuzzle[];
+  /** Position gagnante à jouer contre le coach. */
+  playOut: PlayOut | null;
   blindfold: BlindfoldExercise | null;
   /** Résultats déjà enregistrés dans cette séance (reprise après rechargement). */
   done: { puzzleId: string; role: string; skeletonOk: boolean; solved: boolean }[];
@@ -115,5 +154,6 @@ export interface ProgrammeSessionOutcome {
   retentionPassed: boolean | null;
   /** Jour 7 de la dernière semaine d'une phase : bilan de passage à la phase suivante. */
   phaseReview: { weekSuccess: number | null; threshold: number; passed: boolean; nextPhaseTitre: string | null } | null;
-  next: { semaine: number; jour: number; repetition: number; finished: boolean };
+  /** La leçon du jour, une fois la séance enregistrée. */
+  next: { semaine: number; jour: number; repetition: number; finished: boolean; titre: string };
 }

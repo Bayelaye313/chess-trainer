@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planSession } from "./session-plan";
+import { planSession, toRetry } from "./session-plan";
 import type { ProgrammeDay, ProgrammePuzzle } from "./types";
 
 const p = (id: string, rating: number) => ({ puzzle_id: id, rating_lichess: rating }) as ProgrammePuzzle;
@@ -35,5 +35,21 @@ describe("composition d'une séance", () => {
     expect(retention[0].puzzle.puzzle_id).toBe("w0b");
     expect(retention[1].puzzle.puzzle_id).toBe("w1a");
     expect(plan.filter((x) => x.role === "entrelace").length).toBeGreaterThan(0);
+  });
+
+  it("jour 7 : interroge sur la semaine en cours si la précédente n'a jamais été apprise", () => {
+    const week1 = Array.from({ length: 6 }, (_, i) => day(1, i + 1, `m${i}`, [`w${i}a`]));
+    const week2 = Array.from({ length: 6 }, (_, i) => day(2, i + 1, `n${i}`, [`v${i}a`, `v${i}b`]));
+    const d7 = day(2, 7, "n0", []);
+    const plan = planSession([...week1, ...week2, d7], d7, 0, [{ puzzleId: "v0a", sourceDayKey: "S2J1", success: true }]);
+    expect(plan.filter((x) => x.role === "retention").every((x) => x.sourceDayKey.startsWith("S2"))).toBe(true);
+  });
+});
+
+describe("exercices à refaire", () => {
+  it("garde ceux dont le dernier essai a échoué, une seule fois", () => {
+    const attempt = (puzzleId: string, success: boolean) => ({ puzzleId, sourceDayKey: "S1J1", success });
+    const history = [attempt("rattrape", false), attempt("rate", false), attempt("rate", false), attempt("rattrape", true), attempt("reussi", true), attempt("rechute", true), attempt("rechute", false)];
+    expect(toRetry(history).map((x) => x.puzzleId).sort()).toEqual(["rate", "rechute"]);
   });
 });

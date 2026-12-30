@@ -1,10 +1,11 @@
+import { eq } from "drizzle-orm";
 import { expect, it, vi } from "vitest";
 
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { findOwnGameExamples, MAX_EXAMPLES } = await import("./programme-examples");
+const { findOwnGameExamples, getMissedConcepts, MAX_EXAMPLES } = await import("./programme-examples");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -45,4 +46,16 @@ it("limite le nombre d'exemples et garde pour la fin ceux déjà retrouvés", as
   const examples = await findOwnGameExamples("a", "pierre-descellee");
   expect(examples).toHaveLength(MAX_EXAMPLES);
   expect(examples.map(({ gameId }) => gameId)).not.toContain("g1");
+});
+
+it("compte les idées manquées par partie, et se relit quand une partie de plus est analysée", async () => {
+  await seedUsers(db, "c");
+  await seedGame("c", "c1");
+  await db.update(games).set({ analysedAt: AT }).where(eq(games.id, "c1"));
+  const first = await getMissedConcepts("c");
+  expect(first.length).toBeGreaterThan(0);
+  expect(first.every(({ games: count }) => count === 1)).toBe(true);
+  await seedGame("c", "c2");
+  await db.update(games).set({ analysedAt: AT }).where(eq(games.id, "c2"));
+  expect((await getMissedConcepts("c"))[0].games).toBe(2);
 });

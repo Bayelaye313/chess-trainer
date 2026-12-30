@@ -1,4 +1,5 @@
 import { interleavedReview, PUZZLES_PER_DAY, retentionSourceDays, selectDayPuzzles } from "./adaptive";
+import { DAYS_PER_WEEK } from "./phases";
 import { dayKey, type ProgrammeDay, type ProgrammePuzzle } from "./types";
 
 /**
@@ -25,6 +26,19 @@ export interface PastAttempt {
   puzzleId: string;
   sourceDayKey: string;
   success: boolean;
+}
+
+/** Exercices ratés à refaire en une fois. */
+export const RETRY_COUNT = 8;
+
+/** Exercices dont le dernier essai a échoué, du plus ancien échec au plus récent. `history` est dans l'ordre du temps. */
+export function toRetry(history: readonly PastAttempt[]): PastAttempt[] {
+  const last = new Map<string, PastAttempt>();
+  for (const attempt of history) {
+    last.delete(attempt.puzzleId);
+    last.set(attempt.puzzleId, attempt);
+  }
+  return [...last.values()].filter(({ success }) => !success);
 }
 
 export const WARMUP_COUNT = 2;
@@ -58,8 +72,14 @@ export function planSession(
 
   // Jour 7 : test de rétention sur J-7. Les puzzles RATÉS de ces jours d'abord,
   // puis ceux réussis, puis (jamais joués) le plus facile du jour.
+  // Entré en cours de route (étape choisie selon le niveau) : la semaine d'avant
+  // n'a pas été apprise, le test porte sur celle qui vient de l'être.
+  const previousWeek = retentionSourceDays(day.semaine);
+  const learnedPrevious = history.some((h) => previousWeek.includes(h.sourceDayKey));
+  const learnedCurrent = history.some((h) => h.sourceDayKey.startsWith(`S${day.semaine}J`));
+  const sources = !learnedPrevious && learnedCurrent ? Array.from({ length: DAYS_PER_WEEK - 1 }, (_, i) => dayKey(day.semaine, i + 1)) : previousWeek;
   const retention: PlannedPuzzle[] = [];
-  for (const source of retentionSourceDays(day.semaine)) {
+  for (const source of sources) {
     const sourceDay = days.find((d) => keyOf(d) === source);
     if (!sourceDay || sourceDay.puzzles.length === 0) continue;
     const attempts = history.filter((h) => h.sourceDayKey === source);
