@@ -1,12 +1,12 @@
 /**
  * La séance du jour, étape par étape : ce qui est frais d'abord, puis ce qu'il
- * faut retenir, l'objectif, la finale ratée qui revient, et enfin les cartes d'erreurs.
+ * faut retenir, l'objectif, les échanges et la finale ratés qui reviennent, et enfin les cartes d'erreurs.
  */
 import { DEBRIEF_MOMENTS } from "./debrief";
 import type { ObjectiveId } from "./objective";
 
 /** Dans l'ordre de la séance ; aussi le nom de l'étape dans l'adresse (`/seance?etape=`). */
-export const DAY_STEPS = ["debrief", "rappels", "objectif", "finale", "erreurs"] as const;
+export const DAY_STEPS = ["debrief", "rappels", "objectif", "echanges", "finale", "erreurs"] as const;
 export type DayStepId = (typeof DAY_STEPS)[number];
 
 /** Une série courte de l'exercice de l'objectif. `flag` se travaille en jouant une partie, hors séance. */
@@ -20,8 +20,11 @@ export interface DayStep {
 }
 
 /** Ordre de grandeur, réflexion et correction comprises. */
-const MINUTES: Record<Exclude<DayStepId, "objectif">, number> = { debrief: 1.5, rappels: 1, finale: 4, erreurs: 1.5 };
+const MINUTES: Record<Exclude<DayStepId, "objectif">, number> = { debrief: 1.5, rappels: 1, echanges: 1, finale: 4, erreurs: 1.5 };
 const OBJECTIVE_MINUTES: Record<ObjectiveId, number> = { big_error: 0.75, missed_chance: 0.75, chained: 2, flag: 0 };
+
+/** Choix d'échange ratés à refaire, au plus par jour. */
+export const TRADES_PER_DAY = 3;
 
 /** `null` : tout faire. */
 export const SESSION_LENGTHS = [5, 10, 20] as const;
@@ -40,6 +43,8 @@ export interface DayWork {
   recalls: Done & { due: number };
   /** L'objectif en cours, et les réponses données à son exercice. */
   objective: (Done & { id: ObjectiveId }) | null;
+  /** Choix d'échange ratés à refaire, `TRADES_PER_DAY` au plus. */
+  trades: Done & { left: number };
   /** Une finale ratée à refaire : une par jour, elle se joue jusqu'au mat. */
   endgame: Done & { left: number };
   cards: Done & { total: number };
@@ -66,6 +71,7 @@ const PRIORITY: readonly { id: DayStepId; upTo: number }[] = [
   { id: "objectif", upTo: Infinity },
   { id: "debrief", upTo: Infinity },
   { id: "rappels", upTo: Infinity },
+  { id: "echanges", upTo: Infinity },
   { id: "finale", upTo: 1 },
   { id: "erreurs", upTo: Infinity },
 ];
@@ -93,7 +99,7 @@ function share(items: readonly Item[], length: number): Map<DayStepId, number> {
 
 const minutesOf = (items: readonly { minutes: number; count: number }[]) => items.reduce((sum, { minutes, count }) => sum + minutes * count, 0);
 
-export function planDaySession({ debrief, recalls, objective, endgame, cards }: DayWork, wanted: SessionLength = null): DayPlan {
+export function planDaySession({ debrief, recalls, objective, trades, endgame, cards }: DayWork, wanted: SessionLength = null): DayPlan {
   const series = objective && objective.id !== "flag" ? OBJECTIVE_SERIES[objective.id] : 0;
   const answered = Math.min(series, objective?.done ?? 0);
   const items: Item[] = [
@@ -101,6 +107,7 @@ export function planDaySession({ debrief, recalls, objective, endgame, cards }: 
     // Au plus une série par jour : les autres attendent demain.
     { id: "rappels", ...recalls, left: Math.min(recalls.due, Math.max(0, DEBRIEF_MOMENTS - recalls.done)), minutes: MINUTES.rappels },
     { id: "objectif", done: answered, recent: Math.min(answered, objective?.recent ?? 0), left: series - answered, minutes: objective ? OBJECTIVE_MINUTES[objective.id] : 0 },
+    { id: "echanges", ...trades, minutes: MINUTES.echanges },
     { id: "finale", ...endgame, minutes: MINUTES.finale },
     { id: "erreurs", ...cards, left: Math.max(0, cards.total - cards.done), minutes: MINUTES.erreurs },
   ];

@@ -22,7 +22,9 @@ import { ExplorePanel } from "../board/explore-panel";
 import { QualityBadge } from "../board/quality-badge";
 import { useExploreMode } from "../board/use-explore-mode";
 import { CoachBubble } from "./coach-bubble";
+import type { QueenNote } from "@/server/queries/queen-effect";
 import { CoachReportPanel } from "./coach-report";
+import { QueenTradeNote } from "./queen-trade-note";
 import { EvalGraph } from "./eval-graph";
 import { GameOverview } from "./game-overview";
 import { KeyMomentsNav } from "./key-moments-nav";
@@ -58,6 +60,7 @@ export function GameReviewScreen({
   timeline,
   overview,
   deviation = null,
+  queenNote = null,
   initialPly = null,
   previousGameId = null,
   nextGameId = null,
@@ -67,6 +70,7 @@ export function GameReviewScreen({
   timeline: TimelinePly[];
   overview: GameOverviewData;
   deviation?: GameDeviation | null;
+  queenNote?: QueenNote | null;
   initialPly?: number | null;
   /** Partie analysée plus récente/plus ancienne que celle-ci — voir `getAdjacentGameIds`, `server/queries/games.ts`. */
   previousGameId?: string | null;
@@ -473,6 +477,17 @@ export function GameReviewScreen({
           <KeyMomentsNav moments={keyMoments} onSelect={goToPly} />
 
           <CoachReportPanel findings={coachFindings} />
+
+          {queenNote && (
+            <QueenTradeNote
+              note={queenNote}
+              onShow={(ply) => {
+                goToPly(ply);
+                // L'échiquier est en haut de la page.
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          )}
         </div>
 
         <div className="space-y-6">

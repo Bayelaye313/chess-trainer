@@ -9,6 +9,7 @@ import { settings, trainingEvents, userScope } from "@/server/db/user-scope";
 import { listDebriefDay, getDebrief, getDueRecalls } from "@/server/queries/debrief";
 import { EXERCISE_EVENT, getObjective } from "@/server/queries/objective";
 import { getErrorSessionOverview } from "@/server/queries/spaced-repetition";
+import { getReturningTrades } from "@/server/queries/trade-choice";
 import { getReturningEndgame } from "@/server/queries/winning-endgames";
 
 async function listExercises(userId: string, id: ObjectiveId, now: Date): Promise<Date[]> {
@@ -44,6 +45,7 @@ export interface DaySession extends DayPlan {
   objective: Awaited<ReturnType<typeof getObjective>>;
   debrief: Awaited<ReturnType<typeof getDebrief>>;
   recalls: Awaited<ReturnType<typeof getDueRecalls>>;
+  trades: Awaited<ReturnType<typeof getReturningTrades>>;
   endgame: Awaited<ReturnType<typeof getReturningEndgame>>;
   cards: Awaited<ReturnType<typeof getErrorSessionOverview>>;
 }
@@ -52,12 +54,13 @@ export interface DaySession extends DayPlan {
 export async function getDaySession(userId: string, now = new Date()): Promise<DaySession> {
   const objective = await getObjective(userId, now);
   const id = objective.current?.id ?? null;
-  const [cards, debrief, recalls, answered, exercises, endgame, { minutes, since }] = await Promise.all([
+  const [cards, debrief, recalls, answered, exercises, trades, endgame, { minutes, since }] = await Promise.all([
     getErrorSessionOverview(userId, now),
     getDebrief(userId, id, now),
     getDueRecalls(userId, now),
     listDebriefDay(userId, now),
     id ? listExercises(userId, id, now) : [],
+    getReturningTrades(userId, now),
     getReturningEndgame(userId, now),
     readLength(userId, now),
   ]);
@@ -67,10 +70,11 @@ export async function getDaySession(userId: string, now = new Date()): Promise<D
       debrief: { ...count(answered.moments), left: debrief?.moments.filter(({ outcome }) => outcome === null).length ?? 0 },
       recalls: { ...count(answered.recalls), due: recalls.length },
       objective: id && { id, ...count(exercises) },
+      trades: { ...count(trades.flatMap(({ doneAt }) => doneAt ?? [])), left: trades.filter(({ doneAt }) => !doneAt).length },
       endgame: { ...count(endgame?.doneAt ? [endgame.doneAt] : []), left: endgame && !endgame.doneAt ? 1 : 0 },
       cards: { ...count(cards.doneAt), total: cards.total },
     },
     minutes,
   );
-  return { ...plan, objective, debrief, recalls, endgame, cards };
+  return { ...plan, objective, debrief, recalls, trades, endgame, cards };
 }
