@@ -106,23 +106,25 @@ function Explanation({ result: { position, outcome, shownSan } }: { result: Trad
 
 function Summary({ results, onAgain, loading, failed }: { results: readonly TradeResult[]; onAgain: () => void; loading: boolean; failed: boolean }) {
   const counted = results.filter(({ outcome }) => outcome !== null);
-  const groups = (["trade", "keep"] as const).map((choice) => ({ choice, of: counted.filter(({ position }) => position.right === choice) }));
+  const groups = (["trade", "keep"] as const).map((choice) => ({ choice, of: counted.filter(({ position }) => position.right === choice) })).filter(({ of }) => of.length > 0);
   return (
     <section aria-labelledby="bilan-titre" className="mx-auto max-w-[720px] space-y-5">
       <h2 id="bilan-titre" className="font-display text-xl font-bold tracking-tight">
         Bilan de la série
       </h2>
-      <dl className="grid grid-cols-2 gap-4 border-y border-border py-4">
-        {groups.map(({ choice, of }) => (
-          <div key={choice}>
-            <dt className="text-sm text-foreground-muted">Quand il fallait {choice === "trade" ? "échanger" : "garder"}</dt>
-            <dd className="font-mono text-2xl font-medium">
-              {of.filter(({ outcome }) => outcome !== "wrong").length} sur {of.length}
-            </dd>
-            <dd className="text-xs text-foreground-muted">bons choix</dd>
-          </div>
-        ))}
-      </dl>
+      {groups.length > 0 && (
+        <dl className="grid grid-cols-2 gap-4 border-y border-border py-4">
+          {groups.map(({ choice, of }) => (
+            <div key={choice}>
+              <dt className="text-sm text-foreground-muted">Quand il fallait {choice === "trade" ? "échanger" : "garder"}</dt>
+              <dd className="font-mono text-2xl font-medium">
+                {of.filter(({ outcome }) => outcome !== "wrong").length} sur {of.length}
+              </dd>
+              <dd className="text-xs text-foreground-muted">bons choix</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
         {results.map(({ position, outcome }) => {
           const { short, icon: Icon, className } = OUTCOME[outcome ?? "unverified"];
@@ -212,7 +214,7 @@ function Session({ positions, onFinish, onAgain, loading, failed }: { positions:
           <>
             <h2 className="font-display text-xl font-bold tracking-tight">Ne prends pas par réflexe</h2>
             <p className="text-sm text-foreground-muted">
-              {positions.length} positions de tes parties, de ton côté ou de celui de ton adversaire. Une pièce peut être échangée contre une autre de même valeur, et le choix compte vraiment.
+              {positions.length > 1 ? `${positions.length} positions de tes parties` : "Une position de tes parties"}, de ton côté ou de celui de ton adversaire. Une pièce peut être échangée contre une autre de même valeur, et le choix compte vraiment.
             </p>
             <p className="text-sm">Avant de choisir, demande-toi : quelle pièce est la meilleure des deux ? Qui a le plus de matériel ? Qui profite de la reprise ?</p>
             <StartButton

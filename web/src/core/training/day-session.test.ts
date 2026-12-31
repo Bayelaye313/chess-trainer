@@ -6,6 +6,7 @@ interface Short {
   debrief?: [done: number, left: number];
   recalls?: [done: number, due: number];
   objective?: [id: ObjectiveId, done: number] | null;
+  trades?: [done: number, left: number];
   endgame?: [done: number, left: number];
   cards?: [done: number, total: number];
   /** Fait avant de choisir la durée. */
@@ -13,12 +14,13 @@ interface Short {
 }
 
 const NONE: Short = { debrief: [0, 0], recalls: [0, 0], objective: null, cards: [0, 0] };
-function plan({ debrief = [0, 3], recalls = [0, 2], objective = ["big_error", 0], endgame = [0, 0], cards = [0, 6], before = {} }: Short = {}, length: SessionLength = null) {
+function plan({ debrief = [0, 3], recalls = [0, 2], objective = ["big_error", 0], trades = [0, 0], endgame = [0, 0], cards = [0, 6], before = {} }: Short = {}, length: SessionLength = null) {
   const done = (id: DayStepId, count: number) => ({ done: count, recent: count - (before[id] ?? 0) });
   const work: DayWork = {
     debrief: { ...done("debrief", debrief[0]), left: debrief[1] },
     recalls: { ...done("rappels", recalls[0]), due: recalls[1] },
     objective: objective && { id: objective[0], ...done("objectif", objective[1]) },
+    trades: { ...done("echanges", trades[0]), left: trades[1] },
     endgame: { ...done("finale", endgame[0]), left: endgame[1] },
     cards: { ...done("erreurs", cards[0]), total: cards[1] },
   };
@@ -78,6 +80,11 @@ it("glisse la finale ratée avant les cartes, si le temps le permet", () => {
   expect(step("finale", { endgame: [0, 1] }, 10)).toBeUndefined();
 });
 
+it("glisse les échanges ratés entre l'objectif et la finale", () => {
+  expect(list({ trades: [1, 2], endgame: [0, 1] })).toEqual(["debrief 0+3", "rappels 0+2", "objectif 0+6", "echanges 1+2", "finale 0+1", "erreurs 0+6"]);
+  expect(list({ ...NONE, trades: [0, 3], endgame: [0, 1], cards: [0, 6] }, 5)).toEqual(["echanges 0+3", "erreurs 0+1"]);
+});
+
 it("ne lance pas une série d'une seule position", () => {
   expect(list({ ...NONE, debrief: [0, 1], recalls: [0, 1], objective: ["chained", 0], cards: [0, 6] }, 5)).toEqual(["debrief 0+1", "rappels 0+1", "erreurs 0+1"]);
 });
@@ -97,8 +104,8 @@ it("tient dans le temps choisi, et le partage ne bouge pas en cours de route", (
   for (const id of ["big_error", "missed_chance", "chained", "flag"] as const) {
     for (const [moments, due, cards] of [[5, 5, 6], [5, 0, 6], [1, 3, 6], [0, 1, 6], [3, 8, 0]]) {
       for (const length of SESSION_LENGTHS) {
-        const did = { debrief: 0, rappels: 0, objectif: 0, finale: 0, erreurs: 0 };
-        const now = () => plan({ debrief: [did.debrief, moments - did.debrief], recalls: [did.rappels, due - did.rappels], objective: [id, did.objectif], endgame: [did.finale, 1 - did.finale], cards: [did.erreurs, cards] }, length);
+        const did = { debrief: 0, rappels: 0, objectif: 0, echanges: 0, finale: 0, erreurs: 0 };
+        const now = () => plan({ debrief: [did.debrief, moments - did.debrief], recalls: [did.rappels, due - did.rappels], objective: [id, did.objectif], trades: [did.echanges, 3 - did.echanges], endgame: [did.finale, 1 - did.finale], cards: [did.erreurs, cards] }, length);
         const start = now();
         if (start.length) expect(start.minutesLeft).toBeLessThanOrEqual(length);
         const promised = Object.fromEntries(start.steps.map((one) => [one.id, one.left]));

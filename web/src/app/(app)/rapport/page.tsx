@@ -25,6 +25,7 @@ import { parseProgressTab } from "@/client/features/reports/progress-tab";
 import { ProgressTabs } from "@/client/features/reports/progress-tabs";
 import { ThinkingTimeCard } from "@/client/features/reports/thinking-time-card";
 import { TimePressureCard } from "@/client/features/reports/time-pressure-card";
+import { TradeProgressCard } from "@/client/features/reports/trade-progress-card";
 import { WarmUpCard } from "@/client/features/reports/warm-up-card";
 import { ProgressQuestions } from "@/client/features/reports/pending-questions";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
@@ -45,6 +46,7 @@ import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progres
 import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
 import { getThinkingTime } from "@/server/queries/thinking-time";
 import { getTimePressure } from "@/server/queries/time-pressure";
+import { getTradeProgress } from "@/server/queries/trade-choice";
 import { getWarmUpEffect } from "@/server/queries/warm-up";
 import { getEndgameProgress } from "@/server/queries/winning-endgames";
 
@@ -58,7 +60,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -80,6 +82,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
     getEndgameProgress(userId),
     getQueenEffect(userId),
     listFreeQueenTrades(userId),
+    getTradeProgress(userId),
   ]);
 
   return (
@@ -127,6 +130,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                       ...(ideas.length > 0 ? [{ id: "idees", isAnswered: ideas.some(({ status }) => status !== "learning"), card: <IdeasCard ideas={ideas} /> }] : []),
                       ...(endgames.measures[0].before.total > 0 ? [{ id: "finales", isAnswered: isNet(endgames.measures[0].verdict), card: <EndgameProgressCard data={endgames} /> }] : []),
                       { id: "dames", isAnswered: queenEffect !== null && queenEffect.verdict !== "even", card: <QueenEffectCard effect={queenEffect} trades={queenTrades} /> },
+                      ...(trades.measures.some(({ before }) => before.total > 0) ? [{ id: "echanges", isAnswered: trades.measures.some(({ verdict }) => isNet(verdict)), card: <TradeProgressCard data={trades} /> }] : []),
                       { id: "enchainement", isAnswered: chains.verdict === "chains", card: <ErrorChainsCard data={chains} /> },
                       { id: "coups-calmes", isAnswered: isNet(punishments.progress.measures[0].verdict), card: <QuietPunishmentCard data={punishments} /> },
                       { id: "tendances", isAnswered: trends.trends.some(({ verdict }) => verdict === "improving" || verdict === "worsening"), card: <ErrorTrendsCard data={trends} /> },

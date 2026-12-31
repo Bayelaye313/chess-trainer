@@ -11,6 +11,7 @@ import { LimitDamageScreen } from "@/client/features/limit-damage/limit-damage-s
 import { OpportunityScreen } from "@/client/features/opportunities/opportunity-screen";
 import { COST_TEXT } from "@/client/features/reports/cost-text";
 import { SafeMoveScreen } from "@/client/features/safe-move/safe-move-screen";
+import { TradeChoiceScreen } from "@/client/features/trade-choice/trade-choice-screen";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { nextDayStep, OBJECTIVE_SERIES, type DayStep } from "@/core/training/day-session";
@@ -49,11 +50,15 @@ async function objectiveExercise(userId: string, id: ObjectiveId | null, left: n
   return positions.length > 0 && <OpportunityScreen initialPositions={positions} initialReport={report} />;
 }
 
-async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls, endgame }: DaySession): Promise<ReactNode> {
+async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls, trades, endgame }: DaySession): Promise<ReactNode> {
   const objectiveId = objective.current?.id ?? null;
   if (id === "debrief") return <DebriefScreen initialPositions={(await getDebriefPositions(userId, objectiveId)).slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "rappels") return <DebriefScreen isRecall initialPositions={recalls.slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "objectif") return (await objectiveExercise(userId, objectiveId, left)) || NOTHING;
+  if (id === "echanges") {
+    const todo = trades.filter(({ doneAt }) => !doneAt).slice(0, left);
+    return trades.length > 0 ? <TradeChoiceScreen initialPositions={(todo.length > 0 ? todo : trades).map(({ position }) => position)} /> : NOTHING;
+  }
   if (id === "finale") return endgame ? <EndgameScreen positions={[endgame.position]} /> : NOTHING;
   return <ErrorSession total={done + left} initialDone={done} />;
 }

@@ -11,7 +11,8 @@ import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { parseTimeControl } from "@/core/chess/move-times";
 import { countGestures, endgameKind, missedGesture, SERIOUS_LOSS, type EndgameKind, type GestureCount } from "@/core/training/endgame-method";
 import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
-import { findReturningEndgames, findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/training/winning-endgame";
+import { findReturning } from "@/core/training/returning";
+import { findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/training/winning-endgame";
 import { formatTimeControl } from "@/lib/time-control";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
@@ -132,7 +133,7 @@ async function listAttempts(userId: string) {
 /** La finale ratée que la séance d'aujourd'hui fait refaire, même une fois refaite ; `null` s'il n'y en a pas. */
 export async function getReturningEndgame(userId: string, now = new Date()): Promise<{ position: EndgamePosition; doneAt: Date | null } | null> {
   const attempts = await listAttempts(userId);
-  const returning = findReturningEndgames(attempts, now);
+  const returning = findReturning(attempts.map(({ isWon, ...attempt }) => ({ ...attempt, isRight: isWon })), now);
   if (returning.length === 0) return null;
   const ids = new Set(returning.map(({ id }) => id));
   const gameIds = new Set(attempts.flatMap(({ id, gameId }) => (gameId && ids.has(id) ? [gameId] : [])));

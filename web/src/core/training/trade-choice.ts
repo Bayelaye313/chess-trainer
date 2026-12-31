@@ -23,15 +23,19 @@ const MATED_CHANCES = 1;
 
 export type TradeChoice = "trade" | "keep";
 
-/** Les échanges possibles : prendre une pièce de même valeur que l'adversaire peut reprendre. */
+/** Un échange : prendre une pièce de même valeur que l'adversaire peut reprendre. */
+function isTradeMove({ captured, piece, after, to: target }: Move): boolean {
+  if (!captured || captured === "p" || valueOf({ type: captured }) !== valueOf({ type: piece })) return false;
+  return new Chess(after).moves({ verbose: true }).some(({ to }) => to === target);
+}
+
 export function listTrades(fen: string): string[] {
-  return new Chess(fen)
-    .moves({ verbose: true })
-    .filter((move) => {
-      if (!move.captured || move.captured === "p" || valueOf({ type: move.captured }) !== valueOf({ type: move.piece })) return false;
-      return new Chess(move.after).moves({ verbose: true }).some(({ to }) => to === move.to);
-    })
-    .map(uciOf);
+  return new Chess(fen).moves({ verbose: true }).filter(isTradeMove).map(uciOf);
+}
+
+/** Pour un seul coup, bien plus rapide que `listTrades`. */
+export function isTrade(fen: string, uci: string): boolean {
+  return isTradeMove(new Chess(fen).move(moveInputFromUci(uci)));
 }
 
 /** Après une prise ou un échec, la réponse est souvent forcée : ce n'est plus un choix. */

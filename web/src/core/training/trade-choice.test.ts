@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { LastAnswer } from "./opportunities";
-import { drawTradeSession, isFreeChoice, listTrades, rightChoice, sanLine, tradeReason, type TradeChoice } from "./trade-choice";
+import { drawTradeSession, isFreeChoice, isTrade, listTrades, rightChoice, sanLine, tradeReason, type TradeChoice } from "./trade-choice";
 
 const option = (chances: number, ...line: string[]) => ({ chances, line });
 const checked = (trade: number, keep: number) => ({ trade: option(trade), keep: option(keep) });
@@ -12,6 +12,7 @@ it("ne retient que les prises de même valeur que l'adversaire peut reprendre", 
   expect(listTrades("r2k4/8/8/8/8/8/8/R3K3 w - - 0 1")).toEqual([]);
   expect(listTrades("r1k5/1n6/8/8/8/8/8/R3K3 w - - 0 1")).toEqual([]);
   expect(listTrades("rk6/8/8/8/8/8/8/R3K3 w - - 0 1")).toEqual(["a1a8"]);
+  expect(["a1a8", "a1a7", "e1e2"].map((uci) => isTrade("rk6/8/8/8/8/8/8/R3K3 w - - 0 1", uci))).toEqual([true, false, false]);
   // Un pion pris, ou une tour contre un fou, n'est pas un échange.
   expect(listTrades("1k6/b7/8/8/8/8/8/R3K3 w - - 0 1")).toEqual([]);
 });
