@@ -76,6 +76,11 @@ export function PlayScreen({
             {game.error}
           </p>
         )}
+        {game.botFallback && (
+          <p role="status" className="rounded-md border border-border bg-surface-muted px-4 py-2 text-sm text-foreground-muted">
+            Le jeu humain du bot n&apos;a pas pu être chargé : il joue en mode simplifié, moins naturel.
+          </p>
+        )}
 
         {hasGame && game.startLine && (
           <p className="flex gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm">

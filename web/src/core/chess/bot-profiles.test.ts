@@ -29,6 +29,22 @@ describe("BOT_PROFILES", () => {
   });
 });
 
+describe("jeu humain", () => {
+  it("tous les bots sauf Stockfish jouent comme un humain, de plus en plus fort et attentif", () => {
+    expect(BOT_PROFILES.filter((profile) => !profile.human).map((profile) => profile.id)).toEqual(["stockfish"]);
+    const humans = BOT_PROFILES.flatMap((profile) => (profile.human ? [profile.human] : []));
+    for (let i = 1; i < humans.length; i += 1) {
+      expect(humans[i].rating).toBeGreaterThan(humans[i - 1].rating);
+      expect(humans[i].vigilance).toBeGreaterThanOrEqual(humans[i - 1].vigilance);
+    }
+  });
+
+  it("dès le Club, chaque coup est relu", () => {
+    expect(getBotProfile("club").human!.vigilance).toBe(1);
+    expect(getBotProfile("champion").human!.vigilance).toBe(1);
+  });
+});
+
 describe("pickMoveLimit", () => {
   it("renvoie une profondeur fixe pour Stockfish, sans borne de temps", () => {
     const stockfish = getBotProfile("stockfish");

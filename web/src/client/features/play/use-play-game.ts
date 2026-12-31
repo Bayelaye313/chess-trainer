@@ -36,7 +36,8 @@ import {
   type ClockState,
 } from "@/core/chess/clock";
 import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
-import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { getBotProfile, HUMAN_SEARCH, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { chooseHumanMove, type HumanPlay } from "@/core/engine/human-move";
 import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
@@ -44,6 +45,7 @@ import { createReplayClock } from "@/core/training/replay-position";
 import type { ReplayPosition } from "@/server/queries/replay-positions";
 import type { MoveTime } from "@/core/chess/move-times";
 import { useEngine } from "@/client/engine/engine-context";
+import { loadHumanEngine } from "@/client/engine/human-engine";
 import type { ChessEngine } from "@/client/engine/types";
 import { useMoveFx } from "@/client/features/games/use-move-fx";
 import { lastMoveSquareStyles, qualityRingColor } from "@/client/features/board/board-theme";
@@ -91,7 +93,20 @@ function engineModeFor(profile: BotProfile): EngineMode {
 }
 
 /**
- * Coup d'un bot débutant : tous les coups sont notés à pleine force, puis
+ * Coup d'un bot humain : le réseau dit ce qu'un joueur de ce niveau jouerait,
+ * une recherche courte de Stockfish lui évite les étourderies visibles.
+ */
+async function playHumanMove(engine: ChessEngine, fen: string, play: HumanPlay): Promise<string | null> {
+  const network = await loadHumanEngine();
+  const logits = await network.logits(fen, play.rating);
+  const { lines } = await engine.analyse(fen, HUMAN_SEARCH);
+  return chooseHumanMove(fen, logits, lines, play);
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+
+/**
+ * Coup d'un bot débutant de secours : tous les coups sont notés à pleine force, puis
  * `chooseWeakMove` en tire un. La recherche est quasi instantanée ;
  * `thinkTimeMs` complète l'attente pour garder un rythme humain.
  */
@@ -101,7 +116,7 @@ async function playWeakMove(engine: ChessEngine, chess: Chess, play: WeakPlay, t
   const last = chess.history({ verbose: true }).at(-1);
   const { lines } = await engine.analyse(fen, WEAK_SEARCH);
   const uci = chooseWeakMove(fen, lines, play, last?.captured ? last.to : null);
-  await new Promise((resolve) => setTimeout(resolve, Math.max(0, thinkTimeMs - (Date.now() - startedAt))));
+  await wait(thinkTimeMs - (Date.now() - startedAt));
   return uci;
 }
 
@@ -158,6 +173,9 @@ export function usePlayGame() {
   const chessRef = useRef(new Chess());
   const engineModeRef = useRef<EngineMode | null>(null);
   const botProfileRef = useRef<BotProfile>(getBotProfile("club"));
+  /** Le réseau des bots humains a échoué dans cette partie : Stockfish bridé finit à sa place. */
+  const networkDownRef = useRef(false);
+  const [botFallback, setBotFallback] = useState(false);
   const gameIdRef = useRef<string | null>(null);
   /** Qualités des coups DU JOUEUR dans la partie en cours — sert à `computeAccuracy` au bilan, sans dépendre de `feed` (état React, sujet aux fermetures obsolètes). */
   const playerQualitiesRef = useRef<MoveQuality[]>([]);
@@ -267,24 +285,52 @@ export function usePlayGame() {
     [updateClock],
   );
 
+  // Le réseau met plusieurs secondes à charger : autant commencer pendant le choix des réglages.
+  // Un échec est traité au premier coup du bot, qui réessaie.
+  useEffect(() => {
+    void loadHumanEngine().catch(() => undefined);
+  }, []);
+
+  const reportNetworkDown = useCallback((cause: unknown) => {
+    console.warn("Réseau des bots indisponible, jeu de secours :", cause);
+    networkDownRef.current = true;
+    setBotFallback(true);
+    return null;
+  }, []);
+
   /** Coup du bot : sa pendule tourne pendant qu'il cherche, et borne son temps de réflexion. */
   const playBotMove = useCallback(
     async (botEngine: ChessEngine, fenToPlay: string, botColor: "w" | "b", epoch: number): Promise<string | null> => {
       const profile = botProfileRef.current;
-      await ensureEngineMode(engineModeFor(profile));
+      if (profile.human && !networkDownRef.current) {
+        // Chargement (première partie seulement) hors pendule.
+        await loadHumanEngine().catch(reportNetworkDown);
+        if (gameEpochRef.current !== epoch) return null;
+      }
+      const human = networkDownRef.current ? null : profile.human;
+      await ensureEngineMode(human ? "full" : engineModeFor(profile));
       if (gameEpochRef.current !== epoch) return null;
       updateClock((current, now) => runClock(current, botColor, now));
       const limit = pickMoveLimit(profile);
       if (clockRef.current) {
         limit.movetimeMs = Math.min(limit.movetimeMs ?? Infinity, botMoveBudgetMs(clockRef.current, botColor, Date.now()));
       }
-      const uci = profile.weakPlay
-        ? await playWeakMove(botEngine, chessRef.current, profile.weakPlay, limit.movetimeMs ?? 0)
-        : await botEngine.play(fenToPlay, limit);
+      let uci: string | null = null;
+      if (human) {
+        const startedAt = Date.now();
+        uci = await playHumanMove(botEngine, fenToPlay, human).catch(reportNetworkDown);
+        await wait((limit.movetimeMs ?? 0) - (Date.now() - startedAt));
+      }
+      if (!uci && gameEpochRef.current === epoch) {
+        await ensureEngineMode(engineModeFor(profile));
+        uci = profile.weakPlay
+          ? await playWeakMove(botEngine, chessRef.current, profile.weakPlay, limit.movetimeMs ?? 0)
+          : await botEngine.play(fenToPlay, limit);
+      }
       if (gameEpochRef.current === epoch) updateClock((current, now) => punchClock(current, botColor, now));
       return uci;
     },
-    [ensureEngineMode, updateClock],
+    [ensureEngineMode, reportNetworkDown, updateClock],
   );
 
   /** Rend la main au joueur ; sa pendule repart. */
@@ -376,6 +422,8 @@ export function usePlayGame() {
       botProfileRef.current = profile;
       setBotProfile(profile);
       playerQualitiesRef.current = [];
+      networkDownRef.current = false;
+      setBotFallback(false);
 
       setError(null);
       setOutcome(null);
@@ -683,6 +731,7 @@ export function usePlayGame() {
     accuracy,
     performance,
     botProfile,
+    botFallback,
     startLine,
     bookPlies,
     replay,

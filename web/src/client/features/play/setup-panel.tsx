@@ -108,7 +108,7 @@ export function SetupPanel({
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-foreground-muted">{selected.blurb} Niveau sur l&apos;échelle de Stockfish, pas celle de Lichess ou Chess.com.</p>
+        <p className="mt-2 text-xs text-foreground-muted">{selected.blurb} Niveau estimé sur l&apos;échelle Lichess (blitz), pas celle de Chess.com.</p>
       </fieldset>
 
       <fieldset>
