@@ -5,11 +5,13 @@ import "server-only";
  * essai est un `training_events` de type `limit_damage` : `entityId` =
  * « partie:demi-coup à rejouer », `score` = part des trois coups tenus.
  */
-import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
+import { asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import { drawHoldSession, findHoldStarts, HOLD_MOVES, type HoldCandidate } from "@/core/training/limit-damage";
 import type { LastAnswer } from "@/core/training/opportunities";
+import { rememberFromGames } from "@/server/queries/memory";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
 export interface HoldPosition extends HoldCandidate {
   /** Demi-coup à rejouer. */
@@ -30,39 +32,9 @@ export interface HoldPosition extends HoldCandidate {
   playedSan: string;
 }
 
-/** Une série ; vide sans faute connue. */
-export async function drawHoldPositions(userId: string, size?: number): Promise<HoldPosition[]> {
-  const s = userScope(userId);
-  const [rows, answers] = await Promise.all([
-    db
-      .select({
-        gameId: moves.gameId,
-        ply: moves.ply,
-        side: moves.side,
-        byPlayer: moves.byPlayer,
-        san: moves.san,
-        uci: moves.uci,
-        fenBefore: moves.fenBefore,
-        cpBefore: moves.cpBefore,
-        mateBefore: moves.mateBefore,
-        cpAfter: moves.cpAfter,
-        mateAfter: moves.mateAfter,
-        playerColor: games.playerColor,
-        opponentName: games.opponentName,
-        playedAt: games.playedAt,
-      })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), ne(games.source, "local"), isNotNull(games.result)))
-      .orderBy(moves.gameId, moves.ply),
-    db
-      .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
-      .from(trainingEvents)
-      .where(s.where(trainingEvents, eq(trainingEvents.kind, "limit_damage"), isNotNull(trainingEvents.score)))
-      .orderBy(asc(trainingEvents.occurredAt)),
-  ]);
-
-  const candidates = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].flatMap((plies) =>
+/** Toutes les fautes à rattraper. */
+async function computeCandidates(userId: string): Promise<HoldPosition[]> {
+  return [...Map.groupBy(await loadFinishedMoves(userId), ({ gameId }) => gameId).values()].flatMap((plies) =>
     findHoldStarts(plies).map(({ mistake, reply, next, cost, isChained }): HoldPosition => ({
       id: `${next.gameId}:${next.ply}`,
       gameId: next.gameId,
@@ -81,6 +53,18 @@ export async function drawHoldPositions(userId: string, size?: number): Promise<
       playedSan: next.san,
     })),
   );
+}
+
+/** Une série ; vide sans faute connue. */
+export async function drawHoldPositions(userId: string, size?: number): Promise<HoldPosition[]> {
+  const [candidates, answers] = await Promise.all([
+    rememberFromGames(userId, computeCandidates),
+    db
+      .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+      .from(trainingEvents)
+      .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "limit_damage"), isNotNull(trainingEvents.score)))
+      .orderBy(asc(trainingEvents.occurredAt)),
+  ]);
   // Le dernier essai sur une position l'emporte.
   return drawHoldSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])), undefined, size);
 }

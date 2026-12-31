@@ -15,6 +15,7 @@ import { formatTimeControl } from "@/lib/time-control";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import { readTradeBank, type TradeBank } from "@/server/queries/trade-bank";
+import { loadOnlineMoves } from "@/server/queries/online-moves";
 
 export interface TradePosition {
   id: string;
@@ -195,19 +196,15 @@ export async function getTradeProgress(userId: string): Promise<TradeProgressRep
   const s = userScope(userId);
   const bank = await readTradeBank(userId);
   const trades = listKnown(bank);
-  const [answers, played, own] = await Promise.all([
+  const [answers, all, played] = await Promise.all([
     listAnswers(userId),
+    loadOnlineMoves(userId),
     db.select({ id: games.id, playedAt: games.playedAt, timeControl: games.timeControl }).from(games).where(s.where(games, ne(games.source, "local"))),
-    db
-      .select({ gameId: moves.gameId, ply: moves.ply, uci: moves.uci, fen: moves.fenBefore })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), ne(games.source, "local"), eq(moves.byPlayer, true), inArray(moves.gameId, [...new Set(trades.map(({ gameId }) => gameId))]))),
   ]);
   const known = new Map(trades.map(({ id, right }) => [id, right]));
   const tallies = new Map<string, Record<TradeMistake, Tally>>();
-  for (const { gameId, ply, uci, fen } of own) {
-    const right = known.get(`${gameId}:${ply}`);
+  for (const { gameId, ply, uci, byPlayer, fenBefore: fen } of all) {
+    const right = byPlayer && known.get(`${gameId}:${ply}`);
     if (!right) continue;
     const game = tallies.get(gameId) ?? { missed: NO_CASE, hasty: NO_CASE };
     const mistake: TradeMistake = right === "trade" ? "missed" : "hasty";

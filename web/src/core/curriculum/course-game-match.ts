@@ -128,14 +128,16 @@ export function matchGameToCourse(
   signatureKey: string | null,
   signatureLength: number,
   moves: readonly CourseGameMove[],
+  /** Clé de chaque position, si elles sont déjà connues. */
+  keys: readonly string[] = moves.map(({ fenBefore }) => positionKey(fenBefore)),
 ): CourseGameMatch | null {
   let followedPlies = 0;
   let exit: CourseExit | null = null;
   let deviation: CourseDeviation | null = null;
   let signaturePly: number | null = null;
 
-  for (const move of moves) {
-    const key = positionKey(move.fenBefore);
+  for (const [at, move] of moves.entries()) {
+    const key = keys[at];
     if (key === signatureKey && signaturePly === null) signaturePly = move.ply - 1;
     const position = index.get(key);
     const inCourse = position?.moves.some((m) => m.uci === move.uci) ?? false;
@@ -215,11 +217,13 @@ export function attributeGameToCourse(
   playerColor: "w" | "b",
   moves: readonly CourseGameMove[],
 ): CourseAttribution | null {
+  // Les mêmes pour tous les cours : calculées une seule fois.
+  const keys = moves.map(({ fenBefore }) => positionKey(fenBefore));
   const best = (withCourseSide: boolean): CourseAttribution | null => {
     let chosen: { course: AttributableCourse; match: CourseGameMatch } | null = null;
     for (const course of courses) {
       if ((course.color === playerColor) !== withCourseSide) continue;
-      const match = matchGameToCourse(course.index, course.signatureKey, course.signatureLength, moves);
+      const match = matchGameToCourse(course.index, course.signatureKey, course.signatureLength, moves, keys);
       if (!match) continue;
       if (!chosen || compareCandidates({ course, match }, chosen) > 0) {
         chosen = { course, match };

@@ -35,7 +35,9 @@ export function listTrades(fen: string): string[] {
 
 /** Pour un seul coup, bien plus rapide que `listTrades`. */
 export function isTrade(fen: string, uci: string): boolean {
-  return isTradeMove(new Chess(fen).move(moveInputFromUci(uci)));
+  const chess = new Chess(fen);
+  const target = chess.get(uci.slice(2, 4) as Square)?.type;
+  return target !== undefined && target !== "p" && isTradeMove(chess.move(moveInputFromUci(uci)));
 }
 
 /** Après une prise ou un échec, la réponse est souvent forcée : ce n'est plus un choix. */

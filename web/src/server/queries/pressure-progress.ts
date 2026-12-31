@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { trainingEvents, userScope } from "@/server/db/user-scope";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { moveClock } from "@/core/chess/move-times";
 import { computePressureProgress, type PressureGame, type PressureProgress } from "@/core/training/pressure-progress";
@@ -9,6 +9,7 @@ import { isWinning } from "@/core/training/replay-position";
 import { LOW_CLOCK_MS } from "@/core/training/time-pressure";
 import { formatTimeControl } from "@/lib/time-control";
 import { isLostOnTime, LOST_WIN_PERCENT } from "@/server/queries/time-pressure";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
 export interface PressureProgressReport extends PressureProgress {
   /** Reprises terminées, et gagnées. */
@@ -18,32 +19,15 @@ export interface PressureProgressReport extends PressureProgress {
 /** Parties terminées contre des humains : avantages gâchés, gaffes sous la minute, défaites au temps. */
 export async function getPressureProgress(userId: string): Promise<PressureProgressReport> {
   const s = userScope(userId);
-  const [rows, replays] = await Promise.all([
-    db
-      .select({
-        gameId: games.id,
-        playedAt: games.playedAt,
-        timeControl: games.timeControl,
-        playerColor: games.playerColor,
-        result: games.result,
-        termination: games.termination,
-        quality: moves.quality,
-        phase: moves.phase,
-        cpBefore: moves.cpBefore,
-        mateBefore: moves.mateBefore,
-        clockMs: moves.clockMs,
-        thinkSeconds: moves.thinkSeconds,
-      })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), eq(moves.byPlayer, true), ne(games.source, "local"), isNotNull(games.result))),
+  const [all, replays] = await Promise.all([
+    loadFinishedMoves(userId),
     db
       .select({ score: trainingEvents.score, at: trainingEvents.occurredAt })
       .from(trainingEvents)
       .where(s.where(trainingEvents, eq(trainingEvents.kind, "game"), isNotNull(trainingEvents.sourceGameId), isNotNull(trainingEvents.score))),
   ]);
 
-  const played = [...Map.groupBy(rows, (row) => row.gameId).values()].map((plies): PressureGame => {
+  const played = [...Map.groupBy(all.filter(({ byPlayer }) => byPlayer), ({ gameId }) => gameId).values()].map((plies): PressureGame => {
     const [game] = plies;
     const winning = plies.some((move) => isWinning(move, game.playerColor));
     const rushed = plies.filter((move) => {
