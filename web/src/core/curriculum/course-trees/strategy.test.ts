@@ -3,6 +3,7 @@ import { collectNodes, mainLine } from "@/core/chess/move-tree";
 import { COURSE_TREES } from "../course-tree";
 
 const IDS = [
+  "pm-cavalier-contre-fou-qui-domine",
   "pm-evaluer-un-echange-de-pieces",
   "pm-la-technique-de-simplification",
   "pm-le-complexe-de-cases-de-couleur",
