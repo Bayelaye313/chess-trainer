@@ -7,6 +7,7 @@ import { DebriefCard } from "@/client/features/home/debrief-card";
 import { ObjectiveCard } from "@/client/features/home/objective-card";
 import { HomeShortcuts } from "@/client/features/home/shortcuts";
 import { ResumeCourse } from "@/client/features/home/resume-course";
+import { NewGames } from "@/client/features/sync/new-games";
 import { RecentGamesList } from "@/client/features/home/recent-games-list";
 import { WelcomeCard } from "@/client/features/guide/welcome-card";
 import { WeekCard } from "@/client/features/home/week-card";
@@ -75,6 +76,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <ArrowRight aria-hidden="true" className="size-4" />
           </AppLink>
         </div>
+        <NewGames />
         <RecentGamesList games={games.slice(0, RECENT_GAMES)} page={1} hasMore={false} pageSize={RECENT_GAMES} paginationHref={() => "/parties"} gameHref={(id) => `/analyse/${id}`} compact />
       </section>
       </div>

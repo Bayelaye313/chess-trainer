@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
-import { runSync } from "@/server/import/run-sync";
+import { isSyncRunning, runSync } from "@/server/import/run-sync";
+import { listPendingGames } from "@/server/import/pending-games";
 import { sessionUser } from "@/server/auth/session";
 import { createRateLimiter } from "@/core/rate-limit";
 
-/** Au plus 6 synchros par minute et par utilisateur (le client sonde toutes les 5 min). */
+/** Au plus 6 synchros par minute et par utilisateur (le client en demande une par minute, plus une au retour sur l'onglet). */
 const globalForLimiter = globalThis as unknown as { __chessTrainerSyncLimiter?: ReturnType<typeof createRateLimiter> };
 const limiter = (globalForLimiter.__chessTrainerSyncLimiter ??= createRateLimiter({ windowMs: 60_000, max: 6 }));
+
+/** Où en est la synchro : les parties trouvées, en attente d'analyse. Ne lance rien. */
+export async function GET() {
+  const user = await sessionUser();
+  if (!user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+  return NextResponse.json({ running: isSyncRunning(user.id), ...listPendingGames(user.id) });
+}
 
 /**
  * Déclenche la synchronisation des plateformes liées DE L'UTILISATEUR CONNECTÉ

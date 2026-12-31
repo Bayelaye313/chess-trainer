@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { BackLink } from "@/components/ui/back-link";
 import { PageHeader } from "@/components/ui/page-header";
+import { NewGames } from "@/client/features/sync/new-games";
 import { GamesSearchList } from "@/client/features/home/games-search-list";
 import { GAMES_PAGE_SIZE, listGamesSummary } from "@/server/queries/games";
 
@@ -18,6 +19,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto w-full max-w-[960px]">
       <PageHeader back={<BackLink href="/rapport">Progrès</BackLink>} title="Mes parties" description="Parties importées et parties contre le bot, des plus récentes aux plus anciennes." />
+      <NewGames />
       <GamesSearchList games={games} page={page} hasMore={hasMore} pageSize={GAMES_PAGE_SIZE} />
     </div>
   );

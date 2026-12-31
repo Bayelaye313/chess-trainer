@@ -6,12 +6,14 @@ import { platformLinks, userScope } from "@/server/db/user-scope";
 import { getNodeStockfishAnalyser, type NodeStockfishAnalyser } from "@/server/engine/node-stockfish-analyser";
 import { startPuzzleAudit } from "./audit-puzzles";
 import { startTradeCheck } from "./check-trades";
-import { analyseImportedGame } from "./analyse-game";
+import { analyseImportedGame, readImportedGame } from "./analyse-game";
 import { IMPORT_ANALYSIS_DEPTH } from "./constants";
 import { fillMissingMoveTimes } from "./move-times";
+import { addPendingGames, clearPendingGames, removePendingGame, setPendingProgress, type PendingGame } from "./pending-games";
 import { gameAlreadyImported, persistImportedGame } from "./persist";
 import { extractPuzzlesFromGame } from "@/server/queries/spaced-repetition";
 import { fetchNewGamesSince, INITIAL_SYNC_MAX_GAMES, SYNC_MAX_GAMES } from "./sync-platforms";
+import type { FetchedGame } from "./types";
 
 export interface PlatformSyncResult {
   source: PlatformLink["source"];
@@ -40,8 +42,10 @@ export interface SyncSummary {
  * Ils survivent au rechargement à chaud de Next en dev via `globalThis`, comme
  * `db/index.ts`.
  */
-const globalForSync = globalThis as unknown as { __chessTrainerSyncingUsers?: Set<string>; __chessTrainerEngineBusy?: boolean };
+const globalForSync = globalThis as unknown as { __chessTrainerSyncingUsers?: Set<string>; __chessTrainerEngineBusy?: boolean; __chessTrainerTimesFilled?: Set<string> };
 const syncingUsers = (globalForSync.__chessTrainerSyncingUsers ??= new Set<string>());
+/** Comptes dont les vieilles parties ont déjà reçu leurs temps : une fois par démarrage suffit. */
+const timesFilled = (globalForSync.__chessTrainerTimesFilled ??= new Set<string>());
 
 export function isSyncRunning(userId?: string): boolean {
   return userId === undefined ? globalForSync.__chessTrainerEngineBusy === true : syncingUsers.has(userId);
@@ -73,19 +77,31 @@ async function syncOnePlatform(
 
     let latestPlayedAt = link.lastImportedPlayedAt;
 
+    // Filet de sécurité : `since` borne déjà le résultat aux parties neuves,
+    // mais une partie déjà remontée par un sondage précédent ne doit pas être
+    // ré-analysée pour autant — dédoublonnage exact par `externalId`.
+    const fresh: FetchedGame[] = [];
+    const waiting: PendingGame[] = [];
     for (const fetchedGame of fetched) {
-      // Filet de sécurité : `since` borne déjà le résultat aux parties neuves,
-      // mais une partie jouée localement puis aussi vue côté plateforme (ou
-      // déjà remontée par un sondage précédent) ne doit pas être ré-analysée
-      // pour autant — dédoublonnage exact par `externalId`.
       if (await gameAlreadyImported(userId, link.source, fetchedGame.externalId)) continue;
+      const info = readImportedGame(fetchedGame.pgn, link.username)?.info;
+      if (!info) continue;
+      const { opponentName, opponentRating, playerColor, result, playedAt } = info;
+      fresh.push(fetchedGame);
+      waiting.push({ id: fetchedGame.externalId, source: link.source, opponentName, opponentRating, playerColor, result, playedAt, progress: null });
+    }
+    // Montrées tout de suite, avant l'analyse.
+    addPendingGames(userId, waiting);
+    if (fresh.length > 0) await analyser.newGame();
 
+    for (const fetchedGame of fresh) {
       const analysed = await analyseImportedGame(
         analyser,
         fetchedGame.pgn,
         fetchedGame.externalId,
         link.username,
         IMPORT_ANALYSIS_DEPTH,
+        (share) => setPendingProgress(userId, fetchedGame.externalId, share),
       );
       if (!analysed) continue;
 
@@ -99,6 +115,7 @@ async function syncOnePlatform(
       // action supplémentaire de l'utilisateur.
       const extraction = await extractPuzzlesFromGame(userId, persisted.gameId);
       result.puzzlesCreated += extraction.created;
+      removePendingGame(userId, fetchedGame.externalId);
 
       // Vide les tables de hachage entre deux parties : chacune repart neuve.
       await analyser.newGame();
@@ -139,11 +156,13 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
       return { results: [], totalGamesImported: 0, totalPuzzlesCreated: 0 };
     }
 
-    await fillMissingMoveTimes(userId);
+    if (!timesFilled.has(userId)) {
+      await fillMissingMoveTimes(userId);
+      timesFilled.add(userId);
+    }
 
     // Instance partagée, jamais recréée — voir node-stockfish-analyser.ts.
     const analyser = getNodeStockfishAnalyser();
-    await analyser.newGame();
 
     const results: PlatformSyncResult[] = [];
     for (const link of links) {
@@ -159,6 +178,7 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
       totalPuzzlesCreated: results.reduce((sum, r) => sum + r.puzzlesCreated, 0),
     };
   } finally {
+    clearPendingGames(userId);
     syncingUsers.delete(userId);
     globalForSync.__chessTrainerEngineBusy = false;
   }
