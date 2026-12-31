@@ -4,13 +4,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
-const { sessions, settings, trainingRecommendations, userPresence, users } = await import("@/server/db/schema");
+const { games, moves, sessions, settings, trainingRecommendations, userPresence, users } = await import("@/server/db/schema");
 const { remember } = await import("./result-cache");
 const { userScope } = await import("./user-scope");
 const { seedUsers } = await import("@/test/test-db");
 
 const count = vi.fn(async (userId: string) => (await db.select().from(settings).where(userScope(userId).where(settings))).length);
-const read = (userId: string, version: unknown = 1, now?: Date) => remember(version, userId, count, now);
+const read = (userId: string, version: unknown = 1, now?: Date) => remember(version, userId, count, { now });
 const write = (userId: string, key: string) => db.insert(settings).values(userScope(userId).own({ key, value: 1, updatedAt: new Date() }));
 
 await seedUsers(db, "a", "b");
@@ -42,6 +42,22 @@ it("garde les résultats quand l'écriture ne les concerne pas", async () => {
   await db.insert(trainingRecommendations).values({ id: "r", userId: "a", entityType: "puzzle", entityId: "p", reasonCode: "x", priority: 1, dueAt: new Date() });
   await read("a");
   expect(count).not.toHaveBeenCalled();
+});
+
+it("ne refait pas un calcul sur les parties après un exercice, mais après une partie", async () => {
+  const fromGames = vi.fn(async (_userId: string) => 0);
+  const readGames = () => remember(1, "a", fromGames, { tables: new Set(["games", "moves"]) });
+  await Promise.all([read("a"), readGames()]);
+  count.mockClear();
+
+  await write("a", "exercice");
+  await Promise.all([read("a"), readGames()]);
+  expect([count, fromGames].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
+  await db.insert(games).values({ id: "g", userId: "a", source: "lichess", initialFen: "", playerColor: "w", playedAt: new Date(), createdAt: new Date() });
+  await readGames();
+  await db.delete(moves).where(userScope("a").where(moves));
+  await readGames();
+  expect(fromGames).toHaveBeenCalledTimes(3);
 });
 
 it("oublie tout quand un contenu commun change, ou qu'un autre programme écrit", async () => {

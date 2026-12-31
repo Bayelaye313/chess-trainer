@@ -1,7 +1,5 @@
 import "server-only";
 /** Tout ce qu'affiche la page Progrès : plus de vingt calculs, refaits seulement quand les données du compte changent. */
-import { readDataVersion } from "@/server/db";
-import { remember } from "@/server/db/result-cache";
 import { getCourseGamesOverview } from "@/server/queries/course-games";
 import { getRetention } from "@/server/queries/debrief";
 import { getDefeats } from "@/server/queries/defeats";
@@ -9,6 +7,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getIdeaProgress } from "@/server/queries/idea-test";
+import { rememberForAccount } from "@/server/queries/memory";
 import { getObjectiveState } from "@/server/queries/objective";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
 import { getPointCosts } from "@/server/queries/point-costs";
@@ -52,4 +51,4 @@ async function computeProgressReport(userId: string) {
 }
 
 /** À ne pas modifier : partagé entre les visites. */
-export const getProgressReport = (userId: string) => remember(readDataVersion(), userId, computeProgressReport);
+export const getProgressReport = (userId: string) => rememberForAccount(userId, computeProgressReport);

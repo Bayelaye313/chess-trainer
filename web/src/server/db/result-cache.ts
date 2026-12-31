@@ -15,6 +15,8 @@ type Compute<Result> = (userId: string) => Promise<Result>;
 
 interface Kept {
   day: number;
+  /** Les seules tables que lit ce calcul ; `null` : n'importe lesquelles. */
+  tables: ReadonlySet<string> | null;
   result: Promise<unknown>;
 }
 
@@ -40,15 +42,19 @@ export const writeWatcher: Logger = {
     if (!table || UNRELATED.has(table)) return;
     // Contenu partagé entre les comptes.
     if (!query.includes("user_id")) return cache.accounts.clear();
-    for (const userId of cache.accounts.keys()) if (params.includes(userId)) cache.accounts.delete(userId);
+    for (const [userId, account] of cache.accounts) {
+      if (!params.includes(userId)) continue;
+      for (const [compute, { tables }] of account) if (!tables || tables.has(table)) account.delete(compute);
+    }
   },
 };
 
 /**
  * `compute(userId)`, ou son dernier résultat s'il vaut encore : mêmes données, même jour.
  * `version` : numéro de version de la base. `compute` doit être une fonction de module, qui sert de clé.
+ * `tables` : ce que lit `compute`, si une écriture ailleurs ne doit pas le faire oublier.
  */
-export function remember<Result>(version: unknown, userId: string, compute: Compute<Result>, now = new Date()): Promise<Result> {
+export function remember<Result>(version: unknown, userId: string, compute: Compute<Result>, { now = new Date(), tables = null }: { now?: Date; tables?: ReadonlySet<string> | null } = {}): Promise<Result> {
   if (version !== cache.version) {
     cache.accounts.clear();
     cache.version = version;
@@ -62,7 +68,7 @@ export function remember<Result>(version: unknown, userId: string, compute: Comp
   const kept = account.get(compute);
   if (kept?.day === day) return kept.result as Promise<Result>;
   const result = compute(userId);
-  const entry = { day, result };
+  const entry: Kept = { day, tables, result };
   account.set(compute, entry);
   // Un échec n'est pas gardé.
   result.catch(() => {
