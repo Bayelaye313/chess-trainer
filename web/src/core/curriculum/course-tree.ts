@@ -59,6 +59,11 @@ import { PIONS_DOUBLES_JUGER } from "./course-trees/jh-module-7-structures-a-pio
 import { ROQUES_OPPOSES } from "./course-trees/jh-module-8-le-roque-oppose-et-l-attaque-de-pions";
 import { MINORITE_ATTAQUE } from "./course-trees/jh-module-9-la-minorite-d-attaque";
 import { SACRIFICE_QUALITE } from "./course-trees/jh-module-10-le-sacrifice-positionnel-de-qualite";
+import { FINALES_TOURS } from "./course-trees/jh-module-11-les-finales-de-tours-pratiques";
+import { FOUS_OPPOSES } from "./course-trees/jh-module-12-les-finales-de-fous-de-couleurs-opposees";
+import { TRANSITION_FINALE } from "./course-trees/jh-module-13-transition-milieu-de-partie-vers-finale";
+import { CONVERSION } from "./course-trees/jh-module-14-l-art-de-la-conversion";
+import { FOU_CONTRE_CAVALIER } from "./course-trees/jh-module-15-fou-contre-cavalier-mode-d-emploi";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -338,6 +343,11 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "jh-module-8-le-roque-oppose-et-l-attaque-de-pions": ROQUES_OPPOSES,
   "jh-module-9-la-minorite-d-attaque": MINORITE_ATTAQUE,
   "jh-module-10-le-sacrifice-positionnel-de-qualite": SACRIFICE_QUALITE,
+  "jh-module-11-les-finales-de-tours-pratiques": FINALES_TOURS,
+  "jh-module-12-les-finales-de-fous-de-couleurs-opposees": FOUS_OPPOSES,
+  "jh-module-13-transition-milieu-de-partie-vers-finale": TRANSITION_FINALE,
+  "jh-module-14-l-art-de-la-conversion": CONVERSION,
+  "jh-module-15-fou-contre-cavalier-mode-d-emploi": FOU_CONTRE_CAVALIER,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },

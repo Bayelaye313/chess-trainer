@@ -13,6 +13,11 @@ const IDS = [
   "jh-module-8-le-roque-oppose-et-l-attaque-de-pions",
   "jh-module-9-la-minorite-d-attaque",
   "jh-module-10-le-sacrifice-positionnel-de-qualite",
+  "jh-module-11-les-finales-de-tours-pratiques",
+  "jh-module-12-les-finales-de-fous-de-couleurs-opposees",
+  "jh-module-13-transition-milieu-de-partie-vers-finale",
+  "jh-module-14-l-art-de-la-conversion",
+  "jh-module-15-fou-contre-cavalier-mode-d-emploi",
 ];
 
 describe("modules de Jesper Hall", () => {
