@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
+import { getProgressReport } from "@/server/queries/progress-report";
 import { RETENTION_MIN } from "@/core/training/debrief";
 import { CalendarDays, ListOrdered } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -29,29 +30,9 @@ import { TradeProgressCard } from "@/client/features/reports/trade-progress-card
 import { WarmUpCard } from "@/client/features/reports/warm-up-card";
 import { ProgressQuestions } from "@/client/features/reports/pending-questions";
 import { QualitySummaryTable } from "@/client/features/reports/quality-summary-table";
-import { getCourseGamesOverview } from "@/server/queries/course-games";
-import { getDefeats } from "@/server/queries/defeats";
-import { getDiagnosis } from "@/server/queries/diagnosis";
-import { getErrorChains } from "@/server/queries/error-chains";
-import { getQueenEffect, listFreeQueenTrades } from "@/server/queries/queen-effect";
-import { getQuietPunishments } from "@/server/queries/quiet-punishment";
-import { getErrorTrends } from "@/server/queries/error-trends";
-import { getOpportunityProgress } from "@/server/queries/opportunities";
-import { getRetention } from "@/server/queries/debrief";
-import { getIdeaProgress } from "@/server/queries/idea-test";
-import { getObjectiveState } from "@/server/queries/objective";
-import { getPointCosts } from "@/server/queries/point-costs";
-import { getPressureProgress } from "@/server/queries/pressure-progress";
-import { getMoveQualityTally, getPlayerProgress } from "@/server/queries/progress";
-import { getOpeningTimeProgress } from "@/server/queries/quick-decision";
-import { getThinkingTime } from "@/server/queries/thinking-time";
-import { getTimePressure } from "@/server/queries/time-pressure";
-import { getTradeProgress } from "@/server/queries/trade-choice";
-import { getWarmUpEffect } from "@/server/queries/warm-up";
-import { getEndgameProgress } from "@/server/queries/winning-endgames";
 
 export const metadata: Metadata = { title: "Progrès" };
-// De nouvelles parties s'analysent en continu : lu à chaque requête.
+// De nouvelles parties s'analysent en continu : jamais figé au build.
 export const dynamic = "force-dynamic";
 
 const isNet = (verdict: string | null) => verdict === "better" || verdict === "worse";
@@ -60,30 +41,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades] = await Promise.all([
-    getPlayerProgress(userId),
-    getMoveQualityTally(userId),
-    getCourseGamesOverview(userId),
-    getErrorTrends(userId),
-    getTimePressure(userId),
-    getPressureProgress(userId),
-    getOpportunityProgress(userId),
-    getWarmUpEffect(userId),
-    getOpeningTimeProgress(userId),
-    getThinkingTime(userId),
-    getDiagnosis(userId),
-    getDefeats(userId),
-    getErrorChains(userId),
-    getPointCosts(userId),
-    getObjectiveState(userId),
-    getRetention(userId),
-    getQuietPunishments(userId),
-    getIdeaProgress(userId),
-    getEndgameProgress(userId),
-    getQueenEffect(userId),
-    listFreeQueenTrades(userId),
-    getTradeProgress(userId),
-  ]);
+  const { overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades } = await getProgressReport(userId);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-6">

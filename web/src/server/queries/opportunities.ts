@@ -16,6 +16,8 @@ import { computeOpportunityReport, replyType, type OpportunityReport, type Repor
 import { findAlarmSignal, type AlarmSignal } from "@/core/training/alarm-signal";
 import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
 import { formatTimeControl } from "@/lib/time-control";
+import { rememberFromGames } from "@/server/queries/memory";
+import { loadOnlineMoves } from "@/server/queries/online-moves";
 
 export interface OpportunityPosition {
   id: string;
@@ -59,29 +61,8 @@ function toSanLine(fen: string, uciLine: readonly string[]): string[] {
   return line;
 }
 
-async function loadCandidates(userId: string): Promise<ReportCandidate[]> {
-  const s = userScope(userId);
-  const rows = await db
-    .select({
-      gameId: moves.gameId,
-      playerColor: games.playerColor,
-      ply: moves.ply,
-      byPlayer: moves.byPlayer,
-      cpBefore: moves.cpBefore,
-      mateBefore: moves.mateBefore,
-      cpAfter: moves.cpAfter,
-      mateAfter: moves.mateAfter,
-      quality: moves.quality,
-      phase: moves.phase,
-      motifs: moves.motifs,
-      uci: moves.uci,
-      bestUci: moves.bestUci,
-      bestSan: moves.bestSan,
-    })
-    .from(moves)
-    .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(s.owns(moves, games), ne(games.source, "local")))
-    .orderBy(moves.gameId, moves.ply);
+async function computeCandidates(userId: string): Promise<ReportCandidate[]> {
+  const rows = await loadOnlineMoves(userId);
 
   return rows.flatMap((reply, index): ReportCandidate[] => {
     const previous = rows[index - 1];
@@ -92,6 +73,8 @@ async function loadCandidates(userId: string): Promise<ReportCandidate[]> {
     return classified ? [{ ...classified, missed: classified.missed && reply.uci !== bestUci, id: positionId(gameId, ply), gameId, phase, replyType: replyType(previous.uci, { mateBefore, bestUci, bestSan }, playerColor) }] : [];
   });
 }
+
+const loadCandidates = (userId: string) => rememberFromGames(userId, computeCandidates);
 
 /** Du plus ancien au plus récent. */
 async function loadAnswers(userId: string) {

@@ -16,6 +16,7 @@ import { findWinningEndgame, sortEndgames, type EndgameProgress } from "@/core/t
 import { formatTimeControl } from "@/lib/time-control";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
 export interface EndgamePosition extends EndgameProgress {
   id: string;
@@ -153,29 +154,8 @@ export interface EndgameProgressReport extends ProgressComparison<"escaped"> {
 
 /** Finales gagnantes que le joueur n'a pas gagnées, avant et depuis son premier essai. */
 export async function getEndgameProgress(userId: string): Promise<EndgameProgressReport> {
-  const s = userScope(userId);
   const [rows, attempts] = await Promise.all([
-    db
-      .select({
-        gameId: games.id,
-        playedAt: games.playedAt,
-        timeControl: games.timeControl,
-        playerColor: games.playerColor,
-        result: games.result,
-        ply: moves.ply,
-        byPlayer: moves.byPlayer,
-        phase: moves.phase,
-        cpBefore: moves.cpBefore,
-        mateBefore: moves.mateBefore,
-        cpAfter: moves.cpAfter,
-        mateAfter: moves.mateAfter,
-        clockMs: moves.clockMs,
-        thinkSeconds: moves.thinkSeconds,
-      })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), ne(games.source, "local"), isNotNull(games.result)))
-      .orderBy(games.id, moves.ply),
+    loadFinishedMoves(userId),
     listAttempts(userId),
   ]);
   const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies) => {

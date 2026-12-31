@@ -11,6 +11,7 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { writeWatcher } from "./result-cache";
 import * as schema from "./schema";
 
 const DEFAULT_DB_PATH = "data/chess-trainer.db";
@@ -32,12 +33,12 @@ function createClient() {
   // SQLite ne vérifie pas les clés étrangères par défaut — nos ON DELETE en dépendent.
   sqlite.pragma("foreign_keys = ON");
 
-  return drizzle(sqlite, { schema });
+  return drizzle(sqlite, { schema, logger: writeWatcher });
 }
 
 /**
- * Le rechargement à chaud de Next réévalue les modules : sans ce cache, chaque
- * édition ouvrirait une connexion de plus jusqu'à saturation.
+ * Une seule connexion pour toute l'instance. En dev, le rechargement à chaud
+ * réévalue les modules ; en production, chaque page a sa copie du module.
  */
 const globalForDb = globalThis as unknown as {
   __chessTrainerDb?: ReturnType<typeof createClient>;
@@ -45,8 +46,9 @@ const globalForDb = globalThis as unknown as {
 
 export const db = globalForDb.__chessTrainerDb ?? createClient();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__chessTrainerDb = db;
-}
+globalForDb.__chessTrainerDb = db;
+
+/** Change quand un AUTRE programme écrit dans la base. */
+export const readDataVersion = (): unknown => db.$client.pragma("data_version", { simple: true });
 
 export { schema };

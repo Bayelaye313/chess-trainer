@@ -1,12 +1,13 @@
 import "server-only";
-import { and, asc, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { asc, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { trainingEvents, userScope } from "@/server/db/user-scope";
 import { diagnose, measureGame, type Area, type AreaId, type Diagnosis } from "@/core/training/diagnosis";
 import { choosePriority, followUp, type FollowUp } from "@/core/training/follow-up";
 import { openingLag } from "@/core/training/opening-time";
 import { startOfUtcDay } from "@/core/training/priority";
 import { isLostOnTime } from "@/server/queries/time-pressure";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
 const EXERCISE_KINDS = ["quick_decision", "opportunity", "game"] as const;
 type ExerciseKind = (typeof EXERCISE_KINDS)[number];
@@ -44,31 +45,8 @@ async function loadPractice(userId: string): Promise<Map<ExerciseKind, Date[]>> 
 /** Le joueur contre ses adversaires humains, sur toutes ses parties terminées et analysées, et ce que ses exercices y changent. */
 export async function getDiagnosis(userId: string): Promise<FollowedDiagnosis> {
   const practice = await loadPractice(userId);
-  const rows = await db
-    .select({
-      gameId: moves.gameId,
-      playedAt: games.playedAt,
-      timeControl: games.timeControl,
-      playerColor: games.playerColor,
-      result: games.result,
-      termination: games.termination,
-      ply: moves.ply,
-      side: moves.side,
-      byPlayer: moves.byPlayer,
-      phase: moves.phase,
-      quality: moves.quality,
-      cpBefore: moves.cpBefore,
-      mateBefore: moves.mateBefore,
-      cpAfter: moves.cpAfter,
-      mateAfter: moves.mateAfter,
-      motifs: moves.motifs,
-      clockMs: moves.clockMs,
-      thinkSeconds: moves.thinkSeconds,
-    })
-    .from(moves)
-    .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(userScope(userId).owns(moves, games), ne(games.source, "local"), isNotNull(games.result)))
-    .orderBy(asc(games.playedAt), asc(moves.gameId), asc(moves.ply));
+  // Les plus anciennes parties d'abord.
+  const rows = (await loadFinishedMoves(userId)).toSorted((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
 
   const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies) => {
     const [{ playedAt, timeControl, playerColor, result, termination }] = plies;

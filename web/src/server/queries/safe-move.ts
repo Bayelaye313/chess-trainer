@@ -10,6 +10,7 @@ import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { LastAnswer } from "@/core/training/opportunities";
 import { drawSafeSession, findRefutation, FIRST_SAFE_PLY, judgeMove, SAFE_SCORE, SAFE_SECONDS, type SafeCandidate } from "@/core/training/safe-move";
+import { rememberFromGames } from "@/server/queries/memory";
 
 export interface SafePosition extends SafeCandidate {
   ply: number;
@@ -26,42 +27,34 @@ export interface SafePosition extends SafeCandidate {
   replyUci: string | null;
 }
 
-/** Une série ; vide si aucun piège ou aucun coup sûr n'est connu. */
-export async function drawSafeMoves(userId: string, size?: number): Promise<SafePosition[]> {
-  const s = userScope(userId);
-  const [rows, answers] = await Promise.all([
-    db
-      .select({
-        gameId: moves.gameId,
-        ply: moves.ply,
-        byPlayer: moves.byPlayer,
-        phase: moves.phase,
-        fenBefore: moves.fenBefore,
-        uci: moves.uci,
-        san: moves.san,
-        bestUci: moves.bestUci,
-        bestSan: moves.bestSan,
-        bestPv: moves.bestPv,
-        cpBefore: moves.cpBefore,
-        mateBefore: moves.mateBefore,
-        cpAfter: moves.cpAfter,
-        mateAfter: moves.mateAfter,
-        playerColor: games.playerColor,
-        opponentName: games.opponentName,
-        openingName: games.openingName,
-      })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), ne(games.source, "local"), gte(moves.ply, FIRST_SAFE_PLY - 1)))
-      .orderBy(moves.gameId, moves.ply),
-    db
-      .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
-      .from(trainingEvents)
-      .where(s.where(trainingEvents, eq(trainingEvents.kind, "safe_move"), isNotNull(trainingEvents.score)))
-      .orderBy(asc(trainingEvents.occurredAt)),
-  ]);
+/** Tous les coups à juger. */
+async function computeCandidates(userId: string): Promise<SafePosition[]> {
+  const rows = await db
+    .select({
+      gameId: moves.gameId,
+      ply: moves.ply,
+      byPlayer: moves.byPlayer,
+      phase: moves.phase,
+      fenBefore: moves.fenBefore,
+      uci: moves.uci,
+      san: moves.san,
+      bestUci: moves.bestUci,
+      bestSan: moves.bestSan,
+      bestPv: moves.bestPv,
+      cpBefore: moves.cpBefore,
+      mateBefore: moves.mateBefore,
+      cpAfter: moves.cpAfter,
+      mateAfter: moves.mateAfter,
+      playerColor: games.playerColor,
+      opponentName: games.opponentName,
+      openingName: games.openingName,
+    })
+    .from(moves)
+    .innerJoin(games, eq(moves.gameId, games.id))
+    .where(and(userScope(userId).owns(moves, games), ne(games.source, "local"), gte(moves.ply, FIRST_SAFE_PLY - 1)))
+    .orderBy(moves.gameId, moves.ply);
 
-  const candidates = rows.flatMap((move, index): SafePosition[] => {
+  return rows.flatMap((move, index): SafePosition[] => {
     if (!move.byPlayer) return [];
     const { gameId, ply, playerColor, phase, opponentName, openingName, fenBefore: fen, uci, san, mateAfter } = move;
     const verdict = judgeMove(move, playerColor);
@@ -80,6 +73,18 @@ export async function drawSafeMoves(userId: string, size?: number): Promise<Safe
     const refutation = findRefutation(fen, uci, reply.bestPv.length > 0 ? reply.bestPv : [reply.bestUci], isMated);
     return refutation ? [{ ...base, refutation, replyUci: reply.bestUci }] : [];
   });
+}
+
+/** Une série ; vide si aucun piège ou aucun coup sûr n'est connu. */
+export async function drawSafeMoves(userId: string, size?: number): Promise<SafePosition[]> {
+  const [candidates, answers] = await Promise.all([
+    rememberFromGames(userId, computeCandidates),
+    db
+      .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
+      .from(trainingEvents)
+      .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "safe_move"), isNotNull(trainingEvents.score)))
+      .orderBy(asc(trainingEvents.occurredAt)),
+  ]);
   // Le dernier essai sur une position l'emporte.
   return drawSafeSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])), undefined, size);
 }

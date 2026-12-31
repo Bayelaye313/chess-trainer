@@ -1,13 +1,16 @@
 import "server-only";
 /** « Avec ou sans les dames » (page Progrès), et l'échange de dames qu'une partie ne demandait pas. */
-import { and, asc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { computeQueenEffect, wasFreeQueenTrade, type QueenEffect, type QueenGame } from "@/core/training/queen-effect";
 import { sanLine } from "@/core/training/trade-choice";
 import { db } from "@/server/db";
 import { games, moves, userScope } from "@/server/db/user-scope";
 import { readTradeBank } from "@/server/queries/trade-bank";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
+/** Coup 6 : avant, tout le monde a ses dames. */
+const FIRST_PLY = 11;
 /** Coup 20, aux Blancs de jouer. */
 const LATER_PLY = 39;
 
@@ -19,32 +22,14 @@ function queensOf(fen: string): boolean | null {
 }
 
 export async function getQueenEffect(userId: string): Promise<QueenEffect | null> {
-  const s = userScope(userId);
-  const rows = await db
-    .select({
-      gameId: moves.gameId,
-      playerColor: games.playerColor,
-      result: games.result,
-      ply: moves.ply,
-      byPlayer: moves.byPlayer,
-      side: moves.side,
-      phase: moves.phase,
-      fen: moves.fenBefore,
-      cpBefore: moves.cpBefore,
-      mateBefore: moves.mateBefore,
-      cpAfter: moves.cpAfter,
-      mateAfter: moves.mateAfter,
-    })
-    .from(moves)
-    .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(s.owns(moves, games), ne(games.source, "local"), isNotNull(games.result), gte(moves.ply, 11)));
+  const rows = (await loadFinishedMoves(userId)).filter(({ ply }) => ply >= FIRST_PLY);
   const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies): QueenGame => {
     const { result, playerColor } = plies[0];
     const later = plies.find(({ ply }) => ply === LATER_PLY);
     return {
       points: result === "1/2-1/2" ? 0.5 : Number(result === (playerColor === "w" ? "1-0" : "0-1")),
-      hasQueensLater: later ? queensOf(later.fen) : null,
-      moves: plies.flatMap(({ phase, byPlayer: isOwn, side, fen, cpBefore, mateBefore, cpAfter, mateAfter }) => {
+      hasQueensLater: later ? queensOf(later.fenBefore) : null,
+      moves: plies.flatMap(({ phase, byPlayer: isOwn, side, fenBefore: fen, cpBefore, mateBefore, cpAfter, mateAfter }) => {
         const hasQueens = queensOf(fen);
         if (phase === "opening" || hasQueens === null || (cpBefore === null && mateBefore === null) || (cpAfter === null && mateAfter === null)) return [];
         return [{ isOwn, hasQueens, before: winPercentFromWhitePov(cpBefore, mateBefore, side === "w"), after: winPercentFromWhitePov(cpAfter, mateAfter, side === "w") }];

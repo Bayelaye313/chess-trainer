@@ -8,6 +8,7 @@ import { chooseObjective, followObjective, nextObjectives, OBJECTIVES, type Game
 import { gameCosts } from "@/core/training/point-costs";
 import { startOfUtcDay } from "@/core/training/priority";
 import { formatTimeControl } from "@/lib/time-control";
+import { rememberFromGames } from "@/server/queries/memory";
 import { loadCostedGames } from "@/server/queries/point-costs";
 
 /** Trace laissée par l'exercice de chaque objectif. */
@@ -72,12 +73,14 @@ async function listExercises(userId: string, id: ObjectiveId, since: Date): Prom
   return rows.map(({ at }) => at);
 }
 
-/** Les points perdus dans chaque partie, de la plus ancienne à la plus récente. */
-export async function loadGameCosts(userId: string): Promise<GameCosts[]> {
+async function computeGameCosts(userId: string): Promise<GameCosts[]> {
   return (await loadCostedGames(userId))
     .map((game) => ({ playedAt: game.playedAt, speed: formatTimeControl(game.timeControl).split(" ")[0], player: gameCosts(game, true), opponent: gameCosts(game, false) }))
     .sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
 }
+
+/** Les points perdus dans chaque partie, de la plus ancienne à la plus récente. */
+export const loadGameCosts = (userId: string) => rememberFromGames(userId, computeGameCosts);
 
 /** L'objectif en cours et les précédents, sans rien recalculer. */
 export async function getObjectiveState(userId: string): Promise<ObjectiveState> {
