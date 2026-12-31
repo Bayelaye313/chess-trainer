@@ -27,8 +27,8 @@ interface ResultCache {
 }
 
 const MAX_ACCOUNTS = 100;
-/** Écrites à chaque visite. Un calcul gardé ne doit donc jamais les lire. */
-const UNRELATED = new Set(["sessions", "user_presence", "user_daily_activity", "admin_audit", "training_recommendations"]);
+/** Écrites à chaque visite ou à chaque synchronisation. Un calcul gardé ne doit donc jamais les lire. */
+const UNRELATED = new Set(["platform_links", "sessions", "user_presence", "user_daily_activity", "admin_audit", "training_recommendations"]);
 
 /** Un seul exemplaire pour toute l'instance, quel que soit le module qui écrit. */
 const globalForCache = globalThis as unknown as { __chessTrainerResults?: ResultCache };

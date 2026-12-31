@@ -56,7 +56,7 @@ const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "sh
  * Mène aux Réglages (comptes liés, erreurs par pseudo).
  */
 function SyncPill() {
-  const { state } = useSync();
+  const { state, pending } = useSync();
   const [lastSynced, setLastSynced] = useState<Date | null | undefined>(undefined);
   const stamp = state.status === "ok" || state.status === "error" ? state.at.getTime() : 0;
 
@@ -81,7 +81,10 @@ function SyncPill() {
   /** Début du libellé, masqué sur téléphone où il ferait déborder l'en-tête. */
   let prefix = "";
   let tone = "text-foreground-muted";
-  if (state.status === "error") {
+  if (pending.waiting > 0) {
+    icon = Loader2;
+    label = pending.waiting > 1 ? `${pending.waiting} parties en analyse` : "1 partie en analyse";
+  } else if (state.status === "error") {
     icon = CloudAlert;
     label = "Synchro en échec";
     tone = "text-warning";

@@ -1,5 +1,5 @@
 import "server-only";
-import { Chess, DEFAULT_POSITION } from "chess.js";
+import { Chess, DEFAULT_POSITION, type Move } from "chess.js";
 import { applyBookOverride, evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import type { PositionAnalyser } from "@/core/analysis/types";
 import { gameOutcome } from "@/core/chess/termination";
@@ -13,9 +13,8 @@ export interface ImportedMoveResult {
   evaluated: EvaluatedMove;
 }
 
-export interface ImportedGameResult {
-  externalId: string;
-  pgn: string;
+/** Ce que le PGN dit de la partie, sans moteur. */
+export interface ImportedGameInfo {
   playerColor: "w" | "b";
   opponentName: string | null;
   opponentRating: number | null;
@@ -27,6 +26,11 @@ export interface ImportedGameResult {
   /** Tag PGN `TimeControl` brut ("600+5"), `null` s'il est absent — voir `lib/time-control.ts` pour l'affichage. */
   timeControl: string | null;
   playedAt: Date;
+}
+
+export interface ImportedGameResult extends ImportedGameInfo {
+  externalId: string;
+  pgn: string;
   moves: ImportedMoveResult[];
   /** Code ECO de la dernière position théorique atteinte, `null` si aucun coup n'était répertorié. */
   eco: string | null;
@@ -61,28 +65,11 @@ function parseRating(raw: string | undefined): number | null {
 }
 
 /**
- * Analyse une partie importée : qualifie TOUS les coups, joueur comme
- * adversaire — contrairement à la partie live (voir usePlayGame), qui n'évalue
- * que le joueur au fil de l'eau. `byPlayer` distingue les deux à la lecture :
- * les statistiques (précision, decks de révision, moments clés) restent
- * scopées au joueur, mais l'adversaire est désormais visible sur l'échiquier
- * et dans le journal de la revue de partie.
- *
- * Coûte environ deux fois plus de temps moteur qu'avant (tous les coups au
- * lieu d'un camp sur deux) — acceptable pour un import qui tourne déjà en
- * tâche de fond.
- *
- * Renvoie `null` quand la partie doit être ignorée : PGN illisible, variante
- * non standard, ou pseudo ne correspondant à aucun des deux camps (sécurité —
- * le prototype Python avait la même garde).
+ * Lit une partie sans l'analyser. `null` quand elle doit être ignorée : PGN
+ * illisible, variante non standard, ou pseudo ne correspondant à aucun des deux
+ * camps (sécurité — le prototype Python avait la même garde).
  */
-export async function analyseImportedGame(
-  analyser: PositionAnalyser,
-  pgn: string,
-  externalId: string,
-  username: string,
-  depth: number,
-): Promise<ImportedGameResult | null> {
+export function readImportedGame(pgn: string, username: string): { info: ImportedGameInfo; history: Move[] } | null {
   const chess = new Chess();
   try {
     chess.loadPgn(pgn);
@@ -102,8 +89,51 @@ export async function analyseImportedGame(
   else if (black.toLowerCase() === username.toLowerCase()) playerColor = "b";
   else return null;
 
-  const verboseHistory = chess.history({ verbose: true });
+  const history = chess.history({ verbose: true });
   const outcome = gameOutcome(chess);
+  return {
+    history,
+    info: {
+      playerColor,
+      opponentName: (playerColor === "w" ? black : white) || null,
+      opponentRating: parseRating(playerColor === "w" ? headers.BlackElo : headers.WhiteElo),
+      playerRating: parseRating(playerColor === "w" ? headers.WhiteElo : headers.BlackElo),
+      initialFen: history[0]?.before ?? DEFAULT_POSITION,
+      finalFen: chess.fen(),
+      result: outcome?.result ?? parseResultHeader(headers.Result),
+      termination: outcome?.termination ?? headers.Termination ?? null,
+      timeControl: headers.TimeControl ?? null,
+      playedAt: parsePlayedAt(headers),
+    },
+  };
+}
+
+/**
+ * Analyse une partie importée : qualifie TOUS les coups, joueur comme
+ * adversaire — contrairement à la partie live (voir usePlayGame), qui n'évalue
+ * que le joueur au fil de l'eau. `byPlayer` distingue les deux à la lecture :
+ * les statistiques (précision, decks de révision, moments clés) restent
+ * scopées au joueur, mais l'adversaire est désormais visible sur l'échiquier
+ * et dans le journal de la revue de partie.
+ *
+ * Coûte environ deux fois plus de temps moteur qu'avant (tous les coups au
+ * lieu d'un camp sur deux) — acceptable pour un import qui tourne déjà en
+ * tâche de fond.
+ *
+ * Renvoie `null` quand la partie doit être ignorée (voir `readImportedGame`).
+ */
+export async function analyseImportedGame(
+  analyser: PositionAnalyser,
+  pgn: string,
+  externalId: string,
+  username: string,
+  depth: number,
+  /** Appelé après chaque coup, avec la part déjà analysée (de 0 à 1). */
+  onProgress?: (share: number) => void,
+): Promise<ImportedGameResult | null> {
+  const read = readImportedGame(pgn, username);
+  if (!read) return null;
+  const { info, history: verboseHistory } = read;
 
   const moves: ImportedMoveResult[] = [];
   // Une fois sorti de la théorie répertoriée, on n'y revient jamais dans cette
@@ -136,27 +166,19 @@ export async function analyseImportedGame(
       moves.push({
         ply: i + 1,
         side: move.color,
-        byPlayer: move.color === playerColor,
+        byPlayer: move.color === info.playerColor,
         evaluated: finalEvaluated,
       });
     } catch {
       // Un coup isolé qui échoue à s'analyser ne doit pas faire perdre toute la partie.
     }
+    onProgress?.((i + 1) / verboseHistory.length);
   }
 
   return {
+    ...info,
     externalId,
     pgn,
-    playerColor,
-    opponentName: (playerColor === "w" ? black : white) || null,
-    opponentRating: parseRating(playerColor === "w" ? headers.BlackElo : headers.WhiteElo),
-    playerRating: parseRating(playerColor === "w" ? headers.WhiteElo : headers.BlackElo),
-    initialFen: verboseHistory[0]?.before ?? DEFAULT_POSITION,
-    finalFen: chess.fen(),
-    result: outcome?.result ?? parseResultHeader(headers.Result),
-    termination: outcome?.termination ?? headers.Termination ?? null,
-    timeControl: headers.TimeControl ?? null,
-    playedAt: parsePlayedAt(headers),
     moves,
     eco: lastBookMatch?.eco ?? null,
     openingName: lastBookMatch?.name ?? null,
