@@ -16,6 +16,7 @@ import { computeOpportunityReport, replyType, type OpportunityReport, type Repor
 import { findAlarmSignal, type AlarmSignal } from "@/core/training/alarm-signal";
 import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
 import { formatTimeControl } from "@/lib/time-control";
+import { loadOnlineMoves } from "@/server/queries/online-moves";
 
 export interface OpportunityPosition {
   id: string;
@@ -60,28 +61,7 @@ function toSanLine(fen: string, uciLine: readonly string[]): string[] {
 }
 
 async function loadCandidates(userId: string): Promise<ReportCandidate[]> {
-  const s = userScope(userId);
-  const rows = await db
-    .select({
-      gameId: moves.gameId,
-      playerColor: games.playerColor,
-      ply: moves.ply,
-      byPlayer: moves.byPlayer,
-      cpBefore: moves.cpBefore,
-      mateBefore: moves.mateBefore,
-      cpAfter: moves.cpAfter,
-      mateAfter: moves.mateAfter,
-      quality: moves.quality,
-      phase: moves.phase,
-      motifs: moves.motifs,
-      uci: moves.uci,
-      bestUci: moves.bestUci,
-      bestSan: moves.bestSan,
-    })
-    .from(moves)
-    .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(s.owns(moves, games), ne(games.source, "local")))
-    .orderBy(moves.gameId, moves.ply);
+  const rows = await loadOnlineMoves(userId);
 
   return rows.flatMap((reply, index): ReportCandidate[] => {
     const previous = rows[index - 1];

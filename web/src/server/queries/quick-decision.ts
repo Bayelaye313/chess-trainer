@@ -5,13 +5,14 @@ import "server-only";
  * joueur. Chaque réponse est un `training_events` de type `quick_decision` :
  * `entityId` = « partie:demi-coup », `score` selon `QUICK_SCORE`.
  */
-import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
+import { asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { LastAnswer } from "@/core/training/opportunities";
 import { computeOpeningTime, computeQuickExercise, openingLag, OPENING_PLIES, type OpeningTime, type QuickExercise } from "@/core/training/opening-time";
 import { computeOpeningTimeProgress, type OpeningTimeProgress } from "@/core/training/opening-time-progress";
 import { drawQuickSession, isSlowDecision, QUICK_SECONDS, wasSound, winLoss } from "@/core/training/quick-decision";
+import { loadOnlineMoves, type OnlineMove } from "@/server/queries/online-moves";
 
 export interface QuickPosition {
   id: string;
@@ -36,20 +37,14 @@ export interface QuickPosition {
 }
 
 /** Les 15 premiers coups de chaque partie humaine, dans l'ordre. */
-function loadOpenings(userId: string) {
-  return db
-    .select({ move: moves, playerColor: games.playerColor, timeControl: games.timeControl, opponentName: games.opponentName, openingName: games.openingName, playedAt: games.playedAt })
-    .from(moves)
-    .innerJoin(games, eq(moves.gameId, games.id))
-    .where(and(userScope(userId).owns(moves, games), ne(games.source, "local"), lte(moves.ply, OPENING_PLIES)))
-    .orderBy(moves.gameId, moves.ply);
+async function loadOpenings(userId: string): Promise<OnlineMove[]> {
+  return (await loadOnlineMoves(userId)).filter(({ ply }) => ply <= OPENING_PLIES);
 }
 
-type OpeningRow = Awaited<ReturnType<typeof loadOpenings>>[number];
-
-function slowDecisions(rows: readonly OpeningRow[]): QuickPosition[] {
-  return rows.flatMap(({ move: reply, playerColor, timeControl, opponentName, openingName, playedAt }, index): QuickPosition[] => {
-    const opponent = rows[index - 1]?.move;
+function slowDecisions(rows: readonly OnlineMove[]): QuickPosition[] {
+  return rows.flatMap((reply, index): QuickPosition[] => {
+    const { playerColor, timeControl, opponentName, openingName, playedAt } = reply;
+    const opponent = rows[index - 1];
     if (!reply.byPlayer || !reply.bestUci || !opponent || opponent.byPlayer || opponent.gameId !== reply.gameId || opponent.ply !== reply.ply - 1) return [];
     if (!isSlowDecision(opponent, reply, playerColor, timeControl)) return [];
     return [
@@ -101,9 +96,9 @@ export interface QuickReport {
 
 export async function loadQuickReport(userId: string): Promise<QuickReport> {
   const [rows, answers] = await Promise.all([loadOpenings(userId), loadAnswers(userId)]);
-  const played = [...Map.groupBy(rows, ({ move }) => move.gameId).values()].map((plies) => {
+  const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].map((plies) => {
     const [{ timeControl, openingName, playerColor }] = plies;
-    return { timeControl, openingName, playerColor, moves: plies.map(({ move }) => move) };
+    return { timeControl, openingName, playerColor, moves: plies };
   });
   return {
     exercise: computeQuickExercise(answers, new Map(slowDecisions(rows).map(({ id, playedSound }) => [id, playedSound]))),
@@ -121,11 +116,11 @@ export interface OpeningTimeProgressReport {
 /** Retard d'ouverture et valeur des coups, avant et depuis le premier exercice. */
 export async function getOpeningTimeProgress(userId: string): Promise<OpeningTimeProgressReport> {
   const [rows, answers] = await Promise.all([loadOpenings(userId), loadAnswers(userId)]);
-  const played = [...Map.groupBy(rows, ({ move }) => move.gameId).values()].flatMap((plies) => {
+  const played = [...Map.groupBy(rows, ({ gameId }) => gameId).values()].flatMap((plies) => {
     const [{ playedAt, timeControl, playerColor }] = plies;
-    const lag = openingLag({ moves: plies.map(({ move }) => move) });
+    const lag = openingLag({ moves: plies });
     if (lag === null || timeControl === null) return [];
-    const losses = plies.filter(({ move }) => move.byPlayer).map(({ move }) => winLoss(move, playerColor)).filter((loss) => loss !== null);
+    const losses = plies.filter(({ byPlayer }) => byPlayer).map((move) => winLoss(move, playerColor)).filter((loss) => loss !== null);
     return [{ playedAt, timeControl, lag, loss: losses.length > 0 ? losses.reduce((sum, loss) => sum + loss, 0) / losses.length : null }];
   });
   return { progress: computeOpeningTimeProgress(played, answers[0]?.at ?? null), answered: new Set(answers.map(({ id }) => id)).size };

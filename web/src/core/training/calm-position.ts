@@ -50,7 +50,11 @@ export function readPosition(fen: string, opponentSan: string): PositionReading 
   return { signal: chess.inCheck() ? "check" : opponentSan.includes("x") ? "capture" : hanging, mine, theirs };
 }
 
-export const readSignal = (fen: string, opponentSan: string): PositionSignal => readPosition(fen, opponentSan).signal;
+/** Une prise se lit dans le coup : inutile de chercher les pièces en prise, ce qui coûte cher. */
+export function readSignal(fen: string, opponentSan: string): PositionSignal {
+  if (opponentSan.includes("x")) return new Chess(fen).inCheck() ? "check" : "capture";
+  return readPosition(fen, opponentSan).signal;
+}
 
 /** Avant le 6e coup, le joueur récite encore son ouverture. */
 const FIRST_PLY = 11;

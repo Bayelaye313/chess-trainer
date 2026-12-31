@@ -1,10 +1,11 @@
 import "server-only";
-import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
+import { asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
-import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { trainingEvents, userScope } from "@/server/db/user-scope";
 import { compareAround, type ProgressComparison } from "@/core/training/pressure-progress";
 import { computePunishments, punishmentRates, type PunishmentReport } from "@/core/training/quiet-punishment";
 import { formatTimeControl } from "@/lib/time-control";
+import { loadFinishedMoves } from "@/server/queries/online-moves";
 
 export interface PunishmentOverview extends PunishmentReport {
   /** Fautes du joueur avant et depuis « Que menace-t-il ? », selon la réponse qui les punit. */
@@ -17,26 +18,7 @@ export interface PunishmentOverview extends PunishmentReport {
 export async function getQuietPunishments(userId: string): Promise<PunishmentOverview> {
   const s = userScope(userId);
   const [rows, answers] = await Promise.all([
-    db
-      .select({
-        gameId: moves.gameId,
-        playedAt: games.playedAt,
-        opponentName: games.opponentName,
-        timeControl: games.timeControl,
-        ply: moves.ply,
-        side: moves.side,
-        byPlayer: moves.byPlayer,
-        san: moves.san,
-        bestSan: moves.bestSan,
-        cpBefore: moves.cpBefore,
-        mateBefore: moves.mateBefore,
-        cpAfter: moves.cpAfter,
-        mateAfter: moves.mateAfter,
-      })
-      .from(moves)
-      .innerJoin(games, eq(moves.gameId, games.id))
-      .where(and(s.owns(moves, games), ne(games.source, "local"), isNotNull(games.result)))
-      .orderBy(moves.gameId, moves.ply),
+    loadFinishedMoves(userId),
     db
       .select({ id: trainingEvents.entityId, at: trainingEvents.occurredAt })
       .from(trainingEvents)
