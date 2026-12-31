@@ -64,6 +64,11 @@ import { FOUS_OPPOSES } from "./course-trees/jh-module-12-les-finales-de-fous-de
 import { TRANSITION_FINALE } from "./course-trees/jh-module-13-transition-milieu-de-partie-vers-finale";
 import { CONVERSION } from "./course-trees/jh-module-14-l-art-de-la-conversion";
 import { FOU_CONTRE_CAVALIER } from "./course-trees/jh-module-15-fou-contre-cavalier-mode-d-emploi";
+import { PLAN_LONG_TERME } from "./course-trees/jh-module-16-construire-un-plan-a-long-terme";
+import { CALCUL_INTUITION } from "./course-trees/jh-module-17-calcul-et-intuition-positionnelle";
+import { DYNAMIQUE_STATIQUE } from "./course-trees/jh-module-18-evaluation-dynamique-contre-statique";
+import { CASES_COULEUR_MILIEU } from "./course-trees/jh-module-19-les-cases-de-couleur-au-milieu-de-partie";
+import { ROI_ACTIF } from "./course-trees/jh-module-20-le-roi-actif-en-finale";
 
 /**
  * Cours en ARBRE COMPLET façon Lichess Study — cahier des charges du
@@ -348,6 +353,11 @@ export const COURSE_TREES: Record<string, CourseTree> = {
   "jh-module-13-transition-milieu-de-partie-vers-finale": TRANSITION_FINALE,
   "jh-module-14-l-art-de-la-conversion": CONVERSION,
   "jh-module-15-fou-contre-cavalier-mode-d-emploi": FOU_CONTRE_CAVALIER,
+  "jh-module-16-construire-un-plan-a-long-terme": PLAN_LONG_TERME,
+  "jh-module-17-calcul-et-intuition-positionnelle": CALCUL_INTUITION,
+  "jh-module-18-evaluation-dynamique-contre-statique": DYNAMIQUE_STATIQUE,
+  "jh-module-19-les-cases-de-couleur-au-milieu-de-partie": CASES_COULEUR_MILIEU,
+  "jh-module-20-le-roi-actif-en-finale": ROI_ACTIF,
   "jh-module-21-jouer-les-structures-fermees": { chapters: [{ title: "Rubinstein – Nimzowitsch, Berlin 1928", root: buildModule21() }] },
   "jh-module-22-affronter-le-fianchetto": { chapters: [{ title: "Botvinnik – Smyslov, Moscou 1954 (16e partie)", root: buildModule22() }] },
   "jh-module-23-le-controle-du-centre": { chapters: [{ title: "Alekhine – Euwe, Amsterdam 1935 (1re partie)", root: buildModule23() }] },

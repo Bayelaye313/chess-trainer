@@ -18,6 +18,11 @@ const IDS = [
   "jh-module-13-transition-milieu-de-partie-vers-finale",
   "jh-module-14-l-art-de-la-conversion",
   "jh-module-15-fou-contre-cavalier-mode-d-emploi",
+  "jh-module-16-construire-un-plan-a-long-terme",
+  "jh-module-17-calcul-et-intuition-positionnelle",
+  "jh-module-18-evaluation-dynamique-contre-statique",
+  "jh-module-19-les-cases-de-couleur-au-milieu-de-partie",
+  "jh-module-20-le-roi-actif-en-finale",
 ];
 
 describe("modules de Jesper Hall", () => {

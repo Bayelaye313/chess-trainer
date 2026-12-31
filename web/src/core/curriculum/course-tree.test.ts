@@ -28,7 +28,7 @@ describe("COURSE_TREES", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   // Les parties RAV de Jesper Hall (modules 21-25) sont des parties annotées par
   // leurs auteurs : leur raison d'être, ce sont leurs variantes. Les cours
