@@ -20,28 +20,27 @@ import type { GameResult } from "../chess/types";
  */
 
 /**
- * Précision (`computeAccuracy`) moyenne par niveau, mesurée par
- * `scripts/measure-bot-levels.mts precision`. À remesurer si les poids de
- * `computeAccuracy` changent. Au-delà de 2300 elle ne distingue plus les
- * niveaux (2600 : 91,0 %) : la courbe s'arrête là.
+ * Précision (`computeAccuracy`) moyenne par niveau Lichess, mesurée par
+ * `scripts/measure-bot-levels.mts precision` (24 mesures par niveau : 83,0 ·
+ * 83,2 · 85,3 · 86,5 · 87,7 · 88,3, à ± 0,5 à 1,8 près) puis lissée dans cette
+ * marge. À remesurer si les poids de `computeAccuracy` changent.
  */
 const ACCURACY_CURVE: readonly (readonly [accuracy: number, elo: number])[] = [
-  [80.5, 600],
-  [82.6, 850],
-  [86.4, 1150],
-  [87.9, 1500],
-  [88.8, 1750],
-  [89.8, 2000],
-  [90.6, 2300],
+  [82.7, 600],
+  [84, 850],
+  [85.2, 1150],
+  [86.4, 1500],
+  [87.7, 2000],
+  [88.3, 2300],
 ];
 
 /**
  * Écart-type (en Elo) de l'indice « précision » sur une partie de
- * `REFERENCE_MOVES` coups : dispersion mesurée (1,4 à 6,5 points) rapportée à
- * la pente de la courbe. Large, parce que la précision d'UNE partie dit peu.
+ * `REFERENCE_MOVES` coups : dispersion mesurée (2,2 à 5 points) rapportée à la
+ * pente de la courbe. Très large, parce que la précision d'UNE partie dit peu.
  */
-const ACCURACY_SD = 550;
-const REFERENCE_MOVES = 46;
+const ACCURACY_SD = 950;
+const REFERENCE_MOVES = 42;
 
 const PRIOR_ELO = 1300;
 const PRIOR_SD = 600;

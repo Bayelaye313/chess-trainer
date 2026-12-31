@@ -35,7 +35,8 @@ const OBVIOUS_MISTAKE_FACTOR = 0.4;
 
 const BACK_RANKS = { w: 1, b: -1 } as const;
 
-function moverScore(line: EngineLine, whiteToMove: boolean): number {
+/** Score borné, du point de vue du joueur au trait. */
+export function moverScore(line: EngineLine, whiteToMove: boolean): number {
   if (line.mate !== null) {
     const mate = toMoverPov(line.mate, whiteToMove);
     return mate > 0 ? MATE_VALUE - Math.min(mate, 50) : -MATE_VALUE + Math.min(-mate, 50);

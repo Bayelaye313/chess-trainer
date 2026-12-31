@@ -9,7 +9,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
-COPY scripts/setup-engine.mjs scripts/setup-engine.mjs
+COPY scripts/setup-engine.mjs scripts/human-worker.js scripts/
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build && mkdir -p data && chown node:node data

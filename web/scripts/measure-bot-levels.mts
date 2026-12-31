@@ -1,26 +1,32 @@
 /**
- * Mesure la force des bots débutants (`core/chess/bot-profiles.ts`) par matchs,
- * ancrés sur Stockfish `UCI_Elo 1320`, son plancher calibré.
+ * Mesure la force des bots (`core/chess/bot-profiles.ts`) par matchs. Sans
+ * mode : les bots débutants de SECOURS, ancrés sur Stockfish `UCI_Elo 1320`, son plancher calibré.
  *
  *   node --import tsx scripts/measure-bot-levels.mts [parties par match] [processus]
  *   node --import tsx scripts/measure-bot-levels.mts precision [parties par niveau]
+ *   node --import tsx scripts/measure-bot-levels.mts humain [parties par niveau] [processus] [id:rating:vigilance …]
  *
- * `precision` mesure la précision (`computeAccuracy`) de chaque niveau contre
- * lui-même : c'est la table d'étalonnage de `core/analysis/performance-rating.ts`.
+ * `humain` mesure les bots tels qu'on les affronte (réseau Maia-3), chacun
+ * contre le même réseau imitant tel quel un joueur Lichess de son niveau. Les triplets essaient d'autres réglages.
+ *
+ * `precision` mesure la précision (`computeAccuracy`) de joueurs Lichess imités,
+ * chacun contre lui-même : c'est la table d'étalonnage de `core/analysis/performance-rating.ts`.
  *
  * Chaîne : le niveau le plus fort contre 1320, puis chaque niveau contre celui
  * du dessus (un écart de 700 points ne se mesure pas directement). L'échelle
- * est celle des moteurs : ce n'est PAS un classement Lichess ou Chess.com.
+ * de ce mode est celle des moteurs, pas un classement Lichess ou Chess.com.
  */
 import { fork } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { Chess } from "chess.js";
 import { evaluateMove } from "../src/core/analysis/evaluate-move";
 import { computeAccuracy } from "../src/core/analysis/timeline";
 import type { EngineLine, PositionAnalyser } from "../src/core/analysis/types";
-import { BOT_PROFILES, WEAK_SEARCH, type BotProfile } from "../src/core/chess/bot-profiles";
+import { BOT_PROFILES, HUMAN_SEARCH, WEAK_SEARCH, type BotProfile } from "../src/core/chess/bot-profiles";
 import type { MoveQuality } from "../src/core/chess/types";
+import { BOARD_TOKENS, chooseHumanMove, encodeBoard, type HumanPlay } from "../src/core/engine/human-move";
 import { parseBestMove, parseInfoLine } from "../src/core/engine/uci";
 import { chooseWeakMove } from "../src/core/engine/weak-move";
 
@@ -30,12 +36,31 @@ const MAX_PLIES = 240;
 const ACCURACY_DEPTH = 12;
 const weakBots = BOT_PROFILES.filter((profile) => profile.weakPlay !== null);
 
-/** Un bot débutant, ou Stockfish bridé à cet `UCI_Elo`. */
-type Side = BotProfile | number;
-const sideOf = (id: string): Side => weakBots.find((bot) => bot.id === id) ?? Number(id);
+/** Un bot débutant de secours, un bot humain (« humain:id[:rating:vigilance] »), un joueur Lichess imité tel quel, gaffes comprises (« joueur:classement »), ou Stockfish bridé à cet `UCI_Elo`. */
+type Side = BotProfile | HumanPlay | number;
+function sideOf(spec: string): Side {
+  const [kind, id, rating, vigilance] = spec.split(":");
+  if (kind === "joueur") return { rating: Number(id), temperature: 1, topP: 1, vigilance: 0 };
+  if (kind !== "humain") return weakBots.find((bot) => bot.id === kind) ?? Number(kind);
+  const human = BOT_PROFILES.find((bot) => bot.id === id)!.human!;
+  return rating ? { ...human, rating: Number(rating), vigilance: Number(vigilance) } : human;
+}
+
+async function loadNetwork() {
+  const ort = await import("onnxruntime-web");
+  ort.env.wasm.numThreads = 1;
+  const session = await ort.InferenceSession.create(new Uint8Array(readFileSync(new URL("../public/engine/maia/maia3.onnx", import.meta.url))));
+  return async (fen: string, rating: number) => {
+    const elo = () => new ort.Tensor("float32", [rating], [1]);
+    const output = await session.run({ tokens: new ort.Tensor("float32", encodeBoard(fen), [1, 64, BOARD_TOKENS / 64]), elo_self: elo(), elo_oppo: elo() });
+    return output.logits_move.data as Float32Array;
+  };
+}
 
 /** Moteur WASM sous Node, et choix de coup de chaque camp. */
-async function createPlayer() {
+async function createPlayer(withNetwork = false) {
+  // Le réseau d'abord : Stockfish neutralise `fetch` sous Node, dont onnxruntime a besoin pour se charger.
+  const network = withNetwork ? await loadNetwork() : null;
   const engine = await createRequire(import.meta.url)("stockfish")("lite-single");
   const search = (fen: string, go: string, options: string[]) =>
     new Promise<{ best: string | null; lines: EngineLine[] }>((resolve) => {
@@ -65,7 +90,9 @@ async function createPlayer() {
       const { best } = await search(fen, `go depth ${side <= ANCHOR ? 5 : 10}`, ["MultiPV value 2", "UCI_LimitStrength value true", `UCI_Elo value ${side}`]);
       return best!;
     }
-    const { lines } = await search(fen, `go depth ${WEAK_SEARCH.depth}`, ["UCI_LimitStrength value false", `MultiPV value ${WEAK_SEARCH.lines}`]);
+    const scan = "vigilance" in side ? HUMAN_SEARCH : WEAK_SEARCH;
+    const { lines } = await search(fen, `go depth ${scan.depth}`, ["UCI_LimitStrength value false", `MultiPV value ${scan.lines}`]);
+    if ("vigilance" in side) return chooseHumanMove(fen, await network!(fen, side.rating), lines, side)!;
     const last = chess.history({ verbose: true }).at(-1);
     return chooseWeakMove(fen, lines, side.weakPlay!, last?.captured ? last.to : null)!;
   }
@@ -74,7 +101,7 @@ async function createPlayer() {
 }
 
 async function worker(aId: string, bId: string, games: number) {
-  const { search, choose } = await createPlayer();
+  const { search, choose } = await createPlayer(/humain|joueur/.test(aId + bId));
   let score = 0;
   for (let game = 0; game < games; game += 1) {
     const chess = new Chess();
@@ -97,7 +124,7 @@ async function worker(aId: string, bId: string, games: number) {
 
 /** Précision et nombre de coups de chaque camp, le niveau `id` jouant contre lui-même. */
 async function accuracyWorker(id: string, games: number) {
-  const { search, choose } = await createPlayer();
+  const { search, choose } = await createPlayer(id.startsWith("joueur"));
   const analyser: PositionAnalyser = {
     async analyse(fen) {
       const { best, lines } = await search(fen, `go depth ${ACCURACY_DEPTH}`, ["UCI_LimitStrength value false", "MultiPV value 2"]);
@@ -130,7 +157,7 @@ function runWorker<T>(args: string[]): Promise<T> {
 }
 
 async function measureAccuracy(games: number) {
-  const levels = [...weakBots.map((bot) => ({ id: bot.id as string, elo: bot.nominalElo })), ...[1500, 1750, 2000, 2300, 2600].map((elo) => ({ id: String(elo), elo }))];
+  const levels = [600, 850, 1150, 1500, 2000, 2300].map((elo) => ({ id: `joueur:${elo}`, elo }));
   await Promise.all(
     levels.map(async ({ id, elo }) => {
       const samples = await runWorker<[number, number][]>(["accuracy", id, String(games)]);
@@ -151,7 +178,21 @@ function match(aId: string, bId: string, games: number, processes: number): Prom
 const [mode, ...args] = process.argv.slice(2);
 if (mode === "match") await worker(args[0], args[1], Number(args[2]));
 else if (mode === "accuracy") await accuracyWorker(args[0], Number(args[1]));
-else if (mode === "precision") await measureAccuracy(Number(args[0] ?? 10));
+else if (mode === "humain") {
+  const [games = "60", processes = "5", ...tries] = args;
+  const bots = tries.length > 0 ? tries : BOT_PROFILES.filter((bot) => bot.human).map((bot) => bot.id);
+  const perMatch = Math.max(1, Math.floor(Number(processes) / bots.length));
+  await Promise.all(
+    bots.map(async (spec) => {
+      const profile = BOT_PROFILES.find((bot) => bot.id === spec.split(":")[0])!;
+      const played = Math.max(2, Math.round(Number(games) / perMatch / 2) * 2) * perMatch;
+      const score = await match(`humain:${spec}`, `joueur:${profile.nominalElo}`, Number(games), perMatch);
+      const s = Math.min(1 - 0.5 / played, Math.max(0.5 / played, score));
+      const margin = (1.96 * 400) / Math.LN10 / Math.sqrt(played * s * (1 - s));
+      console.log(`${spec.padEnd(18)} ${(score * 100).toFixed(1).padStart(5)} % contre un joueur ${profile.nominalElo} (${played} parties)  →  ${Math.round(profile.nominalElo + 400 * Math.log10(s / (1 - s)))} ± ${Math.round(margin)}`);
+    }),
+  );
+} else if (mode === "precision") await measureAccuracy(Number(args[0] ?? 10));
 else {
   const games = Number(mode ?? 200);
   const processes = Number(args[0] ?? 9);
