@@ -56,9 +56,9 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/scotch-game.pgn` (et l'en-tête
  * `scotch-game.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`
- * (Stockfish natif, voir `scripts/_tmp-sf-native.mts`). Les `[%eval]` viennent
- * du moteur, pas de la main ; `scripts/_tmp-check-evals.mts` signale les coups
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`
+ * (Stockfish natif, voir `scripts/opening-course/sf-native.mts`). Les `[%eval]` viennent
+ * du moteur, pas de la main ; `scripts/opening-course/check-evals.mts` signale les coups
  * blancs recommandés qui feraient chuter l'évaluation.
  * Règles de l'utilisateur : SAN en texte brut uniquement (jamais de figurine
  * Unicode), pas de guillemet droit dans un `[%txt]`.

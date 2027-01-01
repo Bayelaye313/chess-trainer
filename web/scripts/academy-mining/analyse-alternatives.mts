@@ -9,7 +9,7 @@ import { Chess } from "chess.js";
 
 const require = createRequire(import.meta.url);
 const Database = require("better-sqlite3");
-const BIN = "C:/Users/ab.gueye/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe";
+const BIN = process.env.SF_BIN ?? "stockfish";
 const [idsPath, outPath, depthArg] = process.argv.slice(2);
 const DEPTH = Number(depthArg ?? 16);
 const ids: string[] = JSON.parse(readFileSync(idsPath, "utf8"));

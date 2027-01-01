@@ -54,7 +54,7 @@ async function buildConfig(): Promise<NextAuthConfig> {
   // Connexion de développement : uniquement avec `next dev` ET DEV_LOGIN=1.
   // `process.env.NODE_ENV` est remplacé par une constante au build : en
   // production cette branche disparaît, et le module `dev-login` avec elle
-  // (vérifié par grep sur `.next/`, voir docs/auth/audit.md).
+  // (vérifié par grep sur `.next/`).
   if (process.env.NODE_ENV === "development") {
     const { withDevLogin } = await import("./dev-login");
     return withDevLogin(config);

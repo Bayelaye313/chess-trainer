@@ -260,7 +260,7 @@ describe("evaluateMove", () => {
     // Ni centipions ni mat des deux côtés : le moteur n'a rien renvoyé
     // d'exploitable pour une position qui n'a pourtant rien de théorique
     // (régression du bug « book » utilisé comme fourre-tout pour l'absence de
-    // score, voir CLAUDE.md « Book Moves »). Le coup reste neutre (`okay`),
+    // score, voir docs/04-REGLES-ANALYSE.md « Book Moves »). Le coup reste neutre (`okay`),
     // jamais étiqueté théorique sans vraie vérification ECO.
     const analyser = stubAnalyser({
       [START]: evaluation({ cp: null, mate: null, bestMoveUci: "d2d4" }),
@@ -330,7 +330,7 @@ describe("applyBookOverride", () => {
   });
 
   it("surclasse en théorique quel que soit le score moteur — même une gaffe apparente", () => {
-    // Règle CLAUDE.md explicite : « If a move is in the book theory, its
+    // Règle docs/04-REGLES-ANALYSE.md explicite : « If a move is in the book theory, its
     // evaluation score doesn't matter ; it must be labeled book. »
     const result = applyBookOverride(evaluated, true);
     expect(result.quality).toBe("book");

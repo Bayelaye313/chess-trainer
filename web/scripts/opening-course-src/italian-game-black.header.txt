@@ -26,7 +26,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * suit le moteur : levier ...d5 contre 5.c3, ...a6/...Ba7/...Ng4 contre
  * 5.O-O. Les branches théoriques s'arrêtent au plus tard au demi-coup 27 ;
  * les chapitres « Aléatoire surprise » prolongent de 8 coups environ avec les
- * Blancs comme camp « mou » (`_tmp-drift-w.mts` : `_tmp-drift.mts` ne fait
+ * Blancs comme camp « mou » (`drift-w.mts` : `drift.mts` ne fait
  * jouer « mou » que les Noirs).
  *
  * Convention côté Noirs (comme `op-caro-kann.ts`) : l'élève joue les Noirs ;
@@ -55,10 +55,10 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/italian-game-black.pgn` (et l'en-tête
  * `italian-game-black.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`
- * (Stockfish natif, voir `scripts/_tmp-sf-native.mts`). Les `[%eval]` viennent
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`
+ * (Stockfish natif, voir `scripts/opening-course/sf-native.mts`). Les `[%eval]` viennent
  * du moteur, pas de la main. Étape standard :
- * `scripts/_tmp-check-cited-evals.mts op-italian-game-black` doit sortir 0 écart
+ * `scripts/opening-course/check-cited-evals.mts op-italian-game-black` doit sortir 0 écart
  * (un chiffre n'est cité dans un commentaire que s'il est l'éval d'un nœud).
  * Règles de l'utilisateur : SAN en texte brut uniquement (jamais de figurine
  * Unicode), pas de guillemet droit dans un `[%txt]`.

@@ -34,9 +34,9 @@ export const CRITICAL_GAP_THRESHOLD = 10;
  * meilleur que l'alternative sage qui ne sacrifie rien — ce qui produisait
  * systématiquement un gros `secondBestGap`, et donc systématiquement
  * `critical`, avant même qu'`isBrilliantSacrifice` (`sacrifice.ts`) ait pu se
- * prononcer (elle refuse tout coup déjà `critical`, CLAUDE.md : « Critique »
+ * prononcer (elle refuse tout coup déjà `critical`, docs/04-REGLES-ANALYSE.md : « Critique »
  * et « Brillant » sont mutuellement exclusifs). Le vrai test du Critique
- * (CLAUDE.md : « la SEULE façon de sauver la position ») porte sur
+ * (docs/04-REGLES-ANALYSE.md : « la SEULE façon de sauver la position ») porte sur
  * l'alternative ELLE-MÊME : est-elle perdante dans l'absolu, pas seulement
  * moins bonne que le sommet du classement ? 50 = égalité stricte, même
  * convention que `sacrifice.ts#BRILLIANT_MIN_WIN_PERCENT_AFTER`.
@@ -93,7 +93,7 @@ export interface ClassifyMoveInput {
    * pièce qui vient de capturer la sienne n'est jamais une trouvaille, même
    * quand ignorer la reprise serait objectivement catastrophique — c'est
    * l'automatisme le plus élémentaire du jeu, pas un « seul coup qui sauve la
-   * position » au sens de CLAUDE.md. Voir `evaluate-move.ts` pour le calcul.
+   * position » au sens de docs/04-REGLES-ANALYSE.md. Voir `evaluate-move.ts` pour le calcul.
    */
   isObviousRecapture: boolean;
   /**

@@ -51,7 +51,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/kings-indian.pgn` (et l'en-tête
  * `kings-indian.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16 [pgn compilé]`.
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16 [pgn compilé]`.
  * Règles de l'utilisateur : SAN en texte brut uniquement (jamais de figurine
  * Unicode), pas de guillemet droit dans un `[%txt]` ni un `[%hint]`.
  */

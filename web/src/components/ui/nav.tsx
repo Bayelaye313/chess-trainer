@@ -35,7 +35,7 @@ interface NavItem {
   children?: readonly { href: string; label: string; match?: string }[];
 }
 
-/** Les 5 destinations (docs/redesign/direction.md §1). */
+/** Les 5 destinations (docs/05-DESIGN.md §1). */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Aujourd'hui", icon: Sun, match: ["/seance", "/debrief"] },
   { href: "/jouer", label: "Jouer", icon: ChessKnight, match: ["/jouer"] },

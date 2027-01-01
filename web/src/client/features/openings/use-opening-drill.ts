@@ -57,7 +57,7 @@
  *
  * Aucune dépendance au moteur Stockfish pour juger un coup : la validation
  * repose UNIQUEMENT sur la base ECO (`useBookContinuations`, le même hook que
- * l'arbre des variantes) — CLAUDE.md, « Book Moves » : la théorie se juge par
+ * l'arbre des variantes) — docs/04-REGLES-ANALYSE.md, « Book Moves » : la théorie se juge par
  * la position atteinte, jamais par un score moteur.
  *
  * TRAP EXPLORATION RÉACTIVE (sprint « Scotch Traps Pipeline » du 2026-09-13) :

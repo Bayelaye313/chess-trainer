@@ -1,13 +1,13 @@
 // Générateur jetable d'un cours d'ouverture `course-trees/op-<id>.ts` à partir d'un source PGN commenté.
 // Source : blocs « ## Titre du chapitre » suivis d'un PGN (commentaires en clair, [%csl]/[%cal] permis).
 // Sortie : chaque commentaire enveloppé dans [%txt "…"] (gel du lecteur) + [%eval x] Stockfish sur CHAQUE nœud.
-// usage: node --import tsx scripts/_tmp-build-opening-course.mts <source.pgn> <header.ts> <sortie.ts> [profondeur=16] [sortie.pgn]
+// usage: node --import tsx scripts/opening-course/build-opening-course.mts <source.pgn> <header.ts> <sortie.ts> [profondeur=16] [sortie.pgn]
 // Le nom exporté dérive du fichier de sortie (op-caro-kann.ts -> OP_CARO_KANN) ; [sortie.pgn] écrit en plus le PGN compilé.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { parseMoveTree, type ChessMoveNode } from "@/core/chess/move-tree";
-import { startEngine, whitePawns } from "./_tmp-sf-native.mjs";
+import { startEngine, whitePawns } from "./sf-native.mjs";
 
 const [srcPath, headerPath, outPath, depthArg, pgnOutPath] = process.argv.slice(2);
 const DEPTH = Number(depthArg ?? 16);

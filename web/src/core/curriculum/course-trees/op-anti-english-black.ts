@@ -21,7 +21,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Choix de 1...e5 : l'utilisateur a répondu 1...c5 à l'Anglaise, mais joue
  * 1.Nf3 Nc6 2.c4 e5, qui mène aux mêmes positions. Les chapitres « Aléatoire
  * surprise » prolongent la théorie avec les Blancs comme camp « mou »
- * (`_tmp-drift-w.mts`).
+ * (`drift-w.mts`).
  *
  * Convention côté Noirs (comme `op-berlin-black.ts`) : l'élève joue les
  * Noirs ; les fautes sont des coups BLANCS qui portent les 3 indices
@@ -35,7 +35,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/anti-english-black.pgn` (et l'en-tête
  * `anti-english-black.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`.
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`.
  * Aucune évaluation n'est citée dans la prose.
  */
 

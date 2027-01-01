@@ -16,7 +16,7 @@
  *
  * Pastille de qualité (`QualityBadge`) + surlignage des cases départ/arrivée
  * sur le DERNIER coup exploré — même mécanique que l'échiquier de revue de
- * partie (`game-review-screen.tsx#squareRenderer`), voir CLAUDE.md « UI
+ * partie (`game-review-screen.tsx#squareRenderer`), voir docs/04-REGLES-ANALYSE.md « UI
  * Mappings » : réutilisée à l'identique plutôt que réinventée, pour que
  * l'exploration d'une erreur d'ouverture se lise exactement comme celle d'une
  * partie entière.

@@ -270,7 +270,7 @@ export async function evaluateMove(
 }
 
 /**
- * Surclasse un coup analysé en « Théorique » (CLAUDE.md, règle « Book
+ * Surclasse un coup analysé en « Théorique » (docs/04-REGLES-ANALYSE.md, règle « Book
  * Moves ») : si la position atteinte est répertoriée en base ECO, le score
  * moteur ne compte plus — le coup est étiqueté `book`, point final, même s'il
  * a l'air d'une gaffe pour le moteur (un coup jouable en théorie mais mal vu

@@ -1,8 +1,8 @@
 // Génère une « dérive positionnelle » : les Blancs jouent le meilleur coup, les Noirs un coup calme
 // (pas une prise, pas une gaffe) qui perd entre MIN et MAX pion — le joueur de club « mou ».
-// usage: node --import tsx scripts/_tmp-drift.mts "<coups SAN depuis le départ>" <demi-coups> [prof=14] [min=0.15] [max=0.8]
+// usage: node --import tsx scripts/opening-course/drift.mts "<coups SAN depuis le départ>" <demi-coups> [prof=14] [min=0.15] [max=0.8]
 import { Chess } from "chess.js";
-import { startEngine, whitePawns } from "./_tmp-sf-native.mjs";
+import { startEngine, whitePawns } from "./sf-native.mjs";
 
 const [moves, pliesArg, depthArg, minArg, maxArg] = process.argv.slice(2);
 const PLIES = Number(pliesArg ?? 16), DEPTH = Number(depthArg ?? 14);

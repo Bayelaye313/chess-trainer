@@ -22,7 +22,7 @@ export const users = sqliteTable(
     name: text("name"),
     email: text("email").unique(),
     emailVerified: integer("email_verified", { mode: "timestamp_ms" }),
-    /** Enregistrée par l'adaptateur, jamais affichée (COEP bloque l'avatar distant, voir docs/auth/audit.md §4). */
+    /** Enregistrée par l'adaptateur, jamais affichée (COEP bloque l'avatar distant). */
     image: text("image"),
     role: text("role").$type<UserRole>().notNull().default("user"),
     status: text("status").$type<UserStatus>().notNull().default("active"),

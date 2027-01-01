@@ -11,7 +11,7 @@ export interface ScoreLike {
  * point de vue du joueur au trait.
  *
  * C'est le signal qui distingue « Meilleur coup » de « Critique » (voir
- * `chess/classify.ts` et CLAUDE.md « The Elite Move Triad ») : un grand écart
+ * `chess/classify.ts` et docs/04-REGLES-ANALYSE.md « The Elite Move Triad ») : un grand écart
  * signifie que toute autre réponse que le meilleur coup faisait déjà chuter
  * l'évaluation — la position n'offrait qu'une seule bonne option.
  *

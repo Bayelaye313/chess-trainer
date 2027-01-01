@@ -1,7 +1,7 @@
 /**
  * Le Coach Virtuel de la Revue de partie (`game-review-screen.tsx`) :
  * transforme un coup déjà analysé (`AnalysedPly`, `timeline.ts`) en phrase
- * humaine, sur le modèle « Humanized Coaching » de CLAUDE.md (« Left piece en
+ * humaine, sur le modèle « Humanized Coaching » de docs/04-REGLES-ANALYSE.md (« Left piece en
  * prise », jamais un simple delta de centipions).
  *
  * Pur (chess.js + les heuristiques bon marché déjà en place — `attacks.ts`,

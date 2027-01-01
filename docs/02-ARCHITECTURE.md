@@ -372,7 +372,7 @@ adverses par un simple segment, sans point intermédiaire. Assumé et documenté
 dans l'UI, pas caché : ce n'est pas une trace continue coup par coup.
 
 ### Palette du graphe : convention du domaine, pas la palette diverging générique
-La skill dataviz recommande une paire divergente à deux teintes (bleu↔rouge)
+L'usage courant est une paire divergente à deux teintes (bleu↔rouge)
 pour un encodage de polarité. Choix différent ici, délibéré : clair = avantage
 Blancs, sombre = avantage Noirs — la convention qu'un joueur d'échecs reconnaît
 déjà (comme les pièces elles-mêmes), plus lisible pour ce public qu'une paire

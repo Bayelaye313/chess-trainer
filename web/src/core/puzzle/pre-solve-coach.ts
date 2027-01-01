@@ -1,6 +1,6 @@
 /**
  * Message du Coach affiché AVANT que le joueur ne cherche le coup — la partie
- * manquante de « Humanized Coaching » (CLAUDE.md) côté puzzles.
+ * manquante de « Humanized Coaching » (docs/04-REGLES-ANALYSE.md) côté puzzles.
  *
  * Retour utilisateur direct : « on résout un puzzle sans savoir c'est quoi la
  * faiblesse ou l'opportunité présentée ». Jusqu'ici `PuzzleBoard` ne montrait

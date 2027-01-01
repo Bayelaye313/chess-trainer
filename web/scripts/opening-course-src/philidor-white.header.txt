@@ -26,7 +26,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * l'utilisateur est l'Écossaise (2...Nc6 3.d4) : aucun autre cours ne
  * traite 2...d6. Les branches théoriques s'arrêtent au plus tard au
  * demi-coup 27 ; les chapitres « Aléatoire surprise » prolongent avec les
- * Noirs comme camp « mou » (dérive en MultiPV 30, comme `_tmp-drift-w.mts`
+ * Noirs comme camp « mou » (dérive en MultiPV 30, comme `drift-w.mts`
  * mais camps inversés). La surprise 2 part du chapitre 3 (la Lion), plus
  * riche en plans que le chapitre 5.
  *
@@ -58,10 +58,10 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/philidor-white.pgn` (et l'en-tête
  * `philidor-white.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`
- * (Stockfish natif, voir `scripts/_tmp-sf-native.mts` ; sous Linux,
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`
+ * (Stockfish natif, voir `scripts/opening-course/sf-native.mts` ; sous Linux,
  * `SF_BIN=<chemin du binaire>`). Les `[%eval]` viennent du moteur, pas de la
- * main. Étape standard : `scripts/_tmp-check-cited-evals.mts op-philidor-white`
+ * main. Étape standard : `scripts/opening-course/check-cited-evals.mts op-philidor-white`
  * doit sortir 0 écart (un chiffre n'est cité dans un commentaire que s'il est
  * l'éval d'un nœud). Règles de l'utilisateur : SAN en texte brut uniquement
  * (jamais de figurine Unicode), pas de guillemet droit dans un `[%txt]`.
