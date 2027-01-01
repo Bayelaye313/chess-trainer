@@ -114,6 +114,7 @@ export function OpeningDrill({
   hintBehavior,
   playerSide,
   startInSansGuide = false,
+  onSelectionChange,
   // `onExit` : conservé dans les props ; la fiche a désormais un seul retour, en haut à gauche.
 }: {
   opening: OpeningLine;
@@ -133,6 +134,8 @@ export function OpeningDrill({
   playerSide?: "white" | "black";
   /** `?mode=sans-guide` — ligne principale/variante démarrée en Manche 2, voir `useOpeningDrill`. */
   startInSansGuide?: boolean;
+  /** La ligne que le joueur travaille : le sparring suit la même. */
+  onSelectionChange?: (selection: DrillSelection | null) => void;
   onExit?: () => void;
 }) {
   const drill = useOpeningDrill({ opening, plies, hintBehavior, playerSide, startInSansGuide });
@@ -254,6 +257,7 @@ export function OpeningDrill({
   }
 
   const selection = drill.selection;
+  useEffect(() => onSelectionChange?.(selection), [selection, onSelectionChange]);
 
   // Clé de suivi de la sélection COURANTE — `null` en mode Aléatoire/Test
   // Final/Erreur ciblée, jamais suivis en répétition espacée (voir

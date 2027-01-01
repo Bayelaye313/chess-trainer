@@ -36,8 +36,8 @@ import {
   type ClockState,
 } from "@/core/chess/clock";
 import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
-import { getBotProfile, HUMAN_SEARCH, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
-import { chooseHumanMove, type HumanPlay } from "@/core/engine/human-move";
+import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { playHumanMove } from "@/client/engine/play-human-move";
 import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
@@ -90,17 +90,6 @@ type EngineMode = "full" | number;
 
 function engineModeFor(profile: BotProfile): EngineMode {
   return profile.elo === null ? "full" : profile.elo;
-}
-
-/**
- * Coup d'un bot humain : le réseau dit ce qu'un joueur de ce niveau jouerait,
- * une recherche courte de Stockfish lui évite les étourderies visibles.
- */
-async function playHumanMove(engine: ChessEngine, fen: string, play: HumanPlay): Promise<string | null> {
-  const network = await loadHumanEngine();
-  const logits = await network.logits(fen, play.rating);
-  const { lines } = await engine.analyse(fen, HUMAN_SEARCH);
-  return chooseHumanMove(fen, logits, lines, play);
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));

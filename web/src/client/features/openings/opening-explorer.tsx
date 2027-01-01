@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { OPENING_COURSE_IDS } from "@/core/curriculum/opening-course-ids";
-import { findVariationByKey, MAIN_LINE_VARIATION_KEY } from "@/core/curriculum/opening-variation-key";
+import { findVariationByKey, MAIN_LINE_VARIATION_KEY, variationKeyFor } from "@/core/curriculum/opening-variation-key";
 import type { OpeningLine } from "@/core/curriculum/openings";
 import type { RepertoireDeviation } from "@/server/queries/opening-mistakes";
 import type { VariationAccuracy } from "@/server/queries/opening-progress";
@@ -31,6 +31,7 @@ import { OpeningStatsZone } from "./opening-stats-zone";
 import { SIDE_LABEL, SideDot } from "./side-dot";
 import { StudyProgressBar } from "./study-progress-bar";
 import type { DrillSelection } from "./use-opening-drill";
+import type { SparringLine } from "./use-opening-sparring";
 
 const SHEET_TABS = ["cours", "drill", "parties", "erreurs"] as const;
 
@@ -122,6 +123,18 @@ export function OpeningExplorer({
     for (const entry of variationAccuracies) map.set(entry.variationKey, entry.lastAccuracy);
     return map;
   }, [variationAccuracies]);
+
+  // Le sparring joue la ligne travaillée dans le drill ; hors d'une ligne suivie (Test Final, erreur ciblée), la principale.
+  const [drilled, setDrilled] = useState<DrillSelection | null>(null);
+  const sparringLine = useMemo<SparringLine>(() => {
+    const variation = drilled?.kind === "variation" ? drilled.variation : null;
+    return {
+      key: variation ? variationKeyFor({ kind: "variation", ...variation }) : MAIN_LINE_VARIATION_KEY,
+      label: variation?.name ?? `${name}, ligne principale`,
+      line: variation?.uciMoves ?? plies.map((ply) => ply.uci),
+      variations: [plies.map((ply) => ply.uci), ...variations.map(({ uciMoves }) => uciMoves)],
+    };
+  }, [drilled, name, plies, variations]);
 
   function trainOnDeviation(deviation: RepertoireDeviation) {
     const round: DrillRound = {
@@ -218,6 +231,7 @@ export function OpeningExplorer({
                 inReviewQueue={drillVariationKey != null}
                 playerSide={sideOverride}
                 startInSansGuide={startInSansGuide}
+                onSelectionChange={setDrilled}
                 onExit={() => router.push("/ouvertures")}
               />
             </div>
@@ -237,9 +251,7 @@ export function OpeningExplorer({
               <Disclosure summary="Jouer cette ligne contre le moteur" className="border-b">
                 <OpeningSparring
                   openingId={opening.id}
-                  openingName={name}
-                  variationKey={drillVariationKey ?? MAIN_LINE_VARIATION_KEY}
-                  script={autoStartSelection.kind === "variation" ? autoStartSelection.variation.uciMoves : plies.map((ply) => ply.uci)}
+                  line={sparringLine}
                   playerSide={sideOverride ?? opening.side}
                 />
               </Disclosure>
