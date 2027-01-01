@@ -6,7 +6,6 @@ import { Chess } from "chess.js";
 import { ListOrdered } from "lucide-react";
 import { Chessboard } from "react-chessboard";
 import type { BotProfileId } from "@/core/chess/bot-profiles";
-import { closestBot } from "@/core/training/replay-position";
 import type { ReplayPosition } from "@/server/queries/replay-positions";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { BoardPanel } from "./board-panel";
@@ -37,7 +36,7 @@ export function ReplayScreen({ positions }: { positions: ReplayPosition[] }) {
   const [chosenBot, setChosenBot] = useState<BotProfileId | null>(null);
 
   const selected = positions.find((position) => position.gameId === selectedId) ?? positions[0];
-  const profileId = chosenBot ?? closestBot(selected.opponentRating);
+  const profileId = chosenBot ?? selected.opponentBot;
   const preview = useMemo(() => positionAfter(selected.moves), [selected]);
 
   const picking = game.status === "setup" || game.status === "over";

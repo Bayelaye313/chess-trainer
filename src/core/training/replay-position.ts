@@ -3,7 +3,6 @@
  * sans gagner, la position d'où la reprendre contre le bot, pendules comprises.
  */
 import { moveClock, parseTimeControl } from "@/core/chess/move-times";
-import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
 import type { ClockState } from "@/core/chess/clock";
 
 /** Environ une pièce mineure d'avance. */
@@ -81,12 +80,4 @@ export function createReplayClock(clock: NonNullable<ReplayStart["clock"]>, play
     running: null,
     since: 0,
   };
-}
-
-/** Bot de niveau le plus proche de l'adversaire d'origine ; « Club » si son classement est inconnu. */
-export function closestBot(opponentRating: number | null): BotProfileId {
-  if (opponentRating === null) return "club";
-  return BOT_PROFILES.reduce((best, profile) =>
-    Math.abs(profile.nominalElo - opponentRating) < Math.abs(best.nominalElo - opponentRating) ? profile : best,
-  ).id;
 }

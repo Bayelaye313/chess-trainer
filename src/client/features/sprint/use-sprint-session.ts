@@ -8,7 +8,6 @@ import { moveSound } from "@/core/analysis/move-fx";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { getBotProfile } from "@/core/chess/bot-profiles";
 import { LOW_TIME_MS, pauseClock, remainingMs, runClock, type ClockState } from "@/core/chess/clock";
-import { closestBot } from "@/core/training/replay-position";
 import { hasKept, SPRINT_MOVES, SPRINT_MS, type SprintMove } from "@/core/training/sprint";
 import { useEngine } from "@/client/engine/engine-context";
 import { loadHumanEngine } from "@/client/engine/human-engine";
@@ -178,7 +177,7 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
     const startedAt = Date.now();
     try {
       if (!engine) throw new Error("Moteur indisponible.");
-      const uci = await playFreely(engine, board.fen(), getBotProfile(closestBot(position.opponentRating)), MIN_REPLY_MS);
+      const uci = await playFreely(engine, board.fen(), getBotProfile(position.opponentBot), MIN_REPLY_MS);
       if (!uci) throw new Error("Aucun coup.");
       await new Promise((resolve) => setTimeout(resolve, MIN_REPLY_MS - (Date.now() - startedAt)));
       const move = board.move(uci);

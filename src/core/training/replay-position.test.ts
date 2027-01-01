@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestBot, createReplayClock, findReplayStart, type ReplayPly } from "./replay-position";
+import { createReplayClock, findReplayStart, type ReplayPly } from "./replay-position";
 
 /** Évaluations avant chaque coup (Blancs) ; `clock` : secondes restantes après le coup. */
 function game(evals: (number | "mat" | "mat noir")[], clocks: (number | null)[], player: "w" | "b" = "w"): ReplayPly[] {
@@ -46,8 +46,4 @@ describe("position de reprise", () => {
     expect(findReplayStart(game([0, 0, 299], [9, 9, 9]), "w", "300")).toBeNull();
     expect(findReplayStart(game([0, 0, 400], [99, 99, 99]).slice(1), "w", "300")).toBeNull();
   });
-});
-
-it("choisit le bot le plus proche de l'adversaire", () => {
-  expect([closestBot(null), closestBot(500), closestBot(1010), closestBot(1700)]).toEqual(["club", "poussin", "amateur", "club"]);
 });

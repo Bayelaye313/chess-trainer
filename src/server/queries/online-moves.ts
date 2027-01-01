@@ -13,6 +13,7 @@ export const loadOnlineMoves = cache(async (userId: string) =>
   db
     .select({
       gameId: moves.gameId,
+      source: games.source,
       playedAt: games.playedAt,
       timeControl: games.timeControl,
       playerColor: games.playerColor,

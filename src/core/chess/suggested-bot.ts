@@ -56,3 +56,8 @@ export function suggestBot(level: PlatformRating): BotProfileId {
   const rating = toBotScale(level);
   return BOT_PROFILES.filter(({ human }) => human).reduce((best, profile) => (Math.abs(profile.nominalElo - rating) < Math.abs(best.nominalElo - rating) ? profile : best)).id;
 }
+
+/** Le bot qui tient la place de l'adversaire d'une partie ; « Club » si son classement est inconnu. */
+export function botLikeOpponent({ source, timeControl, opponentRating }: { source: PlatformRating["source"] | "local"; timeControl: string | null; opponentRating: number | null }): BotProfileId {
+  return source === "local" || opponentRating === null ? "club" : suggestBot({ source, timeControl, rating: opponentRating });
+}

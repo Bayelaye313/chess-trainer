@@ -9,6 +9,8 @@ import "server-only";
 import { asc, eq, gte, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
 import { moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import type { BotProfileId } from "@/core/chess/bot-profiles";
+import { botLikeOpponent } from "@/core/chess/suggested-bot";
 import { SPRINTS_PER_DAY } from "@/core/training/day-session";
 import type { LastAnswer } from "@/core/training/opportunities";
 import { startOfUtcDay } from "@/core/training/priority";
@@ -22,7 +24,8 @@ export interface SprintPosition extends SprintCandidate {
   ply: number;
   playerColor: "w" | "b";
   opponentName: string | null;
-  opponentRating: number | null;
+  /** Le bot du niveau de l'adversaire d'origine. */
+  opponentBot: BotProfileId;
   playedAt: Date;
   /** Position avant le dernier coup adverse, puis ce coup. */
   fenStart: string;
@@ -48,7 +51,7 @@ async function computeCandidates(userId: string): Promise<SprintPosition[]> {
         hasSlipped: slip !== null,
         playerColor: start.playerColor,
         opponentName: start.opponentName,
-        opponentRating: start.opponentRating,
+        opponentBot: botLikeOpponent(start),
         playedAt: start.playedAt,
         fenStart: previous.fenBefore,
         previousSan: previous.san,

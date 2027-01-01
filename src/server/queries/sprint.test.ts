@@ -27,7 +27,7 @@ it("tire les fins de partie du compte contre des humains, et n'enregistre que se
   await seedGame("b", "autre");
 
   expect(await drawSprintPositions("a")).toEqual([
-    { id: "partie:61", gameId: "partie", ply: 61, hasSlipped: true, playerColor: "w", opponentName: "X", opponentRating: 1200, playedAt: AT, fenStart: "f60", previousSan: "m60", previousUci: "u60", fen: "f61", slip: { san: "m63", after: 1 } },
+    { id: "partie:61", gameId: "partie", ply: 61, hasSlipped: true, playerColor: "w", opponentName: "X", opponentBot: "club", playedAt: AT, fenStart: "f60", previousSan: "m60", previousUci: "u60", fen: "f61", slip: { san: "m63", after: 1 } },
   ]);
 
   const answer = { gameId: "partie", ply: 61, isKept: true, seconds: 999 };

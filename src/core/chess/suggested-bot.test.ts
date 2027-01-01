@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { suggestBot, toBotScale, type PlatformRating } from "./suggested-bot";
+import { botLikeOpponent, suggestBot, toBotScale, type PlatformRating } from "./suggested-bot";
 
 const level = (source: PlatformRating["source"], timeControl: string | null, rating: number): PlatformRating => ({ source, timeControl, rating });
 
@@ -34,4 +34,10 @@ it("ne baisse jamais quand le classement monte", () => {
     const scaled = Array.from({ length: 60 }, (_, index) => toBotScale(level(source, timeControl, 100 + index * 50)));
     expect(scaled).toEqual(scaled.toSorted((a, b) => a - b));
   }
+});
+
+it("remplace un adversaire par le bot de son niveau, converti depuis son site", () => {
+  const bot = (source: "chesscom" | "lichess" | "local", opponentRating: number | null) => botLikeOpponent({ source, timeControl: "300", opponentRating });
+  expect([bot("chesscom", 1000), bot("lichess", 1100), bot("lichess", 2700)]).toEqual(["club", "amateur", "expert"]);
+  expect([bot("chesscom", null), bot("local", 2000)]).toEqual(["club", "club"]);
 });

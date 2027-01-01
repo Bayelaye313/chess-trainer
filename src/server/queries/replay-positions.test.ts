@@ -15,7 +15,7 @@ await seedUsers(db, "a", "b");
 /** Trois demi-coups ; les Blancs ont +5 avant le troisième. */
 async function seedGame(userId: string, id: string, result: "1-0" | "0-1" | "1/2-1/2" | null, day: number, termination = "x won by resignation", source: "chesscom" | "local" = "chesscom") {
   const at = new Date(Date.UTC(2026, 11, day));
-  await db.insert(games).values({ id, userId, source, externalId: id, pgn: "x", initialFen: START, playerColor: "w", timeControl: "300", result, termination, playedAt: at, createdAt: at });
+  await db.insert(games).values({ id, userId, source, externalId: id, pgn: "x", initialFen: START, playerColor: "w", opponentRating: 1000, timeControl: "300", result, termination, playedAt: at, createdAt: at });
   await db.insert(moves).values(
     ["e4", "f6", "d4"].map((san, index) => ({
       userId, gameId: id, ply: index + 1, side: index % 2 ? ("b" as const) : ("w" as const), byPlayer: index % 2 === 0, uci: "e2e4", san, fenBefore: START,
@@ -39,7 +39,7 @@ it("propose les avantages non gagnés et suit les reprises, compte par compte", 
 
   const before = await listReplayPositions("a");
   expect(before.map(({ gameId, ending, attempts }) => [gameId, ending, attempts])).toEqual([["perdue", "timeout", 0], ["nulle", "draw", 0]]);
-  expect(before[0]).toMatchObject({ ply: 3, moves: ["e4", "f6"], cp: 500, clock: { playerMs: 99_000, opponentMs: 99_000, incrementMs: 0 } });
+  expect(before[0]).toMatchObject({ opponentBot: "club", ply: 3, moves: ["e4", "f6"], cp: 500, clock: { playerMs: 99_000, opponentMs: 99_000, incrementMs: 0 } });
 
   // Commencée mais jamais finie : pas un essai.
   const open = await replay("perdue");

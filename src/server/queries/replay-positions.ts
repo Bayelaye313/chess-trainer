@@ -11,13 +11,16 @@ import "server-only";
 import { and, desc, eq, isNotNull, ne, or } from "drizzle-orm";
 import { db } from "@/server/db";
 import { games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import type { BotProfileId } from "@/core/chess/bot-profiles";
+import { botLikeOpponent } from "@/core/chess/suggested-bot";
 import { findReplayStart, type ReplayPly, type ReplayStart } from "@/core/training/replay-position";
 
 export interface ReplayPosition extends ReplayStart {
   gameId: string;
   playerColor: "w" | "b";
   opponentName: string | null;
-  opponentRating: number | null;
+  /** Le bot du niveau de l'adversaire d'origine. */
+  opponentBot: BotProfileId;
   timeControl: string | null;
   playedAt: Date;
   /** Comment la partie d'origine a fini. */
@@ -48,6 +51,7 @@ export async function listReplayPositions(userId: string): Promise<ReplayPositio
     db
       .select({
         gameId: games.id,
+        source: games.source,
         playerColor: games.playerColor,
         opponentName: games.opponentName,
         opponentRating: games.opponentRating,
@@ -85,7 +89,7 @@ export async function listReplayPositions(userId: string): Promise<ReplayPositio
   }
 
   const positions = [...byGame.values()].flatMap((plies): ReplayPosition[] => {
-    const { gameId, playerColor, opponentName, opponentRating, timeControl, playedAt, result, termination } = plies[0];
+    const { gameId, source, playerColor, opponentName, opponentRating, timeControl, playedAt, result, termination } = plies[0];
     const start = findReplayStart(plies satisfies ReplayPly[], playerColor, timeControl);
     if (!start) return [];
     const scores = replays.filter((replay) => replay.sourceGameId === gameId && replay.score !== null).map((replay) => replay.score);
@@ -95,7 +99,7 @@ export async function listReplayPositions(userId: string): Promise<ReplayPositio
         gameId,
         playerColor,
         opponentName,
-        opponentRating,
+        opponentBot: botLikeOpponent({ source, timeControl, opponentRating }),
         timeControl,
         playedAt,
         ending: result === "1/2-1/2" ? "draw" : /\btime\b/i.test(termination ?? "") ? "timeout" : "loss",
