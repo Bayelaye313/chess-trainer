@@ -68,6 +68,7 @@ import {
   initialCourseTreeNav,
   isPlayerTurn,
   moveArrowRevealed,
+  opponentAwaitsReader,
   playedCoachContext,
   turnOfFen,
   type PlayedMove,
@@ -155,8 +156,11 @@ export function CourseTreeViewer({
   positionNotes = [],
   onPositionChange,
   onFinish,
+  playerSide,
 }: {
   tree: CourseTree;
+  /** Camp du lecteur : échiquier vu de son côté, et c'est lui qu'il joue. Absent : le camp au trait au début du chapitre. */
+  playerSide?: "white" | "black";
   onComplete?: () => void;
   /** À la fin du dernier chapitre : un bouton « Continuer » vers la suite de la leçon. */
   onFinish?: () => void;
@@ -169,7 +173,7 @@ export function CourseTreeViewer({
   const [state, dispatch] = useReducer(courseTreeNavReducer, initialFocus, (focus) => initialNavFor(tree, focus));
   const chapter = tree.chapters[state.chapterIndex];
   const root = chapter.root;
-  const playerColor = turnOfFen(root.fen);
+  const playerColor = playerSide ? (playerSide === "white" ? "w" : "b") : turnOfFen(root.fen);
   const playing = state.mode === "play";
 
   const currentNode = useMemo(() => findNode(root, state.currentId) ?? root, [root, state.currentId]);
@@ -191,7 +195,7 @@ export function CourseTreeViewer({
       : null;
   // Gel `[%txt]` ou bulle du coach : le coup qui vient d'être joué porte un
   // texte à lire, et la réponse adverse attend « Suivant » / Espace.
-  const awaitingRead = playing && !lineFinished && (currentNode.freeze || coachSlot !== null) && turnOfFen(currentNode.fen) !== playerColor;
+  const awaitingRead = playing && opponentAwaitsReader(currentNode, playerColor, { atRoot: parentNode === null, coachSpeaks: coachSlot !== null });
   const liveScore = useLiveEvaluation(currentNode.fen);
   // `[%eval #0]` : la position est un mat, le camp au trait est maté.
   const checkmatedBy = currentNode.showEvalBar && currentNode.evaluationMate === 0 ? (turnOfFen(currentNode.fen) === "w" ? "b" : "w") : null;
@@ -411,7 +415,7 @@ export function CourseTreeViewer({
       </div>
     ) : awaitingRead ? (
       <div className="flex items-center justify-between gap-2">
-        <p className="font-medium text-foreground">Lis le commentaire, puis passe à la réponse adverse.</p>
+        <p className="font-medium text-foreground">{parentNode ? "Lis le commentaire, puis passe à la réponse adverse." : `Lis l'introduction : les ${sideLabel(turnOfFen(root.fen))} commencent.`}</p>
         <Button variant="primary" onClick={playReply} className="shrink-0">
           Suivant (Espace)
         </Button>

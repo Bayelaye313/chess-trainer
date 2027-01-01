@@ -31,7 +31,7 @@ export default async function OpeningCoursePage({
   const positionNotes = await listCoursePositionNotes(userId, opening.id);
   return (
     <div className="mx-auto w-full max-w-[1240px]">
-      <OpeningCourse openingId={opening.id} openingName={opening.name} initialFocus={initialFocus} positionNotes={positionNotes} />
+      <OpeningCourse openingId={opening.id} openingName={opening.name} side={opening.side} initialFocus={initialFocus} positionNotes={positionNotes} />
     </div>
   );
 }
