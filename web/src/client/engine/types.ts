@@ -6,8 +6,6 @@ export type AnalysisProgress = (evaluation: PositionEvaluation) => void;
 export interface EngineOptions {
   /** Bride la force du moteur sur un ELO cible. */
   elo?: number;
-  /** Nombre de threads (build multi-thread seulement). */
-  threads?: number;
   /** Taille de la table de hachage, en Mo. */
   hashMb?: number;
 }

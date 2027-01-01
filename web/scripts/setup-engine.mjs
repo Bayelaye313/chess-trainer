@@ -3,7 +3,7 @@
  * installe le réseau des bots humains (Maia-3) avec son moteur d'exécution.
  *
  * Le glue JS de Stockfish se charge directement comme Worker classique
- * (`new Worker('/engine/stockfish-18-lite.js')`) et résout son .wasm par
+ * (`new Worker('/engine/stockfish-18-lite-single.js')`) et résout son .wasm par
  * convention de nom, à côté de lui. Le passer par le bundler casserait cette
  * résolution — d'où la copie en statique.
  *
@@ -19,10 +19,8 @@ const src = join(root, "node_modules", "stockfish", "bin");
 const dest = join(root, "public", "engine");
 
 // Builds "lite" uniquement : ~7 Mo contre ~113 Mo pour les complètes, et déjà
-// très au-dessus du niveau humain. multi-thread + repli single-thread.
+// très au-dessus du niveau humain. Un seul fil : voir stockfish-engine.ts.
 const FILES = [
-  "stockfish-18-lite.js",
-  "stockfish-18-lite.wasm",
   "stockfish-18-lite-single.js",
   "stockfish-18-lite-single.wasm",
 ];

@@ -11,13 +11,19 @@
  * de l'application.
  */
 import type { AnalysisLimit, EngineLine, PositionEvaluation } from "@/core/analysis/types";
-import { selectEngineBuild, recommendedThreads, type EngineBuild } from "./loader";
 import { clampElo, type AnalysisProgress, type ChessEngine, type EngineOptions } from "./types";
 import { goCommand, parseBestMove, parseInfoLine } from "@/core/engine/uci";
 
 /**
+ * Build à un seul fil, servie en statique (voir scripts/setup-engine.mjs). Nos
+ * analyses s'arrêtent à une profondeur fixe : sur un PC portable, huit fils y
+ * étaient plusieurs fois plus lents qu'un seul, et figeaient la page.
+ */
+const ENGINE_URL = "/engine/stockfish-18-lite-single.js";
+
+/**
  * Au-delà, on considère que le moteur ne répondra plus. Assez long pour une
- * recherche profonde sur la build mono-thread de repli, assez court pour ne
+ * recherche profonde sur une machine lente, assez court pour ne
  * pas laisser l'utilisateur face à une interface figée sans explication.
  */
 const COMMAND_TIMEOUT_MS = 45_000;
@@ -57,14 +63,11 @@ export class StockfishEngine implements ChessEngine {
    */
   private configuredMultiPv = 2;
 
-  readonly build: EngineBuild;
-
-  constructor(build: EngineBuild = selectEngineBuild()) {
+  constructor() {
     if (typeof window === "undefined") {
       throw new Error("StockfishEngine ne peut être instancié que côté client.");
     }
-    this.build = build;
-    this.worker = new Worker(build.url);
+    this.worker = new Worker(ENGINE_URL);
     this.worker.addEventListener("message", (event: MessageEvent) => {
       if (typeof event.data !== "string") return;
       for (const listener of this.listeners) listener(event.data);
@@ -163,10 +166,6 @@ export class StockfishEngine implements ChessEngine {
 
   configure(options: EngineOptions): Promise<void> {
     return this.enqueue(async () => {
-      if (this.build.multiThreaded) {
-        const threads = options.threads ?? recommendedThreads();
-        this.send(`setoption name Threads value ${threads}`);
-      }
       if (options.hashMb !== undefined) {
         this.send(`setoption name Hash value ${options.hashMb}`);
       }
@@ -309,7 +308,7 @@ export class StockfishEngine implements ChessEngine {
   }
 
   stop(): void {
-    if (!this.disposed) this.send("stop");
+    if (!this.disposed && !this.crashed) this.send("stop");
   }
 
   dispose(): void {

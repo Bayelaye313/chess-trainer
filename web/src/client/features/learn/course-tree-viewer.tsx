@@ -99,15 +99,24 @@ function useLiveEvaluation(fen: string): EvalScore | null {
   useEffect(() => {
     if (!engine) return;
     const id = ++requestId.current;
+    let searching = false;
     const timer = setTimeout(() => {
+      searching = true;
       engine
         .analyse(fen, { depth: LIVE_EVAL_DEPTH })
         .then((evaluation) => {
           if (requestId.current === id) setScore({ cp: evaluation.cp, mate: evaluation.mate });
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          searching = false;
+        });
     }, LIVE_EVAL_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // Position quittée : sans cet arrêt, les analyses s'empilaient à chaque coup.
+      if (searching) engine.stop();
+    };
   }, [engine, fen]);
   return score;
 }
