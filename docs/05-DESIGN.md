@@ -66,7 +66,7 @@ Remplace la « salle d'étude de nuit ». Valeurs relevées dans un navigateur s
 
 ## 4. Jetons
 
-Source unique : `web/src/app/globals.css`. Contrastes : `node web/scripts/audit-contrast.mjs web/src/app/globals.css`.
+Source unique : `src/app/globals.css`. Contrastes : `node scripts/audit-contrast.mjs src/app/globals.css`.
 
 ## 5. Primitives (`src/components/ui/`)
 

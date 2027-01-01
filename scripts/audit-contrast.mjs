@@ -1,7 +1,7 @@
 // Contraste AA des couples texte/fond des jetons de globals.css.
-// Usage : node web/scripts/audit-contrast.mjs web/src/app/globals.css
+// Usage : node scripts/audit-contrast.mjs src/app/globals.css
 import { readFileSync } from "node:fs";
-const css = readFileSync(process.argv[2] ?? "web/src/app/globals.css", "utf8");
+const css = readFileSync(process.argv[2] ?? "src/app/globals.css", "utf8");
 const root = css.slice(css.indexOf(":root"), css.indexOf("}", css.indexOf(":root")));
 const tokens = Object.fromEntries([...root.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };

@@ -1,7 +1,7 @@
 # Programme 1000 Heures — pipeline de contenu
 
 Produit `src/core/programme/content/phase-<n>.json`, lu par l'onglet `/programme`.
-Toutes les commandes se lancent depuis `web/`.
+Toutes les commandes se lancent depuis la racine du dépôt.
 
 ```sh
 # Prérequis : le dump officiel des puzzles Lichess (CC0)
@@ -48,7 +48,7 @@ Le dump local a été retéléchargé le 2026-11-04 (6 193 530 puzzles, SHA-256 
 Reprise après une interruption (rien n'est refait) :
 
 ```sh
-cd web && setsid nohup scripts/programme/run-step.sh 4 auto > data/programme/phase-4/runner.out 2>&1 &
+setsid nohup scripts/programme/run-step.sh 4 auto > data/programme/phase-4/runner.out 2>&1 &
 # phase 5, dans l'ordre : select, puis auto
-cd web && mkdir -p data/programme/phase-5 && setsid nohup sh -c 'scripts/programme/run-step.sh 5 select && scripts/programme/run-step.sh 5 auto' > data/programme/phase-5/runner.out 2>&1 &
+mkdir -p data/programme/phase-5 && setsid nohup sh -c 'scripts/programme/run-step.sh 5 select && scripts/programme/run-step.sh 5 auto' > data/programme/phase-5/runner.out 2>&1 &
 ```

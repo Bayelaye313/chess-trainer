@@ -3,7 +3,7 @@
 Scripts qui ont produit les lots 1 à 3 (octobre 2026) : `data/import/academy/lot*-*.json`.
 Chaque puzzle est une position réelle (base Lichess ou étude), rejouée par chess.js
 et vérifiée coup par coup par Stockfish avant import. Toutes les commandes se lancent
-depuis `web/`.
+depuis la racine du dépôt.
 
 ## Puzzles tirés de la base Lichess
 

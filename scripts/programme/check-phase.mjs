@@ -1,4 +1,4 @@
-// Contrôles d'une phase générée (src/core/programme/content/phase-<n>.json), depuis web/ :
+// Contrôles d'une phase générée (src/core/programme/content/phase-<n>.json), depuis la racine :
 //
 //   node scripts/programme/check-phase.mjs <phase>
 //

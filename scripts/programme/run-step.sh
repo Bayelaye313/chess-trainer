@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lanceur des étapes lourdes du Programme 1000 Heures sur un poste à 4 Go de RAM partagé.
 #
-# Usage (depuis n'importe où ; le script se place dans web/) :
+# Usage (depuis n'importe où ; le script se place à la racine du dépôt) :
 #   scripts/programme/run-step.sh <phase> select           # sélection (une passe sur le dump, ≈ 16 min)
 #   scripts/programme/run-step.sh <phase> verify [lot]     # vérification Stockfish par lots (75 par défaut) jusqu'au bout
 #   scripts/programme/run-step.sh <phase> build            # construction de src/core/programme/content/phase-<n>.json
@@ -11,7 +11,7 @@
 #   scripts/programme/run-step.sh exec <libellé> -- <commande…>   # n'importe quelle commande lourde (tsc, next build…)
 #
 # Reprise après interruption (rien n'est refait, verify saute les candidats déjà dans verify-0.jsonl) :
-#   cd web && setsid nohup scripts/programme/run-step.sh 4 auto > data/programme/phase-4/runner.out 2>&1 &
+#   setsid nohup scripts/programme/run-step.sh 4 auto > data/programme/phase-4/runner.out 2>&1 &
 #
 # Garanties :
 # - Verrou /tmp/programme.lock (PID du lanceur) : un seul lanceur à la fois ; un second attend que le

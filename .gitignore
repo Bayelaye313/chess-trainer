@@ -1,32 +1,42 @@
-# Fichiers et dossiers « cachés » : réglages d'éditeur, d'assistant IA, secrets…
-# Tout est ignoré, sauf les exceptions ci-dessous.
+# Fichiers et dossiers « cachés » : réglages d'éditeur, d'assistant IA, secrets
+# (.env.local), caches (.next)… Tout est ignoré, sauf les exceptions ci-dessous.
 .*
 !.gitignore
 !.gitattributes
 !.node-version
-!web/.dockerignore
-!web/.env.example
+!.dockerignore
+!.env.example
 
 # Consignes d'assistants IA : elles restent en local.
 CLAUDE.md
 CLAUDE.local.md
 AGENTS.md
 
-# Bases de données et sauvegardes : données personnelles.
+# Dépendances et fichiers générés.
+/node_modules/
+/out/
+/build/
+/coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# Binaires Stockfish, recopiés depuis node_modules par scripts/setup-engine.mjs.
+/public/engine/
+
+# Base locale, sauvegardes et corpus bruts (le dump Lichess pèse ~300 Mo) : seul
+# l'extrait src/server/curriculum/dataset/*.ndjson est versionné.
+/data/
+/backups/
 *.db
 *.db-shm
 *.db-wal
-web/backups/
 
-# Scripts jetables.
+# Clés et scripts jetables.
+*.pem
 _tmp-*
-
-# Corpus bruts d'ingestion : le dump Lichess pèse ~300 Mo compressé et ne doit
-# jamais entrer dans le dépôt. Seul son EXTRAIT versionné compte
-# (web/src/server/curriculum/dataset/*.ndjson).
-web/data/raw/
 
 # docs/ : seules les notes du projet, numérotées, sont versionnées. Livres de
 # référence, captures et journaux de travail restent en local.
-docs/*
-!docs/[0-9][0-9]-*.md
+/docs/*
+!/docs/[0-9][0-9]-*.md

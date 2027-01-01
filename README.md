@@ -23,14 +23,14 @@ Il faut **Node 22.15 ou plus** (version de référence : [.node-version](.node-v
 
 ```bash
 git clone https://github.com/Bayelaye313/chess-trainer.git
-cd chess-trainer/web
+cd chess-trainer
 npm install                  # copie aussi Stockfish dans public/engine/
 cp .env.example .env.local   # puis remplis les valeurs ci-dessous
 npm run setup                # base et contenu (~310 Mo de puzzles Lichess)
 npm run dev
 ```
 
-Dans `web/.env.local`, pour travailler en local sans compte Google :
+Dans `.env.local`, pour travailler en local sans compte Google :
 
 ```bash
 AUTH_SECRET=   # résultat de : openssl rand -base64 33
@@ -47,23 +47,20 @@ réimporter les ouvertures et les puzzles.
 
 ```
 .
-├── web/                 # l'application
-│   ├── src/
-│   │   ├── app/         # routes Next.js
-│   │   ├── core/        # domaine échiquéen pur, sans React ni base de données
-│   │   ├── client/      # code du navigateur : moteur, composants par domaine
-│   │   ├── server/      # base de données, Server Actions, import, authentification
-│   │   ├── components/  # interface partagée
-│   │   └── lib/         # utilitaires
-│   ├── drizzle/         # migrations SQL
-│   └── scripts/         # installation, sauvegarde, fabrication du contenu
-├── deploy/              # Docker Compose, Caddy, mise à jour du serveur
-└── docs/                # documentation
+├── src/
+│   ├── app/         # routes Next.js
+│   ├── core/        # domaine échiquéen pur, sans React ni base de données
+│   ├── client/      # code du navigateur : moteur, composants par domaine
+│   ├── server/      # base de données, Server Actions, import, authentification
+│   ├── components/  # interface partagée
+│   └── lib/         # utilitaires
+├── drizzle/         # migrations SQL
+├── scripts/         # installation, sauvegarde, fabrication du contenu
+├── deploy/          # Docker Compose, Caddy, mise à jour du serveur
+└── docs/            # documentation
 ```
 
 ## Commandes
-
-À lancer depuis `web/`.
 
 | Commande | Effet |
 |---|---|

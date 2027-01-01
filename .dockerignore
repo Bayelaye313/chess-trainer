@@ -1,11 +1,14 @@
-.git
-.next
+.*
 node_modules
 data
 backups
+docs
+deploy
 public/engine
-.env*
 *.db*
 *.log
 *.tsbuildinfo
+CLAUDE.md
+AGENTS.md
+README.md
 scripts/_tmp-*

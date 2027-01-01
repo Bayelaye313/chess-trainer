@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Notes et captures locales, hors du dépôt.
+    "docs/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

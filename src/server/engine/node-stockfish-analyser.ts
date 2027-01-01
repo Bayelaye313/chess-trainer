@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Stockfish 18 côté Node, pour les scripts (`web/scripts`). L'import des parties
+ * Stockfish 18 côté Node, pour les scripts (`scripts`). L'import des parties
  * passe par `engine-team.ts`, dans des processus à part.
  *
  * Distinct de `StockfishEngine` (navigateur, Worker + postMessage) : ici tout

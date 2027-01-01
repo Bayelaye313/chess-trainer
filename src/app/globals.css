@@ -19,7 +19,7 @@
   --border: #e1e3e8;
   --border-strong: #8d94a1;
 
-  /* Texte — tous ≥ 4,5:1 sur le blanc et le gris (web/scripts/audit-contrast.mjs). */
+  /* Texte — tous ≥ 4,5:1 sur le blanc et le gris (scripts/audit-contrast.mjs). */
   --foreground: #16181d;
   --foreground-muted: #4a505c;
   --foreground-subtle: #626977;

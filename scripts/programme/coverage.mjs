@@ -1,6 +1,6 @@
 // Couverture d'une phase en cours de vérification : les candidats déjà vérifiés suffisent-ils pour `build` ?
 //
-//   node scripts/programme/coverage.mjs <phase>        (depuis web/)
+//   node scripts/programme/coverage.mjs <phase>        (depuis la racine)
 //
 // Minimum pour construire la phase (aucune valeur chiffrée n'est écrite dans la spec, il est déduit du code) :
 //   - 6 puzzles par jour de concept (PUZZLES_PER_DAY, core/programme/adaptive.ts) ;

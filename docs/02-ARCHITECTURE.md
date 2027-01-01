@@ -42,7 +42,7 @@ Stockfish est sous **GPLv3**. Il est chargé comme binaire séparé depuis
 ## 2. Organisation du code
 
 ```
-web/src/
+src/
 ├── core/                        # DOMAINE PUR — aucune dépendance React, Next ou DB
 │   ├── chess/
 │   │   ├── types.ts             # MoveQuality, GamePhase, Motif, GameResult
@@ -268,7 +268,7 @@ peut rejeter sans protection en amont.
 `lib/` restent neutres, importables des deux côtés.
 
 Au passage : l'ancien prototype Flask (`chess-trainer/` et son `.venv` à la
-racine du dépôt) a été supprimé — entièrement porté et corrigé dans `web/`,
+racine du dépôt) a été supprimé — entièrement porté et corrigé dans l'application actuelle,
 il ne servait plus de référence active. Le code reste consultable dans
 l'historique git si besoin. Les assets SVG par défaut de `create-next-app`
 (non référencés nulle part) ont aussi été retirés de `public/`.

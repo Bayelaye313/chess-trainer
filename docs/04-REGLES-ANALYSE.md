@@ -41,6 +41,6 @@ stratégique ou erreur positionnelle.
 ## 4. UI Mappings
 
 - Les symboles viennent de `QUALITY_SYMBOL` (`!!`, `!`, `★`, `📖`), jamais d'une chaîne écrite sur place.
-- Les couleurs viennent des jetons de `web/src/app/globals.css`, jamais d'une valeur en dur. Les
+- Les couleurs viennent des jetons de `src/app/globals.css`, jamais d'une valeur en dur. Les
   couleurs de qualité restent vives sur les pastilles et passent par `--quality-*-text` dans le texte.
 - Le reste du thème est décrit dans [05-DESIGN.md](05-DESIGN.md).

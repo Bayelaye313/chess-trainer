@@ -9,7 +9,7 @@ x-journaux: &journaux
 services:
   app:
     image: chess-trainer-app
-    build: { context: ../web, target: app }
+    build: { context: .., target: app }
     restart: unless-stopped
     init: true
     environment:
@@ -65,7 +65,7 @@ services:
   # À lancer une fois, application arrêtée : docker compose run --rm --build contenu
   contenu:
     profiles: [outils]
-    build: { context: ../web, target: outils }
+    build: { context: .., target: outils }
     command: ["node", "scripts/setup-content.mjs"]
     environment:
       DATABASE_PATH: data/chess-trainer.db

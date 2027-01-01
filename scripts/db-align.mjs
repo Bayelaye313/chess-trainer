@@ -16,7 +16,7 @@
  *      `created_at` = `when` du journal), si elles n'y sont pas déjà.
  * Le tout dans une transaction. Idempotent : relancé, il ne fait rien.
  *
- * Usage (depuis web/, TOUJOURS après sauvegarde ou sur une copie) :
+ * Usage (depuis la racine, TOUJOURS après sauvegarde ou sur une copie) :
  *   DATABASE_PATH=/chemin/copie.db node scripts/db-align.mjs
  *   DATABASE_PATH=/chemin/copie.db npm run db:migrate
  */
