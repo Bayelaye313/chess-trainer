@@ -16,6 +16,7 @@ import { EndgameProgressCard } from "@/client/features/reports/endgame-progress-
 import { ErrorChainsCard } from "@/client/features/reports/error-chains-card";
 import { ErrorTrendsCard } from "@/client/features/reports/error-trends-card";
 import { IdeasCard } from "@/client/features/reports/ideas-card";
+import { LatePointsCard } from "@/client/features/reports/late-points-card";
 import { OpeningTimeCard } from "@/client/features/reports/opening-time-card";
 import { OpportunityProgressCard } from "@/client/features/reports/opportunity-progress-card";
 import { QueenEffectCard } from "@/client/features/reports/queen-effect-card";
@@ -42,7 +43,7 @@ const isNet = (verdict: string | null) => verdict === "better" || verdict === "w
 export default async function RapportPage({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { onglet } = await searchParams;
-  const { overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades } = await getProgressReport(userId);
+  const { overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades, latePoints } = await getProgressReport(userId);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-6">
@@ -109,6 +110,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
                       ...(openingTime.progress
                         ? [{ id: "ouverture", isAnswered: isNet(openingTime.progress.lag.verdict) || isNet(openingTime.progress.loss.verdict), card: <OpeningTimeCard data={openingTime} /> }]
                         : []),
+                      ...(latePoints.before.games > 0 ? [{ id: "fins", isAnswered: latePoints.isLeaking || isNet(latePoints.verdict), card: <LatePointsCard data={latePoints} /> }] : []),
                       { id: "reprises", isAnswered: pressure.measures.some(({ verdict }) => isNet(verdict)), card: <PressureProgressCard data={pressure} /> },
                     ]}
                   />

@@ -37,12 +37,13 @@ export interface OpeningTimeProgress {
 
 const mean = (values: readonly number[]) => (values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length);
 
-export function compareMeans(before: readonly number[], after: readonly number[]): MeanVerdict | null {
+/** `significantZ` dépend du nombre de comparaisons affichées ensemble. */
+export function compareMeans(before: readonly number[], after: readonly number[], significantZ = SIGNIFICANT_Z): MeanVerdict | null {
   if (Math.min(before.length, after.length) < PROGRESS_MIN_GAMES) return null;
   const [a, b] = [mean(before)!, mean(after)!];
   const variance = (values: readonly number[], center: number) => values.reduce((sum, value) => sum + (value - center) ** 2, 0) / (values.length - 1) / values.length;
   const spread = Math.sqrt(variance(before, a) + variance(after, b));
-  if (spread === 0 || Math.abs(b - a) / spread < SIGNIFICANT_Z) return "unclear";
+  if (spread === 0 || Math.abs(b - a) / spread < significantZ) return "unclear";
   return b < a ? "better" : "worse";
 }
 

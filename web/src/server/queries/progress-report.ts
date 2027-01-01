@@ -7,6 +7,7 @@ import { getDiagnosis } from "@/server/queries/diagnosis";
 import { getErrorChains } from "@/server/queries/error-chains";
 import { getErrorTrends } from "@/server/queries/error-trends";
 import { getIdeaProgress } from "@/server/queries/idea-test";
+import { getLatePoints } from "@/server/queries/late-points";
 import { rememberForAccount } from "@/server/queries/memory";
 import { getObjectiveState } from "@/server/queries/objective";
 import { getOpportunityProgress } from "@/server/queries/opportunities";
@@ -23,7 +24,7 @@ import { getWarmUpEffect } from "@/server/queries/warm-up";
 import { getEndgameProgress } from "@/server/queries/winning-endgames";
 
 async function computeProgressReport(userId: string) {
-  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades] = await Promise.all([
+  const [overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades, latePoints] = await Promise.all([
     getPlayerProgress(userId),
     getMoveQualityTally(userId),
     getCourseGamesOverview(userId),
@@ -46,8 +47,9 @@ async function computeProgressReport(userId: string) {
     getQueenEffect(userId),
     listFreeQueenTrades(userId),
     getTradeProgress(userId),
+    getLatePoints(userId),
   ]);
-  return { overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades };
+  return { overview, qualityTally, courseGames, trends, timing, pressure, opportunities, warmUp, openingTime, thinkingTime, diagnosis, defeats, chains, costs, objective, retention, punishments, ideas, endgames, queenEffect, queenTrades, trades, latePoints };
 }
 
 /** À ne pas modifier : partagé entre les visites. */
