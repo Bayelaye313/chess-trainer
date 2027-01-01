@@ -42,6 +42,7 @@ describe("jeu humain", () => {
   it("dès le Club, chaque coup est relu", () => {
     expect(getBotProfile("club").human!.vigilance).toBe(1);
     expect(getBotProfile("champion").human!.vigilance).toBe(1);
+    expect(getBotProfile("expert").human!.vigilance).toBe(1);
   });
 });
 

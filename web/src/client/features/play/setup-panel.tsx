@@ -19,7 +19,7 @@ const COLORS: readonly { value: "w" | "b"; label: string }[] = [
 ];
 
 /**
- * Réglage minimal d'une partie : niveau du bot (6 profils), couleur,
+ * Réglage minimal d'une partie : niveau du bot (7 profils), couleur,
  * « Commencer ». Le dernier choix est mémorisé (localStorage) ; sans lui, le
  * bot du niveau du joueur est proposé, et reste signalé ensuite. Avec
  * `autoStart`, la partie démarre seule dès que le moteur est prêt
@@ -103,7 +103,7 @@ export function SetupPanel({
                 aria-checked={active}
                 onClick={() => setProfileId(profile.id)}
                 className={cx(
-                  "flex min-h-14 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors",
+                  "flex min-h-14 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors last:odd:col-span-2",
                   active ? "border-accent bg-accent/6 ring-1 ring-accent" : "border-border bg-surface hover:bg-surface-muted",
                 )}
               >
