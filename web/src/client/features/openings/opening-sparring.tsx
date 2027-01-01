@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, CircleCheck, Loader2, TriangleAlert, Undo2 } from "lucide-react";
+import { ArrowRight, CircleCheck, Loader2, Swords, Undo2 } from "lucide-react";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles } from "@/client/features/board/board-theme";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { OpeningExitNote } from "./opening-exit-note";
 import { useOpeningSparring, type SparringLine, type SparringResult } from "./use-opening-sparring";
 import { useSparringMoveBias } from "./use-sparring-move-bias";
 
@@ -26,10 +27,16 @@ export function OpeningSparring({ openingId, line, playerSide }: { openingId: st
         <p className="max-w-[60ch] text-sm text-foreground-muted">
           Ligne : <span className="font-medium text-foreground">{line.label}</span>, celle du drill. Ton adversaire la suit jusqu&apos;au bout, puis joue comme un joueur de club.
         </p>
-        <Button variant="primary" disabled={sparring.isStarting} onClick={() => void sparring.start(line)}>
-          Lancer le sparring
-          <ArrowRight aria-hidden="true" />
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" disabled={sparring.isStarting} onClick={() => void sparring.start(line)}>
+            Lancer le sparring
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <ButtonLink href={`/jouer?ouverture=${encodeURIComponent(openingId)}&variante=${encodeURIComponent(line.key)}&couleur=${playerColor}`}>
+            <Swords aria-hidden="true" />
+            En faire une vraie partie
+          </ButtonLink>
+        </div>
       </div>
     );
   }
@@ -54,12 +61,7 @@ export function OpeningSparring({ openingId, line, playerSide }: { openingId: st
         <div aria-live="polite" className="space-y-3">
           {exit ? (
             <div className="space-y-3">
-              <p className="flex items-start gap-2">
-                <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
-                <span>
-                  Ton coup <span className="font-mono font-semibold">{exit.san}</span> sort de l&apos;ouverture. La ligne continuait par <span className="font-mono font-semibold">{exit.expectedSan}</span>.
-                </span>
-              </p>
+              <OpeningExitNote exit={exit} />
               {!result && (
                 <Button onClick={sparring.takeBack}>
                   <Undo2 aria-hidden="true" />

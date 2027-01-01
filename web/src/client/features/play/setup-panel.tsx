@@ -1,7 +1,7 @@
 "use client";
 
 import { AppLink } from "@/components/ui/app-link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2, Route, TriangleAlert } from "lucide-react";
 import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
 import { TIME_CONTROLS } from "@/core/chess/clock";
@@ -28,15 +28,21 @@ export function SetupPanel({
   loading,
   startLines = [],
   autoStart = false,
+  initialColor,
+  openingPicker,
   onStart,
 }: {
   engineReady: boolean;
   loading: boolean;
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
+  /** Couleur demandée par le lien d'arrivée : passe devant le dernier réglage. */
+  initialColor?: "w" | "b";
+  /** Choix de l'ouverture, selon la couleur. */
+  openingPicker?: (color: "w" | "b") => ReactNode;
   onStart: (color: "w" | "b", profileId: BotProfileId, timeControl: string | null) => void;
 }) {
-  const [color, setColor] = useState<"w" | "b">("w");
+  const [color, setColor] = useState<"w" | "b">(initialColor ?? "w");
   const [profileId, setProfileId] = useState<BotProfileId>("club");
   const [timeControl, setTimeControl] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
@@ -51,12 +57,12 @@ export function SetupPanel({
     /* eslint-disable react-hooks/set-state-in-effect -- restauration unique d'une préférence locale */
     if (last) {
       setProfileId(last.profileId);
-      setColor(last.color);
+      if (!initialColor) setColor(last.color);
       setTimeControl(last.timeControl);
     }
     setRestored(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  }, [initialColor]);
 
   function start() {
     writeLastSetup({ profileId, color, timeControl });
@@ -156,6 +162,8 @@ export function SetupPanel({
           <p className="mt-2 text-xs text-foreground-muted">La pendule s&apos;arrête pendant l&apos;analyse de ton coup. Pas de reprise de coup.</p>
         )}
       </fieldset>
+
+      {openingPicker?.(color)}
 
       {startLines.length > 0 && (
         <div className="flex gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm">

@@ -9,6 +9,8 @@
  * `server-only` (~3 Mo, voir `next.config.ts`), ces actions sont son seul
  * accès depuis le bac à sable côté client.
  */
+import type { OpeningBook } from "@/core/engine/opening-replies";
+import { getOpeningBook } from "@/server/queries/opening-book";
 import type { PopularMove } from "@/server/import/lichess-explorer";
 import { findBookMove, type OpeningMatch } from "@/server/import/openings";
 import {
@@ -26,6 +28,11 @@ export async function getBookContinuations(fen: string): Promise<BookContinuatio
 /** Briefing théorique temps réel (philosophie/objectif/suggestion moteur) du nœud atteint par `fen` — voir `use-opening-coaching-briefing.ts`. */
 export async function getOpeningCoachingBriefing(openingId: string, fen: string): Promise<OpeningNodeBriefing | null> {
   return getOpeningNodeBriefing(openingId, fen);
+}
+
+/** Les coups d'un bot fidèle à cette ouverture ; `null` : ouverture ou variante inconnue. */
+export async function loadOpeningBook(openingId: string, variationKey: string | null): Promise<OpeningBook | null> {
+  return getOpeningBook(openingId, variationKey);
 }
 
 /** Fréquence humaine des coups depuis `fen` (Lichess Opening Explorer) — voir `use-move-popularity.ts`. */

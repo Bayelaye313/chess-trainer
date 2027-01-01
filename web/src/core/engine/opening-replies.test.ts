@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { locateInOpening } from "./opening-replies";
+import { findOpeningExit, locateInOpening } from "./opening-replies";
 
 const italian = ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"];
 const evans = [...italian, "b2b4", "c5b4"];
@@ -29,5 +29,18 @@ describe("locateInOpening", () => {
   it("retrouve la ligne quand les coups sont joués dans un autre ordre", () => {
     const london = { line: ["d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6"], variations: [] };
     expect(locateInOpening(london, ["d2d4", "g8f6", "c1f4", "d7d5"])).toEqual({ where: "line", replies: [{ uci: "e2e3", games: 1 }] });
+  });
+});
+
+describe("findOpeningExit", () => {
+  it("nomme le coup du joueur qui sort de l'ouverture, et celui qu'elle attendait", () => {
+    expect(findOpeningExit(book, [...italian.slice(0, 4), "f1b5", "a7a6"], "w")).toEqual({ san: "Bb5", expectedSan: "Bc4", ply: 4, isAfterLine: false });
+    expect(findOpeningExit(book, [...italian, "a2a3"], "w")).toEqual({ san: "a3", expectedSan: "d3", ply: 6, isAfterLine: true });
+  });
+
+  it("ne reproche rien au joueur qui la suit, ni après sa fin, ni quand l'adversaire en sort", () => {
+    expect(findOpeningExit(book, italian, "w")).toBeNull();
+    expect(findOpeningExit(book, [...evans, "c2c3"], "w")).toBeNull();
+    expect(findOpeningExit(book, ["e2e4", "c7c5", "b1c3"], "w")).toBeNull();
   });
 });

@@ -1,17 +1,40 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
-import { ListOrdered, Route } from "lucide-react";
+import { BookOpen, ListOrdered, Route } from "lucide-react";
 import { pickBotStartLine, type BotStartLine } from "@/core/training/daily-plan";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
+import { OpeningExitNote } from "@/client/features/openings/opening-exit-note";
+import { displayOpeningName } from "@/client/features/openings/opening-display";
+import type { BotProfileId } from "@/core/chess/bot-profiles";
+import { loadOpeningBook } from "@/server/actions/openings";
+import { OpeningPicker, type NamedVariation, type OpeningChoice, type PlayableOpening } from "./opening-picker";
 import { BoardPanel } from "./board-panel";
 import { BOT_DISPLAY } from "./bot-display";
 import { PlayCoachBubble } from "./coach-bubble";
 import { GameResultPanel } from "./game-result-panel";
 import { MoveFeed } from "./move-feed";
 import { SetupPanel } from "./setup-panel";
-import { usePlayGame } from "./use-play-game";
+import { usePlayGame, type OpeningView, type PlayedOpening } from "./use-play-game";
+
+const OPENING_ERROR = "L'ouverture n'a pas pu être chargée. Réessaie, ou choisis « Libre ».";
+
+/** L'ouverture jouée, et si la partie y est encore. */
+function OpeningStatus({ opening: { label, isInside, exit } }: { opening: OpeningView }) {
+  return (
+    <div aria-live="polite" className="space-y-1.5 rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm">
+      <p className="flex gap-2">
+        <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-book" />
+        <span>
+          <span className="font-medium">{label}</span>
+          {!exit && <span className="text-foreground-muted"> · {isInside ? "dans l'ouverture" : "la théorie est finie, à toi de jouer"}</span>}
+        </span>
+      </p>
+      {exit && <OpeningExitNote exit={exit} />}
+    </div>
+  );
+}
 
 /**
  * Lancement et partie en cours contre le bot (`/jouer`). La logique de jeu
@@ -26,14 +49,45 @@ import { usePlayGame } from "./use-play-game";
 export function PlayScreen({
   startLines = [],
   autoStart = false,
+  openings = [],
+  initialChoice = null,
+  initialColor,
   links,
 }: {
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
+  openings?: readonly PlayableOpening[];
+  /** Ouverture demandée depuis sa page. */
+  initialChoice?: NamedVariation | null;
+  initialColor?: "w" | "b";
   /** Accès à l'échauffement et à « Termine ta partie », au-dessus du réglage. */
   links?: ReactNode;
 }) {
   const game = usePlayGame();
+  // Ici plutôt que dans le réglage, démonté pendant la partie : la revanche garde l'ouverture.
+  const [choice, setChoice] = useState<OpeningChoice | null>(initialChoice);
+  const [color, setColor] = useState(initialColor);
+  const [openingError, setOpeningError] = useState(false);
+  const [isLoadingBook, setIsLoadingBook] = useState(false);
+  const starting = useRef(false);
+
+  async function start(next: "w" | "b", profileId: BotProfileId, timeControl: string | null) {
+    if (starting.current) return;
+    setColor(next);
+    setOpeningError(false);
+    if (!choice || autoStart) return void game.startNewGame(next, profileId, pickBotStartLine(startLines, next), timeControl);
+    starting.current = true;
+    setIsLoadingBook(true);
+    const book = await loadOpeningBook(choice.openingId, choice.variationKey).catch(() => null);
+    starting.current = false;
+    setIsLoadingBook(false);
+    if (!book) return setOpeningError(true);
+    const name = displayOpeningName(openings.find(({ id }) => id === choice.openingId)?.name ?? "Ouverture");
+    const variation = initialChoice && choice.variationKey === initialChoice.variationKey && choice.openingId === initialChoice.openingId ? initialChoice.name : null;
+    const opening: PlayedOpening = { ...book, label: variation && choice.variationKey ? `${name} : ${variation}` : name };
+    void game.startNewGame(next, profileId, null, timeControl, null, opening);
+  }
+
   const hasGame = game.status !== "setup";
   // Reste affiché après la fin d'une partie : relancer ne demande qu'un clic.
   const showSetup = game.status === "setup" || game.status === "over";
@@ -76,6 +130,11 @@ export function PlayScreen({
             {game.error}
           </p>
         )}
+        {openingError && (
+          <p role="alert" className="rounded-md border border-blunder/40 bg-blunder/10 px-4 py-2 text-sm text-danger">
+            {OPENING_ERROR}
+          </p>
+        )}
         {game.botFallback && (
           <p role="status" className="rounded-md border border-border bg-surface-muted px-4 py-2 text-sm text-foreground-muted">
             Le jeu humain du bot n&apos;a pas pu être chargé : il joue en mode simplifié, moins naturel.
@@ -92,6 +151,8 @@ export function PlayScreen({
             </span>
           </p>
         )}
+
+        {hasGame && game.opening && <OpeningStatus opening={game.opening} />}
 
         {game.status === "over" && (
           <GameResultPanel
@@ -111,10 +172,13 @@ export function PlayScreen({
         {showSetup && (
           <SetupPanel
             engineReady={game.engineReady}
-            loading={game.status === "loading"}
-            startLines={startLines}
+            loading={game.status === "loading" || isLoadingBook}
+            // Une ouverture choisie remplace celle du Plan du jour.
+            startLines={choice ? [] : startLines}
             autoStart={autoStart}
-            onStart={(color, profileId, timeControl) => game.startNewGame(color, profileId, pickBotStartLine(startLines, color), timeControl)}
+            initialColor={color}
+            openingPicker={(side) => openings.length > 0 && <OpeningPicker openings={openings} color={side} choice={choice} variation={initialChoice} onChoose={setChoice} />}
+            onStart={start}
           />
         )}
 

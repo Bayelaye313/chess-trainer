@@ -9,7 +9,7 @@ import { playHumanMove } from "@/client/engine/play-human-move";
 import type { ChessEngine } from "@/client/engine/types";
 import { uciOf } from "@/core/analysis/evaluate-move";
 import { getBotProfile } from "@/core/chess/bot-profiles";
-import { locateInOpening, type OpeningBook } from "@/core/engine/opening-replies";
+import { findOpeningExit, locateInOpening, type OpeningBook } from "@/core/engine/opening-replies";
 import { BookOpponentPolicy } from "@/core/engine/opponent-policy";
 import { finishSparringSession, recordSparringMove, startSparringSession } from "@/server/actions/sparring";
 
@@ -25,15 +25,6 @@ interface Game {
   line: SparringLine;
   sessionId: string;
   moves: readonly string[];
-}
-
-/** Le coup du joueur qui a quitté l'ouverture. */
-export interface OpeningExit {
-  san: string;
-  /** Ce que la ligne attendait. */
-  expectedSan: string;
-  /** Coups joués avant lui. */
-  ply: number;
 }
 
 const REPLY_DELAY_MS = 500;
@@ -57,19 +48,6 @@ async function playFreely(engine: ChessEngine, fen: string): Promise<string | nu
   return engine.play(fen, { movetimeMs: REPLY_DELAY_MS });
 }
 
-/** Le premier coup du joueur absent de l'ouverture, s'il en reste une à suivre. */
-function findExit(book: OpeningBook, moves: readonly string[], playerColor: "w" | "b"): OpeningExit | null {
-  // Une fois la ligne finie, chacun joue ce qu'il veut.
-  for (let ply = playerColor === "w" ? 0 : 1; ply < Math.min(moves.length, book.line.length); ply += 2) {
-    const { where, replies } = locateInOpening(book, moves.slice(0, ply));
-    if (where === "out" || replies.length === 0) return null;
-    if (locateInOpening(book, moves.slice(0, ply + 1)).where !== "out") continue;
-    const expected = replies.toSorted((a, b) => b.games - a.games)[0].uci;
-    return { san: boardAfter(moves.slice(0, ply)).move(moves[ply]).san, expectedSan: boardAfter(moves.slice(0, ply)).move(expected).san, ply };
-  }
-  return null;
-}
-
 export function useOpeningSparring({ openingId, playerColor, bias }: { openingId: string; playerColor: "w" | "b"; bias: Readonly<Record<string, number>> }) {
   const { engine } = useEngine();
   const [game, setGame] = useState<Game | null>(null);
@@ -83,7 +61,7 @@ export function useOpeningSparring({ openingId, playerColor, bias }: { openingId
   }, [bias]);
 
   const board = useMemo(() => boardAfter(game?.moves ?? []), [game?.moves]);
-  const exit = useMemo(() => (game ? findExit(game.line, game.moves, playerColor) : null), [game, playerColor]);
+  const exit = useMemo(() => (game ? findOpeningExit(game.line, game.moves, playerColor) : null), [game, playerColor]);
   const place = useMemo(() => (game ? locateInOpening(game.line, game.moves) : null), [game]);
   const result: SparringResult | null = !board.isGameOver() ? null : !board.isCheckmate() ? "draw" : board.turn() === playerColor ? "loss" : "win";
   const isOpponentTurn = game !== null && result === null && board.turn() !== playerColor;

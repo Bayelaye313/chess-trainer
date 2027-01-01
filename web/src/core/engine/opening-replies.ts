@@ -19,9 +19,8 @@ const startsWith = (moves: readonly string[], played: readonly string[]) => move
 /** Position sans les compteurs de coups : la même, quel que soit l'ordre des coups. */
 const positionOf = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
 
-/** Où en est la ligne choisie dans cette position, atteinte ou non dans le même ordre ; -1 : ailleurs. */
-function indexInLine(line: readonly string[], played: readonly string[]): number {
-  if (startsWith(line, played)) return played.length;
+/** Où en est la ligne choisie dans cette position, atteinte dans un autre ordre ; -1 : ailleurs. Lent : en dernier recours. */
+function findTransposition(line: readonly string[], played: readonly string[]): number {
   const now = new Chess();
   for (const uci of played) now.move(uci);
   const wanted = positionOf(now.fen());
@@ -41,9 +40,9 @@ export interface OpeningPlace {
 }
 
 export function locateInOpening({ line, variations }: OpeningBook, played: readonly string[]): OpeningPlace {
-  const index = indexInLine(line, played);
-  if (index >= 0 && index < line.length) return { where: "line", replies: [{ uci: line[index], games: 1 }] };
   const shared = variations.filter((variation) => startsWith(variation, played));
+  const index = startsWith(line, played) ? played.length : shared.length > 0 ? -1 : findTransposition(line, played);
+  if (index >= 0 && index < line.length) return { where: "line", replies: [{ uci: line[index], games: 1 }] };
   const counts = new Map<string, number>();
   for (const variation of shared) {
     const next = variation[played.length];
@@ -53,4 +52,32 @@ export function locateInOpening({ line, variations }: OpeningBook, played: reado
     where: index >= 0 ? "line" : shared.length > 0 ? "variation" : "out",
     replies: [...counts].map(([uci, games]) => ({ uci, games })),
   };
+}
+
+/** Le coup du joueur qui a quitté l'ouverture. */
+export interface OpeningExit {
+  san: string;
+  /** La suite de l'ouverture à ce moment ; la plus fréquente s'il y en a plusieurs. */
+  expectedSan: string;
+  /** Coups joués avant lui. */
+  ply: number;
+  /** La ligne choisie était déjà finie : il n'a quitté que les variantes connues. */
+  isAfterLine: boolean;
+}
+
+/** Le premier coup du joueur absent de l'ouverture ; `null` s'il l'a suivie tant qu'elle durait. */
+export function findOpeningExit(book: OpeningBook, moves: readonly string[], playerColor: "w" | "b"): OpeningExit | null {
+  const board = new Chess();
+  for (const [ply, uci] of moves.entries()) {
+    const fen = board.fen();
+    const isPlayer = board.turn() === playerColor;
+    const { san } = board.move(uci);
+    if (!isPlayer) continue;
+    const { where, replies } = locateInOpening(book, moves.slice(0, ply));
+    if (where === "out" || replies.length === 0) return null;
+    if (locateInOpening(book, moves.slice(0, ply + 1)).where !== "out") continue;
+    const expected = replies.toSorted((a, b) => b.games - a.games)[0].uci;
+    return { san, expectedSan: new Chess(fen).move(expected).san, ply, isAfterLine: ply >= book.line.length };
+  }
+  return null;
 }
