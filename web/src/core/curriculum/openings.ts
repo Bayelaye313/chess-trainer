@@ -1155,6 +1155,23 @@ export const OPENINGS: readonly OpeningLine[] = [
       g6 3.e3 Bg7 4.Nf3 O-O 5.Be2 d6 6.h3 Nbd7 7.O-O b6 8.Nbd2 Bb7 9.a4 a6 10.c3 Re8 11.Qc2 e5 12.Bh2 Qe7`,
   },
   {
+    id: "anti-english-black",
+    name: "Contre l'Anglaise (1...e5)",
+    eco: "A20",
+    side: "black",
+    description:
+      "1...e5 contre 1.c4 : on prend le centre que les Blancs ont laissé, puis ...d5 dès que possible. Contre 4.e3, l'échange en c3 ; contre 2.g3, le centre ...c6 et ...e4 ; contre 4.e4, le trou en d4.",
+    moves: ["c4", "e5"],
+    pgn: `1.c4 e5 2.Nc3
+      (2.Nf3 {Centre ouvert 3.d4} Nc6 3.d4 exd4 4.Nxd4 Nf6 5.Nc3 Bb4 6.Bg5 h6 7.Bh4 Bxc3+ 8.bxc3 O-O 9.e3 d6 10.Be2 Ne5 11.O-O Ng6 12.Bg3 Ne4)
+      (2.g3 {Fianchetto 2.g3} Nf6 3.Bg2 c6 4.Nf3 e4 5.Nd4 Qb6 6.e3 d5 7.cxd5 cxd5 8.d3 Nc6 9.Nxc6 bxc6 10.dxe4 Nxe4)
+      (2.e3 {Variante 2.e3} Nf6 3.Nc3 d5 4.cxd5 Nxd5 5.Nf3 Nc6 6.Bb5 Nxc3 7.bxc3 Bd6 8.d4 Bd7)
+      Nf6 3.Nf3 Nc6 4.g3
+      (4.e3 {Quatre Cavaliers 4.e3} Bb4 5.Qc2 Bxc3 6.Qxc3 Qe7 7.Be2 O-O 8.O-O d5 9.d4 exd4 10.Nxd4 Nxd4 11.Qxd4 c5)
+      (4.e4 {Structure Botvinnik} Bb4 5.d3 d6 6.g3 Bg4 7.Bg2 Nd4 8.O-O Qd7 9.Be3 Bc5 10.Bxd4 Bxd4)
+      d5 5.cxd5 Nxd5 6.Bg2 Nb6 7.O-O Be7 8.d3 O-O 9.a3 Be6 10.b4 a5 11.b5 Nd4 12.Bb2 Nb3 13.Rb1 f6`,
+  },
+  {
     id: "english-opening",
     name: "Partie Anglaise",
     eco: "A10",

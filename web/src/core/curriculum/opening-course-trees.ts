@@ -1,4 +1,5 @@
 import type { CourseTree } from "./course-tree";
+import { OP_ANTI_ENGLISH_BLACK } from "./course-trees/op-anti-english-black";
 import { OP_ANTI_LONDON_BLACK } from "./course-trees/op-anti-london-black";
 import { OP_BERLIN_BLACK } from "./course-trees/op-berlin-black";
 import { OP_CARO_KANN } from "./course-trees/op-caro-kann";
@@ -57,6 +58,7 @@ export const OPENING_COURSE_TREES: Record<string, CourseTree> = {
   "open-sicilian-white": OP_OPEN_SICILIAN_WHITE,
   "pirc-modern-white": OP_PIRC_MODERN_WHITE,
   "philidor-white": OP_PHILIDOR_WHITE,
+  "anti-english-black": OP_ANTI_ENGLISH_BLACK,
 };
 
 export function findOpeningCourseTree(openingId: string): CourseTree | null {

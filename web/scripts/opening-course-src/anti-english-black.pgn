@@ -1,0 +1,646 @@
+## Fiche d'identité, tronc commun : le Dragon à l'envers (3.Nf3 et 4.g3)
+{ CONTRE L'ANGLAISE, AVEC LES NOIRS : 1...e5.
+
+Le vrai enjeu : les Blancs n'ont pas mis de pion au centre. Alors on le prend. Avec ...e5, ...Nc6, ...Nf6 puis ...d5, on joue une Sicilienne avec les couleurs inversées : les Blancs ont le rôle de la Sicilienne, et un temps de plus.
+
+Le déséquilibre recherché : de l'espace et des pièces actives pour nous, la colonne c et la grande diagonale pour le fou g2 blanc.
+
+Ce que disent tes parties : tu as rencontré 1.c4 trois fois et tu as répondu 1...c5. Mais tu joues déjà 1.Nf3 Nc6 2.c4 e5, qui mène exactement aux positions de ce cours. Avec 1...e5, tu gardes le même coup que contre 1.e4.
+
+Les structures types :
+- Dragon à l'envers (chapitres 1 et 2) : les pions c4 et d5 disparaissent, notre pion e5 tient le centre.
+- 4.e3 (chapitre 3) : on échange en c3, puis ...d5 ouvre le jeu.
+- 3.d4 (chapitres 4 et 5) : pions doublés en c3 et c4, des cibles pour longtemps.
+- 2.g3 (chapitre 6) : notre duo c6-d5 avec un pion en e4.
+- 4.e4 (chapitre 7) : centre bloqué, notre cavalier vise d4.
+
+Règle d'or : contre l'Anglaise, demande-toi à chaque coup si ...d5 ou ...e4 est possible. }
+1. c4 { L'Anglaise : les Blancs contrôlent d5 sans occuper le centre. [%csl Rd5] }
+1... e5 { On prend la place laissée libre. [%csl Ge5] }
+2. Nc3 { Le cavalier surveille d5 et e4. (2.Nf3 : chapitre 4 ; 2.g3 : chapitre 6 ; le reste : chapitre 8.) }
+2... Nf6 { On se développe et on prépare ...d5. [%cal Gf6d5] }
+3. Nf3 { Les Blancs attaquent e5. (3.g3 d5 mène à la même position que la ligne principale.) }
+3... Nc6 { On défend e5. [%cal Gc6e5] }
+4. g3 { Le plan le plus sérieux : le fou ira en g2, face à d5. (4.e3 : chapitre 3 ; 4.d4 : chapitre 4 ; 4.e4 : chapitre 7.) }
+(4. d3 { Un petit coup prudent. Notre plan ne change pas. }
+4... d5 { On ouvre le centre. [%csl Gd5] }
+5. cxd5 { Les Blancs prennent. }
+5... Nxd5 { Le cavalier se centralise. }
+6. g3 { Le fou ira en g2. }
+6... Nb6 { À RETENIR. PRO TIP : on retrouve la ligne principale. Le cavalier recule avant que le fou g2 ne l'attaque, et il surveille c4. [%cal Gb6c4] })
+4... d5 { LE COUP THÉMATIQUE : on ouvre le centre avant que le fou n'arrive en g2. [%csl Gd5] }
+5. cxd5 { Les Blancs échangent leur pion c contre notre pion d. }
+(5. d3 { Un coup trop timide. [%hint "les Blancs laissent notre pion d5 attaquer c4 sans rien faire."] [%hint "la colonne d. Si elle s'ouvre, les dames s'échangent et nos pièces sortent plus vite."] [%hint "5...dxc4 : on prend, puis on échange les dames."] [%hintcsl Rc4,Gd1] }
+5... dxc4 { On ouvre la colonne d. [%cal Gd8d1] }
+6. dxc4 { Les Blancs reprennent. }
+6... Qxd1+ { On échange les dames avec échec. }
+7. Nxd1 { Le cavalier reprend et recule. }
+7... Be6 { Le fou attaque c4. [%cal Ge6c4] }
+8. Ne3 { Le cavalier défend c4. }
+8... O-O-O { À RETENIR. PRO TIP : on a roqué, sorti trois pièces et pris la colonne d. Les Blancs n'ont sorti que leurs cavaliers. Une avance de développement compte aussi sans les dames. [%csl Gd8] })
+5... Nxd5 { Le cavalier reprend, au centre. [%csl Gd5] }
+6. Bg2 { Le fou attaque le cavalier d5 par la diagonale, derrière f3. }
+(6. Qb3 { La dame attaque d5 trop tôt. [%hint "la dame blanche sort avant les autres pièces."] [%hint "la case e6. Notre fou y viendra en attaquant la dame."] [%hint "6...Nb6 : le cavalier se retire, puis ...Be6 gagne un temps."] [%hintcsl Ge6,Rb3] }
+6... Nb6 { Le cavalier se retire et garde c4. }
+7. Bg2 { Le fou se développe. }
+7... Be6 { Le fou attaque la dame. [%cal Ge6b3] }
+8. Qc2 { Elle recule. }
+8... Nd4 { À RETENIR. PRO TIP : le cavalier attaque encore la dame. On a gagné deux temps sur elle. Une dame sortie trop tôt sert surtout à développer l'adversaire. [%cal Gd4c2] })
+6... Nb6 { LE COUP CLÉ : on recule avant d'y être forcé. Le cavalier surveille c4 et d5. [%cal Gb6c4] }
+7. O-O { Les Blancs roquent. }
+7... Be7 { On prépare le roque. }
+8. d3 { Le pion ouvre la diagonale du fou c1. }
+8... O-O { Le roi est à l'abri. }
+9. a3 { Les Blancs préparent b4, leur plan à l'aile dame. [%cal Gb2b4] }
+9... Be6 { Le fou se développe et regarde b3, une case que le pion a3 ne garde plus. [%csl Gb3] [%cal Ge6b3] }
+10. b4 { Les Blancs gagnent de l'espace et menacent b5. [%cal Gb4b5] }
+10... a5 { On attaque b4 tout de suite. [%cal Ga5b4] }
+11. b5 { Le pion avance et chasse le cavalier. }
+(11. Rb1 { La tour défend b4, mais pas assez. [%hint "les Blancs laissent l'échange en b4 et perdent le contrôle de la colonne a."] [%hint "le pion b4. Compte : le pion a5, le cavalier c6 et le fou e7 le visent."] [%hint "11...axb4 12.axb4 Bxb4 : un pion gagné."] [%hintcsl Rb4,Ge7] }
+11... axb4 { On échange. }
+12. axb4 { Les Blancs reprennent. }
+12... Bxb4 { À RETENIR. PRO TIP : un pion de plus. Après ...a5, le pion b4 est attaqué deux fois une fois les pions a échangés. C'est pourquoi les Blancs doivent jouer b5. [%csl Gb4] })
+11... Nd4 { Le cavalier saute au centre au lieu de reculer. [%csl Gd4] }
+(11... e4 { LA VARIANTE PIÉGÉE : attaquer le cavalier f3 au lieu de sauver le nôtre… [%csl Rc6] }
+12. bxc6 { …mais les Blancs prennent d'abord. }
+12... exf3 { On prend à notre tour… }
+13. Bxf3 { …et le fou reprend en gardant c6. }
+13... bxc6 { On récupère le pion… }
+14. Bxc6 { …que le fou reprend encore, en attaquant la tour a8. À RETENIR. PRO TIP : on a perdu un pion et la diagonale est ouverte. Quand tu veux contre-attaquer au lieu de bouger la pièce attaquée, calcule toute la suite des prises. [%cal Gc6a8] })
+12. Bb2 { Le fou vise notre pion e5. [%cal Gb2e5] }
+12... Nb3 { Le cavalier entre en b3 et attaque la tour. [%cal Gb3a1] }
+13. Rb1 { La tour s'écarte. }
+13... f6 { On consolide e5. Le fou b2 bute sur ce pion. [%csl Ge5] [%cal Gf6e5] }
+14. Nd2 { Les Blancs veulent échanger le cavalier b3. }
+14... Nxd2 { On échange. }
+15. Qxd2 { La dame reprend. }
+15... Nc4 { L'autre cavalier attaque la dame et le fou b2. [%cal Gc4d2,Gc4b2] }
+16. Qc2 { La dame s'écarte et défend b2. }
+(16. dxc4 { Les Blancs prennent le cavalier, mais il était défendu par la tactique. [%hint "la dame blanche n'est plus défendue sur la colonne d."] [%hint "la colonne d. Le pion d3 vient de la quitter, et notre dame regarde d2."] [%hint "16...Qxd2 : la dame est prise."] [%hintcsl Rd2,Gd8] }
+16... Qxd2 { À RETENIR. PRO TIP : le pion d3 était cloué par notre dame d8. Avant de dire qu'une pièce est en prise, regarde si le pion qui la menace peut vraiment bouger. [%csl Gd2] })
+16... Nxb2 { On prend le fou : il ne reste aux Blancs qu'un fou contre nos deux. }
+17. Qxb2 { La dame reprend. }
+17... Rb8 { On défend b7, que le fou g2 visait.
+
+À RETENIR.
+
+PRO TIP : la feuille de route après la théorie. La position est égale et facile à jouer.
+1. On a la paire de fous : garde-la.
+2. ...b6 met l'aile dame à l'abri du fou g2.
+3. ...f5 puis ...Bf6 ou ...Bc5 donne du jeu contre le roi blanc. [%csl Ge6,Ge7] [%cal Gb7b6,Gf6f5] }
+
+## Aléatoire surprise 1 : après le Dragon à l'envers, l'attaque par f5 et e4
+{ ALÉATOIRE SURPRISE.
+
+On reprend le chapitre 1 jusqu'à 17...Rb8. La théorie s'arrête là. Les Blancs ne font pas de grosse gaffe : ils jouent des coups d'attente pendant que nos pions avancent. À chaque faute, l'échelle des 3 indices guide vers la bonne réponse :
+- indice 1 : le principe violé ;
+- indice 2 : la case clé (cases allumées) ;
+- indice 3 : l'action concrète.
+
+PRO TIP : la méthode. 1. Qu'a changé le dernier coup blanc ? 2. Lequel de mes pions peut avancer ? 3. Quelle ligne cela ouvre-t-il pour mes fous ? }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. [%csl Ge5] }
+2. Nc3 { Vers d5. }
+2... Nf6 { On prépare ...d5. }
+3. Nf3 { Contre e5. }
+3... Nc6 { Défense de e5. }
+4. g3 { Le fou ira en g2. }
+4... d5 { On ouvre le centre. [%csl Gd5] }
+5. cxd5 { Échange. }
+5... Nxd5 { Reprise. }
+6. Bg2 { La grande diagonale. }
+6... Nb6 { Recul préventif. }
+7. O-O { Roque. }
+7... Be7 { Développement. }
+8. d3 { Ouverture du fou c1. }
+8... O-O { Roque. }
+9. a3 { Vers b4. }
+9... Be6 { Un œil sur b3. }
+10. b4 { L'espace. }
+10... a5 { Contre b4. }
+11. b5 { Le cavalier est attaqué. }
+11... Nd4 { Le saut au centre. }
+12. Bb2 { Contre e5. }
+12... Nb3 { Contre la tour a1. }
+13. Rb1 { Elle s'écarte. }
+13... f6 { On tient e5. }
+14. Nd2 { Échange proposé. }
+14... Nxd2 { Accepté. }
+15. Qxd2 { Reprise. }
+15... Nc4 { Contre la dame et le fou. }
+16. Qc2 { Elle s'écarte. }
+16... Nxb2 { La paire de fous. }
+17. Qxb2 { Reprise. }
+17... Rb8 { Fin de la théorie : b7 est gardé. }
+18. Qa1 { La dame se retire dans le coin : une imprécision. Elle ne regarde plus que l'aile dame. }
+18... f5 { Le pion avance, et le fou e7 retrouve ses diagonales. [%cal Ge7c5,Ge7f6] }
+19. Rfc1 { La tour prend la colonne c, loin de son roi. }
+19... b6 { On met b7 et c5 en ordre : le fou g2 n'attaque plus de pion. [%csl Gc5] }
+20. Bf3 { Un coup d'attente. [%hint "le fou blanc bouge sans but, et la tour f1 est partie."] [%hint "le pion f2. Il n'est plus gardé que par le roi."] [%hint "20...Bc5 : le fou vise f2."] [%hintcsl Rf2,Gc5] }
+20... Bc5 { Le fou vise f2 et le roi blanc. [%cal Gc5f2] }
+(20... e4 { LA VARIANTE PIÉGÉE : pousser tout de suite… [%csl Re4] }
+21. dxe4 { …donne un pion : les Blancs prennent… }
+21... f4 { …et on continue d'avancer, mais le centre blanc est solide. À RETENIR. PRO TIP : l'idée est bonne, le moment non. On place d'abord le fou en c5 et le roi en h8, puis on pousse. })
+21. a4 { Les Blancs fixent l'aile dame. Rien ne menace notre attaque. }
+21... Kh8 { Le roi quitte la diagonale a2-g8 : plus d'échec gênant quand le centre s'ouvrira. [%csl Gh8] }
+22. Bh5 { Le fou part au bord. [%hint "le fou blanc abandonne la grande diagonale et la case e4."] [%hint "la case e4. Plus aucune pièce lointaine ne la garde, seulement le cavalier c3 et le pion d3."] [%hint "22...e4 : le pion avance, attaque d3 et prépare l'ouverture de la colonne f."] [%hintcsl Ge4,Rh5] }
+22... e4 { LA RUPTURE : si les Blancs prennent, la colonne f s'ouvre vers f2. [%cal Ge4d3,Gf8f2] }
+23. d4 { Ils préfèrent fermer la diagonale du fou c5. }
+23... Qxd4 { On prend quand même : c'est un pion gratuit. [%csl Gd4] }
+24. e3 { Le pion attaque la dame. }
+24... Qf6 { Elle recule en f6 et prépare ...f4. [%cal Gf5f4] }
+25. Qb2 { La dame revient défendre f2. [%cal Gb2f2] }
+25... f4 { Le pion f se jette sur l'abri du roi. [%cal Gf4e3,Gf4g3] }
+26. Re1 { La tour veut tenir e3. [%hint "les Blancs laissent notre pion f4 prendre avec gain de temps."] [%hint "la colonne f. Notre dame f6 et notre tour f8 attendent derrière le pion."] [%hint "26...fxe3 : la colonne f s'ouvre sur f2."] [%hintcsl Rf2,Ge3] }
+26... fxe3 { À RETENIR.
+
+PRO TIP : la dame, la tour et le pion e3 visent f2, le fou c5 attend juste derrière, et on a déjà deux pions de plus. Aucun coup blanc n'était une grosse gaffe : Qa1, Bf3 et Bh5 ont simplement laissé passer ...f5, ...Bc5 et ...e4. Contre un jeu passif, avance tes pions un par un, chaque fois avec un but. [%csl Rf2] [%cal Gf6f2,Ge3f2] }
+
+## Branche B : 4.e3, le clouage et l'échange en c3
+{ LES QUATRE CAVALIERS AVEC 4.e3.
+
+Les Blancs préparent d4 pour prendre le centre d'un coup. On répond par le clouage ...Bb4, qui menace déjà ...e4. Après 5.Qc2, on donne le fou contre le cavalier c3 : en échange, la dame blanche bouge deux fois et on joue ...d5 à temps.
+
+PRO TIP : ne prends pas en c3 par habitude. On le fait ici parce que la dame doit reprendre et que e5 reste défendu. }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. Nc3 { Vers d5. }
+2... Nf6 { Développement. }
+3. Nf3 { Contre e5. }
+3... Nc6 { Défense de e5. }
+4. e3 { Les Blancs préparent d4. [%cal Gd2d4] }
+4... Bb4 { Le fou attaque le cavalier c3, et ...e4 devient une menace. [%cal Gb4c3,Ge5e4] }
+5. Qc2 { La dame garde c3 et e4. }
+(5. Nd5 { Le cavalier évite l'échange en c3 et attaque le fou. C'est la deuxième ligne importante. }
+5... e4 { On chasse le cavalier f3 au lieu de défendre le fou. [%cal Ge4f3] }
+6. Nxb4 { Les Blancs prennent le fou. }
+6... Nxb4 { On reprend, et le cavalier vise d3 et c2. [%csl Rd3] }
+7. a3 { Les Blancs le chassent. }
+(7. Nd4 { Le cavalier saute en d4. [%hint "les Blancs laissent notre cavalier en b4, tout près de la case d3."] [%hint "le cavalier d4. Un pion peut l'attaquer."] [%hint "7...c5 : on le chasse, et d3 tombe sous notre contrôle."] [%hintcsl Rd4,Gd3] }
+7... c5 { Le pion attaque le cavalier. [%cal Gc5d4] }
+8. Nc2 { Il recule et propose l'échange. }
+8... Nd3+ { À RETENIR. PRO TIP : un cavalier en d3 avec échec. Si les Blancs prennent avec le fou, notre pion e4 reprend, s'installe en d3 et attaque le cavalier c2. [%csl Gd3] })
+7... Nc6 { Le cavalier revient, et l'autre cavalier blanc est toujours attaqué par e4. [%cal Ge4f3] }
+8. Nd4 { Il se centralise. }
+8... Nxd4 { On échange. }
+9. exd4 { Le pion reprend. }
+9... d5 { À RETENIR. PRO TIP : on a donné un fou contre un cavalier, mais le pion e4 coupe le camp blanc en deux et on est mieux développé. Contre 5.Nd5, pense toujours à ...e4. [%csl Gd5,Ge4] })
+(5. a3 { Une question au fou trop précipitée. [%hint "les Blancs invitent l'échange en c3 et abîment leur propre structure."] [%hint "les pions c. S'ils sont doublés, c4 et d3 deviennent faibles."] [%hint "5...Bxc3 6.bxc3 e4 : on double les pions et on chasse le cavalier."] [%hintcsl Rc3,Rc4] }
+5... Bxc3 { On prend. }
+6. bxc3 { Les Blancs reprennent avec le pion. }
+6... e4 { Le pion chasse le cavalier. [%cal Ge4f3] }
+7. Nd4 { Il se centralise. }
+7... Ne5 { À RETENIR. PRO TIP : le cavalier attaque c4 et regarde d3. Les pions doublés ne peuvent plus se défendre l'un l'autre. [%cal Ge5c4,Ge5d3] })
+(5. e4 { Les Blancs changent de plan et perdent un temps. [%hint "le pion e a mis deux coups pour aller en e4, et le cavalier c3 est son seul défenseur."] [%hint "le pion e4. Son défenseur est attaqué par notre fou."] [%hint "5...Bxc3 puis ...Nxe4 : on supprime le défenseur."] [%hintcsl Re4,Rc3] }
+5... Bxc3 { On supprime le défenseur. }
+6. dxc3 { Les Blancs reprennent. }
+6... Nxe4 { On prend le pion. }
+7. Nxe5 { Ils prennent le nôtre. }
+7... Nxe5 { On reprend. }
+8. Qd4 { La dame attaque les deux cavaliers. [%cal Gd4e4,Gd4e5] }
+8... O-O { On roque au lieu de sauver une pièce. }
+9. Qxe4 { Elle prend un cavalier. }
+9... Re8 { À RETENIR. PRO TIP : la tour se place derrière le cavalier. Dès qu'il partira, elle attaquera la dame e4 et, derrière elle, le roi e1. Le matériel est égal, mais le roi blanc est resté au centre. [%csl Re4,Re1] })
+5... Bxc3 { On échange au bon moment : la dame va devoir reprendre. }
+6. Qxc3 { La dame reprend et attaque e5. [%cal Gc3e5] }
+6... Qe7 { LE COUP À CONNAÎTRE : la dame défend e5 une deuxième fois. [%cal Ge7e5] }
+(6... O-O { LA VARIANTE PIÉGÉE : le roque naturel oublie e5… [%csl Re5] }
+7. Nxe5 { …que les Blancs prennent tout de suite. }
+7... Nxe5 { On reprend… }
+8. Qxe5 { …la dame aussi. }
+8... Re8 { On gagne un temps… }
+9. Qd4 { …mais un pion manque. À RETENIR. PRO TIP : après Qxc3, le pion e5 est attaqué deux fois. Compte les défenseurs avant de roquer. })
+7. Be2 { Les Blancs se développent. }
+(7. b4 { Les Blancs veulent gagner de l'espace. [%hint "les Blancs avancent un pion que notre dame peut prendre."] [%hint "la diagonale e7-b4. Notre dame et notre cavalier regardent b4."] [%hint "7...Qxb4 : on prend le pion."] [%hintcsl Rb4,Ge7] }
+7... Qxb4 { On prend, et on propose l'échange des dames. [%csl Gb4] }
+8. Qc2 { Les Blancs gardent les dames. }
+8... O-O { À RETENIR. PRO TIP : un pion de plus, et le roi est à l'abri. Le fou b2 aura une belle diagonale, mais cela ne vaut pas un pion ici. })
+7... O-O { Maintenant le roque est bon : e5 est tenu. }
+8. O-O { Les Blancs roquent aussi. }
+8... d5 { On ouvre le centre avant que les deux fous blancs ne s'installent. [%csl Gd5] }
+9. d4 { Les Blancs répondent au centre. }
+9... exd4 { On simplifie. }
+(9... Bg4 { Ce développement est jouable, mais il cache un piège. }
+10. cxd5 { Les Blancs échangent. }
+10... Nxd5 { Le cavalier reprend et attaque la dame. [%cal Gd5c3] }
+11. Qb3 { Elle s'écarte et attaque le cavalier. [%cal Gb3d5] }
+11... e4 { Le pion attaque le cavalier f3. C'est possible, à condition de connaître la suite. [%cal Ge4f3] }
+12. Qxd5 { La dame prend le nôtre. }
+12... exf3 { LA VARIANTE PIÉGÉE : reprendre tout de suite… }
+13. Bxf3 { …coûte un pion : la dame d5 est tranquille et le fou reprend. À RETENIR. PRO TIP : le bon coup était 12...Rad8. La tour attaque d'abord la dame, et le cavalier f3 reste en prise. Quand une pièce ne peut pas se sauver, gagne un temps avant de la prendre. })
+10. Nxd4 { Le cavalier reprend. }
+10... Nxd4 { On échange les cavaliers. }
+11. Qxd4 { La dame reprend et se centralise. }
+11... c5 { Le pion la chasse : un temps de gagné. [%cal Gc5d4] }
+12. Qf4 { Elle passe à l'aile roi. }
+12... dxc4 { On règle la question du centre. }
+13. Bxc4 { Le fou reprend. }
+13... Be6 { On s'oppose au fou c4.
+
+À RETENIR.
+
+PRO TIP : la feuille de route. La position est égale.
+1. Échange le fou c4 : sans la paire de fous, les Blancs n'ont plus rien de spécial.
+2. ...Rfd8 et ...Rac8 : les tours sur les colonnes ouvertes.
+3. Notre majorité à l'aile dame (a, b, c contre a et b) peut donner un pion passé en finale. [%cal Ge6c4,Gf8d8] }
+
+## Branche C : 3.d4, le centre s'ouvre (et l'ordre 1.Nf3 Nc6 2.c4 e5)
+{ 2.Nf3 ET 3.d4 : LA POSITION QUE TU CONNAIS DÉJÀ.
+
+C'est la ligne que tu atteins par 1.Nf3 Nc6 2.c4 e5 3.d4. Les Blancs ouvrent le centre tout de suite. Nous échangeons, puis nous clouons le cavalier c3 : s'ils ne font pas attention, leurs pions c vont se doubler.
+
+Dans une de tes victoires, tu as joué 5...Bc5. C'est bon aussi. Le cours choisit 5...Bb4, qui donne un plan plus simple : doubler les pions c, puis les attaquer. }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. Nf3 { Les Blancs attaquent e5 tout de suite. [%cal Gf3e5] }
+2... Nc6 { On défend. C'est aussi la position de 1.Nf3 Nc6 2.c4 e5. }
+3. d4 { Les Blancs ouvrent le centre. }
+3... exd4 { On prend. }
+4. Nxd4 { Le cavalier reprend. }
+(4. e4 { Les Blancs soutiennent le centre au lieu de reprendre. [%hint "les Blancs ne récupèrent pas leur pion tout de suite."] [%hint "le pion d4. On peut le défendre en développant une pièce."] [%hint "4...Bc5 : le fou sort et garde d4."] [%hintcsl Gd4,Gc5] }
+4... Bc5 { Le fou défend d4. [%cal Gc5d4] }
+5. Be2 { Les Blancs se développent. }
+5... d6 { À RETENIR. PRO TIP : un pion de plus et aucune faiblesse. Dans un gambit, la meilleure réponse est souvent de garder le pion avec un coup de développement. [%csl Gd4] })
+4... Nf6 { On se développe en surveillant e4. [%cal Gf6e4] }
+(4... Nxd4 { Échanger tout de suite aide les Blancs : la dame se centralise sans risque. [%csl Rd4] }
+5. Qxd4 { La dame occupe le centre, et on n'a plus de cavalier c6 pour la chasser. À RETENIR. PRO TIP : n'échange pas une pièce développée contre une dame qui arrive sur une bonne case. })
+5. Nc3 { Les Blancs gardent e4. }
+(5. Nxc6 { Les Blancs échangent pour arriver en finale. }
+5... dxc6 { On reprend vers la dame : le fou c8 est libre. [%cal Gc8h3] }
+6. Qxd8+ { Les dames disparaissent. }
+6... Kxd8 { Le roi reprend. Sans dames, il ne risque pas grand-chose au centre. }
+7. Nc3 { Développement. }
+7... Be6 { À RETENIR. PRO TIP : la finale est égale. On attaque c4 et on a des cases pour les deux fous. C'est la même idée que dans la Berlinoise. [%cal Ge6c4] })
+(5. e4 { Les Blancs oublient que e4 n'est pas défendu. [%hint "le roi blanc est au centre et e4 n'a aucun défenseur."] [%hint "le pion e4, et la diagonale b4-e1."] [%hint "5...Bb4+ : un échec d'abord, le pion ensuite."] [%hintcsl Re4,Gb4] }
+5... Bb4+ { L'échec empêche les Blancs de défendre tranquillement. [%cal Gb4e1] }
+6. Bd2 { Le fou s'interpose. }
+6... Bxd2+ { On échange. }
+7. Qxd2 { La dame reprend. }
+7... Nxe4 { À RETENIR. PRO TIP : le pion tombe, et le cavalier attaque la dame. Après un échec, l'adversaire n'a pas le temps de tout défendre. [%cal Ge4d2] })
+5... Bb4 { Le fou cloue le cavalier c3. [%cal Gb4c3,Gb4e1] }
+6. Bg5 { Les Blancs clouent à leur tour. }
+(6. g3 { Le fiancchetto, très fréquent. }
+6... O-O { On roque d'abord. }
+7. Bg2 { La grande diagonale. }
+7... Re8 { La tour prend la colonne ouverte et vise e2. [%cal Ge8e2] }
+8. O-O { Les Blancs roquent. }
+8... h6 { À RETENIR. PRO TIP : on empêche Bg5, le coup le plus gênant. Ensuite, ...Bf8 et ...d6 donnent une position solide, avec la tour déjà active en e8. [%csl Rg5] })
+(6. Nxc6 { Les Blancs échangent avant que leurs pions ne soient doublés. }
+6... Bxc3+ { On les double quand même. }
+7. bxc3 { Ils reprennent. }
+7... bxc6 { On reprend vers le centre. }
+8. g3 { Le fou ira en g2. }
+8... O-O { Roque. }
+9. Bg2 { Il vise c6. }
+9... Re8 { La tour prend la colonne e. }
+10. O-O { Roque. }
+10... Ne4 { À RETENIR. PRO TIP : le cavalier s'installe en e4 et attaque c3. Les deux camps ont des pions c doublés, mais les nôtres ne sont pas attaqués. [%cal Ge4c3] })
+(6. a3 { Une question qui coûte cher. [%hint "les Blancs perdent un temps pour obtenir un échange qu'on voulait."] [%hint "les pions c3 et c4 après l'échange."] [%hint "6...Bxc3+ : on double les pions avec échec."] [%hintcsl Rc3,Rc4] }
+6... Bxc3+ { Avec plaisir. }
+7. bxc3 { Les pions c sont doublés. }
+7... O-O { À RETENIR. PRO TIP : compare avec la ligne principale : les Blancs ont joué a3, un coup qui ne sert à rien. On continue par ...Re8 et ...d6, puis ...Ne5 contre c4. [%csl Rc4] })
+(6. Qd3 { La dame défend c3, mais elle se place mal. [%hint "la dame blanche est à portée de nos cavaliers."] [%hint "la case e5. Notre cavalier y attaquera la dame et c4."] [%hint "6...Ne5 : une attaque double."] [%hintcsl Ge5,Rd3] }
+6... Ne5 { Le cavalier attaque la dame et c4. [%cal Ge5d3,Ge5c4] }
+7. Qe3 { Elle cloue le cavalier. [%cal Ge3e5] }
+7... d6 { À RETENIR. PRO TIP : le pion défend le cavalier. On va roquer : il ne sera plus cloué, et il menacera vraiment c4. Une dame devant ses pièces finit souvent par être attaquée. [%cal Gd6e5,Ge5c4] })
+6... h6 { On demande au fou ce qu'il veut. [%cal Gh6g5] }
+7. Bh4 { Il garde le clouage. }
+7... Bxc3+ { On double les pions maintenant. }
+8. bxc3 { Forcé. Regarde c3 et c4 : ce sont nos cibles. [%csl Rc3,Rc4] }
+8... O-O { Le roi se met à l'abri. }
+9. e3 { Les Blancs préparent leur fou. }
+9... d6 { Le pion ouvre le fou c8 et garde e5. [%csl Ge5] }
+10. Be2 { Développement. }
+10... Ne5 { Le cavalier va vers g6 et attaque c4 au passage. [%cal Ge5c4,Ge5g6] }
+11. O-O { Les Blancs roquent. Le fou e2 garde c4. }
+11... Ng6 { On attaque d'abord le fou h4. [%cal Gg6h4] }
+(11... Nxc4 { Peut-on prendre c4 ? }
+12. Bxc4 { Non : le fou e2 le gardait. À RETENIR. PRO TIP : c4 est une cible à long terme. On l'attaque plusieurs fois avant de le prendre. [%csl Rc4] })
+12. Bg3 { Il recule. }
+(12. Nf3 { Les Blancs défendent le fou avec le cavalier. [%hint "les Blancs laissent échanger leur fou dans de mauvaises conditions."] [%hint "le fou h4. Une fois pris, la case e4 et le pion c3 seront à nous."] [%hint "12...Nxh4 puis ...Ne4."] [%hintcsl Rh4,Ge4] }
+12... Nxh4 { On prend le fou. }
+13. Nxh4 { Le cavalier reprend, au bord. }
+13... Ne4 { À RETENIR. PRO TIP : un cavalier attaque c3, et notre dame attaque h4. Deux cibles avec un seul coup. [%cal Ge4c3,Gd8h4] })
+12... Ne4 { Le cavalier attaque c3 et le fou g3. [%cal Ge4c3,Ge4g3] }
+13. Qc2 { La dame chasse le cavalier et garde c3. }
+13... Re8 { La tour le soutient. [%cal Ge8e4] }
+14. Rae1 { Les Blancs préparent f3 et e4. }
+14... b6 { Le fou c8 ira en b7.
+
+À RETENIR.
+
+PRO TIP : la feuille de route. On est un peu mieux.
+1. ...Bb7 : le fou soutient e4.
+2. ...Nxg3 quand les Blancs jouent f3 : on prend leur meilleur fou.
+3. ...Ne5 puis ...Ba6 : on attaque c4, qui ne pourra jamais être défendu par un pion. [%csl Rc4] [%cal Gc8b7] }
+
+## Aléatoire surprise 2 : après 3.d4, la chasse aux pions doublés
+{ ALÉATOIRE SURPRISE.
+
+On reprend le chapitre 4 jusqu'à 14...b6. Les Blancs ont des pions doublés en c3 et c4. Ils vont jouer des coups qui ont l'air normaux, et leur structure va céder petit à petit.
+
+PRO TIP : la méthode. 1. Quelle pièce blanche défend les pions c ? 2. Puis-je l'échanger ou la chasser ? 3. Quelle case devient libre pour mes cavaliers ? }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. Nf3 { Contre e5. }
+2... Nc6 { Défense. }
+3. d4 { Ouverture du centre. }
+3... exd4 { Échange. }
+4. Nxd4 { Reprise. }
+4... Nf6 { Développement. }
+5. Nc3 { Développement. }
+5... Bb4 { Clouage. }
+6. Bg5 { Clouage. }
+6... h6 { La question. }
+7. Bh4 { Le fou garde le clouage. }
+7... Bxc3+ { On double les pions. }
+8. bxc3 { Forcé. [%csl Rc3,Rc4] }
+8... O-O { Roque. }
+9. e3 { Développement. }
+9... d6 { Soutien de e5. }
+10. Be2 { Développement. }
+10... Ne5 { Vers g6. }
+11. O-O { Roque. }
+11... Ng6 { Contre le fou. }
+12. Bg3 { Il recule. }
+12... Ne4 { Contre c3 et g3. }
+13. Qc2 { Contre le cavalier. }
+13... Re8 { Soutien. }
+14. Rae1 { Les Blancs préparent e4. }
+14... b6 { Fin de la théorie : le fou ira en b7. }
+15. Qc1 { La dame recule : une imprécision. Elle n'attaque plus notre cavalier e4. }
+15... Bb7 { Toutes nos pièces jouent. [%cal Gb7e4] }
+16. f3 { Les Blancs chassent le cavalier. }
+16... Nxg3 { On prend le fou au moment de partir. }
+(16... Nc5 { Se retirer simplement est jouable, mais moins fort… [%csl Rg3] }
+17. e4 { …laisse aux Blancs leur centre et leur fou g3, qui regarde d6. À RETENIR. PRO TIP : quand une pièce doit partir, regarde d'abord ce qu'elle peut prendre en partant. [%cal Gg3d6] })
+17. hxg3 { Les pions g se doublent aussi. }
+17... Ne5 { L'autre cavalier revient contre c4. [%cal Ge5c4] }
+18. e4 { Les Blancs prennent enfin le centre. }
+18... Nd7 { Le cavalier va vers c5, une case que plus aucun pion blanc ne peut attaquer. [%csl Gc5] [%cal Gd7c5] }
+19. c5 { Les Blancs donnent un pion pour ouvrir le jeu. [%hint "les Blancs donnent un pion sans obtenir d'attaque."] [%hint "la case c5. Notre cavalier y arrive avec plaisir."] [%hint "19...Nxc5 : on prend et on garde le blocage."] [%hintcsl Rc5,Gd7] }
+19... Nxc5 { On prend : le cavalier est idéal en c5. [%csl Gc5] }
+20. Bb5 { Le fou attaque la tour. [%cal Gb5e8] }
+20... Re5 { La tour avance et attaque le fou, caché derrière notre propre cavalier. [%cal Ge5b5] }
+21. Rf2 { Les Blancs ne trouvent pas de plan. [%hint "les Blancs laissent à nos pièces le temps de se coordonner."] [%hint "le pion c3 et le cavalier d4. Ils sont sur la même diagonale que la case f6."] [%hint "21...Qf6 : la dame entre en jeu."] [%hintcsl Rd4,Gf6] }
+21... Qf6 { La dame se place derrière la tour, sur la diagonale du cavalier d4 et du pion c3. Dès que la tour bougera, elle les visera. [%csl Rd4,Rc3] }
+22. Rd1 { La tour défend d4. }
+22... a6 { On chasse le fou. [%cal Ga6b5] }
+23. Bd3 { Il recule au mauvais endroit. [%hint "le fou va sur une case attaquée par notre cavalier."] [%hint "la case d3. Quelle pièce blanche reprendra, et que devra-t-elle quitter ?"] [%hint "23...Nxd3 : on échange, et une pièce blanche perd sa place."] [%hintcsl Rd3,Gc5] }
+23... Nxd3 { On prend : le cavalier attaque aussi la dame et la tour f2. [%cal Gd3c1,Gd3f2] }
+24. Rxd3 { Forcé. }
+24... d5 { À RETENIR.
+
+PRO TIP : un pion de plus, et on attaque le centre blanc. Qu'est-ce qui a décidé ? Les pions doublés ont coûté c5, puis chaque pièce blanche a dû défendre. Garde cette idée : des pions doublés ne perdent pas tout seuls, mais ils occupent les défenseurs. [%csl Gd5] [%cal Gd5e4] }
+
+## Branche D : 2.g3, le grand centre avec ...c6, ...e4 et ...d5
+{ 2.g3 SANS LE CAVALIER c3.
+
+Quand les Blancs commencent par le fianchetto, d5 n'est pas surveillée par un cavalier. On en profite pour construire un vrai centre : ...c6 prépare ...d5, et ...e4 coupe la diagonale du fou g2.
+
+PRO TIP : tu peux aussi jouer 3...d5 et revenir au chapitre 1. Mais ...c6 pose plus de problèmes : le fou g2 se heurte à un mur. }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. g3 { Le fianchetto d'abord. }
+2... Nf6 { Développement, et un œil sur d5 et e4. }
+3. Bg2 { Le fou prend la grande diagonale. [%cal Gg2b7] }
+3... c6 { LE PLAN : ...d5 viendra avec un pion derrière. [%cal Gc6d5] }
+4. Nf3 { Les Blancs attaquent e5. }
+(4. d4 { Les Blancs répondent au centre. }
+4... Bb4+ { Un échec pour échanger les fous. }
+5. Bd2 { Ils s'interposent. }
+5... Bxd2+ { On échange. }
+6. Qxd2 { La dame reprend. }
+6... d6 { À RETENIR. PRO TIP : le pion d6 tient e5. Nos pions e5 et d6 sont sur cases noires, et on a justement échangé le fou de cases noires. Il nous reste le bon fou. [%cal Gd6e5] })
+(4. Nc3 { Les Blancs surveillent d5. }
+4... d5 { On pousse quand même. }
+5. cxd5 { Ils échangent. }
+5... cxd5 { On reprend avec le pion. }
+6. Qb3 { La dame attaque d5 une troisième fois. }
+6... Nc6 { On donne le pion pour attaquer. [%cal Gc6d4] }
+7. Nxd5 { Les Blancs acceptent. }
+7... Nd4 { Le cavalier attaque la dame. [%cal Gd4b3] }
+8. Nxf6+ { Ils échangent avec échec. }
+8... Qxf6 { La dame reprend. }
+9. Qd1 { Retour à la maison. }
+9... Bf5 { À RETENIR. PRO TIP : un pion de moins, mais toutes nos pièces jouent et c2 est visé deux fois. Les Blancs n'ont que leur fou de développé. [%cal Gf5c2,Gd4c2] })
+4... e4 { Le pion avance, attaque le cavalier et ferme la diagonale du fou g2. [%csl Ge4] [%cal Ge4f3] }
+5. Nd4 { La meilleure case. }
+(5. Ng5 { Le cavalier attaque e4 mais s'égare. [%hint "le cavalier blanc est loin de ses amis."] [%hint "le pion e4. On le défend en prenant le centre."] [%hint "5...d5 : on soutient e4, puis ...h6 chassera le cavalier."] [%hintcsl Ge4,Rg5] }
+5... d5 { On soutient e4 et on prend le centre. [%cal Gd5e4] }
+6. cxd5 { Échange. }
+6... cxd5 { Reprise. }
+7. O-O { Roque. }
+7... h6 { On chasse le cavalier. [%cal Gh6g5] }
+8. Nh3 { Il va au bord. }
+8... Bg4 { À RETENIR. PRO TIP : le fou attaque e2, et le cavalier h3 ne joue pas. Notre centre d5-e4 tient tout seul. [%cal Gg4e2] })
+(5. Nh4 { Le cavalier va au bord. [%hint "le cavalier blanc quitte le centre et n'a plus de bonne case."] [%hint "la case d5. Avec deux pions au centre, on prend tout l'espace."] [%hint "5...d5 : le centre est à nous."] [%hintcsl Gd5,Rh4] }
+5... d5 { Le centre est à nous. [%csl Gd5,Ge4] }
+6. d3 { Les Blancs attaquent la chaîne. }
+6... dxc4 { On prend : la colonne d va s'ouvrir. }
+7. dxe4 { Ils prennent aussi. }
+7... Qxd1+ { On échange les dames. }
+8. Kxd1 { Le roi perd le roque. }
+8... Na6 { À RETENIR. PRO TIP : le roi blanc est resté au centre et le cavalier h4 est hors-jeu. Le nôtre ira en b4 ou en c5. [%cal Ga6b4,Ga6c5] })
+5... Qb6 { La dame attaque le cavalier d4 et b2. [%cal Gb6d4] }
+6. e3 { Les Blancs le défendent avec un pion. Cela affaiblit d3 et f3. [%csl Rd3,Rf3] }
+(6. d3 { Les Blancs oublient leur cavalier. [%hint "le cavalier d4 n'est défendu par personne."] [%hint "la case d4."] [%hint "6...Qxd4 : une pièce gratuite."] [%hintcsl Rd4,Gb6] }
+6... Qxd4 { À RETENIR. PRO TIP : une pièce de plus. Après chaque coup adverse, pose-toi la même question : qu'est-ce qui n'est pas défendu ? [%csl Gd4] })
+6... d5 { Le centre complet. [%csl Gd5,Ge4] }
+(6... c5 { LA VARIANTE PIÉGÉE : chasser le cavalier… [%csl Rd5] }
+7. Ne2 { …l'envoie vers une meilleure route : c3, f4 et surtout d5. À RETENIR. PRO TIP : le pion c6 soutenait ...d5. En c5, il laisse un trou en d5 pour toute la partie. [%csl Rd5] })
+7. cxd5 { Échange. }
+7... cxd5 { On reprend avec le pion. }
+8. d3 { Les Blancs attaquent e4. [%cal Gd3e4] }
+8... Nc6 { On se développe en attaquant d4 encore une fois. [%cal Gc6d4] }
+9. Nxc6 { Les Blancs échangent. }
+9... bxc6 { Le pion soutient d5. [%cal Gc6d5] }
+10. dxe4 { Ils ouvrent le centre. }
+(10. O-O { Les Blancs roquent au mauvais moment. [%hint "la tour f1 se place sur une diagonale ouverte."] [%hint "la diagonale a6-f1. Le pion d3 la bloque encore, mais il est lié à e4."] [%hint "10...Ba6 : le fou vise d3 et la tour."] [%hintcsl Ga6,Rf1] }
+10... Ba6 { Le fou vise d3 et, derrière, la tour f1. [%cal Ga6d3] }
+11. dxe4 { Le pion prend et ouvre la diagonale. }
+11... Bxf1 { On prend la tour. }
+12. Bxf1 { Le fou reprend. }
+12... Nxe4 { À RETENIR. PRO TIP : une tour contre un fou, et un centre solide. Avant de roquer, regarde quelle diagonale mène à f1 ou à f8. })
+10... Nxe4 { Le cavalier se centralise. [%csl Ge4] }
+11. O-O { Maintenant le roque est possible. }
+11... Be7 { On se développe. }
+12. Nc3 { Les Blancs contestent e4. }
+12... Ba6 { Le fou attaque la tour. [%cal Ga6f1] }
+13. Re1 { Elle s'écarte. }
+13... O-O { À RETENIR.
+
+PRO TIP : la feuille de route. La position est équilibrée, mais nos pièces sont plus actives.
+1. ...Rfd8 et ...Rab8 : la pression sur b2 et la colonne d.
+2. Le fou a6 contrôle e2 et f1, et le pion e3 enferme le fou c1 : les Blancs ont du mal à finir leur développement.
+3. Nos pions c6-d5 tiennent le centre. S'ils doivent avancer, que ce soit ...c5 d'abord. [%csl Gd5,Ge4] [%cal Ga6f1,Gb6b2] }
+
+## Branche E : 4.e4, le centre bloqué (structure Botvinnik)
+{ c4 ET e4 : LE MUR BLANC.
+
+Les Blancs posent deux pions sur cases blanches et contrôlent d5. C'est le plan que ton adversaire a choisi dans une de tes parties. Mais ce mur laisse un trou : d4. Plus aucun pion blanc ne peut la défendre, puisque les pions c et e sont passés devant.
+
+PRO TIP : tout le chapitre tient en une phrase. Chaque échange doit rapprocher une de nos pièces de d4. }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. Nc3 { Vers d5. }
+2... Nf6 { Développement. }
+3. Nf3 { Contre e5. }
+(3. e4 { Le mur tout de suite. }
+3... Bc5 { Le fou vise d4 et f2. [%cal Gc5d4,Gc5f2] }
+4. g3 { Le montage de Botvinnik. }
+(4. f4 { Les Blancs attaquent trop vite. [%hint "le coup f4 ouvre la diagonale du roi blanc avant le roque."] [%hint "la diagonale c5-g1. Notre fou y est déjà."] [%hint "4...d6 : on tient e5, et les Blancs ne pourront plus roquer facilement."] [%hintcsl Rg1,Gc5] }
+4... d6 { On tient e5. Le roque blanc est empêché par notre fou. [%cal Gc5g1] }
+5. Nf3 { Développement. }
+5... Nc6 { À RETENIR. PRO TIP : pas besoin de punir tout de suite. Le roi blanc ne peut pas roquer tant que le fou c5 garde g1, et d4 est à nous. [%csl Rg1,Gd4] })
+4... Nc6 { Le cavalier vise d4. [%cal Gc6d4] }
+5. d3 { Développement. }
+5... d6 { On tient e5. }
+6. h3 { Les Blancs empêchent ...Bg4 et ...Ng4. }
+6... Nd7 { LA MANŒUVRE : le cavalier f6 va en f8, puis en e6, d'où il visera aussi d4. [%cal Gd7f8,Gf8e6,Ge6d4] }
+7. Bg2 { Le fou se développe. }
+7... Nf8 { À RETENIR. PRO TIP : le centre est bloqué, on a donc le temps. Le cavalier arrive en e6, et trois de nos pièces contrôleront d4. [%csl Gd4] })
+3... Nc6 { Défense de e5. }
+4. e4 { Le mur est en place. Regarde d4 : plus aucun pion ne la défend. [%csl Rd4] }
+4... Bb4 { Le fou menace de prendre en c3, puis le pion e4. [%cal Gb4c3,Gf6e4] }
+5. d3 { Les Blancs défendent e4. [%cal Gd3e4] }
+(5. a3 { Les Blancs oublient e4. [%hint "le cavalier c3 était le seul défenseur de e4."] [%hint "le pion e4."] [%hint "5...Bxc3 puis ...Nxe4."] [%hintcsl Re4,Rc3] }
+5... Bxc3 { On supprime le défenseur. }
+6. dxc3 { Ils reprennent vers la dame. }
+6... Nxe4 { À RETENIR. PRO TIP : un pion de plus. C'est la même idée qu'au chapitre 3 : dès que c3 est le seul soutien de e4, l'échange gagne un pion. [%csl Ge4] })
+(5. g3 { Le fianchetto oublie aussi e4. [%hint "les Blancs se développent sans regarder la menace."] [%hint "le pion e4, défendu par le seul cavalier c3."] [%hint "5...Bxc3 6.bxc3 Nxe4."] [%hintcsl Re4,Rc3] }
+5... Bxc3 { On prend le défenseur. }
+6. bxc3 { Ils reprennent. }
+6... Nxe4 { Le pion tombe. }
+7. Bg2 { Le fou regarde e4, derrière son propre cavalier. }
+7... O-O { À RETENIR. PRO TIP : la grande diagonale ne suffit pas pour un pion. On jouera ...d6 et ...Nc5 si besoin. })
+5... d6 { On tient e5 et on ouvre le fou c8. }
+(5... d5 { LA VARIANTE PIÉGÉE : ouvrir le centre semble naturel… [%csl Rc6] }
+6. cxd5 { …mais le pion attaque notre cavalier c6. }
+6... Nd4 { Il doit sauter… }
+7. Nxd4 { …les Blancs échangent… }
+7... exd4 { …on reprend en attaquant c3… }
+8. Qa4+ { …et l'échec attaque aussi notre fou b4. À RETENIR. PRO TIP : ...d5 est le bon coup quand les Blancs n'ont pas joué e4. Ici, le pion e4 rend cette ouverture perdante. [%cal Ga4e8,Ga4b4] })
+6. g3 { Le fou ira en g2. }
+(6. a3 { Les Blancs questionnent le fou : e4 est défendu, cette fois. }
+6... Bc5 { Le fou recule sur la bonne diagonale. [%cal Gc5d4] }
+7. b4 { Ils le chassent encore. }
+7... Bb6 { Il garde d4. }
+8. Na4 { Le cavalier veut l'échanger. [%cal Ga4b6] }
+8... Bd4 { Le fou se pose en d4. [%csl Gd4] }
+9. Rb1 { La tour quitte l'attaque. }
+9... Bg4 { À RETENIR. PRO TIP : on attaque f3, le dernier gardien de d4. Si les Blancs échangent en d4, notre cavalier prend la place du fou. [%cal Gg4f3,Gc6d4] })
+6... Bg4 { Le fou attaque f3, le gardien de d4. [%cal Gg4f3] }
+7. Bg2 { Développement. }
+7... Nd4 { Le cavalier s'installe dans le trou. [%csl Gd4] [%cal Gd4f3] }
+8. O-O { Roque. }
+8... Qd7 { La dame soutient g4 et prépare ...Bh3, l'échange du fou g2. [%cal Gd7h3] }
+9. Be3 { Les Blancs veulent échanger le cavalier. }
+9... Bc5 { On remet une pièce derrière d4. [%cal Gc5d4] }
+10. Bxd4 { Ils échangent. }
+10... Bxd4 { Le fou reprend, et il est encore mieux placé. [%csl Gd4] }
+(10... exd4 { LA VARIANTE PIÉGÉE : reprendre du pion attaque c3… [%csl Rd4] }
+11. Ne2 { …mais bouche le trou, et notre fou c5 bute sur son propre pion. À RETENIR. PRO TIP : d4 doit rester une case pour nos pièces. Un pion dessus la gâche. })
+11. Ne2 { Le cavalier attaque le fou. [%cal Ge2d4] }
+11... Bb6 { Il recule et garde la diagonale. [%cal Gb6f2] }
+12. d4 { Les Blancs bouchent enfin le trou. }
+12... Qe7 { La dame défend e5, que le pion d4 et le cavalier f3 attaquent. [%cal Ge7e5] }
+13. Re1 { La tour se place derrière le cavalier e2. Le pion e4, lui, n'a plus de défenseur solide depuis l'avance du pion d. }
+13... O-O { Le roi à l'abri, ...Nxe4 devient une vraie menace. [%cal Gf6e4] }
+14. Qd3 { La dame défend e4. [%cal Gd3e4] }
+(14. dxe5 { Les Blancs prennent sans regarder f2. [%hint "le pion d4 fermait la diagonale de notre fou b6."] [%hint "le pion f2, et le pion e4, que plus rien ne défend : le cavalier e2 bouche la colonne de la tour."] [%hint "14...Nxe4 : on prend en visant f2."] [%hintcsl Rf2,Re4] }
+14... Nxe4 { Le cavalier et le fou visent tous les deux f2. [%cal Ge4f2,Gb6f2] }
+15. Rf1 { La tour revient défendre f2. }
+15... dxe5 { À RETENIR. PRO TIP : un pion de plus, et la pression sur f2 continue. Avant d'échanger un pion du centre, regarde quelle diagonale il fermait. Attention à l'ordre des coups : si les Blancs prennent en e5 avant notre roque, on reprend simplement du pion d. })
+14... Rfe8 { À RETENIR.
+
+PRO TIP : la feuille de route. On est un peu mieux, et on a une cible claire.
+1. Le fou b6 et le fou g4 visent d4 et son gardien f3 : la pression ne s'arrête pas.
+2. Si les Blancs échangent en e5, la tour e8 est déjà sur la bonne colonne.
+3. Si d4 avance en d5, notre fou b6 retrouve toute sa diagonale. Joue alors ...a5 pour garder c5. [%csl Gb6,Gg4] [%cal Gb6d4,Gg4f3] }
+
+## Anti-panique : 2.e3, 2.b3, 2.a3, 2.d4, 2.f4 et 2.e4
+{ LES COUPS RARES.
+
+Ne cherche pas à les réfuter de mémoire. Trois réflexes suffisent :
+1. ...Nf6 puis ...d5 si rien ne l'empêche.
+2. Si la dame blanche sort, on se développe en l'attaquant.
+3. Si un pion est offert sans compensation, on le prend.
+
+La ligne principale du chapitre est 2.e3, le plus solide de ces coups. Les autres sont en variantes. }
+1. c4 { L'Anglaise. }
+1... e5 { Le centre. }
+2. e3 { Un coup souple : les Blancs cachent leur plan. }
+(2. b3 { Le fou ira en b2, contre e5. }
+2... Nf6 { Développement. }
+3. Bb2 { Il attaque e5. [%cal Gb2e5] }
+3... Nc6 { On défend. }
+4. e3 { Développement. }
+4... d5 { Le coup thématique. [%csl Gd5] }
+5. cxd5 { Échange. }
+5... Nxd5 { Reprise. }
+6. a3 { Les Blancs empêchent ...Nb4. }
+6... Bd6 { À RETENIR. PRO TIP : le fou soutient e5, et le fou b2 tape dans un mur. On continuera par ...O-O, ...Qe7 et ...f5. [%cal Gd6e5] })
+(2. a3 { Les Blancs jouent une Sicilienne inversée avec a3 en plus. }
+2... Nf6 { Développement. }
+3. e3 { Développement. }
+3... d5 { On prend le centre. }
+4. cxd5 { Échange. }
+4... Nxd5 { Reprise. }
+5. Nf3 { Contre e5. }
+5... Bd6 { À RETENIR. PRO TIP : le petit coup a3 empêche ...Bb4, mais il ne développe rien. On a un jeu facile. [%cal Gd6e5] })
+(2. d4 { Les Blancs ouvrent le centre trop tôt. }
+2... exd4 { On prend. }
+3. Qxd4 { La dame doit reprendre. }
+3... Nc6 { On se développe en l'attaquant. [%cal Gc6d4] }
+4. Qe3+ { Un échec qui n'aide que nous : la dame reste exposée et gêne son pion e2. }
+4... Be7 { On pare en développant une pièce. }
+5. Nc3 { Développement. }
+5... Nf6 { À RETENIR. PRO TIP : on va roquer, puis la tour viendra en e8 face à la dame. Les Blancs ont gagné un échec et perdu plusieurs temps. })
+(2. f4 { Un gambit sans fondement. [%hint "les Blancs affaiblissent leur roi et laissent un pion en prise."] [%hint "la diagonale e1-h4 et le pion f4."] [%hint "2...exf4 : on prend."] [%hintcsl Rf4,Re1] }
+2... exf4 { On prend. }
+3. Nf3 { Les Blancs empêchent ...Qh4+. }
+3... Be7 { Le fou remet l'échec en h4 à l'ordre du jour. [%cal Ge7h4] }
+4. d3 { Ils attaquent f4. }
+4... Bh4+ { L'échec est désagréable. [%cal Gh4e1] }
+5. Nxh4 { Ils prennent le fou. }
+5... Qxh4+ { La dame reprend avec échec. }
+6. Kd2 { Le roi sort (sur g3, on prenait encore un pion). À RETENIR. PRO TIP : le roi blanc est en d2, et on a un pion de plus. Un gambit qui affaiblit son propre roi se punit en l'acceptant. [%csl Rd2] })
+(2. e4 { Le mur avant les cavaliers. }
+2... Bc5 { Le fou prend la diagonale de d4 et f2. [%cal Gc5d4,Gc5f2] }
+3. Nf3 { Les Blancs attaquent e5. }
+3... d6 { On défend sans bloquer le cavalier. }
+4. Nc3 { Développement. }
+4... Nc6 { À RETENIR. PRO TIP : d4 est un trou, comme au chapitre 7, et notre fou y est déjà pointé. On est mieux sans rien avoir risqué. [%csl Rd4] [%cal Gc6d4] })
+2... Nf6 { Développement : ...d5 arrive. [%cal Gf6d5] }
+3. Nc3 { Les Blancs surveillent d5. }
+3... d5 { On pousse quand même. [%csl Gd5] }
+4. cxd5 { Échange. }
+4... Nxd5 { Le cavalier est centralisé. }
+5. Nf3 { Contre e5. }
+(5. Bc4 { Le fou attaque le cavalier. Il y a mieux à faire que reculer. }
+5... Nxc3 { On échange. }
+6. dxc3 { Le pion d ouvre la colonne. Il fallait reprendre avec le pion b. [%hint "les Blancs ouvrent une colonne face à leur roi, encore au centre."] [%hint "la colonne d. Les deux dames se font face."] [%hint "6...Qxd1+ : on échange, et le roi perd le roque."] [%hintcsl Rd1,Gd8] }
+6... Qxd1+ { On échange les dames. }
+7. Kxd1 { Le roi perd le roque. }
+7... e4 { À RETENIR. PRO TIP : le pion e4 gêne le cavalier g1, et le fou c1 est enfermé. Une finale peut déjà être agréable au septième coup. [%csl Ge4] })
+5... Nc6 { On défend e5. }
+6. Bb5 { Le fou cloue le cavalier et attaque e5 indirectement. [%cal Gb5c6] }
+6... Nxc3 { On échange : le cavalier d5 n'a plus à être défendu. }
+7. bxc3 { Les Blancs reprennent vers le centre. }
+(7. dxc3 { Reprendre avec l'autre pion perd le roque. [%hint "la colonne d s'ouvre, et le roi blanc est toujours au centre."] [%hint "la case d1."] [%hint "7...Qxd1+ : on force le roi à reprendre."] [%hintcsl Rd1,Re1] }
+7... Qxd1+ { Échange avec échec. }
+8. Kxd1 { Le roi reprend. }
+8... e4 { À RETENIR. PRO TIP : le pion chasse le cavalier f3, et le roi blanc est resté au centre. Si le cavalier va en d4, ...Bd7 défend c6. [%cal Ge4f3] })
+7... Bd6 { Le fou défend e5. [%cal Gd6e5] }
+8. d4 { Les Blancs attaquent le centre. }
+8... Bd7 { On se libère du clouage. [%cal Gd7b5] }
+9. O-O { Roque. }
+9... O-O { À RETENIR.
+
+PRO TIP : la feuille de route. La position est égale.
+1. e5 est défendu par deux pièces : ne te presse pas d'échanger.
+2. ...Re8 prépare ...e4 si les Blancs laissent faire.
+3. Si les Blancs échangent en c6, on a la paire de fous.
+
+Et si tu as un doute contre l'Anglaise, reviens aux deux questions du chapitre 1 : est-ce que ...d5 marche ? Est-ce que ...e4 chasse un cavalier ? [%csl Ge5] [%cal Gf8e8] }
