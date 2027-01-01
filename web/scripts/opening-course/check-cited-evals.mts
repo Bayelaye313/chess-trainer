@@ -2,7 +2,7 @@
 // indice doit égaler (à l'arrondi cité) l'évaluation d'un nœud de l'arbre — le nœud lui-même, son
 // parent, un frère, ou un nœud du chapitre dont le coup est cité (« 10.c3 », « 8...c5 »).
 // Jamais un recalcul séparé. Sortie attendue : 0 écart (code de sortie 1 sinon).
-// usage: node --import tsx scripts/_tmp-check-cited-evals.mts <op-ruy-lopez> [<op-italian-game> ...]
+// usage: node --import tsx scripts/opening-course/check-cited-evals.mts <op-ruy-lopez> [<op-italian-game> ...]
 //   (nom de fichier de course-trees/ ; l'export CourseTree du module est trouvé automatiquement)
 import { collectNodes, type ChessMoveNode } from "@/core/chess/move-tree";
 import type { CourseTree } from "@/core/curriculum/course-tree";

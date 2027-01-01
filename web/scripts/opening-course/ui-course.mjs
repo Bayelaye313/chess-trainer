@@ -1,7 +1,7 @@
 // Vérif UI d'un cours d'ouverture : carte du catalogue, bouton « Cours », chaque chapitre lu jusqu'au bout
 // avec barre d'éval, chapitres surprise joués jusqu'à « Ligne terminée », indices (3, sans préfixe doublé),
 // erreurs console, et la ligne du cours dans la carte « Mes ouvertures face au cours » du rapport.
-// usage: node scripts/_tmp-ui-course.mjs <slug> <index chapitres surprise, ex. 1,5> [base=http://localhost:3001]
+// usage: node scripts/opening-course/ui-course.mjs <slug> <index chapitres surprise, ex. 1,5> [base=http://localhost:3001]
 import { chromium } from "playwright";
 const [slug, surpriseArg, BASE = "http://localhost:3001"] = process.argv.slice(2);
 const surprises = surpriseArg.split(",").map(Number);

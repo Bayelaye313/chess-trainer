@@ -1,7 +1,7 @@
 /**
  * Limiteur de fréquence en mémoire, par clé (identifiant d'utilisateur) :
  * au plus `max` passages par fenêtre glissante de `windowMs`. L'état vit dans
- * le processus (serveur Node persistant, voir docs/auth/audit.md §5).
+ * le processus (serveur Node persistant).
  */
 export interface RateLimiter {
   /** Enregistre un passage si la limite le permet. */

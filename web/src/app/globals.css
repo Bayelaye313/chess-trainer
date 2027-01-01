@@ -2,7 +2,7 @@
 
 /**
  * Jetons de l'interface — UN seul jeu, thème clair « Total Chess »
- * (docs/redesign/direction.md §3). Valeurs relevées sur totalchess.com : blanc,
+ * (docs/05-DESIGN.md §3). Valeurs relevées sur totalchess.com : blanc,
  * gris #f5f5f7, rouge #c80d28, sarcelle #069595, échiquier #f5dbc3 / #bb5746.
  * Les zones rouges (en-tête, séance du jour, cadre d'échiquier) portent
  * `.on-brand`, qui redéfinit ces mêmes noms : un composant posé dedans
@@ -19,7 +19,7 @@
   --border: #e1e3e8;
   --border-strong: #8d94a1;
 
-  /* Texte — tous ≥ 4,5:1 sur le blanc et le gris (docs/redesign/audit/contrast.mjs). */
+  /* Texte — tous ≥ 4,5:1 sur le blanc et le gris (web/scripts/audit-contrast.mjs). */
   --foreground: #16181d;
   --foreground-muted: #4a505c;
   --foreground-subtle: #626977;

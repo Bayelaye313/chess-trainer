@@ -1,8 +1,8 @@
 // Prolonge une ligne au moteur : les deux camps jouent le meilleur coup, sauf le camp « mou » (SOFT=w|b)
 // qui joue un coup calme perdant entre MIN et MAX pion.
-// usage: node --import tsx scripts/_tmp-autoplay.mts "<coups SAN>" <demi-coups> [prof=16] [soft=none] [min=0.2] [max=0.8]
+// usage: node --import tsx scripts/opening-course/autoplay.mts "<coups SAN>" <demi-coups> [prof=16] [soft=none] [min=0.2] [max=0.8]
 import { Chess } from "chess.js";
-import { startEngine, whitePawns } from "./_tmp-sf-native.mjs";
+import { startEngine, whitePawns } from "./sf-native.mjs";
 
 const [moves, pliesArg, depthArg, soft = "none", minArg, maxArg] = process.argv.slice(2);
 const PLIES = Number(pliesArg ?? 12), DEPTH = Number(depthArg ?? 16);

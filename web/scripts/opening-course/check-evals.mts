@@ -1,6 +1,6 @@
 // Contrôle d'un cours généré : signale les coups BLANCS qui font chuter l'éval de plus de SEUIL pion
 // (une réplique « recommandée » qui serait une erreur) et liste les grosses fautes noires.
-// usage: node --import tsx scripts/_tmp-check-evals.mts <module.ts> [seuil=0.5]
+// usage: node --import tsx scripts/opening-course/check-evals.mts <module.ts> [seuil=0.5]
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import type { ChessMoveNode } from "@/core/chess/move-tree";

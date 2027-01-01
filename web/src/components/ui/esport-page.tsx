@@ -4,7 +4,7 @@ import { PageHeader } from "./page-header";
 /**
  * Conteneur de page. Ancien « canevas e-sport » : il redéfinissait les jetons
  * (double palette) et posait grille, halos et étincelles — tout cela est
- * supprimé (docs/redesign/direction.md). Le nom est gardé pour ne pas toucher
+ * supprimé (docs/05-DESIGN.md). Le nom est gardé pour ne pas toucher
  * chaque route ; `detail` ne change plus rien et reste accepté.
  */
 export function EsportCanvas({ children }: { children: ReactNode; detail?: boolean }) {

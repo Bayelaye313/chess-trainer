@@ -15,7 +15,7 @@ import { createInterface } from "node:readline";
 import { Chess } from "chess.js";
 import { describeMatePatterns } from "../../src/core/chess/mate-patterns";
 
-const BIN = "C:/Users/ab.gueye/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe";
+const BIN = process.env.SF_BIN ?? "stockfish";
 const [inPath, pattern, themeId, outPath, maxArg] = process.argv.slice(2);
 const MAX = Number(maxArg ?? 3);
 

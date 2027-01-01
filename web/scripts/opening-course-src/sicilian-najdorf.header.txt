@@ -53,10 +53,10 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/sicilian-najdorf.pgn` (et l'en-tête
  * `sicilian-najdorf.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`
- * (Stockfish natif, voir `scripts/_tmp-sf-native.mts`). Les `[%eval]` viennent
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`
+ * (Stockfish natif, voir `scripts/opening-course/sf-native.mts`). Les `[%eval]` viennent
  * du moteur, pas de la main. Étape standard :
- * `scripts/_tmp-check-cited-evals.mts op-sicilian-najdorf` doit sortir 0 écart
+ * `scripts/opening-course/check-cited-evals.mts op-sicilian-najdorf` doit sortir 0 écart
  * (un chiffre n'est cité dans un commentaire que s'il est l'éval d'un nœud).
  * Règles de l'utilisateur : SAN en texte brut uniquement (jamais de figurine
  * Unicode), pas de guillemet droit dans un `[%txt]`.

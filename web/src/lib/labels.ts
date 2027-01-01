@@ -108,7 +108,7 @@ export const QUALITY_SYMBOL: Record<MoveQuality, string> = {
 /**
  * Indice affiché sous l'échiquier d'un puzzle après un coup hors-solution
  * (`PuzzleBoard`, voir `core/chess/coach-hints.ts#classifyWrongMove`) — le
- * « Coach Voice » de CLAUDE.md : qualifier l'erreur plutôt que de se limiter
+ * « Coach Voice » de docs/04-REGLES-ANALYSE.md : qualifier l'erreur plutôt que de se limiter
  * au compte d'essais restants.
  */
 export const WRONG_MOVE_HINT_LABEL: Record<WrongMoveHint, string> = {

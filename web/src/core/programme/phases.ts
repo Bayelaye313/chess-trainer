@@ -2,7 +2,7 @@ import type { PhaseId, PlanningBlock } from "./types";
 
 /**
  * Les cinq phases du Programme 1000 Heures : 36 semaines × 7 jours × 4 h
- * = 1008 h (7 + 7 + 8 + 7 + 7 semaines ; calcul dans `docs/programme/`). Les semaines sont numérotées sur TOUT le programme (la Phase 2
+ * = 1008 h (7 + 7 + 8 + 7 + 7 semaines). Les semaines sont numérotées sur TOUT le programme (la Phase 2
  * commence en semaine 8), ce qui garde `S<n>J<m>` unique.
  *
  * `soloMoves` borne le nombre de coups DU SOLVEUR par combinaison (la colonne

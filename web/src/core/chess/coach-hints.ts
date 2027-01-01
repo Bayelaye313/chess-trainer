@@ -2,7 +2,7 @@
  * Qualifie un coup hors-solution joué pendant un puzzle (`solve-state.ts`,
  * branche `!matchesSolution` de `applyWhileSolving`) — au lieu du seul
  * compteur d'essais, un indice textuel nommant la nature de l'erreur, sur le
- * modèle « Humanized Coaching » de CLAUDE.md (« Left piece en prise »,
+ * modèle « Humanized Coaching » de docs/04-REGLES-ANALYSE.md (« Left piece en prise »,
  * « Weak King Safety »).
  *
  * Pur (chess.js uniquement), aucune dépendance moteur : les deux heuristiques

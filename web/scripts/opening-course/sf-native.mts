@@ -1,8 +1,8 @@
-// Stockfish natif (binaire avx2 local) pour les scripts jetables `_tmp-*` — bien plus rapide que le wasm.
+// Stockfish natif (binaire avx2 local) pour les scripts de ce dossier — bien plus rapide que le wasm.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-const BIN = process.env.SF_BIN ?? "C:/Users/ab.gueye/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe";
+const BIN = process.env.SF_BIN ?? "stockfish";
 
 export type Line = { kind: "cp" | "mate"; v: number; pv: string[] };
 

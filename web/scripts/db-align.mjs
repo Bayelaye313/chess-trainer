@@ -1,6 +1,6 @@
 /**
  * Aligne une base SQLite antérieure à 2026-11-04 sur le journal drizzle, AVANT
- * `npm run db:migrate` (voir docs/auth/audit.md §6, « Retard préexistant »).
+ * `npm run db:migrate`.
  *
  * Contexte : la base locale n'a jamais reçu la migration 0015 (`puzzle_purges`,
  * `puzzles.coach_comment`, `alternatives`, `audited_at`), mais contient déjà les

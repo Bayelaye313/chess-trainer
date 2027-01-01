@@ -5,7 +5,7 @@ import "./globals.css";
 /**
  * Polices AUTO-HÉBERGÉES (`next/font/local`) : COOP/COEP interdit toute
  * ressource externe, et l'app démarre sans réseau. Couple de Total Chess
- * (docs/redesign/direction.md) : Host Grotesk (titres, texte) et Roboto
+ * (docs/05-DESIGN.md) : Host Grotesk (titres, texte) et Roboto
  * Condensed (notation, évaluations, Elo, étiquettes — chiffres tabulaires).
  * Licences OFL à côté des fichiers.
  */

@@ -30,7 +30,7 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * quatre fois. Aucun cours côté Blancs ne traitait la Sicilienne ouverte.
  * Les branches théoriques s'arrêtent au plus tard au demi-coup 27 ; les
  * chapitres « Aléatoire surprise » prolongent avec les Noirs comme camp
- * « mou » (`_tmp-drift.mts` pour la surprise 1 ; pour la surprise 2, la
+ * « mou » (`drift.mts` pour la surprise 1 ; pour la surprise 2, la
  * même dérive en MultiPV 30, les Noirs mous, car MultiPV 5 ne trouvait
  * aucun coup calme assez faible).
  *
@@ -62,10 +62,10 @@ import type { CourseChapterTree, CourseTree } from "../course-tree";
  * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
  * `scripts/opening-course-src/open-sicilian-white.pgn` (et l'en-tête
  * `open-sicilian-white.header.txt`) ; regénérer avec
- * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`
- * (Stockfish natif, voir `scripts/_tmp-sf-native.mts` ; sous Linux,
+ * `node --import tsx scripts/opening-course/build-opening-course.mts <source> <en-tête> <sortie> 16`
+ * (Stockfish natif, voir `scripts/opening-course/sf-native.mts` ; sous Linux,
  * `SF_BIN=<chemin du binaire>`). Les `[%eval]` viennent du moteur, pas de la
- * main. Étape standard : `scripts/_tmp-check-cited-evals.mts op-open-sicilian-white`
+ * main. Étape standard : `scripts/opening-course/check-cited-evals.mts op-open-sicilian-white`
  * doit sortir 0 écart (un chiffre n'est cité dans un commentaire que s'il est
  * l'éval d'un nœud). Règles de l'utilisateur : SAN en texte brut uniquement
  * (jamais de figurine Unicode), pas de guillemet droit dans un `[%txt]`.

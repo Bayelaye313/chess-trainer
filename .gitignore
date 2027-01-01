@@ -1,18 +1,32 @@
-chess-trainer/stockfish.exe
-.venv
-.claude
+# Fichiers et dossiers « cachés » : réglages d'éditeur, d'assistant IA, secrets…
+# Tout est ignoré, sauf les exceptions ci-dessous.
 .*
+!.gitignore
+!.gitattributes
+!.node-version
+!web/.dockerignore
+!web/.env.example
+
+# Consignes d'assistants IA : elles restent en local.
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+
+# Bases de données et sauvegardes : données personnelles.
+*.db
+*.db-shm
+*.db-wal
+web/backups/
+
+# Scripts jetables.
+_tmp-*
 
 # Corpus bruts d'ingestion : le dump Lichess pèse ~300 Mo compressé et ne doit
 # jamais entrer dans le dépôt. Seul son EXTRAIT versionné compte
-# (web/src/server/curriculum/dataset/*.ndjson), produit par `npm run ingest:lichess`.
+# (web/src/server/curriculum/dataset/*.ndjson).
 web/data/raw/
 
-# Livres et documents de référence (PDF, DJVU…) : trop lourds pour le dépôt,
-# ils restent uniquement en local. Seules les notes du projet sont versionnées.
+# docs/ : seules les notes du projet, numérotées, sont versionnées. Livres de
+# référence, captures et journaux de travail restent en local.
 docs/*
-!docs/*.md
-
-# Fichiers « cachés » à versionner malgré la règle `.*` ci-dessus.
-!web/.dockerignore
-!.gitattributes
+!docs/[0-9][0-9]-*.md

@@ -227,7 +227,7 @@ describe("isBrilliantSacrifice", () => {
   });
 
   it("surclasse un sacrifice qui n'est pas l'exact premier choix mais reste à quasi-égalité (tolérance)", () => {
-    // CLAUDE.md : « matches the Best engine choice OR is highly evaluated » —
+    // docs/04-REGLES-ANALYSE.md : « matches the Best engine choice OR is highly evaluated » —
     // 0.3 point perdu, sous BRILLIANT_NEAR_BEST_MAX_LOSS (0.5) : quasi ex æquo
     // avec le sommet, le sacrifice mérite le label même sans matcher `foundBest`.
     expect(isBrilliantSacrifice({ foundBest: false, winPercentLoss: 0.3, winPercentAfter: 55, secondBestWinPercent: null }, board, nxf7)).toBe(true);

@@ -220,7 +220,7 @@ export interface TheoreticalCorrection {
  *  2. sinon, un coup légal qui atteint une position reconnue par la base ECO
  *     GLOBALE (`chess-openings`, ~3600 positions, voir
  *     `server/import/openings.ts`) — même principe que « Book Moves »
- *     (CLAUDE.md) : la théorie se juge par la position atteinte, jamais par
+ *     (docs/04-REGLES-ANALYSE.md) : la théorie se juge par la position atteinte, jamais par
  *     un catalogue restreint à 20 chapitres ;
  *  3. sinon `null` — l'appelant retombe alors sur le meilleur coup moteur
  *     déjà stocké lors de l'analyse (`moves.bestUci`/`bestSan`, voir

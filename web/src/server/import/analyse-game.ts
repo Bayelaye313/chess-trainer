@@ -166,7 +166,7 @@ export async function analyseImportedGame(
 
       // Le graphe d'évaluation garde cpBefore/cpAfter du moteur — seule la
       // qualité change : ce coup n'est plus noté, il est théorique. Voir
-      // applyBookOverride pour la règle (CLAUDE.md « Book Moves »).
+      // applyBookOverride pour la règle (docs/04-REGLES-ANALYSE.md « Book Moves »).
       const book = stillInBook ? findBookMove(move.after) : null;
       if (stillInBook && !book) stillInBook = false;
       if (book) lastBookMatch = book;

@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { Chess } from "chess.js";
 
-const BIN = "C:/Users/ab.gueye/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe";
+const BIN = process.env.SF_BIN ?? "stockfish";
 const [outPath, nArg] = process.argv.slice(2);
 const WANTED = Number(nArg ?? 4);
 

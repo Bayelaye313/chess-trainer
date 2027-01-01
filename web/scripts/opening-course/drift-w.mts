@@ -1,9 +1,9 @@
 // Dérive « camp blanc mou » pour les chapitres surprise des cours côté Noirs : les Noirs jouent le meilleur coup,
 // les Blancs jouent un coup sur deux un coup calme (ni prise ni échec) qui perd entre MIN et MAX pion, choisi
 // parmi MultiPV 30 (le moins perdant d'abord) ; les autres coups blancs sont les meilleurs.
-// usage: node --import tsx scripts/_tmp-drift-w.mts "<coups SAN>" <demi-coups> [prof=16] [min=0.55] [max=1.1] [premier coup blanc mou=1|0]
+// usage: node --import tsx scripts/opening-course/drift-w.mts "<coups SAN>" <demi-coups> [prof=16] [min=0.55] [max=1.1] [premier coup blanc mou=1|0]
 import { Chess } from "chess.js";
-import { startEngine, whitePawns } from "./_tmp-sf-native.mjs";
+import { startEngine, whitePawns } from "./sf-native.mjs";
 
 const [moves, pliesArg, depthArg, minArg, maxArg, firstArg] = process.argv.slice(2);
 const PLIES = Number(pliesArg ?? 16), DEPTH = Number(depthArg ?? 16);
