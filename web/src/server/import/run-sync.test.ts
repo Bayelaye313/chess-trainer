@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
-const engine = vi.hoisted(() => ({ newGame: vi.fn(async () => {}), analyse: vi.fn() }));
-vi.mock("@/server/engine/node-stockfish-analyser", () => ({ getNodeStockfishAnalyser: () => engine }));
+const engine = vi.hoisted(() => ({ evaluate: vi.fn(), newGame: vi.fn(async () => {}), quit: vi.fn() }));
+const start = vi.hoisted(() => vi.fn());
+vi.mock("@/server/engine/stockfish-process", () => ({ StockfishProcess: { start } }));
 vi.mock("./audit-puzzles", () => ({ startPuzzleAudit: () => {} }));
 vi.mock("./check-trades", () => ({ startTradeCheck: () => {} }));
 const platform = vi.hoisted(() => ({ fetchNewGamesSince: vi.fn() }));
@@ -23,6 +24,7 @@ describe("runSync", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    start.mockResolvedValue(engine);
     await seedUsers(db, userId);
     db.delete(moves).where(s().owns(moves)).run();
     db.delete(games).where(s().owns(games)).run();
@@ -36,7 +38,7 @@ describe("runSync", () => {
       { pgn: pgn("Ali"), externalId: "1" },
     ]);
     const seen: { waiting: number; first: string | null | undefined; saved: number }[] = [];
-    engine.analyse.mockImplementation(async () => {
+    engine.evaluate.mockImplementation(async () => {
       const { waiting, games: shown } = listPendingGames(userId);
       seen.push({ waiting, first: shown[0]?.opponentName, saved: db.select().from(games).where(s().owns(games)).all().length });
       return { cp: 20, mate: null, bestMoveUci: null, pv: [], depth: 1, secondBest: null, lines: [] };
@@ -48,17 +50,20 @@ describe("runSync", () => {
     expect(seen[0]).toEqual({ waiting: 2, first: "Zoé", saved: 0 });
     expect(seen.at(-1)).toEqual({ waiting: 1, first: "Ali", saved: 1 });
     expect(listPendingGames(userId).waiting).toBe(0);
+    expect(db.select().from(moves).where(s().owns(moves)).all()).toHaveLength(8);
+    // Rien ne continue à tourner une fois la synchro finie.
+    expect(engine.quit).toHaveBeenCalledTimes(start.mock.calls.length);
   });
 
   it("ne réveille pas le moteur quand il n'y a rien à analyser", async () => {
     platform.fetchNewGamesSince.mockResolvedValue([{ pgn: pgn("Zoé", '[Variant "Chess960"]\n'), externalId: "3" }]);
     expect((await runSync(userId))?.totalGamesImported).toBe(0);
-    expect(engine.newGame).not.toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it("vide la file quand l'analyse échoue", async () => {
     platform.fetchNewGamesSince.mockResolvedValue([{ pgn: pgn("Zoé"), externalId: "4" }]);
-    engine.newGame.mockRejectedValueOnce(new Error("moteur en panne"));
+    start.mockRejectedValue(new Error("moteur en panne"));
     expect((await runSync(userId))?.results[0].error).toBe("moteur en panne");
     expect(listPendingGames(userId).waiting).toBe(0);
   });

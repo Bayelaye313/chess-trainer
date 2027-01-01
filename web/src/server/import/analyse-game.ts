@@ -2,6 +2,7 @@ import "server-only";
 import { Chess, DEFAULT_POSITION, type Move } from "chess.js";
 import { applyBookOverride, evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import type { PositionAnalyser } from "@/core/analysis/types";
+import type { EngineTeam } from "@/server/engine/engine-team";
 import { gameOutcome } from "@/core/chess/termination";
 import type { GameResult } from "@/core/chess/types";
 import { findBookMove, type OpeningMatch } from "./openings";
@@ -116,24 +117,32 @@ export function readImportedGame(pgn: string, username: string): { info: Importe
  * scopées au joueur, mais l'adversaire est désormais visible sur l'échiquier
  * et dans le journal de la revue de partie.
  *
- * Coûte environ deux fois plus de temps moteur qu'avant (tous les coups au
- * lieu d'un camp sur deux) — acceptable pour un import qui tourne déjà en
- * tâche de fond.
+ * Les positions sont d'abord toutes évaluées par l'équipe de moteurs, une seule
+ * fois chacune : celle d'après un coup est celle d'avant le suivant.
  *
  * Renvoie `null` quand la partie doit être ignorée (voir `readImportedGame`).
  */
 export async function analyseImportedGame(
-  analyser: PositionAnalyser,
+  team: Pick<EngineTeam, "evaluateGame">,
   pgn: string,
   externalId: string,
   username: string,
   depth: number,
-  /** Appelé après chaque coup, avec la part déjà analysée (de 0 à 1). */
+  /** Appelé après chaque position, avec la part déjà analysée (de 0 à 1). */
   onProgress?: (share: number) => void,
 ): Promise<ImportedGameResult | null> {
   const read = readImportedGame(pgn, username);
   if (!read) return null;
   const { info, history: verboseHistory } = read;
+  const isOver = new Chess(info.finalFen).isGameOver();
+  const evaluations = await team.evaluateGame([...verboseHistory.map((move) => move.before), ...(isOver ? [] : [info.finalFen])], depth, onProgress);
+  const analyser: PositionAnalyser = {
+    analyse: async (fen) => {
+      const evaluation = evaluations.get(fen);
+      if (!evaluation) throw new Error(`Position non évaluée : ${fen}`);
+      return evaluation;
+    },
+  };
 
   const moves: ImportedMoveResult[] = [];
   // Une fois sorti de la théorie répertoriée, on n'y revient jamais dans cette
@@ -172,7 +181,6 @@ export async function analyseImportedGame(
     } catch {
       // Un coup isolé qui échoue à s'analyser ne doit pas faire perdre toute la partie.
     }
-    onProgress?.((i + 1) / verboseHistory.length);
   }
 
   return {

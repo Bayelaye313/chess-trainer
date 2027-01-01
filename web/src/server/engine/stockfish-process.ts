@@ -1,12 +1,13 @@
 /**
- * Stockfish dans un processus à part, pour les analyses longues : l'instance
- * partagée de `node-stockfish-analyser.ts` calcule dans le processus du serveur
+ * Stockfish dans un processus à part, pour toutes les analyses du serveur :
+ * celle de `node-stockfish-analyser.ts` calcule dans le processus qui l'appelle
  * et retarderait les pages. Sans `server-only` : le script d'audit l'utilise aussi.
  */
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { constants, setPriority } from "node:os";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
+import type { PositionEvaluation } from "@/core/analysis/types";
 import type { EngineLine } from "@/core/puzzle/game-puzzle-audit";
 import type { AuditEngine } from "@/core/puzzle/game-puzzle-verdict";
 
@@ -24,7 +25,7 @@ export class StockfishProcess implements AuditEngine {
   private failure: Error | null = null;
   private multiPv = 0;
 
-  private constructor(binary: string) {
+  private constructor(binary: string, isUrgent: boolean) {
     const [command, args] = binary.endsWith(".js") ? [process.execPath, [binary]] : [binary, []];
     this.proc = spawn(/* turbopackIgnore: true */ command, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     this.proc.stderr.resume();
@@ -33,15 +34,15 @@ export class StockfishProcess implements AuditEngine {
     this.proc.stdin.on("error", (cause) => this.fail(cause));
     createInterface({ input: this.proc.stdout }).on("line", (line) => this.onLine?.(line));
     try {
-      // L'audit n'est jamais pressé : il laisse la place au reste.
-      if (this.proc.pid) setPriority(this.proc.pid, constants.priority.PRIORITY_BELOW_NORMAL);
+      // Un contrôle de fond n'est jamais pressé : il laisse la place au reste.
+      if (this.proc.pid && !isUrgent) setPriority(this.proc.pid, constants.priority.PRIORITY_BELOW_NORMAL);
     } catch {
       // Priorité refusée par le système : sans conséquence.
     }
   }
 
-  static async start({ binary = bundledEngine(), hashMb = 64 }: { binary?: string; hashMb?: number } = {}): Promise<StockfishProcess> {
-    const engine = new StockfishProcess(binary);
+  static async start({ binary = bundledEngine(), hashMb = 64, isUrgent = false }: { binary?: string; hashMb?: number; isUrgent?: boolean } = {}): Promise<StockfishProcess> {
+    const engine = new StockfishProcess(binary, isUrgent);
     try {
       await engine.command("uci", (line) => line === "uciok");
       engine.send("setoption name Threads value 1");
@@ -102,6 +103,22 @@ export class StockfishProcess implements AuditEngine {
       },
     );
     return [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, line]) => line);
+  }
+
+  /** Les deux meilleurs coups, du point de vue des Blancs : même réponse que `NodeStockfishAnalyser`. */
+  async evaluate(fen: string, depth: number): Promise<PositionEvaluation> {
+    const sign = fen.split(" ")[1] === "b" ? -1 : 1;
+    const found = await this.analyse(fen, depth, 2);
+    const lines = found.map(({ kind, v, pv }) => ({ uci: pv[0], cp: kind === "cp" ? sign * v : null, mate: kind === "mate" ? sign * v : null }));
+    const [best, second] = lines;
+    if (!best) throw new Error("Stockfish n'a proposé aucun coup.");
+    return { cp: best.cp, mate: best.mate, bestMoveUci: best.uci, pv: [...found[0].pv], depth, secondBest: second ? { cp: second.cp, mate: second.mate } : null, lines };
+  }
+
+  /** Oublie la partie précédente. */
+  async newGame(): Promise<void> {
+    this.send("ucinewgame");
+    await this.command("isready", (line) => line === "readyok");
   }
 
   quit() {

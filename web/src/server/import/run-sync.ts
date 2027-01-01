@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import type { PlatformLink } from "@/server/db/schema";
 import { platformLinks, userScope } from "@/server/db/user-scope";
-import { getNodeStockfishAnalyser, type NodeStockfishAnalyser } from "@/server/engine/node-stockfish-analyser";
+import { EngineTeam } from "@/server/engine/engine-team";
 import { startPuzzleAudit } from "./audit-puzzles";
 import { startTradeCheck } from "./check-trades";
 import { analyseImportedGame, readImportedGame } from "./analyse-game";
@@ -35,8 +35,8 @@ export interface SyncSummary {
  *
  * - par utilisateur : jamais deux imports concurrents pour le même compte
  *   (plusieurs onglets sondent tous `/api/sync`) ;
- * - global : le moteur Stockfish serveur est une instance unique partagée,
- *   donc un seul import à la fois pour toute l'instance. Les autres
+ * - global : un import occupe déjà plusieurs moteurs Stockfish, donc un seul à
+ *   la fois pour toute l'instance. Les autres
  *   utilisateurs réessaient au sondage suivant.
  *
  * Ils survivent au rechargement à chaud de Next en dev via `globalThis`, comme
@@ -54,7 +54,7 @@ export function isSyncRunning(userId?: string): boolean {
 async function syncOnePlatform(
   userId: string,
   link: PlatformLink,
-  analyser: NodeStockfishAnalyser,
+  team: EngineTeam,
 ): Promise<PlatformSyncResult> {
   const s = userScope(userId);
   const result: PlatformSyncResult = {
@@ -92,11 +92,10 @@ async function syncOnePlatform(
     }
     // Montrées tout de suite, avant l'analyse.
     addPendingGames(userId, waiting);
-    if (fresh.length > 0) await analyser.newGame();
 
     for (const fetchedGame of fresh) {
       const analysed = await analyseImportedGame(
-        analyser,
+        team,
         fetchedGame.pgn,
         fetchedGame.externalId,
         link.username,
@@ -116,9 +115,6 @@ async function syncOnePlatform(
       const extraction = await extractPuzzlesFromGame(userId, persisted.gameId);
       result.puzzlesCreated += extraction.created;
       removePendingGame(userId, fetchedGame.externalId);
-
-      // Vide les tables de hachage entre deux parties : chacune repart neuve.
-      await analyser.newGame();
     }
 
     await db
@@ -149,6 +145,8 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
   if (syncingUsers.has(userId) || globalForSync.__chessTrainerEngineBusy) return null;
   syncingUsers.add(userId);
   globalForSync.__chessTrainerEngineBusy = true;
+  // Les moteurs ne démarrent qu'à la première partie à analyser.
+  const team = new EngineTeam();
 
   try {
     const links = await db.select().from(platformLinks).where(s.owns(platformLinks));
@@ -161,12 +159,9 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
       timesFilled.add(userId);
     }
 
-    // Instance partagée, jamais recréée — voir node-stockfish-analyser.ts.
-    const analyser = getNodeStockfishAnalyser();
-
     const results: PlatformSyncResult[] = [];
     for (const link of links) {
-      results.push(await syncOnePlatform(userId, link, analyser));
+      results.push(await syncOnePlatform(userId, link, team));
     }
     // À chaque synchro, même sans partie nouvelle : reprend un contrôle interrompu.
     startPuzzleAudit(userId);
@@ -178,6 +173,7 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
       totalPuzzlesCreated: results.reduce((sum, r) => sum + r.puzzlesCreated, 0),
     };
   } finally {
+    team.quit();
     clearPendingGames(userId);
     syncingUsers.delete(userId);
     globalForSync.__chessTrainerEngineBusy = false;
