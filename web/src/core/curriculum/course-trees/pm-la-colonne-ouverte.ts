@@ -397,5 +397,20 @@ PRO TIP : avant de contester une colonne, compte les pièces de chaque camp qui 
 
 PRO TIP : une colonne ouverte n'est pas un but en soi. Elle sert à créer des menaces : ici, la tour c1 tenait le roi noir à distance pendant que le cavalier allait gagner le pion d4. [%csl Gc4,Gd4] } *`,
     ),
+    chapter(
+      "À retenir",
+      "3k4/p1r4p/3q4/2p5/2Q1P1r1/1P3R2/P4PP1/6K1 w - - 0 32",
+      `{ Une colonne ouverte ne vaut que par ce qu'elle permet : entrer chez l'adversaire.
+
+Arrive le premier avec une tour. Double tes tours si la colonne est disputée. Puis cherche la case d'entrée, en 7e ou en 8e rangée, ou une cible sur la colonne.
+
+Dernier test. Alekhine – Verlinsky, Odessa 1918. Regarde la colonne d : il n'y a plus un seul pion. Et regarde qui s'y trouve. Trait aux Blancs. [%csl Rd6,Rd8] }
+32. Rd3 { Oui. La tour prend la colonne, et la dame est clouée devant son roi. [%cal Gd3d8] [%csl Rd6] }
+32... Qxd3 { La dame ne peut plus s'échapper. Elle prend la tour. }
+( 32... Rd7 { Si les Noirs la défendent, } 33. Rxd6 { les Blancs la prennent quand même. } )
+33. Qxd3+ { Les Blancs reprennent avec échec. [%cal Gd3d8] }
+33... Rd7 { Une tour couvre le roi. }
+34. Qe2 { La dame sort de l'attaque et vise l'autre tour. Une dame contre deux tours dispersées et un roi à découvert : les Blancs sont nettement mieux. [%cal Ge2g4] }`,
+    ),
   ],
 };

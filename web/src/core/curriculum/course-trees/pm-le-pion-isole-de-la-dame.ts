@@ -405,5 +405,22 @@ Le dispositif blanc est idéal : pions e3 et f3, qui prennent e4 aux cavaliers n
 
 PRO TIP : avant d'accepter un pion isolé, vérifie que tu as encore ton bon fou, celui qui n'est pas de la couleur de ton pion. Sans lui, le pion isolé n'apporte presque plus de jeu d'attaque. Il ne reste que la faiblesse. } *`,
     ),
+    chapter(
+      "À retenir",
+      "r2qk2r/1b1n1ppp/p3pb2/2p5/3P4/1Bp2N2/PP2QPPP/R1BR2K1 w kq - 0 14",
+      `{ Le pion isolé donne de l'espace et des colonnes, mais aucun pion ne peut le défendre.
+
+Si tu l'as, joue vite : pièces actives, attaque, et surtout la poussée d4-d5 quand elle est possible. Si tu joues contre lui, bloque-le, échange des pièces et va vers la finale.
+
+Dernier test. Smyslov – Keres, tournoi des Candidats 1953. Le roi noir est encore au centre. Trouve le coup. Trait aux Blancs. [%csl Gd4,Re8] }
+14. d5 { Oui. Le pion isolé avance avant d'être bloqué. Le pion e6 ne peut pas le prendre : la dame e2 le cloue sur le roi. [%cal Gd5e6,Ge2e8] [%csl Rb7] }
+14... e5 { Les Noirs évitent d'ouvrir la colonne e devant leur roi. }
+( 14... Bxd5 { S'ils prennent du fou, } 15. Bxd5 { les Blancs reprennent et attaquent la tour a8. Le pion e6 est cloué par la dame : il ne peut pas prendre. [%cal Ge2e8,Gd5a8] } )
+15. bxc3 { Les Blancs reprennent leur pion. }
+15... O-O { Le roi se met à l'abri. }
+16. Nd2 { Le cavalier part vers c4. [%cal Gd2c4] }
+16... Be7 { Le fou libère la case f6. }
+17. Nc4 { Le cavalier attaque e5. Le pion faible est devenu un pion passé en d5. [%csl Gd5] [%cal Gc4e5] }`,
+    ),
   ],
 };

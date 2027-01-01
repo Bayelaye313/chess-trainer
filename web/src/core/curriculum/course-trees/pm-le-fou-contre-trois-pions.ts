@@ -415,5 +415,22 @@ PRO TIP : face à des pions liés, la défense tient souvent sur un seul coup. C
 
 Bilan : même avec la meilleure défense, une seule faute a suffi. Deux pions liés sur la 6e rangée valent plus qu'un fou. }`,
     ),
+    chapter(
+      "À retenir",
+      "8/1b6/1p1k4/pP2p2P/P3P3/5PP1/Nb6/6K1 b - - 0 36",
+      `{ Une pièce contre trois pions : les comptes sont presque égaux, mais la position décide.
+
+Au milieu de la partie, la pièce est souvent plus forte, car elle attaque. En finale, les pions grandissent, surtout s'ils sont liés et avancés. Le camp de la pièce doit les bloquer tôt. L'autre doit les pousser ensemble, avec l'aide du roi.
+
+Dernier test. Marshall – Rubinstein, Ostende 1906. Les Noirs ont deux fous contre un cavalier, mais trois pions de moins. Quel pion blanc est le plus dangereux ? Trait aux Noirs. [%csl Rh5,Gd6] }
+36... Ke7 { Oui. Le pion h5 est passé et loin des autres. Le roi va l'arrêter lui-même. [%csl Rh5] [%cal Ge7f6,Gh5h8] }
+( 36... Ke6 { La case voisine paraît semblable, } 37. Kf2 { mais le roi blanc gagne du temps, et l'avantage noir fond. } )
+37. Kg2 { Le roi blanc s'approche. }
+37... Bc8 { Le fou change de diagonale. Il pourra surveiller les deux ailes. [%cal Gc8h3] }
+38. f4 { Les Blancs cherchent à faire avancer leurs pions ensemble. }
+38... Be6 { Le fou attaque le cavalier et se place devant les pions. [%cal Ge6a2] }
+39. Nb4 { Le cavalier se donne pour créer des pions passés, }
+39... axb4 { et les Noirs acceptent. Ils ont deux fous contre des pions, et leur roi est du bon côté. Rubinstein a gagné. }`,
+    ),
   ],
 };

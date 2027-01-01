@@ -352,5 +352,18 @@ PRO TIP : l'attente des Noirs n'était pas passive. Chaque coup tranquille prép
 
 PRO TIP : dans une position où chaque camp surveille les ruptures de l'autre, le coup le plus utile est souvent d'améliorer sa pire pièce, comme ce cavalier. }`,
     ),
+    chapter(
+      "À retenir",
+      "r1b1rbk1/2qn1p1p/2p2np1/ppP1p3/1P2P3/2N1BNPP/P1Q2PB1/R2R2K1 w - - 0 16",
+      `{ Avant chaque coup, demande-toi : si c'était à l'adversaire de jouer, que ferait-il ?
+
+Si sa réponse est gênante, empêche-la, de préférence avec un coup qui t'aide aussi. Si elle ne l'est pas, continue ton plan. La prophylaxie n'est pas de la peur : c'est une habitude.
+
+Dernier test. Goldin – Bronstein, 1988. Les Noirs aimeraient prendre en b4 et casser la chaîne b4-c5. Trouve la réponse tranquille. Trait aux Blancs. [%csl Gb4,Gc5] [%cal Ra5b4] }
+16. a3 { Oui. Un petit coup de pion, et b4 est solide. Si les Noirs prennent, le pion a reprend et c5 reste protégé. [%cal Ga3b4,Gb4c5] }
+( 16. Qb3 { Défendre avec la dame suffit moins, } 16... axb4 { les Noirs prennent, } 17. Qxb4 { la dame reprend, et c'est elle qui doit garder c5. } )
+16... a4 { Les Noirs ferment l'aile dame. Leur contre-jeu perd beaucoup de sa force. }
+17. Rac1 { Les Blancs peuvent penser à leur propre plan : la colonne d et le centre. [%cal Gd1d8] }`,
+    ),
   ],
 };

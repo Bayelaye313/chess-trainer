@@ -432,5 +432,23 @@ PRO TIP : un pion faible que l'on échange laisse souvent derrière lui une CASE
 
 PRO TIP : note toutes les cases faibles de l'adversaire, même celles que tu ne peux pas exploiter tout de suite. La case b3, créée par 10.a3, a décidé la partie au 27e coup. } 0-1`,
     ),
+    chapter(
+      "À retenir",
+      "3rk2r/1bq1b1pp/5n2/4p1B1/1pp1P3/2N5/1PP1B1PP/R3QR1K w k - 0 19",
+      `{ Un pion ne recule jamais. Chaque poussée laisse donc des cases derrière elle. Cherche celles que l'adversaire ne peut plus défendre avec un pion.
+
+Ensuite, pose-toi deux questions. Quelle pièce peut s'y installer ? Quelle pièce adverse la garde encore ? Souvent, il faut échanger ce gardien avant d'occuper la case.
+
+Dernier test. Kramnik – Leko, 2000. La case d5 t'attend, mais elle est encore surveillée. Trouve le bon premier coup. Trait aux Blancs. [%csl Gd5,Rf6,Rb7] }
+19. Bxf6 { Oui. Le cavalier f6 gardait d5. Il disparaît. [%csl Gd5] }
+19... Bxf6 { Le fou reprend. }
+20. Nd5 { Le cavalier arrive avec gain de temps : il attaque la dame et le fou f6. [%cal Gd5c7,Gd5f6] }
+20... Bxd5 { Les Noirs doivent donner leur bon fou. }
+21. exd5 { Le pion reprend. Les Noirs ont perdu le fou qui contrôlait les cases blanches autour de leur roi. [%csl Gd5] }
+21... Qc5 { La dame attaque d5. }
+22. Bh5+ { Un échec avant que le roi ne roque. [%cal Gh5e8] }
+22... Ke7 { Le roi bouge : il ne roquera plus. }
+23. Qg3 { La dame entre en jeu contre un roi resté au centre. Tout est parti de l'échange du gardien. [%cal Gg3e5,Gg3g7] }`,
+    ),
   ],
 };

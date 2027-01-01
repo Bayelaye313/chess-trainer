@@ -389,5 +389,23 @@ PRO TIP : quand l'adversaire n'a plus de coup utile, ne te presse pas. Améliore
 
 Bilan : l'espace s'est transformé en étau, puis l'échange du dernier défenseur a ouvert la route du roi. [%csl Gg6,Gh5] }`,
     ),
+    chapter(
+      "À retenir",
+      "4r1k1/6bp/1pq3p1/3nn3/2Q1pp2/2P1B2P/1P1N1PP1/R2R2K1 w - - 2 25",
+      `{ Un avantage change de forme. L'initiative devient du matériel, l'espace devient une attaque, une meilleure structure devient une finale gagnante.
+
+Transforme-le quand il ne grandit plus. Et après chaque échange, demande-toi : qu'est-ce que j'ai maintenant, et quel est mon nouveau plan ?
+
+Dernier test. Réti – Alekhine, New York 1924. Le fou e3 est attaqué, et la dame aussi est en contact avec sa rivale. Trouve le coup qui fixe l'avantage. Trait aux Blancs. [%csl Re3] [%cal Rf4e3] }
+25. Qxc6 { Oui. Sans les dames, les Noirs n'ont plus d'attaque, et leurs pièces sont mal coordonnées. [%csl Gc6] }
+25... Nxc6 { Le cavalier reprend, mais d5 perd un défenseur. }
+26. Nc4 { Le cavalier sort avec des menaces sur b6. Le fou e3 peut attendre. [%cal Gc4b6] }
+26... Nxc3 { Les Noirs prennent un pion et attaquent la tour. [%cal Rc3d1] }
+27. bxc3 { Les Blancs reprennent. }
+27... fxe3 { Les Noirs récupèrent leur pièce, }
+28. Nxe3 { et les Blancs aussi. [%csl Ge3] }
+28... Bxc3 { Un pion de pris, }
+29. Rac1 { et la tour attaque le fou et le cavalier derrière lui. Deux tours contre une tour et un fou : l'avantage est devenu une qualité. [%cal Gc1c3,Gc1c6] }`,
+    ),
   ],
 };

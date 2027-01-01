@@ -343,5 +343,26 @@ PRO TIP : avant de sacrifier une pièce contre des pions, compte les coups jusqu
 
 Bilan : les Blancs ont rendu une pièce entière, mais leurs deux pions passés, liés et très avancés, valent bien plus. Les pièces noires (fou b8, cavalier b7) sont réduites à des bloqueurs passifs. }`,
     ),
+    chapter(
+      "À retenir",
+      "r2q2r1/pp1k1pQ1/2pbb1Np/2p1p3/4P3/1PN5/P1P2PPP/3R1RK1 w - - 5 18",
+      `{ Une pièce active peut valoir plus qu'une pièce plus chère qui ne fait rien.
+
+Avant de donner du matériel, vérifie ce que tu reçois : des colonnes, des cases, un roi exposé, du temps. Après, évite les échanges et joue vite. Celui qui a le matériel cherchera, lui, à simplifier.
+
+Dernier test. Schlechter – Steinitz, Cologne 1898. Le roi noir est en d7, et toutes les pièces blanches sont prêtes. Trouve le sacrifice. Trait aux Blancs. [%csl Rd7,Rd6] }
+18. Rxd6+ { Oui. La tour se donne pour le fou qui fermait la colonne et protégeait e5. [%csl Gd6] }
+18... Kxd6 { Le roi prend. }
+19. Rd1+ { L'autre tour arrive avec échec. [%cal Gd1d6] }
+19... Bd5 { Un fou s'interpose. }
+( 19... Kc7 { Si le roi recule, } 20. Qxe5+ { la dame entre avec échec, } 20... Kb6 { il s'enfuit, } 21. Rxd8 { et la dame noire tombe. } )
+20. Qxe5+ { La dame prend e5 avec échec. [%cal Ge5d6] }
+20... Kd7 { Le roi revient. }
+21. Nxd5 { Le cavalier prend le fou. }
+21... cxd5 { Le pion reprend, }
+22. Rxd5+ { et la tour aussi. [%cal Gd5d7] }
+22... Kc6 { Le roi attaque la tour, }
+23. Ne7+ { mais le cavalier donne échec, attaque g8 et protège d5. La dame d8 n'a jamais servi. [%cal Ge7c6,Ge7g8,Ge7d5] }`,
+    ),
   ],
 };

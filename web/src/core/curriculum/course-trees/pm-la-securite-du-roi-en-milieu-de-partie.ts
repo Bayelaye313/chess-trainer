@@ -320,5 +320,23 @@ PRO TIP : un roi au centre tient tant que le centre est fermé. Dès qu'un pion 
 
 Bilan : avec le cavalier f6 toujours en place, le roi noir peut rester en e8 et la position reste presque équilibrée (+0,5). Dans la partie, l'échange de ce défenseur a tout changé. }`,
     ),
+    chapter(
+      "À retenir",
+      "2rq1bk1/1p1n1r1p/p2Pp1p1/8/P7/2NB1Q2/1PP3PP/5R1K w - - 0 24",
+      `{ Avant d'attaquer, compte. Combien de tes pièces visent le roi adverse ? Combien le défendent ? Et le tien, est-il à l'abri ?
+
+Ouvre des lignes vers un roi exposé, et échange ses défenseurs. Chez toi, ne bouge pas les pions du roque sans raison.
+
+Dernier test. Geller – Dvoirys, Sotchi 1982. La dame f3 est attaquée par la tour f7. Trouve la réponse. Trait aux Blancs. [%csl Rg8] [%cal Rf7f3] }
+24. Qxf7+ { Oui. La dame prend la tour, et le roi ne peut pas reprendre : la tour f1 la protège. [%cal Gf1f7] [%csl Gf7] }
+24... Kh8 { La seule case du roi. }
+25. Ne4 { Le cavalier se rapproche. Regarde les pièces noires : aucune n'aide vraiment le roi. [%cal Ge4g5,Ge4f6] }
+25... Bg7 { Le fou couvre le roi et vise b2. }
+26. b3 { Un coup calme. La dame f7 n'a pas à partir. }
+26... Qe8 { Les Noirs proposent l'échange, }
+27. Qxe8+ { accepté. }
+27... Rxe8 { La tour reprend. }
+28. Rf7 { La tour prend la place de la dame, sur la 7e rangée. L'attaque est devenue une finale très favorable. [%cal Gf7d7,Gf7g7] }`,
+    ),
   ],
 };

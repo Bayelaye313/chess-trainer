@@ -360,5 +360,21 @@ Les Noirs sont nettement mieux (-2,2). }
 
 Bilan : les Noirs gardent un net avantage (environ -2). Leur cavalier domine les cases blanches et leurs pions de l'aile dame avancent. Retiens l'enseignement de toute la partie : un complexe de cases blanches s'exploite comme un complexe de cases noires, avec les pièces qui voient ces cases (cavaliers, roi, tours) pendant que le fou adverse reste aveugle. }`,
     ),
+    chapter(
+      "À retenir",
+      "r3kq2/1p1b1prQ/p7/4Pp1P/P4B2/8/5PP1/2R3KR w q - 1 26",
+      `{ Un complexe de cases faibles, c'est un groupe de cases d'une même couleur que l'adversaire ne contrôle plus. Il apparaît souvent quand le fou de cette couleur a disparu.
+
+Pour l'exploiter, garde ton fou de cette couleur, échange les derniers défenseurs et fais entrer la dame ou le roi. Pour te défendre, garde le gardien.
+
+Dernier test. Smyslov – Wade, La Havane 1964. Les Noirs n'ont plus leur fou des cases noires. La dame h7 est attaquée. Où va-t-elle ? Trait aux Blancs. [%csl Rd6,Rf6,Rh6] [%cal Rg7h7] }
+26. Qh6 { Oui. Une case noire, que le fou d7 ne contrôle pas. La dame est soutenue par son fou, et la tour g7 est clouée sur la dame f8. [%csl Gh6] [%cal Gf4h6,Gh6f8] }
+26... Rg4 { La tour s'écarte et attaque le fou. }
+27. f3 { Un pion la chasse. [%cal Gf3g4] }
+27... Qxh6 { Les Noirs échangent les dames. }
+28. Bxh6 { Le fou reprend. Les Blancs ont un pion de plus. [%csl Gh6] }
+28... Rg8 { La tour se retire. }
+29. Bf4 { Le fou ouvre la route du pion h, que plus aucun pion noir ne peut arrêter. Les cases noires appartiennent aux Blancs. [%cal Gh5h8] }`,
+    ),
   ],
 };
