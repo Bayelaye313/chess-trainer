@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { computeLatePoints, promisedPoints, type LateGame } from "./late-points";
+import { computeLatePoints, isLeakingLately, promisedPoints, type LateGame } from "./late-points";
 
 const SINCE = new Date("2026-12-29T12:00:00Z");
 /** `sign` négatif : avant le premier sprint. Une partie sur `every` est perdue, les autres gagnées. */
 const games = (count: number, sign: 1 | -1, every: number, speed = "Blitz"): LateGame[] =>
   Array.from({ length: count }, (_, i) => ({ playedAt: new Date(SINCE.getTime() + sign * (i + 1) * 3_600_000), speed, promised: 0.8, scored: i % every === 0 ? 0 : 1 }));
+
+it("isLeakingLately : seules les dernières parties longues décident", () => {
+  expect(isLeakingLately(games(40, -1, 2))).toBe(true);
+  expect(isLeakingLately(games(19, -1, 1))).toBe(false);
+  expect(isLeakingLately([...games(40, -1, 2), ...games(80, 1, 20)])).toBe(false);
+});
 
 describe("promisedPoints", () => {
   const ply = (at: number, cpBefore: number | null) => ({ ply: at, cpBefore, mateBefore: null });

@@ -115,12 +115,12 @@ export interface SprintCandidate {
 }
 
 /** Une série : surtout des avantages perdus, les positions nouvelles ou ratées d'abord. */
-export function drawSprintSession<Candidate extends SprintCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random?: () => number): Candidate[] {
+export function drawSprintSession<Candidate extends SprintCandidate>(candidates: readonly Candidate[], answers: ReadonlyMap<string, LastAnswer>, random?: () => number, size = SPRINT_SESSION_SIZE): Candidate[] {
   const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]));
   return drawHoldSession(
     candidates.map(({ id, gameId, hasSlipped }) => ({ id, gameId, isChained: hasSlipped })),
     answers,
     random,
-    SPRINT_SESSION_SIZE,
+    size,
   ).map(({ id }) => byId.get(id)!);
 }

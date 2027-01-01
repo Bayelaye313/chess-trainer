@@ -6,11 +6,14 @@ import "server-only";
  * `entityId` = « partie:demi-coup de départ », `score` = 1 si l'avantage est
  * toujours là, 0 sinon.
  */
-import { asc, eq, isNotNull } from "drizzle-orm";
+import { asc, eq, gte, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
 import { moves, trainingEvents, userScope } from "@/server/db/user-scope";
+import { SPRINTS_PER_DAY } from "@/core/training/day-session";
 import type { LastAnswer } from "@/core/training/opportunities";
+import { startOfUtcDay } from "@/core/training/priority";
 import { drawSprintSession, findSprintStart, SPRINT_MS, type SprintCandidate } from "@/core/training/sprint";
+import { losesLatePoints } from "@/server/queries/late-points";
 import { rememberFromGames } from "@/server/queries/memory";
 import { loadFinishedMoves } from "@/server/queries/online-moves";
 
@@ -58,7 +61,7 @@ async function computeCandidates(userId: string): Promise<SprintPosition[]> {
 }
 
 /** Une série ; vide sans fin de partie à tenir. */
-export async function drawSprintPositions(userId: string): Promise<SprintPosition[]> {
+export async function drawSprintPositions(userId: string, size?: number): Promise<SprintPosition[]> {
   const [candidates, answers] = await Promise.all([
     rememberFromGames(userId, computeCandidates),
     db
@@ -68,7 +71,20 @@ export async function drawSprintPositions(userId: string): Promise<SprintPositio
       .orderBy(asc(trainingEvents.occurredAt)),
   ]);
   // Le dernier essai sur une position l'emporte.
-  return drawSprintSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])));
+  return drawSprintSession(candidates, new Map(answers.map(({ id, score, at }): [string, LastAnswer] => [id, { score: score!, at: at.getTime() }])), undefined, size);
+}
+
+/** Les sprints de la séance d'aujourd'hui ; aucun si ses fins de partie ne lui coûtent pas de points. */
+export async function getSessionSprints(userId: string, now = new Date()): Promise<{ doneAt: Date[]; left: number }> {
+  if (!(await losesLatePoints(userId))) return { doneAt: [], left: 0 };
+  const [candidates, done] = await Promise.all([
+    rememberFromGames(userId, computeCandidates),
+    db
+      .select({ at: trainingEvents.occurredAt })
+      .from(trainingEvents)
+      .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "sprint"), isNotNull(trainingEvents.score), gte(trainingEvents.occurredAt, startOfUtcDay(now)))),
+  ]);
+  return { doneAt: done.map(({ at }) => at), left: Math.max(0, Math.min(SPRINTS_PER_DAY, candidates.length) - done.length) };
 }
 
 export interface SprintAnswer {

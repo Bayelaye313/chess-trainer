@@ -59,12 +59,20 @@ const mean = (values: readonly number[]) => (values.length === 0 ? 0 : values.re
 const lost = (games: readonly LateGame[]) => games.map(({ promised, scored }) => promised - scored);
 const scoreOf = (games: readonly LateGame[]): LateScore => ({ games: games.length, promised: mean(games.map(({ promised }) => promised)), scored: mean(games.map(({ scored }) => scored)) });
 
+/** Les dernières parties longues qui disent si le sprint a sa place dans la séance. */
+const LATELY = 80;
+
 function isLeaking(games: readonly LateGame[]): boolean {
   if (games.length < PROGRESS_MIN_GAMES) return false;
   const gaps = lost(games);
   const gap = mean(gaps);
   const spread = Math.sqrt(gaps.reduce((sum, value) => sum + (value - gap) ** 2, 0) / (gaps.length - 1) / gaps.length);
   return gap > CERTAIN_Z * spread;
+}
+
+/** Sur les dernières parties longues, sprints commencés ou non : couper le groupe en deux ferait hésiter la réponse. */
+export function isLeakingLately(games: readonly LateGame[]): boolean {
+  return isLeaking(games.toSorted((a, b) => b.playedAt.getTime() - a.playedAt.getTime()).slice(0, LATELY));
 }
 
 /** `since` : premier sprint. */
