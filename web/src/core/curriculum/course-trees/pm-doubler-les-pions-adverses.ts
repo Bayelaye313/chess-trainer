@@ -406,5 +406,24 @@ PRO TIP : des pions doublés qui peuvent s'échanger ne sont pas une faiblesse d
 
 PRO TIP : au moment de reprendre, vérifie toujours la structure que tu laisses. Une prise de pion qui crée des pions isolés ou doublés coûte souvent plus que le temps qu'elle fait gagner. } *`,
     ),
+    chapter(
+      "À retenir",
+      "r2q1r1k/2p3bp/1p1nB1p1/p1n1p3/P3R3/BPP2N2/2Q2PPP/3R2K1 w - - 1 19",
+      `{ Doubler les pions adverses n'est pas un but. Demande-toi toujours ce que tu donnes en échange, et ce que l'adversaire gagne : une colonne, du centre, la paire de fous.
+
+Les pions doublés sont vraiment faibles quand ils sont isolés et que tu peux les attaquer, ou quand ils laissent des cases à tes pièces.
+
+Dernier test. Petrosian – Barendregt, 1960. Les Noirs ont deux cavaliers actifs. Trouve l'échange. Trait aux Blancs. [%csl Rc5,Rd6] }
+19. Bxc5 { Oui. Le fou prend le cavalier le mieux placé. }
+19... bxc5 { Les pions c5 et c7 sont maintenant doublés, et aucun pion voisin ne peut les protéger. [%csl Rc5,Rc7] }
+20. Bd5 { Voici le vrai gain : le fou domine au centre, et si un pion noir vient en c6, il le prend. Il attaque aussi la tour. [%csl Gd5] [%cal Gd5a8] }
+( 20. Rxd6 { Prendre l'autre cavalier serait une erreur, } 20... Qxd6 { la dame reprend, et les Blancs ont donné une tour pour un cavalier. } )
+20... Rb8 { La tour s'écarte. }
+21. Re3 { La tour recule et garde e5 en vue. [%cal Ge3e5] }
+21... Nf5 { Le cavalier attaque la tour, }
+22. Ree1 { qui recule encore. }
+22... Nh4 { Les Noirs veulent échanger, mais ils oublient e5. }
+23. Nxe5 { Un pion de gagné. Les Noirs ont des pions faibles, les Blancs un fou très fort en d5. [%csl Ge5,Gd5] }`,
+    ),
   ],
 };

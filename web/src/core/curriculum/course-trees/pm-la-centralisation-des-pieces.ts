@@ -350,5 +350,21 @@ PRO TIP : en finale, le centre reste la meilleure base pour le roi : de là, il 
 
 Bilan : le roi blanc a fait le tour de l'échiquier, de f3 à c6. En finale, c'est souvent la pièce qui décide. [%csl Gc6,Gd6] }`,
     ),
+    chapter(
+      "À retenir",
+      "1b4k1/p4p1p/P3q3/2B2p2/1P1pr3/5Q1P/6P1/5RK1 b - - 4 34",
+      `{ Au centre, une pièce voit les deux ailes. Au bord, elle n'en voit qu'une.
+
+Centralise tes cavaliers d'abord, ta dame quand personne ne peut la chasser, et ton roi en finale. Vérifie toujours qu'un pion adverse ne peut pas attaquer la case.
+
+Dernier test. Fressinet – Carlsen, 2006. La dame noire peut aller presque partout. Trouve la case centrale qui change tout. Trait aux Noirs. [%csl Ge6] }
+34... Qe5 { Oui. Du centre, la dame attaque le fou c5, protège f5 et menace d'entrer en h2. [%cal Ge5c5,Ge5h2,Ge5f5] }
+35. g3 { Les Blancs ferment la diagonale. }
+35... Re3 { La tour aussi se centralise, et elle attaque la dame et le pion g3. Les Blancs abandonnent. [%cal Ge3f3,Ge3g3] }
+36. Qf4 { S'ils proposent l'échange, }
+36... Rxg3+ { la tour prend d'abord avec échec, }
+37. Kh2 { le roi l'attaque, }
+37... Qxf4 { et la dame tombe. }`,
+    ),
   ],
 };

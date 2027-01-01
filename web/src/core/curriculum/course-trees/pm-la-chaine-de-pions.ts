@@ -452,5 +452,23 @@ PRO TIP : dans une course d'attaques sur deux ailes opposées, compte tes coups 
 
 Bilan : les Blancs ont attaqué la base d6 à coups de pions sacrifiés. Ils ont gagné du temps et des lignes ouvertes du côté où pointe leur chaîne. }`,
     ),
+    chapter(
+      "À retenir",
+      "r2r4/3n3p/pp1pk2b/4pp2/2P5/1R3P2/PP2BBPP/3R2K1 w - - 2 30",
+      `{ Une chaîne de pions est forte à sa pointe et faible à sa base. La base est le pion qu'aucun autre ne protège.
+
+Pour casser une chaîne, attaque d'abord sa base. Si elle est trop solide, attaque la pointe. Et joue du côté que ta propre chaîne indique.
+
+Dernier test. Smirin – Nakamura, Foxwoods 2003. La chaîne noire est d6-e5, et le pion d6 est sa base. Trouve la rupture. Trait aux Blancs. [%csl Rd6,Re5] }
+30. c5 { Oui. Le pion attaque la base, déjà visée par la tour d1. [%cal Gc5d6,Gd1d6] }
+30... d5 { La base avance pour se sauver, mais elle laisse passer le pion c. [%csl Gc5] }
+31. c6 { Il continue et attaque le cavalier. [%cal Gc6d7] }
+31... Nf6 { Le cavalier s'écarte. }
+32. c7 { Encore un pas, et la tour est attaquée. [%cal Gc7d8,Gc7c8] }
+32... Rdc8 { Elle bloque le pion. }
+33. Rxb6+ { La tour blanche prend b6 avec échec. [%cal Gb6e6] }
+33... Kf7 { Le roi recule. }
+34. Rc6 { La tour protège son pion passé. Une base attaquée au bon moment, et la chaîne n'existe plus. [%csl Gc7] [%cal Gc6c7] }`,
+    ),
   ],
 };

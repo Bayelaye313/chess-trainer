@@ -399,5 +399,26 @@ PRO TIP : si tu dois bloquer un pion passé avec ta dame, c'est souvent le signe
 
 Bilan : la dame bloqueuse e3 ne peut ni bouger ni être relayée. Les Blancs ont abandonné peu après. [%csl Re3] }`,
     ),
+    chapter(
+      "À retenir",
+      "8/1p3k2/2p1b1pP/2b3P1/p1P1pP2/P7/1P1B1K2/5B2 w - - 1 38",
+      `{ Un pion passé doit être arrêté, et le mieux est de se placer juste devant lui.
+
+Le cavalier est un bon bloqueur, car il saute par-dessus le pion. En finale, le roi fait très bien ce travail. Évite d'y mettre la dame. Une fois le pion bloqué, attaque-le.
+
+Dernier test. Smyslov – Geller, tournoi des Candidats 1953. Le pion e4 est passé, et le fou c5 donne échec. Trouve la meilleure réponse. Trait aux Blancs. [%csl Re4,Ge3] [%cal Rc5f2] }
+38. Be3 { Oui. Le fou pare l'échec, bloque le pion et propose l'échange. [%csl Ge3] }
+( 38. Kg2 { Si le roi fuit, } 38... Kg8 { les Noirs gardent leur pion libre et leur bon fou, et l'avantage blanc est bien plus petit. } )
+38... Bd6 { Les Noirs refusent. }
+39. Bd4 { Le fou prend une belle diagonale et laisse la place au roi. [%cal Gd4h8] }
+39... Kg8 { Le roi noir surveille h6. }
+40. Ke3 { Le roi devient le bloqueur. Il attaque aussi le pion. [%csl Ge3] [%cal Ge3e4] }
+40... Bf5 { Un fou doit rester pour le défendre. [%cal Rf5e4] }
+41. c5 { Le pion chasse l'autre fou. [%cal Gc5d6] }
+41... Bc7 { Il recule. }
+42. Be2 { Le second fou blanc est libre de partir à l'aile dame. [%cal Ge2d1,Gd1a4] }
+42... Ba5 { Les Noirs cherchent du jeu, }
+43. Bd1 { mais a4 va tomber. Le bloqueur n'a pas eu besoin de bouger : le reste de l'armée a gagné ailleurs. [%cal Gd1a4] }`,
+    ),
   ],
 };

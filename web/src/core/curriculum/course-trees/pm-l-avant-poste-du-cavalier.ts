@@ -343,5 +343,23 @@ PRO TIP : la méthode est toujours la même. Repère la case qu'un pion adverse 
 
 PRO TIP : un avant-poste dans le camp adverse, protégé par une pièce, peut valoir plus qu'un pion. Kasparov a sacrifié un pion pour installer sa pieuvre en d3, et elle a dominé la partie entière. } 0-1`,
     ),
+    chapter(
+      "À retenir",
+      "2r1qrk1/1p6/5n2/b2ppP1p/b1PN2p1/P2Q2B1/4BPPP/2R2RK1 w - - 0 25",
+      `{ Un avant-poste est une case avancée qu'aucun pion adverse ne peut plus attaquer. Avant d'y installer ton cavalier, regarde les deux colonnes voisines.
+
+La méthode tient en trois étapes. Chasse ou échange les pièces qui surveillent la case. Soutiens-la avec un pion. Amène le cavalier par le chemin le plus court, même s'il doit d'abord reculer.
+
+Dernier test. Marshall – Fahrni, 1906. Le pion f5 soutient une belle case. Trouve le coup du cavalier. Trait aux Blancs. [%csl Gf5] }
+25. Ne6 { Oui. Aucun pion noir ne peut chasser ce cavalier, et il attaque la tour f8. [%csl Ge6] [%cal Ge6f8,Gf5e6] }
+25... Rf7 { La tour s'écarte. }
+26. Bxe5 { Le cavalier gêne tout le camp noir, et les Blancs se servent. [%cal Gg3e5] }
+26... Nd7 { Les Noirs attaquent le fou. }
+27. Ba1 { Il recule au bout de sa diagonale, sans la quitter. [%cal Ga1g7] }
+27... dxc4 { Le pion attaque la dame. }
+28. Rxc4 { La tour reprend et propose l'échange. [%cal Gc4c8] }
+28... Rxc4 { Les Noirs échangent. }
+29. Qxc4 { La dame attaque a4 et g4. Les Blancs ont deux pions de plus, et le cavalier est toujours en e6. [%csl Ge6] [%cal Gc4a4,Gc4g4] }`,
+    ),
   ],
 };

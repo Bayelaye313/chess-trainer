@@ -379,5 +379,24 @@ PRO TIP : avec un pion passé protégé, chaque échange de pièces t'aide. Moin
 
 Bilan : les Blancs ne sont pas encore à une case de la promotion, mais le pion d5, protégé par c4, ne peut pas être pris, et les pièces noires n'ont plus rien à faire. [%csl Gd5,Gc4] }`,
     ),
+    chapter(
+      "À retenir",
+      "8/5pk1/5bp1/3p3p/PP6/2PK2P1/7P/8 w - - 0 42",
+      `{ Un pion passé protégé ne coûte rien à défendre : un autre pion s'en charge. L'adversaire, lui, doit toujours garder une pièce devant.
+
+Ne le pousse pas trop vite en milieu de partie. Sa force grandit à chaque échange. En finale, surtout de pions ou de pièces légères, il décide souvent tout seul.
+
+Dernier test. Alekhine – Bogoljubow, Dresde 1936. Les Blancs ont deux pions à l'aile dame, les Noirs aucun. Lequel avancer ? Trait aux Blancs. [%csl Ga4,Gb4] }
+42. a5 { Oui. Le pion a5 est passé, et b4 le protège. [%csl Ga5] [%cal Gb4a5] }
+( 42. b5 { L'autre ordre est mauvais, } 42... Kf8 { le roi noir arrive à temps pour bloquer les deux pions sur les cases noires. } )
+42... Be5 { Le fou attaque c3 et g3, mais il est seul contre deux pions. [%cal Re5c3,Re5g3] }
+43. b5 { Le deuxième pion rejoint le premier. [%csl Ga5,Gb5] }
+43... h4 { Les Noirs cherchent du jeu à l'autre bout. }
+44. a6 { Le pion continue. Les Noirs abandonnent. [%cal Ga6a8] }
+44... Bxg3 { S'ils prennent, }
+45. a7 { il reste une case, }
+45... Bxh2 { le fou continue de manger, }
+46. a8=Q { et le pion fait dame. }`,
+    ),
   ],
 };

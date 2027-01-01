@@ -560,5 +560,20 @@ Compare les deux branches : après exf5, personne n'a d'avantage d'espace. Aprè
 PRO TIP : ne pousse jamais un pion « parce qu'il est attaqué ». Avant chaque poussée, demande-toi quelles cases tu laisses à l'adversaire, et ce que ses pions vont pouvoir faire ensuite. }
 `,
     ),
+    chapter(
+      "À retenir",
+      "r4rk1/ppp2ppp/2nq2b1/3p4/3P1P2/2P3N1/PP4PP/R1BQ1R1K w - - 0 18",
+      `{ Avoir de l'espace, c'est donner plus de cases à tes pièces et moins à celles de l'adversaire.
+
+Si tu en as plus, évite les échanges inutiles et prépare une entrée. Si tu en as moins, échange des pièces et cherche une rupture. Et souviens-toi que chaque pion avancé laisse des cases derrière lui.
+
+Dernier test. Mieses – Marshall, Karlsbad 1907. Regarde le fou g6 et les cases qui lui restent. Trait aux Blancs. [%csl Rg6] }
+18. f5 { Oui. Le pion gagne de l'espace et le fou n'a plus de case sûre. [%cal Gf5g6] [%csl Rg6,Rh5] }
+18... h5 { Les Noirs cherchent à compliquer. Le fou ne pouvait pas aller en h5 : il y serait pris. [%cal Gg3h5] }
+19. Bf4 { Rien ne presse. Le fou blanc se développe en attaquant la dame. [%cal Gf4d6] }
+19... Qe7 { Elle s'écarte, }
+20. fxg6 { et le fou tombe. }
+20... fxg6 { Les Noirs n'ont qu'un pion en échange d'une pièce. Un seul pas de pion a suffi. }`,
+    ),
   ],
 };

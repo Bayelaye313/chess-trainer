@@ -284,5 +284,29 @@ PRO TIP : ton mauvais fou peut avoir un rôle précieux — aller s'échanger co
 
 PRO TIP : la rupture centrale est la meilleure amie du mauvais fou. Quand ses propres pions bloqués disparaissent (...f6 puis ...d4), le fou « mauvais » devient d'un coup une pièce d'attaque. } *`,
     ),
+    chapter(
+      "À retenir",
+      "8/5ppp/2pk4/1b1p4/N2K4/6P1/PPP2P1P/8 w - - 3 30",
+      `{ Un fou est mauvais quand ses propres pions occupent les cases de sa couleur. Il ne lui reste plus de chemins.
+
+Si c'est le tien, sors-le avant de fermer la chaîne, échange-le, ou prépare une rupture. Si c'est celui de l'adversaire, garde ses pions sur sa couleur et occupe les cases de l'autre.
+
+Dernier test. Blackburne – Gunston, Londres 1904. Le fou noir joue sur les cases blanches, comme ses pions c6 et d5. Trouve le coup du cavalier. Trait aux Blancs. [%csl Rb5,Rc6,Rd5] }
+30. Nc5 { Oui. Le cavalier se pose sur une case noire que le fou ne verra jamais. Il bloque aussi le pion c6. [%csl Gc5,Rc6] }
+30... Be2 { Le fou sort, mais il n'a rien à attaquer. }
+31. a4 { Les Blancs avancent leurs pions de l'aile dame, où ils sont plus nombreux. [%cal Ga4a5] }
+31... Bg4 { Le fou se promène. }
+32. a5 { Le pion passé avance. [%csl Ga5] }
+32... Kc7 { Le roi noir doit s'en occuper. }
+33. a6 { Encore un pas. L'ordinateur préférait reculer d'abord le cavalier en d3. }
+33... Kb6 { Le roi attaque le pion et le cavalier. }
+34. Ke5 { Le roi blanc entre par les cases noires. [%csl Ge5] [%cal Ge5d6] }
+34... Bc8 { Le fou vise a6. }
+35. Kd6 { Le roi continue et attaque c6 et d5 par derrière. [%csl Rc6,Rd5] }
+35... f6 { Les Noirs n'ont plus de bon coup. }
+36. a7 { Le pion se donne pour attirer le roi, }
+36... Kxa7 { qui s'éloigne, }
+37. Kxc6 { et le pion c6 tombe. Le suivant est d5. Le fou n'a rien pu défendre. [%cal Gc6d5] }`,
+    ),
   ],
 };

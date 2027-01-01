@@ -449,5 +449,19 @@ PRO TIP : en finale de fous, place tes pions sur la couleur opposée à celle de
 
 Bilan : des pions sur la bonne couleur ont enfermé le fou blanc en a7. Capablanca n'a eu besoin d'aucune combinaison. [%csl Ga5] }`,
     ),
+    chapter(
+      "À retenir",
+      "2r1r1k1/1p3p1p/p2p2p1/2bP4/P1P2PPq/N4B1P/2Q3K1/2B4R b - - 0 29",
+      `{ Une pièce qui n'a pas de cases ne joue pas. Enlève donc des cases avant d'attaquer.
+
+Cherche la pièce adverse la plus mal placée et fais en sorte qu'elle le reste. Fixe les pions qui la gênent. Lie les autres à des tâches de défense. L'attaque vient après.
+
+Dernier test. Nei – Tal, Tallinn 1971. Le cavalier a3 est au bord, et la dame blanche doit garder le fou c1. Trouve comment rendre ces pièces encore plus passives. Trait aux Noirs. [%csl Ra3,Rc1] }
+29... Re1 { Oui. La tour entre sur la première rangée et attaque le fou et la tour. [%cal Ge1c1,Ge1h1] }
+30. Rxe1 { Les Blancs échangent leur seule tour. }
+30... Qxe1 { La dame prend la place. Elle attaque c1, et la dame blanche doit rester le défendre. [%csl Gc1] [%cal Ge1c1] }
+31. h4 { Les Blancs donnent une case à leur roi. }
+31... Re8 { La deuxième tour arrive par la colonne ouverte. Aucune pièce blanche ne peut s'y opposer : le cavalier est au bord, la dame et le fou sont liés. [%csl Ra3,Rc1,Rc2] [%cal Ge8e3] }`,
+    ),
   ],
 };

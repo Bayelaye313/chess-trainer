@@ -659,5 +659,21 @@ PRO TIP : quand toutes tes pièces visent le roque adverse, cherche le levier de
 
 Bilan : une seule rupture de pion contre le bouclier du roi, et la position s'effondre. Peu importe la dame : les lignes ouvertes comptent plus que le matériel. [%csl Rh1] }`,
     ),
+    chapter(
+      "À retenir",
+      "4r2k/pp2Pprp/3p1Q2/6p1/2q1P3/5R2/PP4PP/R6K w - - 3 26",
+      `{ Une rupture ouvre la position. Elle doit donc profiter à tes pièces, pas à celles de l'adversaire.
+
+Prépare-la : tes pièces d'abord, le pion ensuite. Calcule ce qui s'ouvre, colonne par colonne. Et quand c'est le bon moment, n'attends pas.
+
+Dernier test. Pomar – Geller, Stockholm 1962. La tour g7 est clouée devant son roi, et la dame noire attaque e4. Trouve le coup de pion. Trait aux Blancs. [%csl Rg7] [%cal Gf6h8] }
+26. e5 { Oui. Le pion attaqué avance et attaque à son tour. La diagonale de la dame tient toujours la tour. [%cal Ge5d6] }
+26... d5 { Les Noirs ferment la colonne d, mais le pion e continue. }
+27. e6 { Deuxième rupture. Il vise f7. [%cal Ge6f7] }
+27... fxe6 { Les Noirs prennent, et la colonne f s'ouvre. [%cal Gf3f8] }
+28. Qe5 { La dame garde le clouage et se centralise. [%cal Ge5h8] }
+28... Qc8 { La dame noire rentre défendre. }
+29. Rf7 { La tour entre et attaque g7 une deuxième fois. Les Noirs abandonnent. [%cal Gf7g7,Ge5g7] }`,
+    ),
   ],
 };

@@ -303,5 +303,22 @@ PRO TIP : une colonne semi-ouverte contre un pion de l'aile roi donne un objecti
 23... O-O { Le roi noir quitte enfin le centre. }
 24. Ng5 { Le cavalier vise h7 et f7, avec l'aide du fou d3 et de la tour sur la colonne g. [%cal Gg5h7,Gd3h7] }`,
     ),
+    chapter(
+      "À retenir",
+      "r4k2/1p3p1Q/8/2p3p1/p1PP2n1/P1P5/2B1q2P/R5K1 w - - 5 33",
+      `{ Une colonne semi-ouverte n'a plus de pion à toi, mais il en reste un à l'adversaire. Ce pion est ta cible.
+
+Attaque-le avec tes tours, puis ajoute des pièces. S'il se trouve devant le roi, la colonne devient une route d'attaque. Et s'il avance, regarde les cases qu'il laisse.
+
+Dernier test. Kasparov – Bareev, Linares 1993. Les Noirs menacent de mater. Trouve le coup qui défend et attaque en même temps. Trait aux Blancs. [%csl Rf7] [%cal Re2h2] }
+33. Rf1 { Oui. La tour prend la colonne f, face au pion f7 et au roi f8. [%cal Gf1f8] [%csl Rf7] }
+33... f6 { Le pion se sauve, mais il affaiblit les cases blanches. }
+( 33... Qxh2+ { Si la dame prend h2, } 34. Qxh2 { les Blancs échangent, } 34... Nxh2 { le cavalier reprend, } 35. Kxh2 { et il est pris. Les Blancs ont une pièce de plus. } )
+34. Bg6 { Le fou prépare la dame en f7, mat. Les Noirs abandonnent. [%cal Gh7f7,Gg6f7] }
+34... Qxc4 { Ils pouvaient encore garder f7 de loin, }
+35. h3 { mais le cavalier est attaqué, et c'est lui qui gardait f6. [%cal Gh3g4] }
+35... cxd4 { Les Noirs prennent ce qu'ils peuvent, }
+36. hxg4 { et les Blancs ont gagné une pièce. }`,
+    ),
   ],
 };

@@ -484,5 +484,23 @@ PRO TIP : avant d'échanger les dernières pièces, compte les coups de la final
 
 Bilan : la paire de fous a fixé les pions blancs sur les cases noires. Ensuite, chaque échange (cavalier contre fou, puis fou contre fou) a rapproché les Noirs d'une finale de pions gagnante. [%cal Gd3c3] }`,
     ),
+    chapter(
+      "À retenir",
+      "8/4bkpp/5p2/1b6/5P2/1p2P1K1/3R2PP/4N3 b - - 0 33",
+      `{ Deux fous contrôlent les deux couleurs. Ils sont forts quand la position est ouverte et qu'il y a des pions sur les deux ailes.
+
+Si tu les as, ouvre le jeu et prends des cases aux cavaliers. Si tu joues contre eux, ferme la position ou échange-en un. Et sache rendre un fou quand tu y gagnes quelque chose de concret.
+
+Dernier test. Thomas – Marshall, Baden-Baden 1925. Deux fous et un pion en b3. Trouve le coup. Trait aux Noirs. [%csl Gb3,Gb5,Ge7] }
+33... Bb4 { Oui. Le fou attaque la tour, et derrière elle le cavalier. [%cal Gb4d2,Gb4e1] }
+34. Rd1 { La tour s'écarte en protégeant le cavalier. }
+34... Bxe1+ { Le fou se donne contre le cavalier, le seul à surveiller le pion. [%csl Re1] }
+35. Rxe1 { La tour reprend. }
+35... Bd3 { L'autre fou contrôle b1 : le pion ne peut plus être arrêté. [%cal Gd3b1,Gb3b1] }
+36. Rd1 { Si la tour attaque le fou, }
+36... b2 { le pion avance quand même, }
+37. Rxd3 { la tour prend, }
+37... b1=Q { et le pion fait dame. Les deux fous ont travaillé ensemble, puis chacun a fini son travail. }`,
+    ),
   ],
 };

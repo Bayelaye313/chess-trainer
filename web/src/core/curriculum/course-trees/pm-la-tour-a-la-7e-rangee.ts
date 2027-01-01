@@ -395,5 +395,22 @@ PRO TIP : en finale de tours, une tour derrière un pion passé (le sien ou celu
 
 PRO TIP : derrière le pion passé adverse, ta tour n'a qu'à attendre. Plus le pion avance, plus la tour adverse devant lui devient passive. }`,
     ),
+    chapter(
+      "À retenir",
+      "4rk2/2p2prp/pq2b2N/1p6/8/2PR1Q2/PP4PP/5R1K w - - 4 26",
+      `{ Sur la 7e rangée, une tour attaque les pions qui n'ont pas bougé et enferme le roi sur la dernière rangée.
+
+Prépare son entrée : une colonne ouverte, puis une case que l'adversaire ne garde pas. Et vérifie ta propre première rangée avant d'envoyer les deux tours.
+
+Dernier test. Karpov – Kortchnoï, championnat du monde, Baguio 1978. Trouve l'entrée la plus forte. Trait aux Blancs. [%csl Rf8,Rf7] [%cal Gd3d8] }
+26. Rd7 { Oui ! La tour entre sur une case gardée par le fou. Elle attaque f7 une fois de plus. [%cal Gd7f7] [%csl Gd7] }
+26... Rb8 { Les Noirs ne prennent pas. }
+( 26... Bxd7 { S'ils prennent, } 27. Qxf7+ { la dame se sacrifie, } 27... Rxf7 { la tour reprend, } 28. Rxf7# { et c'est mat. La tour est gardée par le cavalier. [%csl Gf7] } )
+27. Nxf7 { Le cavalier ouvre la colonne f. }
+27... Bxd7 { Maintenant les Noirs prennent, }
+28. Nd8+ { et le cavalier s'écarte avec un échec de la dame. Les Noirs abandonnent. [%cal Gf3f8] }
+28... Bf5 { Si le fou s'interpose, }
+29. Qxf5+ { la dame le prend avec échec, et l'attaque continue contre un roi sans abri. }`,
+    ),
   ],
 };

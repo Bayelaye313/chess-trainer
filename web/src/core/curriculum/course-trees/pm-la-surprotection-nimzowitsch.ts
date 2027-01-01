@@ -427,5 +427,19 @@ Bilan de la partie : nulle au coup 41. Le cavalier d5, protégé par le pion e6,
 
 Bilan : même avec la meilleure défense, les Blancs n'ont qu'un petit avantage, alors qu'ils ont une qualité de plus. Le blocus surprotégé vaut presque la qualité. [%csl Gf5] }`,
     ),
+    chapter(
+      "À retenir",
+      "r1bq1rk1/pp2ppbp/5n2/3P4/1n4p1/PNN1BB2/1PP4P/R2QK2R w KQ - 0 15",
+      `{ Surprotéger, c'est défendre un point important avec plus de pièces qu'il n'en faut. Chacune peut alors partir sans que tout s'écroule.
+
+Choisis bien ce point : un pion central avancé, une case de blocus. Et regarde si tes défenseurs sont aussi bien placés pour attaquer. Sinon, ce n'est que de la défense.
+
+Dernier test. Fischer – Reshevsky, match de 1961. Le fou f3 est attaqué. Le point important est d5. Trouve la bonne case. Trait aux Blancs. [%csl Gd5] [%cal Rg4f3] }
+15. Bg2 { Oui. Le fou s'écarte mais reste sur sa diagonale, tourné vers d5. Le pion a3, lui, attaque toujours le cavalier. [%cal Gg2d5,Ga3b4] }
+15... Na6 { Le cavalier doit partir. Il attaquait d5, il finit au bord. [%csl Ra6] }
+16. Qd3 { La dame se place derrière le pion d5. [%cal Gd3d5] }
+16... e6 { Les Noirs attaquent encore d5. }
+17. O-O-O { La tour arrive aussi sur la colonne d. Le fou, le cavalier, la dame et la tour soutiennent la même case, et chaque pièce est bien placée. [%csl Gd5] [%cal Gd1d5,Gc3d5,Gg2d5] }`,
+    ),
   ],
 };

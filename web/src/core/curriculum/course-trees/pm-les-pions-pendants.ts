@@ -240,5 +240,25 @@ PRO TIP : des pions pendants bloqués (une pièce installée juste devant eux) s
 
 PRO TIP : des pions pendants bloqués (une pièce installée juste devant eux) sont condamnés. La rupture du pion e (e3-e4) les transforme ensuite en pion isolé et ouvre les lignes pour l'attaque. } *`,
     ),
+    chapter(
+      "À retenir",
+      "2r1n3/1Rbk1ppp/2p1p3/r3B3/2PP4/5BPP/5P2/2R3K1 w - - 1 27",
+      `{ Deux pions côte à côte, sans voisin pour les soutenir, sont forts tant qu'ils peuvent avancer. Arrêtés, ils deviennent deux cibles.
+
+Si tu les as, garde des pièces et prépare une poussée, souvent celle du pion d. Si tu joues contre eux, bloque-les, échange des pièces, puis attaque-les.
+
+Dernier test. Short – Gagunashvili, 2009. Les pions c4 et d4 sont pendants, et les pièces blanches sont prêtes. Trouve le coup. Trait aux Blancs. [%csl Gc4,Gd4] }
+27. d5 { Oui. Le pion avance au moment où les pièces blanches sont les plus actives. Il attaque c6 et e6. [%cal Gd5c6,Gd5e6] }
+27... cxd5 { Les Noirs prennent. }
+28. cxd5 { Les Blancs reprennent, et la colonne c s'ouvre sur le fou c7. [%cal Gc1c7] }
+28... Kd8 { Le roi défend le fou. }
+29. dxe6 { Le pion continue et casse l'abri du roi. }
+29... fxe6 { Les Noirs reprennent. }
+30. Rd1+ { La tour change de colonne avec échec. [%cal Gd1d8] }
+30... Ke7 { Le roi remonte. }
+31. Bc3 { Le fou attaque la tour a5 et le pion g7. [%cal Gc3a5,Gc3g7] }
+31... Ra6 { La tour s'écarte, }
+32. Bb4+ { et le fou donne encore un échec. Les deux pions ont disparu, mais ils ont ouvert toutes les lignes. [%cal Gb4e7] }`,
+    ),
   ],
 };
