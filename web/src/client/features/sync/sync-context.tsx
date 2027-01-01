@@ -11,7 +11,9 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isCheckDue, isListOutdated } from "@/core/sync/check-timing";
+import { syncMessage, type SyncNotification } from "./sync-message";
 import type { PendingGame } from "@/server/import/pending-games";
+import type { FreshDebrief } from "@/server/queries/debrief";
 
 /** À quelle fréquence l'horloge regarde s'il est temps de vérifier (`isCheckDue`). */
 const CLOCK_MS = 5_000;
@@ -24,11 +26,6 @@ export interface PendingGames {
 }
 
 const NOTHING_PENDING: PendingGames = { waiting: 0, games: [] };
-
-export interface SyncNotification {
-  message: string;
-  gamesImported: number;
-}
 
 export interface PlatformSyncError {
   source: "chesscom" | "lichess";
@@ -45,6 +42,7 @@ export type SyncState =
 interface SyncApiResponse {
   skipped?: boolean;
   totalGamesImported: number;
+  debrief?: FreshDebrief | null;
   results?: { source: "chesscom" | "lichess"; username: string; error?: string }[];
 }
 
@@ -65,12 +63,6 @@ interface SyncContextValue {
 }
 
 const SyncContext = createContext<SyncContextValue | null>(null);
-
-function buildMessage(count: number): string {
-  return count > 1
-    ? `${count} nouvelles parties synchronisées : tes statistiques et tes révisions sont à jour.`
-    : "1 nouvelle partie synchronisée : tes statistiques et tes révisions sont à jour.";
-}
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SyncState>({ status: "idle" });
@@ -144,7 +136,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             : { status: "ok", at: new Date() },
         );
         if (summary.totalGamesImported > 0) {
-          setNotification({ message: buildMessage(summary.totalGamesImported), gamesImported: summary.totalGamesImported });
+          setNotification(syncMessage(summary.totalGamesImported, summary.debrief ?? null));
         }
       })
       .catch(() => {

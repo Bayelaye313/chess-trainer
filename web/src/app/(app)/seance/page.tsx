@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { ReactNode } from "react";
 import { DayStepHeader } from "@/client/features/day-session/day-step-header";
 import { DaySessionProvider, SeriesEnd } from "@/client/features/day-session/series-end";
@@ -20,6 +21,7 @@ import type { ObjectiveId } from "@/core/training/objective";
 import { requireUser } from "@/server/auth/session";
 import { getDaySession, type DaySession } from "@/server/queries/day-session";
 import { getDebriefPositions } from "@/server/queries/debrief";
+import { prepareFaultRepeat } from "@/server/queries/fault-repeat";
 import { drawHoldPositions } from "@/server/queries/limit-damage";
 import { drawOpportunities, loadOpportunityReport } from "@/server/queries/opportunities";
 import { drawSafeMoves } from "@/server/queries/safe-move";
@@ -52,6 +54,7 @@ async function objectiveExercise(userId: string, id: ObjectiveId | null, left: n
 
 async function stepScreen(userId: string, { id, done, left }: DayStep, { objective, recalls, trades, endgame }: DaySession): Promise<ReactNode> {
   const objectiveId = objective.current?.id ?? null;
+  if (id === "debrief" || id === "rappels") after(() => prepareFaultRepeat(userId));
   if (id === "debrief") return <DebriefScreen initialPositions={(await getDebriefPositions(userId, objectiveId)).slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "rappels") return <DebriefScreen isRecall initialPositions={recalls.slice(0, left || DEBRIEF_MOMENTS)} empty={NOTHING} />;
   if (id === "objectif") return (await objectiveExercise(userId, objectiveId, left)) || NOTHING;

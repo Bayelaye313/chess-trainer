@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Loader2, Minus } from "lucide-react";
+import { ArrowRight, Loader2, Minus, Repeat2 } from "lucide-react";
 import type { DebriefPosition } from "@/server/queries/debrief";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
@@ -16,8 +16,9 @@ import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { DEBRIEF_OUTCOME } from "./outcome";
 import { describeFaultReason, replayLine } from "@/core/analysis/fault-reason";
+import { describeRepeat, reasonOf, type FaultRepeat } from "@/core/training/fault-repeat";
 import { LineExplorer, StepButtons, type ShownStep } from "./line-explorer";
-import { reasonOf, useDebriefSession, type DebriefResult, type DebriefThreat, type DebriefTry } from "./use-debrief-session";
+import { useDebriefSession, type DebriefResult, type DebriefThreat, type DebriefTry } from "./use-debrief-session";
 
 const UNVERIFIED = { title: "Coup non vérifié", short: "Non compté", icon: Minus, className: "text-foreground-muted" };
 const verdictOf = ({ outcome }: DebriefResult) => (outcome ? DEBRIEF_OUTCOME[outcome] : UNVERIFIED);
@@ -89,6 +90,21 @@ function Explanation({ result: { position, outcome, failed, otherSan }, threat }
   );
 }
 
+/** La même erreur, dans les autres parties. */
+function RepeatNote({ repeat }: { repeat: FaultRepeat }) {
+  const note = describeRepeat(repeat);
+  if (!note) return null;
+  return (
+    <div>
+      <h3 className="flex items-center gap-1.5 font-semibold">
+        {note.isRepeated && <Repeat2 aria-hidden="true" className="size-4 shrink-0 text-warning" />}
+        {note.title}
+      </h3>
+      <p className="mt-0.5">{note.text}</p>
+    </div>
+  );
+}
+
 function Summary({ results, isRecall }: { results: readonly DebriefResult[]; isRecall: boolean }) {
   const counted = results.filter(({ outcome }) => outcome !== null);
   const count = (outcome: DebriefResult["outcome"]) => counted.filter((result) => result.outcome === outcome).length;
@@ -146,7 +162,7 @@ const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), e
 
 function Session({ positions, isRecall, onFinish }: { positions: readonly DebriefPosition[]; isRecall: boolean; onFinish: (results: readonly DebriefResult[]) => void }) {
   const session = useDebriefSession(positions);
-  const { phase, position, index, fen, failed, results, threat } = session;
+  const { phase, position, index, fen, failed, results, threat, repeat } = session;
   const [shown, setShown] = useState<ShownStep | null>(null);
   const lines = useMemo(
     () => [
@@ -249,6 +265,7 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
                   </p>
                   <div className="space-y-2 text-sm">
                     <Explanation result={result} threat={threat} />
+                    {repeat && <RepeatNote repeat={repeat} />}
                   </div>
                 </>
               )}

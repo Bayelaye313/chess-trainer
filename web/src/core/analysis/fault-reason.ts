@@ -127,7 +127,8 @@ function readLine(fen: string, lead: ExchangeLead | undefined, line: readonly st
     if (isCapture && !wasCapture) exchange = Math.max(0, index - start + 1);
     wasCapture = isCapture;
     if (board.isCheckmate()) return { settled, mate: move.color };
-    const canRetake = isCapture && board.moves({ verbose: true }).some((reply) => reply.to === move.to);
+    // Les coups légaux sont longs à établir : inutiles si rien n'attaque la case.
+    const canRetake = isCapture && board.isAttacked(move.to, board.turn()) && board.moves({ verbose: true }).some((reply) => reply.to === move.to);
     if (index < start || canRetake || board.isCheck()) continue;
     const [less, more] = cancel(lost, gained);
     const total = (pieces: readonly PieceSymbol[]) => pieces.reduce((sum, type) => sum + valueOf({ type }), 0);

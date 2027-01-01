@@ -105,12 +105,12 @@ export interface DebriefPosition extends Pick<DebriefMoment, "gameId" | "opponen
   lead: ExchangeLead | null;
 }
 
-type MoveRow = typeof moves.$inferSelect;
+export type MoveRow = typeof moves.$inferSelect;
 
 const lineOf = (move: MoveRow | undefined) => (!move ? [] : move.bestPv.length > 0 ? move.bestPv : move.bestUci ? [move.bestUci] : []).slice(0, REASON_PLIES);
 
 /** `null` : la correction n'est pas lisible. `played` : tous les coups de la partie. */
-function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after">, playerColor: "w" | "b", played: readonly MoveRow[]): DebriefPosition | null {
+export function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after">, playerColor: "w" | "b", played: readonly MoveRow[]): DebriefPosition | null {
   const at = (wanted: number) => played.find((move) => move.ply === wanted);
   const move = at(ply);
   if (!move?.bestUci) return null;
@@ -143,12 +143,29 @@ function toPosition({ gameId, opponentName, ply, before, after }: Pick<DebriefMo
   };
 }
 
-/** Les moments à rejouer : ceux qui restent, ou tous s'ils sont déjà faits. */
-export async function getDebriefPositions(userId: string, objective: ObjectiveId | null, now = new Date()): Promise<DebriefPosition[]> {
+export interface FreshDebrief {
+  /** Le moment à rejouer en premier ; `null` : aucune vraie faute dans ces parties. */
+  moment: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after"> | null;
+}
+
+/** Ce que les parties qui viennent d'être analysées donnent à rejouer ; `null` si l'une d'elles n'est pas de la dernière session. */
+export async function getFreshDebrief(userId: string, objective: ObjectiveId | null, gameIds: readonly string[], now = new Date()): Promise<FreshDebrief | null> {
+  const session = await loadSession(userId, now);
+  const fresh = session?.games.filter(({ id, moves: played }) => gameIds.includes(id) && played.length > 0) ?? [];
+  if (!session || fresh.length === 0) return null;
+  const moment = (await debriefOf(userId, { ...session, games: fresh }, objective)).moments.find(({ outcome }) => outcome === null);
+  if (moment) return { moment: { gameId: moment.gameId, opponentName: moment.opponentName, ply: moment.ply, before: moment.before, after: moment.after } };
+  return fresh.length === gameIds.length ? { moment: null } : null;
+}
+
+/** Les moments à rejouer : ceux qui restent, ou tous s'ils sont déjà faits. Celui de `firstGameId` passe devant. */
+export async function getDebriefPositions(userId: string, objective: ObjectiveId | null, now = new Date(), firstGameId?: string): Promise<DebriefPosition[]> {
   const session = await loadSession(userId, now);
   if (!session) return [];
   const { moments } = await debriefOf(userId, session, objective);
-  const left = moments.filter(({ outcome }) => outcome === null);
+  // Calculé à part : une longue session ne garde que ses moments les plus coûteux.
+  const first = firstGameId ? (await debriefOf(userId, { ...session, games: session.games.filter(({ id }) => id === firstGameId) }, objective)).moments.filter(({ outcome }) => outcome === null) : [];
+  const left = [...first, ...moments.filter(({ gameId, outcome }) => outcome === null && gameId !== first[0]?.gameId)];
   return (left.length > 0 ? left : moments).flatMap((moment) => {
     const game = session.games.find(({ id }) => id === moment.gameId)!;
     return toPosition(moment, game.playerColor, game.moves) ?? [];

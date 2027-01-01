@@ -1,10 +1,12 @@
+import { and, eq } from "drizzle-orm";
 import { expect, it, vi } from "vitest";
 
 vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb());
 
 const { db } = await import("@/server/db");
 const { games, moves, puzzles, reviewLogs, reviews, trainingEvents } = await import("@/server/db/schema");
-const { listDebriefDay, getDebrief, getDebriefPositions, getDueRecalls, getRetention, recordDebriefAnswer } = await import("./debrief");
+const { listDebriefDay, getDebrief, getDebriefPositions, getDueRecalls, getFreshDebrief, getRetention, recordDebriefAnswer } = await import("./debrief");
+const { getFaultRepeat } = await import("./fault-repeat");
 const { initialReviewFields } = await import("@/server/srs/fsrs");
 const { seedUsers } = await import("@/test/test-db");
 
@@ -112,4 +114,43 @@ it("rejoue chaque moment une fois, et avance la carte de révision de la même p
   expect(await getRetention("d")).toEqual({ missed: 2, first: { found: 1, total: 1 }, second: { found: 1, total: 1 } });
   expect(await getRetention("a")).toMatchObject({ missed: 0 });
   expect(await getDebriefPositions("b", null, new Date("2027-01-30T12:00:00Z"))).toEqual([]);
+});
+
+it("met devant le moment de la partie tout juste analysée, et cherche la même erreur ailleurs", async () => {
+  await seedUsers(db, "e", "f");
+  const seedMate = async (userId: string, id: string, minutes: number, over: Partial<typeof games.$inferInsert> = {}) => {
+    await seedGame(userId, id, ago(minutes), { source: "lichess", ...over }, false);
+    const base = { userId, gameId: id, quality: "blunder" as const, phase: "opening" as const };
+    await db.insert(moves).values([
+      { ...base, ply: 4, side: "b", byPlayer: true, uci: "e8e7", san: "Ke7", bestUci: "b8c6", bestSan: "Nc6", bestPv: ["b8c6"], fenBefore: AFTER, cpBefore: 0, mateAfter: 1 },
+      { ...base, ply: 5, side: "w", byPlayer: false, uci: "h5e5", san: "Qxe5#", bestUci: "h5e5", bestSan: "Qxe5#", fenBefore: "x", mateBefore: 1 },
+    ]);
+  };
+  for (let index = 0; index < 7; index += 1) await seedMate("e", `e${index}`, 30 - index);
+  await seedGame("e", "sans-faute", ago(10), { result: "0-1" }, false);
+  await db.insert(moves).values({ userId: "e", gameId: "sans-faute", ply: 2, side: "b", byPlayer: true, uci: "a7a6", san: "a6", bestUci: "a7a6", fenBefore: "x", quality: "best", phase: "opening", cpBefore: 0, cpAfter: 0 });
+  await seedGame("e", "pas-analysée", ago(8), {}, false);
+  await seedMate("e", "bot-e", 5, { source: "local" });
+  await seedMate("f", "partie-de-f", 5);
+
+  // Cinq moments au plus d'habitude : celui de la partie demandée y est toujours, une seule fois.
+  for (const wanted of ["e0", "e6"]) {
+    const ids = (await getDebriefPositions("e", null, NOW, wanted)).map(({ gameId }) => gameId);
+    expect(ids[0]).toBe(wanted);
+    expect(new Set(ids).size).toBe(ids.length);
+  }
+  expect((await getDebriefPositions("e", null, NOW, "partie-de-f")).map(({ gameId }) => gameId)).not.toContain("partie-de-f");
+
+  expect(await getFreshDebrief("e", null, ["e3", "sans-faute"], NOW)).toMatchObject({ moment: { gameId: "e3", ply: 4, opponentName: "X" } });
+  expect(await getFreshDebrief("e", null, ["sans-faute"], NOW)).toEqual({ moment: null });
+  // On ne dit « aucune faute » que si toutes ont été regardées.
+  expect(await getFreshDebrief("e", null, ["sans-faute", "absente"], NOW)).toBeNull();
+  expect(await getFreshDebrief("e", null, ["partie-de-f"], NOW)).toBeNull();
+
+  expect(await getFaultRepeat("e", "e3", 4)).toEqual({ family: "mated", games: 6, compared: 7 });
+  // Une partie analysée de nouveau est relue.
+  await db.update(moves).set({ cpAfter: 0, mateAfter: null }).where(and(eq(moves.gameId, "e0"), eq(moves.ply, 4)));
+  expect(await getFaultRepeat("e", "e3", 4)).toMatchObject({ games: 5, compared: 7 });
+  expect(await getFaultRepeat("e", "e3", 5)).toBeNull();
+  expect(await getFaultRepeat("f", "e3", 4)).toBeNull();
 });

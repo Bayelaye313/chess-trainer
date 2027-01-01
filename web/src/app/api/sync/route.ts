@@ -3,6 +3,8 @@ import { isSyncRunning, runSync } from "@/server/import/run-sync";
 import { listPendingGames } from "@/server/import/pending-games";
 import { sessionUser } from "@/server/auth/session";
 import { createRateLimiter } from "@/core/rate-limit";
+import { getFreshDebrief } from "@/server/queries/debrief";
+import { getObjectiveState } from "@/server/queries/objective";
 
 /** Au plus 6 synchros par minute et par utilisateur (le client en demande une par minute, plus une au retour sur l'onglet). */
 const globalForLimiter = globalThis as unknown as { __chessTrainerSyncLimiter?: ReturnType<typeof createRateLimiter> };
@@ -48,5 +50,7 @@ export async function POST() {
     return NextResponse.json({ skipped: true, results: [], totalGamesImported: 0, totalPuzzlesCreated: 0 });
   }
 
-  return NextResponse.json({ skipped: false, ...summary });
+  // Les parties sont déjà enregistrées : sans débrief, la notification reste simple.
+  const debrief = summary.gameIds.length > 0 ? await getObjectiveState(user.id).then(({ id }) => getFreshDebrief(user.id, id, summary.gameIds)).catch(() => null) : null;
+  return NextResponse.json({ skipped: false, ...summary, debrief });
 }
