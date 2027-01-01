@@ -45,7 +45,9 @@ describe("readOpponentHabits", () => {
   });
 
   it("ne compte pas comme une sortie de l'adversaire ce qui suit celle du joueur", () => {
-    expect(habitsOf(...Array<string>(30).fill(`${IDENTITY} Bc5 a3 h6`)).departureRate).toBeLessThan(habitsOf().departureRate);
+    const habits = habitsOf(...Array<string>(30).fill(`${IDENTITY} Bc5 a3 h6`), `${IDENTITY} h6 a3`);
+    expect(habits.departureRate).toBeLessThan(habitsOf().departureRate);
+    expect(habits.playerExits).toBe(30);
   });
 });
 

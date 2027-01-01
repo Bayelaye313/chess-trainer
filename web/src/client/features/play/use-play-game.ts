@@ -39,6 +39,7 @@ import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
 import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
 import { playHumanMove } from "@/client/engine/play-human-move";
 import { findOpeningExit, findOpponentExit, locateInOpening, type OpeningBook, type OpeningExit } from "@/core/engine/opening-replies";
+import type { OpeningGameReport } from "@/server/queries/opening-report";
 import { chooseOpponentReply, type OpponentHabits, type OpponentReply } from "@/core/engine/opponent-habits";
 import { BookOpponentPolicy } from "@/core/engine/opponent-policy";
 import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
@@ -58,6 +59,7 @@ import {
   deletePlayerMove,
   finishGame,
   recordPlayerMove,
+  finishOpeningGame,
   saveBotGameResult,
 } from "@/server/actions/play";
 import { ANALYSIS_DEPTH } from "./constants";
@@ -67,7 +69,9 @@ export interface PlayedOpening {
   book: OpeningBook;
   /** Ce que jouent les vrais adversaires du joueur ; `null` : bot fidèle à l'ouverture. */
   habits: OpponentHabits | null;
-  isPreciseLine: boolean;
+  openingId: string;
+  /** `null` : une variante au hasard. */
+  variationKey: string | null;
   label: string;
 }
 
@@ -143,9 +147,9 @@ async function playWeakMove(engine: ChessEngine, chess: Chess, play: WeakPlay, t
   return uci;
 }
 
-function chooseOpeningReply({ book, habits, isPreciseLine }: PlayedOpening, chess: Chess): OpponentReply | null {
+function chooseOpeningReply({ book, habits, variationKey }: PlayedOpening, chess: Chess): OpponentReply | null {
   const played = playedUci(chess);
-  if (habits) return chooseOpponentReply({ book, habits, isPreciseLine }, chess.fen(), played);
+  if (habits) return chooseOpponentReply({ book, habits, isPreciseLine: variationKey !== null }, chess.fen(), played);
   const uci = openingPolicy.choose(locateInOpening(book, played).replies);
   return uci ? { uci, avoid: null } : null;
 }
@@ -259,18 +263,23 @@ export function usePlayGame() {
 
   const openingRef = useRef<PlayedOpening | null>(null);
   const [opening, setOpening] = useState<OpeningView | null>(null);
+  /** Coups joués avant le premier écart du joueur, qu'il l'ait repris ou non. */
+  const firstExitRef = useRef<number | null>(null);
+  const [openingReport, setOpeningReport] = useState<OpeningGameReport | null>(null);
 
   /** À rappeler après chaque changement de la position. */
   const readOpening = useCallback((color: "w" | "b") => {
     if (!openingRef.current) return setOpening(null);
-    const { book, habits, isPreciseLine, label } = openingRef.current;
+    const { book, habits, variationKey, label } = openingRef.current;
     const moves = playedUci(chessRef.current);
     const { where, replies } = locateInOpening(book, moves);
+    const exit = findOpeningExit(book, moves, color);
+    firstExitRef.current ??= exit && exit.ply;
     setOpening({
       label,
       isInside: where !== "out" && replies.length > 0,
-      isOtherVariation: isPreciseLine && where === "variation",
-      exit: findOpeningExit(book, moves, color),
+      isOtherVariation: variationKey !== null && where === "variation",
+      exit,
       opponentExit: findOpponentExit(book, moves, color),
       gameCount: habits && habits.gameCount,
     });
@@ -328,6 +337,12 @@ export function usePlayGame() {
         await finishGame({ gameId, finalFen: chess.fen(), pgn: chess.pgn(), outcome: result });
         // Une nouvelle partie a pu commencer pendant l'enregistrement.
         if (gameIdRef.current === gameId) setSavedGameId(gameId);
+        if (openingRef.current) {
+          // Un bilan manquant ne doit ni retarder ni cacher celui de la partie.
+          void finishOpeningGame(gameId, firstExitRef.current)
+            .then((report) => gameIdRef.current === gameId && setOpeningReport(report))
+            .catch((cause) => console.warn("Bilan de l'ouverture indisponible :", cause));
+        }
         // Une reprise part d'une position gagnante : sa performance ne voudrait rien dire.
         if (replayRef.current) return;
         await saveBotGameResult({
@@ -518,6 +533,8 @@ export function usePlayGame() {
       setReplay(replay);
       replayRef.current = replay !== null;
       openingRef.current = opening;
+      firstExitRef.current = null;
+      setOpeningReport(null);
       const timeControl = findTimeControl(timeControlId);
       if (replay) clockRef.current = replay.clock && createReplayClock(replay.clock, color);
       else clockRef.current = timeControl ? createClock(timeControl) : null;
@@ -567,6 +584,7 @@ export function usePlayGame() {
           opponentName: profile.label,
           timeControl: replay ? replay.clock && replay.timeControl : (timeControl?.id ?? null),
           replayOf: replay?.gameId,
+          opening: opening ? { openingId: opening.openingId, variationKey: opening.variationKey, isReal: opening.habits !== null } : undefined,
         });
         if (gameEpochRef.current !== epoch) return;
         gameIdRef.current = gameId;
@@ -814,6 +832,7 @@ export function usePlayGame() {
     botFallback,
     startLine,
     opening,
+    openingReport,
     bookPlies,
     replay,
     saved: savedGameId !== null,
