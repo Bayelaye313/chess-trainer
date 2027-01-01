@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Chessboard } from "react-chessboard";
 import { ListOrdered, Route } from "lucide-react";
 import { pickBotStartLine, type BotStartLine } from "@/core/training/daily-plan";
+import type { BotProfileId } from "@/core/chess/bot-profiles";
 import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
 import { BoardPanel } from "./board-panel";
 import { BOT_DISPLAY } from "./bot-display";
@@ -26,10 +27,13 @@ import { usePlayGame } from "./use-play-game";
 export function PlayScreen({
   startLines = [],
   autoStart = false,
+  suggestedBot = null,
   links,
 }: {
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
+  /** Le bot du niveau du joueur ; `null` si on ne le connaît pas. */
+  suggestedBot?: BotProfileId | null;
   /** Accès à l'échauffement et à « Termine ta partie », au-dessus du réglage. */
   links?: ReactNode;
 }) {
@@ -114,6 +118,7 @@ export function PlayScreen({
             loading={game.status === "loading"}
             startLines={startLines}
             autoStart={autoStart}
+            suggestedBot={suggestedBot}
             onStart={(color, profileId, timeControl) => game.startNewGame(color, profileId, pickBotStartLine(startLines, color), timeControl)}
           />
         )}

@@ -4,6 +4,7 @@ import { AppLink } from "@/components/ui/app-link";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Route, TriangleAlert } from "lucide-react";
 import { BOT_PROFILES, type BotProfileId } from "@/core/chess/bot-profiles";
+import { DEFAULT_BOT } from "@/core/chess/suggested-bot";
 import { TIME_CONTROLS } from "@/core/chess/clock";
 import { formatTimeControl } from "@/lib/time-control";
 import type { BotStartLine } from "@/core/training/daily-plan";
@@ -19,7 +20,8 @@ const COLORS: readonly { value: "w" | "b"; label: string }[] = [
 
 /**
  * Réglage minimal d'une partie : niveau du bot (6 profils), couleur,
- * « Commencer ». Le dernier choix est mémorisé (localStorage) ; avec
+ * « Commencer ». Le dernier choix est mémorisé (localStorage) ; sans lui, le
+ * bot du niveau du joueur est proposé, et reste signalé ensuite. Avec
  * `autoStart`, la partie démarre seule dès que le moteur est prêt
  * (raccourci « Rejouer » de l'accueil : 1 clic).
  */
@@ -28,16 +30,18 @@ export function SetupPanel({
   loading,
   startLines = [],
   autoStart = false,
+  suggestedBot = null,
   onStart,
 }: {
   engineReady: boolean;
   loading: boolean;
   startLines?: readonly BotStartLine[];
   autoStart?: boolean;
+  suggestedBot?: BotProfileId | null;
   onStart: (color: "w" | "b", profileId: BotProfileId, timeControl: string | null) => void;
 }) {
   const [color, setColor] = useState<"w" | "b">("w");
-  const [profileId, setProfileId] = useState<BotProfileId>("club");
+  const [profileId, setProfileId] = useState<BotProfileId>(suggestedBot ?? DEFAULT_BOT);
   const [timeControl, setTimeControl] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const autoStarted = useRef(false);
@@ -100,6 +104,7 @@ export function SetupPanel({
                 <Icon aria-hidden="true" className={cx("size-5 shrink-0", active ? "text-accent" : "text-foreground-subtle")} />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-foreground">{display.name}</span>
+                  {profile.id === suggestedBot && <span className="block text-xs font-medium text-accent">Conseillé</span>}
                   <span className="block text-xs text-foreground-muted">
                     {display.level} · <span className="font-mono whitespace-nowrap">{profile.id === "stockfish" ? "Max" : `≈ ${profile.nominalElo}`}</span>
                   </span>
