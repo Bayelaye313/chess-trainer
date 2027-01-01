@@ -12,8 +12,9 @@ import { OPPONENT_MOVE_ANIMATION_MS } from "@/client/features/board/move-animati
 import { describeGameResult, TERMINATION_LABEL } from "@/lib/labels";
 import type { ClockState } from "@/core/chess/clock";
 import { GameClock } from "./game-clock";
+import { ResignButton } from "./resign-button";
 import type { MoveMark, PlayStatus } from "./use-play-game";
-import { Flag, Undo2, Volume2, VolumeX } from "lucide-react";
+import { Undo2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const STATUS_LABEL: Record<Exclude<PlayStatus, "setup" | "over">, string> = {
@@ -135,10 +136,7 @@ export function BoardPanel({
               Annuler le coup
             </Button>
           )}
-          <Button variant="danger" onClick={onResign}>
-            <Flag aria-hidden="true" />
-            Abandonner
-          </Button>
+          <ResignButton onResign={onResign} />
         </div>
       )}
     </section>

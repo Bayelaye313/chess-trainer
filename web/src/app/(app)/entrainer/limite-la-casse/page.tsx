@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { LimitDamageScreen } from "@/client/features/limit-damage/limit-damage-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { drawHoldPositions } from "@/server/queries/limit-damage";
 
@@ -20,7 +21,7 @@ export default async function LimiteLaCassePage() {
       {positions.length > 0 ? (
         <LimitDamageScreen initialPositions={positions} />
       ) : (
-        <EmptyState title="Aucune faute à reprendre">Les positions juste après tes fautes arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
+        <EmptyState title="Aucune faute à reprendre" action={<GetGamesActions />}>Les positions juste après tes fautes arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
       )}
     </div>
   );

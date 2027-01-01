@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { FindThreatScreen } from "@/client/features/find-threat/find-threat-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { drawThreats } from "@/server/queries/find-threat";
 
@@ -20,7 +21,7 @@ export default async function QueMenaceTIlPage() {
       {series.positions.length > 0 ? (
         <FindThreatScreen initialSeries={series} />
       ) : (
-        <EmptyState title="Aucune menace à lire">Les coups calmes de tes adversaires arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
+        <EmptyState title="Aucune menace à lire" action={<GetGamesActions />}>Les coups calmes de tes adversaires arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
       )}
     </div>
   );

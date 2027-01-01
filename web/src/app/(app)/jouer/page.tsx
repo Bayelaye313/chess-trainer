@@ -25,7 +25,7 @@ export default async function JouerPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto w-full max-w-[1200px]">
-      <PageHeader title="Jouer" description="Une partie contre un bot de ton niveau, commentée coup par coup par le coach." />
+      <PageHeader title="Jouer" description="Une partie contre un bot, du débutant au maître, commentée coup par coup par le coach." />
       <PlayScreen
         startLines={startLines}
         autoStart={rejouer === "1"}

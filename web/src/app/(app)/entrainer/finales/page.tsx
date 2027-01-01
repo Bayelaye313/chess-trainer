@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { EndgameScreen } from "@/client/features/endgames/endgame-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { getEndgameLessons, listWinningEndgames } from "@/server/queries/winning-endgames";
 
@@ -19,7 +20,7 @@ export default async function FinalesPage() {
       {positions.length > 0 ? (
         <EndgameScreen positions={positions} lessons={lessons} />
       ) : (
-        <EmptyState title="Aucune finale à reprendre">Les finales gagnantes que tu n&apos;as pas gagnées arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
+        <EmptyState title="Aucune finale à reprendre" action={<GetGamesActions />}>Les finales gagnantes que tu n&apos;as pas gagnées arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
       )}
     </div>
   );

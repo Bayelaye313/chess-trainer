@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { OpportunityScreen } from "@/client/features/opportunities/opportunity-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { drawOpportunities, loadOpportunityReport } from "@/server/queries/opportunities";
 
@@ -24,7 +25,7 @@ export default async function OccasionsPage() {
       {positions.length > 0 ? (
         <OpportunityScreen initialPositions={positions} initialReport={report} />
       ) : (
-        <EmptyState title="Aucune erreur adverse à revoir">
+        <EmptyState title="Aucune erreur adverse à revoir" action={<GetGamesActions />}>
           Les grosses erreurs de tes adversaires arriveront ici, une fois tes parties Chess.com ou Lichess importées et analysées.
         </EmptyState>
       )}

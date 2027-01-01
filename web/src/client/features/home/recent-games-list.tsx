@@ -5,6 +5,7 @@ import { IMPORT_SOURCE_LABEL, accuracyTextClass } from "@/lib/labels";
 import { formatTimeControl } from "@/lib/time-control";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { GameOpponent, GameOutcome } from "./game-row";
 
@@ -35,7 +36,7 @@ export function RecentGamesList({
 }) {
   if (games.length === 0 && page === 1) {
     return (
-      <EmptyState title="Aucune partie pour l'instant">
+      <EmptyState title="Aucune partie pour l'instant" action={<GetGamesActions play />}>
         Joue contre un bot ou lie ton compte Chess.com / Lichess dans les Réglages.
       </EmptyState>
     );

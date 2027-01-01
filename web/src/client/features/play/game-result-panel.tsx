@@ -1,7 +1,8 @@
 "use client";
 
 /** Écran de bilan affiché dès que la partie se termine — Mat, Pat, ou Abandon (voir `use-play-game.ts#finalize`). */
-import { CircleX, Handshake, Trophy } from "lucide-react";
+import { CircleX, Handshake, ScanSearch, Trophy } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import type { BotProfile } from "@/core/chess/bot-profiles";
 import type { PerformanceEstimate } from "@/core/analysis/performance-rating";
 import { BOT_DISPLAY } from "./bot-display";
@@ -16,6 +17,7 @@ export function GameResultPanel({
   accuracy,
   performance,
   playerColor,
+  savedGameId,
   replay = false,
 }: {
   outcome: GameOutcome | null;
@@ -24,6 +26,8 @@ export function GameResultPanel({
   /** `null` si aucun coup du joueur n'a été analysé. */
   performance: PerformanceEstimate | null;
   playerColor: "w" | "b";
+  /** `null` tant que la partie n'est pas enregistrée. */
+  savedGameId: string | null;
   /** « Termine ta partie » : la performance ne voudrait rien dire depuis une position gagnante. */
   replay?: boolean;
 }) {
@@ -76,6 +80,12 @@ export function GameResultPanel({
           </div>
         )}
       </dl>
+      {savedGameId && accuracy !== null && (
+        <ButtonLink href={`/analyse/${savedGameId}`} className="mt-4">
+          <ScanSearch aria-hidden="true" />
+          Revoir la partie
+        </ButtonLink>
+      )}
     </section>
   );
 }

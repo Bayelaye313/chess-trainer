@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { DebriefScreen } from "@/client/features/debrief/debrief-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDebriefPositions } from "@/server/queries/debrief";
 import { getObjectiveState } from "@/server/queries/objective";
@@ -21,7 +22,7 @@ export default async function DebriefPage() {
       <PageHeader back={<BackLink href="/">Aujourd&apos;hui</BackLink>} title="Débrief" description="Les coups qui t'ont coûté le plus cher dans ta dernière session, un par partie." />
       <DebriefScreen
         initialPositions={positions}
-        empty={<EmptyState title="Rien à rejouer">Joue quelques parties sur Chess.com ou Lichess : leurs moments importants arriveront ici, une fois analysées.</EmptyState>}
+        empty={<EmptyState title="Rien à rejouer" action={<GetGamesActions />}>Joue quelques parties sur Chess.com ou Lichess : leurs moments importants arriveront ici, une fois analysées.</EmptyState>}
       />
     </div>
   );

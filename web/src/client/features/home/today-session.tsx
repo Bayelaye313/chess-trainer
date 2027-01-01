@@ -4,6 +4,7 @@ import { LengthPicker } from "@/client/features/day-session/length-picker";
 import { AppLink } from "@/components/ui/app-link";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { nextDayStep, type DayStep } from "@/core/training/day-session";
 import type { ObjectiveId } from "@/core/training/objective";
 import { WEAKNESS_LABEL } from "@/lib/labels";
@@ -47,12 +48,7 @@ export function TodaySession({ session: { steps, minutesLeft, allMinutesLeft, le
         <EmptyState
           icon={CalendarCheck}
           title="Pas encore d'erreur à travailler"
-          action={
-            <ButtonLink href="/jouer" variant="primary" data-primary-action>
-              <ChessKnight aria-hidden="true" />
-              Jouer une partie
-            </ButtonLink>
-          }
+          action={<GetGamesActions play />}
         >
           Joue une partie ou lie ton compte dans les Réglages : ta séance se construira à partir de tes erreurs.
         </EmptyState>

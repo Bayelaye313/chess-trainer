@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { QuickDecisionScreen } from "@/client/features/quick-decision/quick-decision-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { drawQuickDecisions, loadQuickReport } from "@/server/queries/quick-decision";
 
@@ -20,7 +21,7 @@ export default async function DecideVitePage() {
       {positions.length > 0 ? (
         <QuickDecisionScreen initialPositions={positions} initialReport={report} />
       ) : (
-        <EmptyState title="Aucune longue réflexion à revoir">
+        <EmptyState title="Aucune longue réflexion à revoir" action={<GetGamesActions />}>
           Les coups d&apos;ouverture qui te prennent trop de temps arriveront ici, une fois tes parties Chess.com ou Lichess importées avec leur pendule.
         </EmptyState>
       )}
