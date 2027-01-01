@@ -102,6 +102,31 @@ function weightedPick(candidates: readonly HumanCandidate[], temperature: number
   return candidates[candidates.length - 1].uci;
 }
 
+/** En dessous, un joueur de ce niveau ne jouerait ce coup que par accident. */
+const CREDIBLE_PROBABILITY = 0.03;
+
+/** Un coup humain hors de `avoid` (les coups de la théorie) ; `null` si personne n'en jouerait d'autre à ce niveau. */
+export function chooseHumanDeparture(
+  fen: string,
+  logits: ArrayLike<number>,
+  lines: readonly EngineLine[],
+  play: HumanPlay,
+  avoid: readonly string[],
+  random: () => number = Math.random,
+): string | null {
+  const others = shortlist(rankHumanMoves(fen, logits), play.topP).filter(({ uci, probability }) => probability >= CREDIBLE_PROBABILITY && !avoid.includes(uci));
+  const candidates = lines.length > 0 && random() < play.vigilance ? others.filter(isSafe(fen, lines)) : others;
+  return candidates.length > 0 ? weightedPick(candidates, play.temperature, random) : null;
+}
+
+/** Le coup ne perd rien de visible, d'après une recherche courte. */
+function isSafe(fen: string, lines: readonly EngineLine[]): (candidate: HumanCandidate) => boolean {
+  const whiteToMove = fen.split(" ")[1] === "w";
+  const scores = new Map(lines.map((line) => [line.uci, moverScore(line, whiteToMove)]));
+  const best = Math.max(...scores.values());
+  return ({ uci }) => best - (scores.get(uci) ?? best) < VISIBLE_LOSS_CP;
+}
+
 /**
  * Coup UCI joué dans `fen`, `null` sans coup légal.
  *
@@ -122,12 +147,9 @@ export function chooseHumanMove(
   const candidates = shortlist(ranked, play.topP);
   if (lines.length === 0 || random() >= play.vigilance) return weightedPick(candidates, play.temperature, random);
 
-  const whiteToMove = fen.split(" ")[1] === "w";
-  const scores = new Map(lines.map((line) => [line.uci, moverScore(line, whiteToMove)]));
-  const best = Math.max(...scores.values());
-  const loss = ({ uci }: HumanCandidate) => best - (scores.get(uci) ?? best);
-  const safe = candidates.filter((candidate) => loss(candidate) < VISIBLE_LOSS_CP);
+  const safeMove = isSafe(fen, lines);
+  const safe = candidates.filter(safeMove);
   if (safe.length > 0) return weightedPick(safe, play.temperature, random);
   // Tout ce qu'il envisageait perd gros : il cherche plus loin, dans l'ordre où un humain y penserait.
-  return (ranked.find((candidate) => loss(candidate) < VISIBLE_LOSS_CP) ?? candidates[0]).uci;
+  return (ranked.find(safeMove) ?? candidates[0]).uci;
 }

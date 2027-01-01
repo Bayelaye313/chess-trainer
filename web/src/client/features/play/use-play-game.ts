@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess, DEFAULT_POSITION, type Move } from "chess.js";
 import type { PieceHandlerArgs } from "react-chessboard";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
-import { evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
+import { applyBookOverride, evaluateMove, uciOf, type EvaluatedMove } from "@/core/analysis/evaluate-move";
 import { computeAccuracy, type TimelinePly } from "@/core/analysis/timeline";
 import { estimatePerformance, type PerformanceEstimate } from "@/core/analysis/performance-rating";
 import { moveSound, qualityFx } from "@/core/analysis/move-fx";
@@ -36,8 +36,11 @@ import {
   type ClockState,
 } from "@/core/chess/clock";
 import { gameOutcome, type GameOutcome } from "@/core/chess/termination";
-import { getBotProfile, HUMAN_SEARCH, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
-import { chooseHumanMove, type HumanPlay } from "@/core/engine/human-move";
+import { getBotProfile, pickMoveLimit, WEAK_SEARCH, type BotProfile, type BotProfileId } from "@/core/chess/bot-profiles";
+import { playHumanMove } from "@/client/engine/play-human-move";
+import { findOpeningExit, findOpponentExit, locateInOpening, type OpeningBook, type OpeningExit } from "@/core/engine/opening-replies";
+import { chooseOpponentReply, type OpponentHabits, type OpponentReply } from "@/core/engine/opponent-habits";
+import { BookOpponentPolicy } from "@/core/engine/opponent-policy";
 import { chooseWeakMove, type WeakPlay } from "@/core/engine/weak-move";
 import type { Motif, MoveQuality } from "@/core/chess/types";
 import type { BotStartLine } from "@/core/training/daily-plan";
@@ -58,6 +61,37 @@ import {
   saveBotGameResult,
 } from "@/server/actions/play";
 import { ANALYSIS_DEPTH } from "./constants";
+
+/** L'ouverture que le bot joue avec le joueur. */
+export interface PlayedOpening {
+  book: OpeningBook;
+  /** Ce que jouent les vrais adversaires du joueur ; `null` : bot fidèle à l'ouverture. */
+  habits: OpponentHabits | null;
+  isPreciseLine: boolean;
+  label: string;
+}
+
+export interface OpeningView {
+  label: string;
+  /** La partie est encore dans l'ouverture, ou l'a quittée (théorie finie, ou coup du joueur : `exit`). */
+  isInside: boolean;
+  /** Une variante était choisie, et la partie en suit une autre. */
+  isOtherVariation: boolean;
+  exit: OpeningExit | null;
+  /** Le coup par lequel le bot en est sorti le premier. */
+  opponentExit: string | null;
+  /** Parties dont s'inspire le bot ; `null` : bot fidèle à l'ouverture. */
+  gameCount: number | null;
+}
+
+/** Une fois l'ouverture posée, une partie sur deux prend une autre variante que la plus fréquente. */
+const openingPolicy = new BookOpponentPolicy({ temperature: 0.35, deviationRate: 0.5 });
+const DEPARTURE_SEARCH = { depth: 12, lines: 6 } as const;
+const DEPARTURE_MAX_LOSS_CP = 60;
+/** Un coup appris se joue vite. */
+const BOOK_THINK_MS = 700;
+
+const playedUci = (chess: Chess) => chess.history({ verbose: true }).map(uciOf);
 
 export type PlayStatus = "setup" | "loading" | "playing" | "evaluating" | "thinking" | "over";
 
@@ -92,17 +126,6 @@ function engineModeFor(profile: BotProfile): EngineMode {
   return profile.elo === null ? "full" : profile.elo;
 }
 
-/**
- * Coup d'un bot humain : le réseau dit ce qu'un joueur de ce niveau jouerait,
- * une recherche courte de Stockfish lui évite les étourderies visibles.
- */
-async function playHumanMove(engine: ChessEngine, fen: string, play: HumanPlay): Promise<string | null> {
-  const network = await loadHumanEngine();
-  const logits = await network.logits(fen, play.rating);
-  const { lines } = await engine.analyse(fen, HUMAN_SEARCH);
-  return chooseHumanMove(fen, logits, lines, play);
-}
-
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
 /**
@@ -118,6 +141,24 @@ async function playWeakMove(engine: ChessEngine, chess: Chess, play: WeakPlay, t
   const uci = chooseWeakMove(fen, lines, play, last?.captured ? last.to : null);
   await wait(thinkTimeMs - (Date.now() - startedAt));
   return uci;
+}
+
+function chooseOpeningReply({ book, habits, isPreciseLine }: PlayedOpening, chess: Chess): OpponentReply | null {
+  const played = playedUci(chess);
+  if (habits) return chooseOpponentReply({ book, habits, isPreciseLine }, chess.fen(), played);
+  const uci = openingPolicy.choose(locateInOpening(book, played).replies);
+  return uci ? { uci, avoid: null } : null;
+}
+
+/** Un bot sans jeu humain sort de la théorie par le meilleur autre coup, s'il ne coûte presque rien ; sinon il y reste. */
+async function playEngineDeparture(engine: ChessEngine, fen: string, avoid: readonly string[], learned: string): Promise<string> {
+  const { lines } = await engine.analyse(fen, DEPARTURE_SEARCH);
+  const sign = fen.split(" ")[1] === "w" ? 1 : -1;
+  const score = ({ cp }: { cp: number | null }) => (cp === null ? null : cp * sign);
+  const other = lines.find(({ uci }) => !avoid.includes(uci));
+  const best = lines[0] && score(lines[0]);
+  const found = other && score(other);
+  return other && best !== null && best !== undefined && found !== null && found !== undefined && best - found <= DEPARTURE_MAX_LOSS_CP ? other.uci : learned;
 }
 
 function playMoveUci(chess: Chess, uci: string): Move {
@@ -216,6 +257,25 @@ export function usePlayGame() {
   const clockRef = useRef<ClockState | null>(null);
   const [clock, setClock] = useState<ClockState | null>(null);
 
+  const openingRef = useRef<PlayedOpening | null>(null);
+  const [opening, setOpening] = useState<OpeningView | null>(null);
+
+  /** À rappeler après chaque changement de la position. */
+  const readOpening = useCallback((color: "w" | "b") => {
+    if (!openingRef.current) return setOpening(null);
+    const { book, habits, isPreciseLine, label } = openingRef.current;
+    const moves = playedUci(chessRef.current);
+    const { where, replies } = locateInOpening(book, moves);
+    setOpening({
+      label,
+      isInside: where !== "out" && replies.length > 0,
+      isOtherVariation: isPreciseLine && where === "variation",
+      exit: findOpeningExit(book, moves, color),
+      opponentExit: findOpponentExit(book, moves, color),
+      gameCount: habits && habits.gameCount,
+    });
+  }, []);
+
   /** L'alerte de temps ne sonne qu'une fois par partie, même si l'incrément fait repasser au-dessus du seuil. */
   const lowTimeAlertedRef = useRef(false);
 
@@ -249,10 +309,12 @@ export function usePlayGame() {
       updateClock(pauseClock);
       const acc = computeAccuracy(playerQualitiesRef.current.map((quality) => ({ quality })));
       const profile = botProfileRef.current;
+      // Des coups appris ne disent rien du niveau.
+      const found = playerQualitiesRef.current.filter((quality) => quality !== "book");
       const perf = estimatePerformance({
         botElo: profile.nominalElo,
-        accuracy: acc,
-        moveCount: playerQualitiesRef.current.length,
+        accuracy: computeAccuracy(found.map((quality) => ({ quality }))),
+        moveCount: found.length,
         result: result.result,
         playerColor: color,
       });
@@ -303,6 +365,13 @@ export function usePlayGame() {
   const playBotMove = useCallback(
     async (botEngine: ChessEngine, fenToPlay: string, botColor: "w" | "b", epoch: number): Promise<string | null> => {
       const profile = botProfileRef.current;
+      const learned = openingRef.current && chooseOpeningReply(openingRef.current, chessRef.current);
+      if (learned && !learned.avoid) {
+        updateClock((current, now) => runClock(current, botColor, now));
+        await wait(BOOK_THINK_MS);
+        if (gameEpochRef.current === epoch) updateClock((current, now) => punchClock(current, botColor, now));
+        return learned.uci;
+      }
       if (profile.human && !networkDownRef.current) {
         // Chargement (première partie seulement) hors pendule.
         await loadHumanEngine().catch(reportNetworkDown);
@@ -319,9 +388,12 @@ export function usePlayGame() {
       let uci: string | null = null;
       if (human) {
         const startedAt = Date.now();
-        uci = await playHumanMove(botEngine, fenToPlay, human).catch(reportNetworkDown);
+        uci = await playHumanMove(botEngine, fenToPlay, human, learned?.avoid).catch(reportNetworkDown);
+        // Aucune sortie crédible : il reste dans la théorie.
+        if (!networkDownRef.current) uci ??= learned?.uci ?? null;
         await wait((limit.movetimeMs ?? 0) - (Date.now() - startedAt));
       }
+      if (!uci && learned?.avoid && gameEpochRef.current === epoch) uci = await playEngineDeparture(botEngine, fenToPlay, learned.avoid, learned.uci);
       if (!uci && gameEpochRef.current === epoch) {
         await ensureEngineMode(engineModeFor(profile));
         uci = profile.weakPlay
@@ -414,9 +486,12 @@ export function usePlayGame() {
    *
    * `replay` (« Termine ta partie ») : même mécanique avec les coups de la
    * partie d'origine, absents du journal, et ses pendules à cet instant.
+   *
+   * `opening` : ni coups imposés ni départ avancé, le bot joue l'ouverture
+   * avec le joueur tant qu'il la suit (voir `playBotMove`).
    */
   const startNewGame = useCallback(
-    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null, replay: ReplayPosition | null = null) => {
+    async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null, replay: ReplayPosition | null = null, opening: PlayedOpening | null = null) => {
       if (!engine) return;
       const epoch = ++gameEpochRef.current;
       const profile = getBotProfile(profileId);
@@ -442,6 +517,7 @@ export function usePlayGame() {
       setSavedGameId(null);
       setReplay(replay);
       replayRef.current = replay !== null;
+      openingRef.current = opening;
       const timeControl = findTimeControl(timeControlId);
       if (replay) clockRef.current = replay.clock && createReplayClock(replay.clock, color);
       else clockRef.current = timeControl ? createClock(timeControl) : null;
@@ -480,6 +556,7 @@ export function usePlayGame() {
       setStartLine(appliedLine);
       setFeed(bookFeed);
       setFen(chess.fen());
+      readOpening(color);
       setStatus("loading");
 
       try {
@@ -506,6 +583,7 @@ export function usePlayGame() {
           if (aiUci) {
             const move = playMoveUci(chess, aiUci);
             setFen(chess.fen());
+            readOpening(color);
             appendFeed({ by: "ai", san: move.san });
             // Surbrillance différée : la pièce anime d'abord (Zone 2), le
             // statut des cases la suit à la fin de la transition.
@@ -523,7 +601,7 @@ export function usePlayGame() {
         setStatus("setup");
       }
     },
-    [engine, appendFeed, playBotMove, handOver, updateClock, scheduleOpponentHighlight],
+    [engine, appendFeed, playBotMove, handOver, updateClock, scheduleOpponentHighlight, readOpening],
   );
 
   /**
@@ -551,12 +629,10 @@ export function usePlayGame() {
         const previous = verboseHistory.length >= 2 ? verboseHistory[verboseHistory.length - 2] : null;
         const previousMove = previous ? { to: previous.to, wasCapture: Boolean(previous.captured) } : null;
 
-        const evaluated: EvaluatedMove = await evaluateMove(
-          engine,
-          fenBeforeMove,
-          uciOf(move),
-          { depth: ANALYSIS_DEPTH },
-          previousMove,
+        const isLearned = openingRef.current !== null && locateInOpening(openingRef.current.book, playedUci(chess)).where !== "out";
+        const evaluated: EvaluatedMove = applyBookOverride(
+          await evaluateMove(engine, fenBeforeMove, uciOf(move), { depth: ANALYSIS_DEPTH }, previousMove),
+          isLearned,
         );
         if (gameEpochRef.current !== epoch) return;
 
@@ -602,6 +678,7 @@ export function usePlayGame() {
 
         const aiMove = playMoveUci(chess, aiUci);
         setFen(chess.fen());
+        readOpening(playerColor);
         appendFeed({ by: "ai", san: aiMove.san });
         // Même différé que le coup d'ouverture du bot : animation de la pièce
         // d'abord, surbrillance des cases ensuite (Zone 2).
@@ -621,7 +698,7 @@ export function usePlayGame() {
         handOver(playerColor);
       }
     },
-    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight, playFx],
+    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight, playFx, readOpening],
   );
 
   const onPieceDrop = useCallback(
@@ -643,6 +720,7 @@ export function usePlayGame() {
       }
 
       setFen(chess.fen());
+      readOpening(playerColor);
       setMoveMark(null);
       playFx(moveSound(move.san));
       const thinking = clockRef.current;
@@ -656,7 +734,7 @@ export function usePlayGame() {
       void commitPlayerMove(fenBeforeMove, move, time);
       return true;
     },
-    [status, playerColor, commitPlayerMove, handleFlag, updateClock, playFx],
+    [status, playerColor, commitPlayerMove, handleFlag, updateClock, playFx, readOpening],
   );
 
   const canDragPiece = useCallback(
@@ -688,6 +766,7 @@ export function usePlayGame() {
     chess.undo();
 
     setFen(chess.fen());
+    readOpening(playerColor);
     setHighlight(null);
     setMoveMark(null);
     setCoachMessage(null);
@@ -698,7 +777,7 @@ export function usePlayGame() {
     void deletePlayerMove({ gameId, ply: playerPly }).catch((cause) => {
       setError(cause instanceof Error ? cause.message : String(cause));
     });
-  }, [status]);
+  }, [status, playerColor, readOpening]);
 
   /**
    * Capitule : coupe toute recherche moteur en cours (`engine.stop()`),
@@ -734,6 +813,7 @@ export function usePlayGame() {
     botProfile,
     botFallback,
     startLine,
+    opening,
     bookPlies,
     replay,
     saved: savedGameId !== null,

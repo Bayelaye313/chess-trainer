@@ -19,6 +19,11 @@ export function variationKeyFor(selection: TrackedDrillSelection): string {
   return selection.kind === "main-line" ? MAIN_LINE_VARIATION_KEY : `${selection.eco}|${selection.name}`;
 }
 
+/** Nom de la variante d'une clé `${eco}|${name}` ; `null` pour la ligne principale. */
+export function variationNameFrom(key: string): string | null {
+  return /^[^|]+\|(.+)$/.exec(key)?.[1] ?? null;
+}
+
 /** Libellé affichable par défaut d'une sélection suivie — sert de `variationLabel` dénormalisé en base. */
 export function variationLabelFor(selection: TrackedDrillSelection): string {
   return selection.kind === "main-line" ? "Ligne principale" : selection.name;

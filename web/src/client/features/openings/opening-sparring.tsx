@@ -1,186 +1,105 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Chess, type Move } from "chess.js";
-import type { PieceHandlerArgs } from "react-chessboard";
-import { PlayableChessboard, type MoveInputArgs } from "@/client/features/board/playable-chessboard";
-import { ESPORT_BOARD_OPTIONS } from "@/client/features/board/board-theme";
-import { useEngine } from "@/client/engine/engine-context";
-import { BookOpponentPolicy } from "@/core/engine/opponent-policy";
-import { useBookContinuations } from "./use-book-continuations";
+import { ArrowRight, CircleCheck, Loader2, Swords, Undo2 } from "lucide-react";
+import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles } from "@/client/features/board/board-theme";
+import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { OpeningExitNote } from "./opening-exit-note";
+import { useOpeningSparring, type SparringLine, type SparringResult } from "./use-opening-sparring";
 import { useSparringMoveBias } from "./use-sparring-move-bias";
-import { finishSparringSession, recordSparringMove, startSparringSession } from "@/server/actions/sparring";
 
-const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const RESULT: Record<SparringResult, string> = { win: "Tu as gagné par mat.", loss: "Tu as perdu par mat.", draw: "Partie nulle." };
 
-function applyUci(board: Chess, uci: string): Move {
-  return board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.slice(4, 5) || undefined });
-}
+/** « 1. e4 e5 2. Nf3 ». */
+const moveList = (history: readonly string[]) => history.map((san, index) => (index % 2 === 0 ? `${index / 2 + 1}. ${san}` : san)).join(" ");
 
-export function OpeningSparring({
-  openingId,
-  openingName,
-  variationKey,
-  script,
-  playerSide,
-}: {
-  openingId: string;
-  openingName: string;
-  variationKey: string;
-  script: readonly string[];
-  playerSide: "white" | "black";
-}) {
-  const { engine, status: engineStatus } = useEngine();
-  const boardRef = useRef(new Chess(START_FEN));
-  const pendingAiRef = useRef(false);
-  const sessionRef = useRef<string | null>(null);
-  const [active, setActive] = useState(false);
-  const [status, setStatus] = useState<"idle" | "playing" | "thinking" | "finished">("idle");
-  const [fen, setFen] = useState(START_FEN);
-  const [historyLength, setHistoryLength] = useState(0);
-  const [theoryExitPly, setTheoryExitPly] = useState<number | null>(null);
-  const [result, setResult] = useState<string | null>(null);
+/** Une partie dans l'ouverture : l'adversaire suit `line`, la ligne choisie dans le drill. */
+export function OpeningSparring({ openingId, line, playerSide }: { openingId: string; line: SparringLine; playerSide: "white" | "black" }) {
   const playerColor = playerSide === "white" ? "w" : "b";
-  const continuations = useBookContinuations(fen);
-  const userBias = useSparringMoveBias(openingId, variationKey);
-  const policy = useRef(new BookOpponentPolicy({ temperature: 0.35, deviationRate: 0.18 }));
+  const { bias } = useSparringMoveBias(openingId, line.key);
+  const sparring = useOpeningSparring({ openingId, playerColor, bias });
+  const { game, exit, place, result, history, lastMove } = sparring;
+  const isOver = game !== null && !exit && place?.replies.length === 0;
 
-  const finish = useCallback(async (outcome: string) => {
-    const sessionId = sessionRef.current;
-    if (sessionId) {
-      await finishSparringSession({ sessionId, result: outcome, theoryExitPly: theoryExitPly ?? undefined });
-    }
-    setResult(outcome);
-    setStatus("finished");
-    pendingAiRef.current = false;
-  }, [theoryExitPly]);
-
-  const playAi = useCallback(async () => {
-    if (!active || status !== "playing" || boardRef.current.turn() === playerColor || pendingAiRef.current) return;
-    pendingAiRef.current = true;
-    setStatus("thinking");
-    const board = boardRef.current;
-    const before = board.fen();
-    let uci: string | null = null;
-    if (continuations.status === "ready" && continuations.fen === before && continuations.continuations.length > 0) {
-      uci = policy.current.choose(
-        continuations.continuations.map((move) => ({
-          uci: move.uci,
-          games: move.weight,
-          userBias: userBias.bias[move.uci],
-        })),
-      );
-    } else if (engine && engineStatus === "ready") {
-      await engine.configure({ elo: 1500 });
-      uci = await engine.play(before, { movetimeMs: 500 });
-    }
-    if (!uci) {
-      pendingAiRef.current = false;
-      setStatus("playing");
-      return;
-    }
-    try {
-      applyUci(board, uci);
-      const ply = board.history().length;
-      if (theoryExitPly === null && script.length > 0 && (ply > script.length || script[ply - 1] !== uci)) {
-        setTheoryExitPly(ply);
-      }
-      setFen(board.fen());
-      setHistoryLength(ply);
-      void recordSparringMove({ sessionId: sessionRef.current!, ply, fenBefore: before, uci, byPlayer: false });
-      if (board.isGameOver()) await finish(board.isCheckmate() ? "loss" : "draw");
-      else setStatus("playing");
-    } catch {
-      await finish("aborted");
-    } finally {
-      pendingAiRef.current = false;
-    }
-  }, [active, status, playerColor, continuations, engine, engineStatus, script, theoryExitPly, finish, userBias]);
-
-  useEffect(() => {
-    void playAi();
-  }, [playAi, fen]);
-
-  async function start() {
-    boardRef.current = new Chess(START_FEN);
-    const sessionId = await startSparringSession({ openingId, variationKey, policy: "book", targetElo: 1500 });
-    sessionRef.current = sessionId;
-    setActive(true);
-    setStatus("playing");
-    setFen(START_FEN);
-    setHistoryLength(0);
-    setTheoryExitPly(null);
-    setResult(null);
-  }
-
-  async function stop() {
-    if (sessionRef.current) await finishSparringSession({ sessionId: sessionRef.current, result: "aborted" });
-    sessionRef.current = null;
-    setActive(false);
-    setStatus("idle");
-  }
-
-  function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
-    if (!targetSquare || !active || status !== "playing" || boardRef.current.turn() !== playerColor) return false;
-    const board = boardRef.current;
-    const before = board.fen();
-    let move: Move;
-    try {
-      move = board.move({ from: sourceSquare, to: targetSquare, promotion });
-    } catch {
-      return false;
-    }
-    const uci = move.from + move.to + (move.promotion ?? "");
-    const ply = board.history().length;
-    if (theoryExitPly === null && script.length > 0 && (ply > script.length || script[ply - 1] !== uci)) {
-      setTheoryExitPly(ply);
-    }
-    setFen(board.fen());
-    setHistoryLength(ply);
-    void recordSparringMove({ sessionId: sessionRef.current!, ply, fenBefore: before, uci, byPlayer: true });
-    if (board.isGameOver()) void finish(board.isCheckmate() ? "win" : "draw");
-    return true;
-  }
-
-  function canDragPiece({ piece }: PieceHandlerArgs): boolean {
-    return active && status === "playing" && piece.pieceType.startsWith(playerColor);
+  if (!game) {
+    return (
+      <div className="space-y-3">
+        <p className="max-w-[60ch] text-sm text-foreground-muted">
+          Ligne : <span className="font-medium text-foreground">{line.label}</span>, celle du drill. Ton adversaire la suit jusqu&apos;au bout, puis joue comme un joueur de club.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" disabled={sparring.isStarting} onClick={() => void sparring.start(line)}>
+            Lancer le sparring
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <ButtonLink href={`/jouer?ouverture=${encodeURIComponent(openingId)}&variante=${encodeURIComponent(line.key)}&couleur=${playerColor}`}>
+            <Swords aria-hidden="true" />
+            En faire une vraie partie
+          </ButtonLink>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <section className="rounded-lg border border-accent/30 bg-surface p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Jouer cette ligne</h2>
-          <p className="mt-1 text-xs text-foreground-muted">
-            Sparring local contre l&apos;arbre ECO, puis Stockfish après la sortie de théorie.
-          </p>
-        </div>
-        {!active ? (
-          <button type="button" onClick={() => void start()} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-accent px-3 text-xs font-medium text-accent-foreground hover:bg-accent-hover">
-            Lancer le sparring
-          </button>
-        ) : (
-          <button type="button" onClick={() => void stop()} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-surface-muted">
-            Quitter
-          </button>
-        )}
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
+      <div className="mx-auto w-full max-w-[600px]">
+        <PlayableChessboard
+          options={{
+            ...ESPORT_BOARD_OPTIONS,
+            id: "opening-sparring-board",
+            position: sparring.fen,
+            boardOrientation: playerSide,
+            onPieceDrop: sparring.onPieceDrop,
+            canDragPiece: ({ piece }) => sparring.canPlay && piece.pieceType.startsWith(playerColor),
+            squareStyles: lastMove ? lastMoveSquareStyles(lastMove.slice(0, 2), lastMove.slice(2, 4)) : {},
+          }}
+        />
       </div>
-      {active && (
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
-          <div className="mx-auto w-full max-w-[600px]">
-            <PlayableChessboard options={{ ...ESPORT_BOARD_OPTIONS, id: "opening-sparring-board", position: fen, boardOrientation: playerColor === "w" ? "white" : "black", onPieceDrop, canDragPiece }} />
-          </div>
-          <div className="flex flex-col justify-center gap-3 text-sm">
-            <p className="font-medium text-foreground">{openingName}</p>
-            {userBias.sessions > 0 && (
-              <p className="rounded-md border border-accent/20 bg-accent/5 px-3 py-2 text-xs text-foreground-muted">
-                Adapté à ton historique : {userBias.losses} défaite{userBias.losses > 1 ? "s" : ""} sur {userBias.sessions} session{userBias.sessions > 1 ? "s" : ""}, {userBias.reinforcedMoves} branche{userBias.reinforcedMoves > 1 ? "s" : ""} renforcée{userBias.reinforcedMoves > 1 ? "s" : ""}.
+      <div className="space-y-3 text-sm">
+        <p className="font-medium">{game.line.label}</p>
+        <div aria-live="polite" className="space-y-3">
+          {exit ? (
+            <div className="space-y-3">
+              <OpeningExitNote exit={exit} />
+              {!result && (
+                <Button onClick={sparring.takeBack}>
+                  <Undo2 aria-hidden="true" />
+                  Reprendre ce coup
+                </Button>
+              )}
+            </div>
+          ) : isOver ? (
+            <p className="flex items-start gap-2">
+              <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+              La ligne est finie, tu l&apos;as suivie jusqu&apos;au bout. À toi de jouer la suite.
+            </p>
+          ) : (
+            <p className="text-foreground-muted">{place?.where === "variation" ? "Tu as pris une autre variante de la même ouverture : ton adversaire te suit." : "Dans l'ouverture."}</p>
+          )}
+          {result && <p className="font-semibold">{RESULT[result]}</p>}
+          {sparring.failed ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <p>Ton adversaire n&apos;a pas pu répondre.</p>
+              <Button onClick={sparring.retry}>Réessayer</Button>
+            </div>
+          ) : (
+            sparring.isOpponentTurn && (
+              <p className="flex items-center gap-2 text-foreground-muted">
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                Ton adversaire réfléchit…
               </p>
-            )}
-            <p className="text-foreground-muted">Coup {historyLength} · {status === "thinking" ? "L&apos;adversaire réfléchit…" : result ? `Résultat : ${result}` : theoryExitPly ? `Hors théorie au ply ${theoryExitPly}` : "Dans la théorie locale"}</p>
-          </div>
+            )
+          )}
         </div>
-      )}
-    </section>
+        {history.length > 0 && <p className="font-mono text-xs leading-relaxed text-foreground-muted">{moveList(history)}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => void sparring.start(line)}>Recommencer</Button>
+          <Button variant="ghost" onClick={sparring.stop}>
+            Quitter
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

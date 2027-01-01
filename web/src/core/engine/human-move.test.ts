@@ -1,7 +1,7 @@
 import { Chess, DEFAULT_POSITION } from "chess.js";
 import { describe, expect, it } from "vitest";
 import type { EngineLine } from "../analysis/types";
-import { BOARD_TOKENS, chooseHumanMove, encodeBoard, MOVE_COUNT, moveIndex, rankHumanMoves, shortlist, type HumanPlay } from "./human-move";
+import { BOARD_TOKENS, chooseHumanDeparture, chooseHumanMove, encodeBoard, MOVE_COUNT, moveIndex, rankHumanMoves, shortlist, type HumanPlay } from "./human-move";
 
 const PLAY: HumanPlay = { rating: 1500, temperature: 1, topP: 0.9, vigilance: 1 };
 const line = (uci: string, cp: number): EngineLine => ({ uci, cp, mate: null });
@@ -88,5 +88,19 @@ describe("chooseHumanMove", () => {
   it("reste muet quand la partie est finie", () => {
     const mated = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
     expect(chooseHumanMove(mated, new Float32Array(MOVE_COUNT), [], PLAY)).toBeNull();
+  });
+});
+
+describe("chooseHumanDeparture", () => {
+  const logits = logitsFor(DEFAULT_POSITION, { e2e4: 0.6, d2d4: 0.25, g1f3: 0.13, a2a4: 0.02 });
+
+  it("évite les coups de la théorie", () => {
+    for (const roll of [0, 0.5, 0.99]) expect(chooseHumanDeparture(DEFAULT_POSITION, logits, [], { ...PLAY, topP: 0.97 }, ["e2e4", "d2d4"], () => roll)).toBe("g1f3");
+  });
+
+  it("renonce plutôt que de jouer un coup que personne ne jouerait, ou qui perd gros", () => {
+    expect(chooseHumanDeparture(DEFAULT_POSITION, logits, [], { ...PLAY, topP: 1 }, ["e2e4", "d2d4", "g1f3"], () => 0)).toBeNull();
+    const losing = [line("e2e4", 30), line("g1f3", -400)];
+    expect(chooseHumanDeparture(DEFAULT_POSITION, logits, losing, { ...PLAY, topP: 0.97 }, ["e2e4", "d2d4"], () => 0)).toBeNull();
   });
 });
