@@ -7,7 +7,7 @@
  *   node --import tsx scripts/measure-bot-levels.mts humain [parties par niveau] [processus] [id:rating:vigilance …]
  *
  * `humain` mesure les bots tels qu'on les affronte (réseau Maia-3), chacun
- * contre le même réseau imitant tel quel un joueur Lichess de son niveau. Les triplets essaient d'autres réglages.
+ * contre le même réseau imitant tel quel un joueur Lichess de son niveau, Expert contre Champion. Les triplets essaient d'autres réglages.
  *
  * `precision` mesure la précision (`computeAccuracy`) de joueurs Lichess imités,
  * chacun contre lui-même : c'est la table d'étalonnage de `core/analysis/performance-rating.ts`.
@@ -186,10 +186,14 @@ else if (mode === "humain") {
     bots.map(async (spec) => {
       const profile = BOT_PROFILES.find((bot) => bot.id === spec.split(":")[0])!;
       const played = Math.max(2, Math.round(Number(games) / perMatch / 2) * 2) * perMatch;
-      const score = await match(`humain:${spec}`, `joueur:${profile.nominalElo}`, Number(games), perMatch);
+      // Au-dessus de Champion, le réseau resserre les écarts : ses joueurs imités ne servent plus de repère.
+      const champion = BOT_PROFILES.find((bot) => bot.id === "champion")!;
+      const aboveChampion = profile.nominalElo > champion.nominalElo;
+      const anchorElo = aboveChampion ? champion.nominalElo : profile.nominalElo;
+      const score = await match(`humain:${spec}`, aboveChampion ? "humain:champion" : `joueur:${anchorElo}`, Number(games), perMatch);
       const s = Math.min(1 - 0.5 / played, Math.max(0.5 / played, score));
       const margin = (1.96 * 400) / Math.LN10 / Math.sqrt(played * s * (1 - s));
-      console.log(`${spec.padEnd(18)} ${(score * 100).toFixed(1).padStart(5)} % contre un joueur ${profile.nominalElo} (${played} parties)  →  ${Math.round(profile.nominalElo + 400 * Math.log10(s / (1 - s)))} ± ${Math.round(margin)}`);
+      console.log(`${spec.padEnd(18)} ${(score * 100).toFixed(1).padStart(5)} % contre ${aboveChampion ? "Champion" : "un joueur"} ${anchorElo} (${played} parties)  →  ${Math.round(anchorElo + 400 * Math.log10(s / (1 - s)))} ± ${Math.round(margin)}`);
     }),
   );
 } else if (mode === "precision") await measureAccuracy(Number(args[0] ?? 10));

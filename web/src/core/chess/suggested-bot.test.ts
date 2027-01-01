@@ -22,11 +22,11 @@ it("range la cadence comme chaque site", () => {
 
 it("propose le bot humain le plus proche, jamais Stockfish", () => {
   const bots = (rating: number) => suggestBot(level("lichess", "180", rating));
-  expect([300, 700, 900, 1100, 1400, 1700, 1800, 2400, 3100].map(bots)).toEqual(["poussin", "poussin", "apprenti", "amateur", "club", "club", "champion", "champion", "champion"]);
+  expect([300, 700, 900, 1100, 1400, 1700, 1800, 2100, 2250, 3100].map(bots)).toEqual(["poussin", "poussin", "apprenti", "amateur", "club", "club", "champion", "champion", "expert", "expert"]);
   // 900 en blitz sur Chess.com : un joueur de club sur l'échelle des bots, pas un débutant.
   expect(suggestBot(level("chesscom", "300", 900))).toBe("club");
   expect(suggestBot(level("chesscom", "600", 400))).toBe("apprenti");
-  expect(suggestBot(level("chesscom", "600", 2306))).toBe("champion");
+  expect(suggestBot(level("chesscom", "600", 2306))).toBe("expert");
 });
 
 it("ne baisse jamais quand le classement monte", () => {

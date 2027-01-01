@@ -3,7 +3,7 @@ import type { HumanPlay } from "../engine/human-move";
 import type { WeakPlay } from "../engine/weak-move";
 
 /**
- * Les 6 profils de bots du Sparring Humain Local (onglet « Jouer contre des
+ * Les 7 profils de bots du Sparring Humain Local (onglet « Jouer contre des
  * Bots », `client/features/play`).
  *
  * Purement des données + une petite règle de tirage du temps de réflexion —
@@ -11,7 +11,7 @@ import type { WeakPlay } from "../engine/weak-move";
  * (`use-play-game.ts`) que du schéma serveur (`server/db/schema/bot-game-results.ts`,
  * en import de TYPE seulement) et des actions serveur (`server/actions/play.ts`).
  */
-export type BotProfileId = "poussin" | "apprenti" | "amateur" | "club" | "champion" | "stockfish";
+export type BotProfileId = "poussin" | "apprenti" | "amateur" | "club" | "champion" | "expert" | "stockfish";
 
 export interface BotProfile {
   id: BotProfileId;
@@ -32,7 +32,10 @@ export interface BotProfile {
    * Force du bot, pour l'affichage et la performance de fin de partie, sur
    * l'échelle Lichess (blitz) : MESURÉE par `scripts/measure-bot-levels.mts
    * humain`, chaque bot contre le réseau imitant tel quel un joueur de ce
-   * classement. À remesurer après tout changement de `human` ou `HUMAN_SEARCH`.
+   * classement. Expert, lui, est mesuré contre Champion : en haut de l'échelle
+   * le réseau resserre les écarts, et un bot à égalité avec son « 2350 » ne
+   * battait Champion qu'à 62 %, au lieu de 88 %.
+   * À remesurer après tout changement de `human` ou `HUMAN_SEARCH`.
    * `human.rating` est plus bas que ce chiffre : un joueur relu, qui gaffe
    * moins que ses pairs, gagne plus souvent qu'eux.
    * Stockfish : repère conventionnel, pas une force mesurée ; l'interface
@@ -103,6 +106,16 @@ export const BOT_PROFILES: readonly BotProfile[] = [
     elo: 2000,
     weakPlay: null,
     nominalElo: 2000,
+    thinkTimeRangeMs: [500, 1000],
+    searchDepth: null,
+  },
+  {
+    id: "expert",
+    label: "🟣 Expert (Très fort)",
+    human: { rating: 2250, temperature: 0.85, topP: 0.93, vigilance: 1 },
+    elo: 2350,
+    weakPlay: null,
+    nominalElo: 2350,
     thinkTimeRangeMs: [500, 1000],
     searchDepth: null,
   },

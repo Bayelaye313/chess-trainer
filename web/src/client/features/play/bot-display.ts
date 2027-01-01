@@ -1,5 +1,5 @@
 import { scopedGet, scopedSet } from "@/client/storage/user-storage";
-import { ChessBishop, ChessKnight, ChessPawn, ChessQueen, ChessRook, Egg, type LucideIcon } from "lucide-react";
+import { ChessBishop, ChessKing, ChessKnight, ChessPawn, ChessQueen, ChessRook, Egg, type LucideIcon } from "lucide-react";
 import type { BotProfileId } from "@/core/chess/bot-profiles";
 import { findTimeControl } from "@/core/chess/clock";
 
@@ -14,6 +14,7 @@ export const BOT_DISPLAY: Record<BotProfileId, { name: string; level: string; bl
   amateur: { name: "Amateur", level: "Occasionnel", blurb: "Joue des coups sensés, avec une erreur de temps en temps.", icon: ChessKnight },
   club: { name: "Club", level: "Intermédiaire", blurb: "Joue comme un joueur de club : ne laisse pas de pièce en prise et prend ce que tu donnes.", icon: ChessBishop },
   champion: { name: "Champion", level: "Avancé", blurb: "Calculateur redoutable de tournoi.", icon: ChessRook },
+  expert: { name: "Expert", level: "Très fort", blurb: "Le plus fort des bots humains : il te punit à la moindre imprécision, sans jouer comme une machine.", icon: ChessKing },
   stockfish: { name: "Stockfish", level: "Maître", blurb: "Puissance brute, sans aucune bride.", icon: ChessQueen },
 };
 
