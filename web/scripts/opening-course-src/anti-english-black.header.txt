@@ -1,0 +1,46 @@
+import { parseMoveTree } from "@/core/chess/move-tree";
+import type { CourseChapterTree, CourseTree } from "../course-tree";
+
+/**
+ * Cours d'ouverture « Contre l'Anglaise (avec les Noirs) » — onglet
+ * Ouvertures, format « un commentaire par coup » de l'Académie, lu par
+ * `CourseTreeViewer` (route `/ouvertures/anti-english-black/cours`).
+ * Répertoire 1.c4 e5 (fiche curatée `anti-english-black`).
+ *
+ * ## Contenu
+ *
+ * 1. Fiche d'identité, tronc commun : le Dragon à l'envers (3.Nf3, 4.g3).
+ * 2. Aléatoire surprise 1 : suite du chapitre 1.
+ * 3. Branche B : 4.e3, l'échange en c3.
+ * 4. Branche C : 3.d4, le centre ouvert.
+ * 5. Aléatoire surprise 2 : suite du chapitre 4.
+ * 6. Branche D : 2.g3, le centre avec ...c6 et ...e4.
+ * 7. Branche E : 4.e4, la structure Botvinnik.
+ * 8. Anti-panique : 2.e3, 2.b3, 2.a3, 2.d4, 2.f4 et 2.e4.
+ *
+ * Choix de 1...e5 : l'utilisateur a répondu 1...c5 à l'Anglaise, mais joue
+ * 1.Nf3 Nc6 2.c4 e5, qui mène aux mêmes positions. Les chapitres « Aléatoire
+ * surprise » prolongent la théorie avec les Blancs comme camp « mou »
+ * (`_tmp-drift-w.mts`).
+ *
+ * Convention côté Noirs (comme `op-berlin-black.ts`) : l'élève joue les
+ * Noirs ; les fautes sont des coups BLANCS qui portent les 3 indices
+ * `[%hint]` + `[%hintcsl]`, le coup noir suivant est la punition. Les
+ * « variantes piégées » sont des coups noirs tentants mais mauvais. Les
+ * évaluations restent au point de vue des Blancs (négatif = avantage noir).
+ *
+ * Sources : théorie établie de l'Anglaise, toutes les lignes contrôlées par
+ * Stockfish 18 (profondeur 16). Toute la prose est originale.
+ *
+ * Fichier GÉNÉRÉ : ne pas l'éditer à la main. Source commentée :
+ * `scripts/opening-course-src/anti-english-black.pgn` (et l'en-tête
+ * `anti-english-black.header.txt`) ; regénérer avec
+ * `node --import tsx scripts/_tmp-build-opening-course.mts <source> <en-tête> <sortie> 16`.
+ * Aucune évaluation n'est citée dans la prose.
+ */
+
+function chapter(title: string, pgn: string): CourseChapterTree {
+  return { title, root: parseMoveTree(pgn, START) };
+}
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";

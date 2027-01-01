@@ -68,6 +68,16 @@ const OPENING_COMMENTARY: Readonly<Record<string, readonly MoveCommentary[]>> = 
       hint: "Développe ton fou-roi vers l'aile dame pour clouer le défenseur du pion e5.",
     },
   ],
+  "anti-english-black": [
+    {
+      comment: "L'Anglaise : les Blancs contrôlent d5 depuis l'aile, sans occuper le centre.",
+      hint: "Avance ton pion c de deux cases.",
+    },
+    {
+      comment: "On prend la place laissée libre au centre, avant de préparer ...d5.",
+      hint: "Réponds en occupant le centre avec ton pion roi.",
+    },
+  ],
   "berlin-black": [
     {
       comment: "Les Blancs occupent le centre et libèrent le fou f1 et la dame.",
