@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Cross-origin isolation (COOP/COEP) débloque SharedArrayBuffer, requis par la
- * build multi-thread de Stockfish WASM. Sans ces en-têtes le moteur retombe
- * automatiquement sur la build single-thread (voir src/engine/loader.ts).
+ * Cross-origin isolation (COOP/COEP) débloque SharedArrayBuffer : le réseau des
+ * bots humains s'en sert pour calculer sur plusieurs fils (scripts/human-worker.js).
  *
  * Contrainte : toute ressource cross-origin doit être servie en CORP/CORS.
  * On n'en charge aucune côté client (les pièces de react-chessboard sont des

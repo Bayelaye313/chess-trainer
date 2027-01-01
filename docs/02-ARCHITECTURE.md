@@ -11,7 +11,7 @@
 |---|---|---|
 | Framework | Next.js 16 (App Router, Turbopack) + TypeScript | Server Components pour les tableaux de bord, Server Actions pour les mutations, un seul langage du domaine à l'UI. |
 | Moteur | Stockfish 18 WASM en Web Worker | Zéro latence réseau, zéro process serveur. Le prototype relançait un process par coup : 1 à 3 s d'attente. |
-| Build moteur | `lite` (~7 Mo), multi-thread avec repli mono-thread | La build complète pèse 113 Mo. La `lite` reste très au-dessus du niveau humain. |
+| Build moteur | `lite` (~7 Mo), mono-thread | La build complète pèse 113 Mo. La `lite` reste très au-dessus du niveau humain. Nos analyses sont à profondeur fixe : huit threads y étaient plusieurs fois plus lents qu'un seul et figeaient la page. |
 | Base | SQLite + Drizzle ORM | Local, sans serveur, sauvegarde = copie de fichier. Le schéma reste portable vers Postgres. |
 | SRS | FSRS-5 (`ts-fsrs`) | Modélise stabilité et difficulté par carte, là où Leitner applique des intervalles fixes. |
 | Échiquier | `react-chessboard` v5 + `chess.js` | Remplace chessboard.js/jQuery. Pièces en SVG inline — pas de CDN, ce qui compte avec COEP. |
@@ -21,15 +21,16 @@
 
 `next.config.ts` pose `Cross-Origin-Opener-Policy: same-origin` et
 `Cross-Origin-Embedder-Policy: require-corp`. C'est la condition de
-`SharedArrayBuffer`, donc du Stockfish multi-thread.
+`SharedArrayBuffer`, dont le réseau des bots humains (onnxruntime) se sert pour
+calculer sur plusieurs threads.
 
 Contrepartie : **aucune ressource cross-origin ne peut être chargée côté client**
 sans en-têtes CORP. On n'en a aucune (pièces en SVG inline, appels aux API
 Chess.com/Lichess faits depuis le serveur). À garder en tête avant d'ajouter une
 police ou une image externe.
 
-Si l'isolation échoue, `selectEngineBuild()` retombe sur la build mono-thread
-sans rien casser. Le panneau moteur de la page d'accueil le signale.
+Si l'isolation échoue, ce réseau calcule sur un seul thread, sans rien casser.
+Stockfish n'en dépend pas.
 
 ### Licence
 

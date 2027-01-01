@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Vérification du moteur de bout en bout : chargement du worker, isolation
- * cross-origin (multi-thread), dialogue UCI et normalisation des scores.
+ * Vérification du moteur de bout en bout : chargement du worker,
+ * dialogue UCI et normalisation des scores.
  */
 import { useState } from "react";
 import { Chess } from "chess.js";
@@ -17,7 +17,7 @@ import { ENGINE_FAILURE_TEXT, useEngineDisplayStatus } from "./use-engine-timeou
 const ANALYSIS_DEPTH = 18;
 
 export function EngineCheck() {
-  const { engine, multiThreaded } = useEngine();
+  const { engine } = useEngine();
   const { status, errorMessage } = useEngineDisplayStatus();
   const [evaluation, setEvaluation] = useState<PositionEvaluation | null>(null);
   const [running, setRunning] = useState(false);
@@ -45,7 +45,7 @@ export function EngineCheck() {
           {status === "loading" && <Chip icon={Loader2} tone="neutral">Chargement de Stockfish…</Chip>}
           {status === "ready" && (
             <Chip icon={CircleCheck} tone="success">
-              Stockfish 18 prêt · {multiThreaded ? "multi-thread" : "mono-thread"}
+              Stockfish 18 prêt
             </Chip>
           )}
           {(status === "error" || status === "timeout") && (
@@ -73,12 +73,6 @@ export function EngineCheck() {
         </p>
       )}
       {runError && <p className="mt-3 text-sm text-danger">{runError}</p>}
-
-      {status === "ready" && !multiThreaded && (
-        <p className="mt-3 text-sm text-warning">
-          SharedArrayBuffer indisponible : repli sur la version mono-thread, plus lente. Vérifie les en-têtes COOP/COEP.
-        </p>
-      )}
 
       {evaluation && (
         <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-border pt-4 text-sm">

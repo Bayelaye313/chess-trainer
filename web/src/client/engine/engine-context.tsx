@@ -3,7 +3,7 @@
 /**
  * Un seul moteur pour toute l'application.
  *
- * Un worker Stockfish coûte ~7 Mo de WASM et plusieurs threads : en instancier
+ * Un worker Stockfish coûte ~7 Mo de WASM et un cœur occupé : en instancier
  * un par composant serait absurde. Le provider en possède un, monté à la
  * demande, et les écrans le consomment via `useEngine()`.
  */
@@ -25,8 +25,6 @@ interface EngineContextValue {
   engine: StockfishEngine | null;
   status: EngineStatus;
   error: Error | null;
-  /** Vrai si la build multi-thread a pu être chargée. */
-  multiThreaded: boolean;
 }
 
 const EngineContext = createContext<EngineContextValue | null>(null);
@@ -79,7 +77,6 @@ export function EngineProvider({
       engine,
       status,
       error,
-      multiThreaded: engine?.build.multiThreaded ?? false,
     }),
     [engine, status, error],
   );
