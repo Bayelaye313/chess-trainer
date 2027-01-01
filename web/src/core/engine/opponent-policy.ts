@@ -19,7 +19,8 @@ export interface OpponentPolicy {
   choose(candidates: readonly BookMoveCandidate[]): string | null;
 }
 
-function weightedChoice(candidates: readonly BookMoveCandidate[], random: RandomSource): string | null {
+/** Tirage proportionnel aux parties. */
+export function weightedChoice(candidates: readonly BookMoveCandidate[], random: RandomSource): string | null {
   if (candidates.length === 0) return null;
   const weights = candidates.map((candidate) => Math.max(0, candidate.games * (candidate.userBias ?? 1)));
   const total = weights.reduce((sum, weight) => sum + weight, 0);

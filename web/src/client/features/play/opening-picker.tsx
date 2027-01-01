@@ -17,6 +17,9 @@ export interface OpeningChoice {
   variationKey: string | null;
 }
 
+/** `faithful` : ne quitte jamais l'ouverture ; `real` : répond comme les adversaires du joueur, et en sort parfois. */
+export type OpeningOpponent = "faithful" | "real";
+
 /** Une variante précise, choisie sur la page de l'ouverture. */
 export interface NamedVariation extends OpeningChoice {
   name: string;
@@ -24,19 +27,29 @@ export interface NamedVariation extends OpeningChoice {
 
 const SELECT = "min-h-11 w-full rounded-md border border-border-strong bg-surface-muted px-3 text-sm text-foreground";
 
+function opponentHelp(opponent: OpeningOpponent, { variationKey }: OpeningChoice): string {
+  if (opponent === "faithful") return "Le bot reste dans l'ouverture tant que tu la suis, puis joue à son niveau.";
+  if (variationKey) return "Le bot suit la variante, mais peut en sortir à tout moment, à peu près aussi souvent que tes adversaires en ligne.";
+  return "Le bot joue les réponses vues dans tes parties en ligne, puis peut sortir de la théorie, à peu près aussi souvent que tes adversaires.";
+}
+
 /** Quelle ouverture jouer : d'abord celles de la couleur choisie, puis les autres, pour s'entraîner à les affronter. */
 export function OpeningPicker({
   openings,
   color,
   choice,
   variation,
+  opponent,
   onChoose,
+  onChooseOpponent,
 }: {
   openings: readonly PlayableOpening[];
   color: "w" | "b";
   choice: OpeningChoice | null;
   variation: NamedVariation | null;
+  opponent: OpeningOpponent;
   onChoose: (choice: OpeningChoice | null) => void;
+  onChooseOpponent: (opponent: OpeningOpponent) => void;
 }) {
   const side: OpeningSide = color === "w" ? "white" : "black";
   const groups = [
@@ -70,7 +83,14 @@ export function OpeningPicker({
               {variation?.openingId === choice.openingId && variation.variationKey && variation.variationKey !== MAIN_LINE_VARIATION_KEY && <option value={variation.variationKey}>{variation.name}</option>}
             </select>
           </label>
-          <p className="text-xs text-foreground-muted">Le bot reste dans l&apos;ouverture tant que tu la suis, puis joue à son niveau.</p>
+          <label className="text-sm text-foreground-muted">
+            <span className="mb-2 block">Adversaire</span>
+            <select value={opponent} onChange={({ target }) => onChooseOpponent(target.value === "real" ? "real" : "faithful")} className={SELECT}>
+              <option value="faithful">Fidèle à l&apos;ouverture</option>
+              <option value="real">Comme tes vrais adversaires</option>
+            </select>
+          </label>
+          <p className="text-xs text-foreground-muted">{opponentHelp(opponent, choice)}</p>
         </>
       )}
     </div>

@@ -17,7 +17,7 @@ export interface OpeningBook {
 const startsWith = (moves: readonly string[], played: readonly string[]) => moves.length >= played.length && played.every((uci, index) => moves[index] === uci);
 
 /** Position sans les compteurs de coups : la même, quel que soit l'ordre des coups. */
-const positionOf = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+export const positionOf = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
 
 /** Où en est la ligne choisie dans cette position, atteinte dans un autre ordre ; -1 : ailleurs. Lent : en dernier recours. */
 function findTransposition(line: readonly string[], played: readonly string[]): number {
@@ -63,6 +63,19 @@ export interface OpeningExit {
   ply: number;
   /** La ligne choisie était déjà finie : il n'a quitté que les variantes connues. */
   isAfterLine: boolean;
+}
+
+/** Le coup par lequel l'adversaire a quitté l'ouverture avant le joueur ; `null` sinon. */
+export function findOpponentExit(book: OpeningBook, moves: readonly string[], playerColor: "w" | "b"): string | null {
+  const board = new Chess();
+  for (const [ply, uci] of moves.entries()) {
+    const isPlayer = board.turn() === playerColor;
+    const { san } = board.move(uci);
+    if (locateInOpening(book, moves.slice(0, ply + 1)).where !== "out") continue;
+    // Une théorie déjà finie n'a été quittée par personne.
+    return !isPlayer && locateInOpening(book, moves.slice(0, ply)).replies.length > 0 ? san : null;
+  }
+  return null;
 }
 
 /** Le premier coup du joueur absent de l'ouverture ; `null` s'il l'a suivie tant qu'elle durait. */

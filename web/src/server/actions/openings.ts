@@ -10,7 +10,10 @@
  * accès depuis le bac à sable côté client.
  */
 import type { OpeningBook } from "@/core/engine/opening-replies";
+import type { OpponentHabits } from "@/core/engine/opponent-habits";
+import { requireUser } from "@/server/auth/session";
 import { getOpeningBook } from "@/server/queries/opening-book";
+import { getOpponentHabits } from "@/server/queries/opponent-habits";
 import type { PopularMove } from "@/server/import/lichess-explorer";
 import { findBookMove, type OpeningMatch } from "@/server/import/openings";
 import {
@@ -33,6 +36,14 @@ export async function getOpeningCoachingBriefing(openingId: string, fen: string)
 /** Les coups d'un bot fidèle à cette ouverture ; `null` : ouverture ou variante inconnue. */
 export async function loadOpeningBook(openingId: string, variationKey: string | null): Promise<OpeningBook | null> {
   return getOpeningBook(openingId, variationKey);
+}
+
+/** La même ouverture, avec ce que les vrais adversaires du joueur y ont répondu quand il avait cette couleur. */
+export async function loadRealOpening(openingId: string, variationKey: string | null, playerColor: "w" | "b"): Promise<{ book: OpeningBook; habits: OpponentHabits } | null> {
+  const { id: userId } = await requireUser();
+  const book = getOpeningBook(openingId, variationKey);
+  const habits = book && (await getOpponentHabits(userId, openingId, playerColor));
+  return habits && { book, habits };
 }
 
 /** Fréquence humaine des coups depuis `fen` (Lichess Opening Explorer) — voir `use-move-popularity.ts`. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findOpeningExit, locateInOpening } from "./opening-replies";
+import { findOpeningExit, findOpponentExit, locateInOpening } from "./opening-replies";
 
 const italian = ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"];
 const evans = [...italian, "b2b4", "c5b4"];
@@ -42,5 +42,17 @@ describe("findOpeningExit", () => {
     expect(findOpeningExit(book, italian, "w")).toBeNull();
     expect(findOpeningExit(book, [...evans, "c2c3"], "w")).toBeNull();
     expect(findOpeningExit(book, ["e2e4", "c7c5", "b1c3"], "w")).toBeNull();
+  });
+});
+
+describe("findOpponentExit", () => {
+  it("nomme le coup par lequel l'adversaire sort le premier", () => {
+    expect(findOpponentExit(book, ["e2e4", "c7c5", "b1c3"], "w")).toBe("c5");
+  });
+
+  it("ne lui reproche ni une sortie du joueur, ni la fin de la théorie", () => {
+    expect(findOpponentExit(book, [...italian.slice(0, 4), "f1b5", "a7a6"], "w")).toBeNull();
+    expect(findOpponentExit(book, [...evans, "c2c3"], "b")).toBeNull();
+    expect(findOpponentExit(book, italian, "w")).toBeNull();
   });
 });
