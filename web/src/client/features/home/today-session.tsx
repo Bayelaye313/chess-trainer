@@ -62,7 +62,7 @@ export function TodaySession({ session: { steps, minutesLeft, allMinutesLeft, le
   const objectiveId = objective.current?.id ?? null;
   const [weakness] = cards.weaknesses;
   const details: Partial<Record<DayStep["id"], string>> = {
-    debrief: "Ta dernière session",
+    debrief: "Tes dernières parties",
     rappels: "Tes positions de débrief, quelques jours après",
     objectif: "L'exercice de ton objectif",
     erreurs: weakness && `Le plus coûteux : ${WEAKNESS_LABEL[weakness.id].toLowerCase()}`,

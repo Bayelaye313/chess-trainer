@@ -64,13 +64,14 @@ interface SyncContextValue {
 
 const SyncContext = createContext<SyncContextValue | null>(null);
 
-export function SyncProvider({ children }: { children: ReactNode }) {
+/** `hasLinks` : connu du serveur dès l'affichage, avant la première vérification. */
+export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { hasLinks?: boolean | null; children: ReactNode }) {
   const [state, setState] = useState<SyncState>({ status: "idle" });
   const [platformErrors, setPlatformErrors] = useState<PlatformSyncError[]>([]);
   const [notification, setNotification] = useState<SyncNotification | null>(null);
   const [pending, setPending] = useState<PendingGames>(NOTHING_PENDING);
   const [isChecking, setIsChecking] = useState(false);
-  const [hasLinks, setHasLinks] = useState<boolean | null>(null);
+  const [hasLinks, setHasLinks] = useState<boolean | null>(initialHasLinks);
   const [gamesVersion, setGamesVersion] = useState(0);
   const mounted = useRef(true);
   const inFlight = useRef(false);

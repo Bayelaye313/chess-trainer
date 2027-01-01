@@ -227,7 +227,7 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
           <>
             <h2 className="font-display text-xl font-bold tracking-tight">{isRecall ? "T'en souviens-tu ?" : "Trouve mieux que dans ta partie"}</h2>
             <p className="text-sm text-foreground-muted">
-              {positions.length === 1 ? "Une position" : `${positions.length} positions`} {isRecall ? `que tu n'avais pas ${positions.length === 1 ? "trouvée" : "trouvées"} du premier coup au débrief.` : "de ta dernière session. À chaque fois, tu t'étais trompé à ce moment-là."} Cherche un meilleur coup : tu as deux essais, et tout ton temps.
+              {positions.length === 1 ? "Une position" : `${positions.length} positions`} {isRecall ? `que tu n'avais pas ${positions.length === 1 ? "trouvée" : "trouvées"} du premier coup au débrief.` : "de tes dernières parties. À chaque fois, tu t'étais trompé à ce moment-là."} Cherche un meilleur coup : tu as deux essais, et tout ton temps.
             </p>
             <StartButton
               onStart={() => {
@@ -294,7 +294,7 @@ function Session({ positions, isRecall, onFinish }: { positions: readonly Debrie
   );
 }
 
-/** Le débrief de la dernière session (`/debrief`), ou ses positions ratées quelques jours après, dans la séance du jour. */
+/** Le débrief des dernières parties (`/debrief`), ou ses positions ratées quelques jours après, dans la séance du jour. */
 export function DebriefScreen({ initialPositions, isRecall = false, empty }: { initialPositions: DebriefPosition[]; isRecall?: boolean; empty: ReactNode }) {
   // Copie : un rafraîchissement de la page ne doit pas changer la série en cours.
   const [positions] = useState(initialPositions);

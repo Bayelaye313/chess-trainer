@@ -3,7 +3,7 @@ import type { DayStep, DayStepId } from "@/core/training/day-session";
 import type { ObjectiveId } from "@/core/training/objective";
 
 const TEXT: Record<DayStepId, { title: string; detail: string; unit: string }> = {
-  debrief: { title: "Débrief", detail: "Les coups qui t'ont coûté le plus cher dans ta dernière session, un par partie.", unit: "moment" },
+  debrief: { title: "Débrief", detail: "Les coups qui t'ont coûté le plus cher dans tes dernières parties, un par partie.", unit: "moment" },
   rappels: { title: "Est-ce que ça reste ?", detail: "Des positions de débrief que tu n'avais pas trouvées, quelques jours après.", unit: "position" },
   objectif: { title: "Ton objectif", detail: "L'exercice de ton objectif, en série courte.", unit: "position" },
   echanges: { title: "Tes échanges à refaire", detail: "Des positions où tu n'avais pas fait le bon choix entre échanger et garder.", unit: "position" },

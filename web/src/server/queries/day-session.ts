@@ -67,7 +67,7 @@ export async function getDaySession(userId: string, now = new Date()): Promise<D
   const count = (dates: readonly Date[]) => ({ done: dates.length, recent: dates.filter((date) => date >= since).length });
   const plan = planDaySession(
     {
-      debrief: { ...count(answered.moments), left: debrief?.moments.filter(({ outcome }) => outcome === null).length ?? 0 },
+      debrief: { ...count(answered.moments), left: debrief ? [...debrief.moments, ...debrief.earlier].filter(({ outcome }) => outcome === null).length : 0 },
       recalls: { ...count(answered.recalls), due: recalls.length },
       objective: id && { id, ...count(exercises) },
       trades: { ...count(trades.flatMap(({ doneAt }) => doneAt ?? [])), left: trades.filter(({ doneAt }) => !doneAt).length },
