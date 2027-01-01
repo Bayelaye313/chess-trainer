@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CircleCheck, CircleX, Loader2, RotateCcw, Timer } from "lucide-react";
 import { formatClock } from "@/core/chess/clock";
-import { endgameCourse, type EndgameCourse, type EndgameGesture, type EndgameKind } from "@/core/training/endgame-method";
+import { endgameCourse, type EndgameKind } from "@/core/training/endgame-method";
 import type { EscapeReason } from "@/core/training/winning-endgame";
 import type { EndgameLessons, EndgamePosition } from "@/server/queries/winning-endgames";
 import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { RelativeDate } from "@/components/ui/relative-date";
 import { ShowMore } from "@/components/ui/show-more";
+import { CourseLink, GESTURE, moveArrow } from "./gesture-guide";
 import { useEndgameSession, type Escape } from "./use-endgame-session";
 
 const ENDING: Record<EndgamePosition["ending"], string> = { draw: "nulle", loss: "perdue", timeout: "perdue au temps" };
@@ -41,23 +42,7 @@ const KIND: Record<EndgameKind, string> = {
   queens: "finale avec dames",
 };
 
-const GESTURE: Record<EndgameGesture, { title: string; rule: string }> = {
-  hanging: { title: "Surveille tes pièces", rule: "Avant de jouer, regarde ce qu'il peut prendre." },
-  take: { title: "Regarde les prises", rule: "Une de ses pièces pouvait être gagnée tout de suite." },
-  king: { title: "Active ton roi", rule: "En finale, il attaque et défend comme une pièce. Amène-le vers les pions et le centre." },
-  push: { title: "Pousse ton pion passé", rule: "Aucun pion ne peut plus l'arrêter : l'adversaire doit s'en occuper sans cesse." },
-  stop: { title: "Arrête son pion passé", rule: "Prends-le, ou place une pièce devant lui avant qu'il soit trop près de la promotion." },
-};
-
-const CourseLink = ({ course }: { course: EndgameCourse }) => (
-  <AppLink href={course.href} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground-muted hover:text-foreground">
-    Cours : {course.title}
-    <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-  </AppLink>
-);
-
 const San = ({ children }: { children: string }) => <span className="font-mono font-semibold">{children}</span>;
-const arrow = (uci: string, color: string) => ({ startSquare: uci.slice(0, 2), endSquare: uci.slice(2, 4), color });
 
 function EscapeText({ escape: { reason, move, chances } }: { escape: Escape }) {
   if (!move) return <p>La position était encore gagnante. Avec peu de temps, joue les coups simples : avance le pion passé, rapproche le roi.</p>;
@@ -215,7 +200,7 @@ function Session({ position, positions, lessons, onSelect }: SessionProps) {
             canDragPiece: ({ piece }) => phase === "playing" && piece.pieceType.startsWith(playerColor),
             onPieceDrop,
             squareStyles: lastUci && phase !== "escaped" ? lastMoveSquareStyles(lastUci.slice(0, 2), lastUci.slice(2, 4)) : {},
-            arrows: escape?.move ? [arrow(escape.move.uci, LICHESS_BRUSH.red), ...(escape.move.bestUci ? [arrow(escape.move.bestUci, LICHESS_BRUSH.green)] : [])] : [],
+            arrows: escape?.move ? [moveArrow(escape.move.uci, LICHESS_BRUSH.red), ...(escape.move.bestUci ? [moveArrow(escape.move.bestUci, LICHESS_BRUSH.green)] : [])] : [],
           }}
         />
         {clock && <GameClock clock={clock} color={playerColor} label="Ton temps" />}

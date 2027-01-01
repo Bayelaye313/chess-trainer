@@ -4,6 +4,7 @@
  */
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { ESCAPED, WINNING } from "./winning-endgame";
+import type { EndgameGesture } from "./endgame-method";
 import { CHAIN_FAULT } from "./error-chains";
 import { drawHoldSession, HOLD_SESSION_SIZE } from "./limit-damage";
 import type { LastAnswer } from "./opportunities";
@@ -63,6 +64,47 @@ export function findSprintStart<Ply extends SprintPly>(plies: readonly Ply[]): S
 /** L'avantage est-il toujours là ? Chances de gain au départ et à l'arrivée. */
 export function hasKept(start: number, end: number): boolean {
   return end >= Math.min(start, WINNING) - MAX_DROP;
+}
+
+/** Un coup du joueur pendant le sprint. */
+export interface SprintMove {
+  fen: string;
+  uci: string;
+  san: string;
+  after: string;
+  spentMs: number;
+  /** Chances de gain quand ce coup finit la partie ; `null` si elle continue. */
+  finalChances: number | null;
+}
+
+/** Le premier tri est approximatif : il laisse passer un peu plus que le seuil d'une faute. */
+const SCAN_MARGIN = 3;
+const MAX_CHECKED = 2;
+
+/** Les coups à vérifier, le plus cher d'abord (chances de gain perdues par coup). */
+export function costliestMoves(losses: readonly number[]): number[] {
+  return losses
+    .map((loss, index) => ({ loss, index }))
+    .filter(({ loss }) => loss >= CHAIN_FAULT - SCAN_MARGIN)
+    .toSorted((a, b) => b.loss - a.loss)
+    .slice(0, MAX_CHECKED)
+    .map(({ index }) => index);
+}
+
+/** En dessous, le coup est parti sans regarder la réponse. */
+export const QUICK_MS = 2000;
+
+export type SprintReflex = EndgameGesture | "quick";
+
+/** Ce qu'une faute apprend : le geste manqué, et le coup joué trop vite. */
+export function reflexesOf({ gesture, spentMs }: { gesture: EndgameGesture | null; spentMs: number }): SprintReflex[] {
+  return [...(gesture ? [gesture] : []), ...(spentMs < QUICK_MS ? (["quick"] as const) : [])];
+}
+
+/** Où le temps est parti quand la pendule tombe ; `san` est `null` si c'est sur le coup jamais joué. */
+export function longestThink(moves: readonly Pick<SprintMove, "san" | "spentMs">[]): { san: string | null; spentMs: number } {
+  const unplayed = { san: null, spentMs: SPRINT_MS - moves.reduce((sum, { spentMs }) => sum + spentMs, 0) };
+  return moves.reduce<{ san: string | null; spentMs: number }>((longest, { san, spentMs }) => (spentMs > longest.spentMs ? { san, spentMs } : longest), unplayed);
 }
 
 export interface SprintCandidate {

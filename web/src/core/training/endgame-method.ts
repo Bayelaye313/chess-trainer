@@ -130,14 +130,14 @@ export const SERIOUS_LOSS = 15;
 /** Un geste manqué dans une seule partie peut être un accident. */
 const MIN_GAMES = 2;
 
-export interface GestureCount {
-  gesture: EndgameGesture;
+export interface GestureCount<Gesture extends string = EndgameGesture> {
+  gesture: Gesture;
   games: number;
 }
 
 /** Compté par partie : la même position répétée cinq fois n'est qu'une leçon. Le plus fréquent d'abord. */
-export function countGestures(mistakes: readonly { gameId: string; gesture: EndgameGesture | null }[]): GestureCount[] {
-  const gamesOf = new Map<EndgameGesture, Set<string>>();
+export function countGestures<Gesture extends string = EndgameGesture>(mistakes: readonly { gameId: string; gesture: Gesture | null }[]): GestureCount<Gesture>[] {
+  const gamesOf = new Map<Gesture, Set<string>>();
   for (const { gameId, gesture } of mistakes) {
     if (gesture) gamesOf.set(gesture, (gamesOf.get(gesture) ?? new Set()).add(gameId));
   }

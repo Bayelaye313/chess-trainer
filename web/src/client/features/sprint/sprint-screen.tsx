@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowRight, CircleCheck, CircleX, Loader2, Minus, type LucideIcon } from "lucide-react";
-import { SPRINT_MOVES, SPRINT_MS } from "@/core/training/sprint";
+import { countGestures } from "@/core/training/endgame-method";
+import { longestThink, QUICK_MS, reflexesOf, SPRINT_MOVES, SPRINT_MS, type SprintReflex } from "@/core/training/sprint";
 import { drawSprintPositions } from "@/server/actions/sprint";
 import type { SprintPosition } from "@/server/queries/sprint";
-import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles } from "@/client/features/board/board-theme";
+import { ESPORT_BOARD_OPTIONS, lastMoveSquareStyles, LICHESS_BRUSH } from "@/client/features/board/board-theme";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
 import { PlayableChessboard } from "@/client/features/board/playable-chessboard";
 import { SeriesEnd } from "@/client/features/day-session/series-end";
+import { CourseLink, GESTURE, moveArrow } from "@/client/features/endgames/gesture-guide";
 import { displayOpponentName } from "@/client/features/play/bot-display";
 import { GameClock } from "@/client/features/play/game-clock";
 import { StartButton } from "@/client/features/training/start-button";
@@ -18,6 +20,7 @@ import { ReturnLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
 import { RelativeDate } from "@/components/ui/relative-date";
+import type { SprintTurning } from "./find-turning";
 import { useSprintSession, type SprintResult } from "./use-sprint-session";
 
 const SECONDS = SPRINT_MS / 1000;
@@ -47,16 +50,94 @@ const San = ({ children }: { children: string }) => <span className="font-mono f
 const seconds = (ms: number) => `${Math.floor(ms / 1000)} s`;
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
 
-function Explanation({ result: { position, isKept, ending, moves, leftMs, chances } }: { result: SprintResult }) {
+const REFLEX: Record<SprintReflex, { title: string; rule: string }> = {
+  ...GESTURE,
+  quick: { title: "Regarde sa réponse avant de jouer", rule: "Prends une seconde de plus pour voir ce qu'il menace." },
+};
+
+/** `null` tant que rien n'est trouvé, et pour un bilan gardé avant cette recherche. */
+const turningOf = ({ turning }: SprintResult): SprintTurning | null => (typeof turning === "object" ? turning : null);
+
+function LongestThink({ moves }: Pick<SprintResult, "moves">) {
+  const { san, spentMs } = longestThink(moves);
+  return (
+    <p>
+      {san ? (
+        <>
+          Ton coup le plus long : <San>{san}</San>, {seconds(spentMs)}.
+        </>
+      ) : (
+        `Tu as passé ${seconds(spentMs)} sur le dernier coup, sans le jouer.`
+      )}
+    </p>
+  );
+}
+
+function TurningText({ result }: { result: SprintResult }) {
+  const { isKept, ending, turning } = result;
+  if (turning === "searching") {
+    return (
+      <p className="flex items-center gap-2 text-foreground-muted">
+        <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
+        On cherche le coup qui a coûté le plus cher…
+      </p>
+    );
+  }
+  if (turning === "none") {
+    if (isKept) return <p>Aucune grosse faute dans ton sprint.</p>;
+    if (ending === "time") return <p>Aucun de tes coups n&apos;était une grosse faute : seule la pendule t&apos;a battu.</p>;
+    if (ending === "moves") return <p>Aucun coup n&apos;a tout changé : la position s&apos;est abîmée petit à petit.</p>;
+    return null;
+  }
+  const found = turningOf(result);
+  if (!found) return null;
+  const { san, spentMs, before, after, bestSan, replySan, gesture, course } = found;
+  const [reflex] = reflexesOf(found);
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p>
+        {isKept ? "Ton coup le plus cher" : "Le coup qui a coûté le plus cher"} : <San>{san}</San>
+        {spentMs < QUICK_MS && ", joué en moins de deux secondes"}. Tes chances de gain passent de {Math.round(before)}&nbsp;% à <strong>{Math.round(after)}&nbsp;%</strong>
+        {replySan && (
+          <>
+            {" "}
+            s&apos;il répond <San>{replySan}</San>
+          </>
+        )}
+        .
+      </p>
+      {bestSan && (
+        <p>
+          Le coup à jouer : <San>{bestSan}</San>, en vert sur l&apos;échiquier.
+        </p>
+      )}
+      {reflex && (
+        <p>
+          <strong>{REFLEX[reflex].title}.</strong> {REFLEX[reflex].rule}
+        </p>
+      )}
+      {gesture && course && <CourseLink course={course} />}
+    </div>
+  );
+}
+
+function Explanation({ result }: { result: SprintResult }) {
+  const { position, isKept, ending, moves, leftMs, chances } = result;
   if (isKept === null) return <p>Le moteur n&apos;a pas répondu. Cet essai ne compte pas.</p>;
   return (
     <>
-      {ending === "time" && <p>{moves === 0 ? "Tu n'as pas joué." : `${plural(moves, "coup")} sur ${SPRINT_MOVES}.`} Vise trois secondes par coup : un coup simple et sûr vaut mieux que le meilleur, trouvé trop tard.</p>}
+      {ending === "time" && (
+        <>
+          <p>{moves.length === 0 ? "Tu n'as pas joué." : `${plural(moves.length, "coup")} sur ${SPRINT_MOVES}.`} Vise trois secondes par coup : un coup simple et sûr vaut mieux que le meilleur, trouvé trop tard.</p>
+          {moves.length > 0 && <LongestThink moves={moves} />}
+        </>
+      )}
       {ending !== "time" && chances && (
         <p>
           Tes chances de gain : {Math.round(chances.start)}&nbsp;% au départ, <strong>{Math.round(chances.end)}&nbsp;%</strong> à l&apos;arrivée. Il te restait {seconds(leftMs)}.
         </p>
       )}
+      <TurningText result={result} />
       <p className="text-foreground-muted">
         {position.slip ? (
           <>
@@ -72,6 +153,12 @@ function Explanation({ result: { position, isKept, ending, moves, leftMs, chance
 
 function Summary({ results, onAgain, loading, failed }: { results: readonly SprintResult[]; onAgain: () => void; loading: boolean; failed: boolean }) {
   const counted = results.filter(({ isKept }) => isKept !== null);
+  const [habit] = countGestures(
+    results.flatMap((result) => {
+      const turning = turningOf(result);
+      return turning ? reflexesOf(turning).map((gesture) => ({ gameId: result.position.id, gesture })) : [];
+    }),
+  );
   const flags = counted.filter(({ ending }) => ending === "time").length;
   return (
     <section aria-labelledby="bilan-titre" className="mx-auto max-w-[720px] space-y-5">
@@ -94,9 +181,18 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Spri
           <dd className="text-xs text-foreground-muted">avant la fin du sprint</dd>
         </div>
       </dl>
+      {habit && (
+        <div className="text-sm">
+          <p className="font-medium">{REFLEX[habit.gesture].title}</p>
+          <p className="mt-0.5 text-foreground-muted">
+            {habit.gesture === "quick" ? "Coup le plus cher joué en moins de deux secondes" : "C'est ce qui a manqué"} dans {habit.games} sprints. {REFLEX[habit.gesture].rule}
+          </p>
+        </div>
+      )}
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
         {results.map((result) => {
           const { position } = result;
+          const turning = turningOf(result);
           const { short, icon: Icon, className } = verdictOf(result);
           return (
             <li key={position.id}>
@@ -110,6 +206,16 @@ function Summary({ results, onAgain, loading, failed }: { results: readonly Spri
                   <span className="block text-xs text-foreground-muted">
                     Coup {Math.ceil(position.ply / 2)} · <RelativeDate date={position.playedAt} />
                   </span>
+                  {turning && (
+                    <span className="block text-xs text-foreground-muted">
+                      <span className="font-mono">{turning.san}</span> t&apos;a coûté {Math.round(turning.before - turning.after)} points
+                      {turning.bestSan && (
+                        <>
+                          , <span className="font-mono">{turning.bestSan}</span> était mieux
+                        </>
+                      )}
+                    </span>
+                  )}
                 </span>
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
               </AppLink>
@@ -156,6 +262,7 @@ function Session({ positions, onFinish, onAgain, loading, failed }: SessionProps
 
   const result = phase === "feedback" ? results[results.length - 1] : null;
   const verdict = result && verdictOf(result);
+  const turning = result && turningOf(result);
   const { playerColor } = position;
   const isLast = index + 1 === positions.length;
   // Sur mobile, l'échiquier doit être entier à l'écran.
@@ -170,13 +277,14 @@ function Session({ positions, onFinish, onAgain, loading, failed }: SessionProps
           options={{
             ...ESPORT_BOARD_OPTIONS,
             id: "sprint-board",
-            position: fen,
+            position: turning?.fen ?? fen,
             boardOrientation: playerColor === "w" ? "white" : "black",
             animationDurationInMs: phase === "intro" ? SETUP_MOVE_ANIMATION_MS : ESPORT_BOARD_OPTIONS.animationDurationInMs,
             allowDragging: phase === "playing",
             canDragPiece: ({ piece }) => phase === "playing" && piece.pieceType.startsWith(playerColor),
             onPieceDrop: session.onPieceDrop,
-            squareStyles: lastUci ? lastMoveSquareStyles(lastUci.slice(0, 2), lastUci.slice(2, 4)) : {},
+            arrows: turning ? [moveArrow(turning.uci, LICHESS_BRUSH.red), ...(turning.bestUci ? [moveArrow(turning.bestUci, LICHESS_BRUSH.green)] : [])] : [],
+            squareStyles: lastUci && !turning ? lastMoveSquareStyles(lastUci.slice(0, 2), lastUci.slice(2, 4)) : {},
           }}
         />
         <GameClock clock={clock} color={playerColor} label="Ton temps" />

@@ -9,7 +9,7 @@ import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
 import { getBotProfile } from "@/core/chess/bot-profiles";
 import { LOW_TIME_MS, pauseClock, remainingMs, runClock, type ClockState } from "@/core/chess/clock";
 import { closestBot } from "@/core/training/replay-position";
-import { hasKept, SPRINT_MOVES, SPRINT_MS } from "@/core/training/sprint";
+import { hasKept, SPRINT_MOVES, SPRINT_MS, type SprintMove } from "@/core/training/sprint";
 import { useEngine } from "@/client/engine/engine-context";
 import { loadHumanEngine } from "@/client/engine/human-engine";
 import { playFreely } from "@/client/engine/play-freely";
@@ -19,6 +19,7 @@ import { useMoveFx } from "@/client/features/games/use-move-fx";
 import { rememberAnalyses, type Analyse } from "@/client/features/training/judge-move";
 import { recordSprintAnswer } from "@/server/actions/sprint";
 import type { SprintPosition } from "@/server/queries/sprint";
+import { findTurning, type SprintTurning } from "./find-turning";
 
 export type SprintPhase =
   | "start"
@@ -39,10 +40,12 @@ export interface SprintResult {
   ending: SprintEnding;
   /** `null` : le moteur n'a pas répondu, l'essai ne compte pas. */
   isKept: boolean | null;
-  moves: number;
+  moves: readonly SprintMove[];
   leftMs: number;
   /** Chances de gain au départ, puis à l'arrivée ; absentes si le temps est tombé. */
   chances: { start: number; end: number } | null;
+  /** Le coup le plus cher, cherché après le verdict ; `none` : aucune faute, `off` : rien à chercher ou moteur muet. */
+  turning: SprintTurning | "searching" | "none" | "off";
 }
 
 const INTRO_DELAY_MS = 600;
@@ -72,6 +75,7 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
   const [results, setResults] = useState<SprintResult[]>([]);
   /** Garde tous les coups depuis le départ, pour reconnaître une répétition. */
   const boardRef = useRef(new Chess());
+  const movesRef = useRef<SprintMove[]>([]);
   const position = positions[index];
   const { playerColor } = position;
 
@@ -87,6 +91,7 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
     setMoveCount(0);
     setClock(freshClock());
     boardRef.current = new Chess(positions[next].fen);
+    movesRef.current = [];
     setPhase("intro");
   };
 
@@ -113,8 +118,10 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
   }, [phase, position, playFx, analyse]);
 
   const settle = useCallback(
-    (result: Omit<SprintResult, "position">) => {
-      setResults((all) => [...all, { position, ...result }]);
+    (result: Omit<SprintResult, "position" | "moves" | "turning">) => {
+      const moves = movesRef.current;
+      const isSearched = result.isKept !== null && result.ending !== "mate" && moves.length > 0;
+      setResults((all) => [...all, { position, ...result, moves, turning: isSearched ? "searching" : "off" }]);
       setPhase("feedback");
       if (result.isKept === null) return;
       if (result.isKept) playFx("excellent");
@@ -124,14 +131,14 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
     [position, playFx],
   );
 
-  async function judge(ending: Exclude<SprintEnding, "time">, moves: number, leftMs: number) {
+  async function judge(ending: Exclude<SprintEnding, "time">, leftMs: number) {
     setPhase("judging");
     try {
       const start = await chancesIn(analyse, position.fen, playerColor);
       const end = ending === "mate" ? 100 : ending === "mated" ? 0 : ending === "draw" ? 50 : await chancesIn(analyse, boardRef.current.fen(), playerColor);
-      settle({ ending, moves, leftMs, chances: { start, end }, isKept: ending === "mate" || hasKept(start, end) });
+      settle({ ending, leftMs, chances: { start, end }, isKept: ending === "mate" || hasKept(start, end) });
     } catch {
-      settle({ ending, moves, leftMs, chances: null, isKept: null });
+      settle({ ending, leftMs, chances: null, isKept: null });
     }
   }
 
@@ -141,16 +148,32 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
     const left = remainingMs(clock, playerColor, Date.now());
     const flag = window.setTimeout(() => {
       setClock((current) => pauseClock(current, Date.now()));
-      settle({ ending: "time", moves: moveCount, leftMs: 0, chances: null, isKept: false });
+      settle({ ending: "time", leftMs: 0, chances: null, isKept: false });
     }, left);
     const alert = left > LOW_TIME_MS ? window.setTimeout(() => playFx("lowTime"), left - LOW_TIME_MS) : undefined;
     return () => {
       window.clearTimeout(flag);
       window.clearTimeout(alert);
     };
-  }, [phase, clock, playerColor, moveCount, settle, playFx]);
+  }, [phase, clock, playerColor, settle, playFx]);
 
-  async function reply(moves: number, paused: ClockState, leftMs: number) {
+  // Le verdict s'affiche tout de suite ; le coup qui a coûté cher suit, et passer au sprint suivant arrête la recherche.
+  const latest = phase === "feedback" ? results[results.length - 1] : null;
+  const searched = latest?.turning === "searching" ? latest : null;
+  useEffect(() => {
+    if (!searched || !engine) return;
+    const controller = new AbortController();
+    const finish = (turning: SprintResult["turning"]) => {
+      if (!controller.signal.aborted) setResults((all) => all.map((result) => (result === searched ? { ...result, turning } : result)));
+    };
+    findTurning(engine, analyse, searched.moves, searched.position.playerColor, controller.signal).then(
+      (turning) => finish(turning ?? "none"),
+      () => finish("off"),
+    );
+    return () => controller.abort();
+  }, [searched, engine, analyse]);
+
+  async function reply(paused: ClockState, leftMs: number) {
     const board = boardRef.current;
     const startedAt = Date.now();
     try {
@@ -162,12 +185,12 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
       setFen(move.after);
       setLastUci(uci);
       playFx(moveSound(move.san));
-      if (board.isCheckmate()) return void judge("mated", moves, leftMs);
-      if (board.isGameOver()) return void judge("draw", moves, leftMs);
+      if (board.isCheckmate()) return void judge("mated", leftMs);
+      if (board.isGameOver()) return void judge("draw", leftMs);
       setClock(runClock(paused, playerColor, Date.now()));
       setPhase("playing");
     } catch {
-      settle({ ending: "moves", moves, leftMs, chances: null, isKept: null });
+      settle({ ending: "moves", leftMs, chances: null, isKept: null });
     }
   }
 
@@ -190,13 +213,24 @@ export function useSprintSession(positions: readonly SprintPosition[]) {
     setFen(move.after);
     setLastUci(uciOf(move));
     setMoveCount(moves);
+    movesRef.current = [
+      ...movesRef.current,
+      {
+        fen: move.before,
+        uci: uciOf(move),
+        san: move.san,
+        after: move.after,
+        spentMs: clock[playerColor] - leftMs,
+        finalChances: board.isCheckmate() ? 100 : board.isGameOver() ? 50 : null,
+      },
+    ];
     playFx(moveSound(move.san));
-    if (board.isCheckmate()) void judge("mate", moves, leftMs);
-    else if (board.isGameOver()) void judge("draw", moves, leftMs);
-    else if (moves === SPRINT_MOVES) void judge("moves", moves, leftMs);
+    if (board.isCheckmate()) void judge("mate", leftMs);
+    else if (board.isGameOver()) void judge("draw", leftMs);
+    else if (moves === SPRINT_MOVES) void judge("moves", leftMs);
     else {
       setPhase("thinking");
-      void reply(moves, paused, leftMs);
+      void reply(paused, leftMs);
     }
     return true;
   }
