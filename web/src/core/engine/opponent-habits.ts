@@ -14,6 +14,8 @@ export interface RealGame {
 export interface OpponentHabits {
   /** Parties du joueur passées par cette ouverture, avec cette couleur. */
   gameCount: number;
+  /** Celles où le joueur a quitté la théorie le premier. */
+  playerExits: number;
   /** Demi-coups qui définissent l'ouverture : le bot les joue toujours. */
   identityLength: number;
   /** Réponses adverses vues au moins `MIN_SEEN` fois au total, par position. */
@@ -41,6 +43,7 @@ export function readOpponentHabits(book: OpeningBook, identityFen: string, games
   const identity = positionOf(identityFen);
   const counts = new Map<string, Map<string, number>>();
   let gameCount = 0;
+  let playerExits = 0;
   const turns: { position: string; isDeparture: boolean }[] = [];
   for (const { moves } of games) {
     const start = moves.findIndex(({ fenBefore }) => positionOf(fenBefore) === identity);
@@ -52,7 +55,10 @@ export function readOpponentHabits(book: OpeningBook, identityFen: string, games
       const inTheory: boolean = isInside && locateInOpening(book, played).replies.length > 0;
       played.push(uci);
       isInside = inTheory && locateInOpening(book, played).where !== "out";
-      if (byPlayer) continue;
+      if (byPlayer) {
+        if (inTheory && !isInside) playerExits += 1;
+        continue;
+      }
       const position = positionOf(fenBefore);
       const seen = counts.get(position) ?? new Map<string, number>();
       counts.set(position, seen.set(uci, (seen.get(uci) ?? 0) + 1));
@@ -66,6 +72,7 @@ export function readOpponentHabits(book: OpeningBook, identityFen: string, games
   }
   return {
     gameCount,
+    playerExits,
     identityLength: book.line.length,
     replies,
     departureRate: departureRateOf(turns, USUAL_RATE),

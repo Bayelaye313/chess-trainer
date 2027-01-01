@@ -7,6 +7,7 @@
  * fonction qui prendrait un `userId` en paramètre (le client pourrait le choisir).
  */
 import { requireUser } from "@/server/auth/session";
+import { finishOpeningGame as finishOpening, type OpeningGameReport } from "@/server/queries/opening-report";
 import * as play from "@/server/queries/play";
 import type {
   CreateGameInput,
@@ -32,6 +33,12 @@ export async function deletePlayerMove(input: DeletePlayerMoveInput): Promise<vo
 
 export async function finishGame(input: FinishGameInput): Promise<void> {
   await play.finishGame((await requireUser()).id, input);
+}
+
+/** Après `finishGame` : le bilan de l'ouverture choisie, `null` s'il n'y en a pas. */
+export async function finishOpeningGame(gameId: string, firstExitPly: number | null): Promise<OpeningGameReport | null> {
+  const { id: userId } = await requireUser();
+  return finishOpening(userId, gameId, Number.isInteger(firstExitPly) && firstExitPly! >= 0 ? firstExitPly : null);
 }
 
 export async function saveBotGameResult(input: SaveBotGameResultInput): Promise<void> {

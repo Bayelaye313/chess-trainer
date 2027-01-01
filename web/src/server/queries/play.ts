@@ -11,6 +11,7 @@ import "server-only";
  */
 import { eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
+import { recordOpeningGame, type ChosenOpening } from "@/server/queries/opening-report";
 import { evaluatedMoveToRow } from "@/server/db/mappers";
 import { botGameResults, games, moves, trainingEvents, userScope } from "@/server/db/user-scope";
 import type { MoveTime } from "@/core/chess/move-times";
@@ -28,6 +29,7 @@ export interface CreateGameInput {
   timeControl: string | null;
   /** « Termine ta partie » : la partie d'origine (voir `replay-positions.ts`). */
   replayOf?: string;
+  opening?: ChosenOpening;
 }
 
 export async function createGame(userId: string, input: CreateGameInput): Promise<{ gameId: string }> {
@@ -51,6 +53,7 @@ export async function createGame(userId: string, input: CreateGameInput): Promis
     // Noté dès le départ, sans score : une reprise quittée en route reste reconnaissable.
     await db.insert(trainingEvents).values(s.own({ id: crypto.randomUUID(), kind: "game" as const, entityId: id, sourceGameId: input.replayOf, occurredAt: now }));
   }
+  if (input.opening) await recordOpeningGame(userId, id, input.opening, input.engineElo);
 
   return { gameId: id };
 }

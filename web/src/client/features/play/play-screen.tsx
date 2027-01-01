@@ -16,6 +16,7 @@ import { BOT_DISPLAY } from "./bot-display";
 import { PlayCoachBubble } from "./coach-bubble";
 import { GameResultPanel } from "./game-result-panel";
 import { MoveFeed } from "./move-feed";
+import { OpeningReportCard } from "./opening-report-card";
 import { SetupPanel } from "./setup-panel";
 import { usePlayGame, type OpeningView, type PlayedOpening } from "./use-play-game";
 
@@ -101,7 +102,8 @@ export function PlayScreen({
     const variation = variationKey === MAIN_LINE_VARIATION_KEY ? "ligne principale" : isInitial && variationKey ? initialChoice.name : null;
     const opening: PlayedOpening = {
       ...loaded,
-      isPreciseLine: variationKey !== null,
+      openingId,
+      variationKey,
       label: variation ? `${name} : ${variation}` : name,
     };
     void game.startNewGame(next, profileId, null, timeControl, null, opening);
@@ -171,7 +173,7 @@ export function PlayScreen({
           </p>
         )}
 
-        {hasGame && game.opening && <OpeningStatus opening={game.opening} />}
+        {hasGame && game.opening && !game.openingReport && <OpeningStatus opening={game.opening} />}
 
         {game.status === "over" && (
           <GameResultPanel
@@ -183,6 +185,8 @@ export function PlayScreen({
             savedGameId={game.savedGameId}
           />
         )}
+
+        {game.status === "over" && game.openingReport && <OpeningReportCard report={game.openingReport} />}
 
         {game.coachMessage && <PlayCoachBubble message={game.coachMessage} />}
 
