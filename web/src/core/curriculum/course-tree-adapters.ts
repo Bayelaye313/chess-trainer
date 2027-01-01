@@ -10,7 +10,7 @@ import { COURSE_TREES, type CourseChapterTree, type CourseTree } from "./course-
  * `CourseTreeViewer`, quelle que soit leur origine :
  *
  *  1. `COURSE_TREES` (`course-tree.ts`) — les arbres RAV complets, variantes
- *     réelles comprises (modules 21-25 de Jesper Hall) : servis tels quels.
+ *     comprises (tous les cours affichés) : servis tels quels.
  *  2. `COURSE_LESSONS` (`course-lesson.ts`) — convertis par
  *     `courseLessonToTree` : chaque `CourseStep` devient un chapitre dont la
  *     racine est SA position réelle (`fen`), et la ligne principale SES coups
