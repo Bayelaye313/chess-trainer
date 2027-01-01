@@ -6,7 +6,7 @@
  */
 import { useSync } from "./sync-context";
 
-export type { SyncNotification } from "./sync-context";
+export type { SyncNotification } from "./sync-message";
 
 export function useSyncNotifier() {
   const { notification, dismiss } = useSync();

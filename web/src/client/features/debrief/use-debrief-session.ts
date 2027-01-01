@@ -7,6 +7,7 @@ import { uciOf } from "@/core/analysis/evaluate-move";
 import { describeThreat, faultReason, isQuiet, replayLine, threatPosition, type FaultReason } from "@/core/analysis/fault-reason";
 import { moveSound } from "@/core/analysis/move-fx";
 import { DEBRIEF_TRIES, type DebriefOutcome } from "@/core/training/debrief";
+import { reasonOf, type FaultRepeat } from "@/core/training/fault-repeat";
 import { SOUND_MAX_LOSS } from "@/core/training/quick-decision";
 import { useEngine } from "@/client/engine/engine-context";
 import { SETUP_MOVE_ANIMATION_MS } from "@/client/features/board/move-animation";
@@ -34,11 +35,6 @@ export interface DebriefTry {
   replySan: string | null;
   /** Ce que cet essai coûte ; `null` : pas de suite à lire. */
   reason: FaultReason | null;
-}
-
-/** Ce que coûte le coup de la partie ; `null` : il l'a finie, il n'y a pas de suite à lire. */
-export function reasonOf({ fen, lead, uci, refutation, bestLine, before, after }: DebriefPosition): FaultReason | null {
-  return refutation.length === 0 ? null : faultReason({ fen, lead: lead ?? undefined, playedUci: uci, refutation, best: bestLine, before, after });
 }
 
 /** Ce que menace la réponse calme au coup de la partie. */
@@ -77,6 +73,7 @@ export function useDebriefSession(positions: readonly DebriefPosition[]) {
   const [failed, setFailed] = useState<DebriefTry[]>([]);
   const [results, setResults] = useState<DebriefResult[]>([]);
   const [threat, setThreat] = useState<DebriefThreat | null>(null);
+  const [repeat, setRepeat] = useState<{ id: string; repeat: FaultRepeat } | null>(null);
   const turnStartRef = useRef(0);
   const secondsRef = useRef(0);
   const firstUciRef = useRef<string | null>(null);
@@ -154,7 +151,9 @@ export function useDebriefSession(positions: readonly DebriefPosition[]) {
     setPhase("feedback");
     if (outcome === null) return;
     // L'exercice continue même si l'enregistrement échoue.
-    recordDebriefAnswer({ gameId: position.gameId, ply: position.ply, outcome, playedUci: firstUciRef.current ?? position.uci, seconds: secondsRef.current }).catch(() => {});
+    recordDebriefAnswer({ gameId: position.gameId, ply: position.ply, outcome, playedUci: firstUciRef.current ?? position.uci, seconds: secondsRef.current })
+      .then((found) => found && setRepeat({ id: position.id, repeat: found }))
+      .catch(() => {});
   }
 
   function onPieceDrop({ sourceSquare, targetSquare, promotion }: MoveInputArgs): boolean {
@@ -215,6 +214,8 @@ export function useDebriefSession(positions: readonly DebriefPosition[]) {
     failed,
     results,
     threat,
+    /** Connu un instant après la réponse. */
+    repeat: repeat?.id === position.id ? repeat.repeat : null,
     begin: () => show(0),
     onPieceDrop,
     /** Abandonner la recherche : la position compte comme ratée. */

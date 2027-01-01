@@ -20,6 +20,7 @@ export interface PlatformSyncResult {
   username: string;
   gamesImported: number;
   puzzlesCreated: number;
+  gameIds: string[];
   /** Message si cette plateforme a échoué — les autres plateformes liées continuent malgré tout. */
   error?: string;
 }
@@ -28,6 +29,8 @@ export interface SyncSummary {
   results: PlatformSyncResult[];
   totalGamesImported: number;
   totalPuzzlesCreated: number;
+  /** Les parties ajoutées. */
+  gameIds: string[];
 }
 
 /**
@@ -62,6 +65,7 @@ async function syncOnePlatform(
     username: link.username,
     gamesImported: 0,
     puzzlesCreated: 0,
+    gameIds: [],
   };
 
   try {
@@ -106,6 +110,7 @@ async function syncOnePlatform(
 
       const persisted = await persistImportedGame(userId, link.source, analysed);
       result.gamesImported += 1;
+      result.gameIds.push(persisted.gameId);
       if (!latestPlayedAt || analysed.playedAt > latestPlayedAt) {
         latestPlayedAt = analysed.playedAt;
       }
@@ -151,7 +156,7 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
   try {
     const links = await db.select().from(platformLinks).where(s.owns(platformLinks));
     if (links.length === 0) {
-      return { results: [], totalGamesImported: 0, totalPuzzlesCreated: 0 };
+      return { results: [], totalGamesImported: 0, totalPuzzlesCreated: 0, gameIds: [] };
     }
 
     if (!timesFilled.has(userId)) {
@@ -171,6 +176,7 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
       results,
       totalGamesImported: results.reduce((sum, r) => sum + r.gamesImported, 0),
       totalPuzzlesCreated: results.reduce((sum, r) => sum + r.puzzlesCreated, 0),
+      gameIds: results.flatMap((r) => r.gameIds),
     };
   } finally {
     team.quit();

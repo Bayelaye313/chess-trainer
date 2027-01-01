@@ -7,5 +7,5 @@ import { useSyncNotifier } from "@/client/features/sync/use-sync-notifier";
 export function SyncToast() {
   const { notification, dismiss } = useSyncNotifier();
   if (!notification) return null;
-  return <Toast message={notification.message} onDismiss={dismiss} />;
+  return <Toast message={notification.message} action={notification.action} onDismiss={dismiss} />;
 }
