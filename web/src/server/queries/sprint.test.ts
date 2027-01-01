@@ -4,7 +4,7 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 
 const { db } = await import("@/server/db");
 const { games, moves, trainingEvents } = await import("@/server/db/schema");
-const { drawSprintPositions, recordSprintAnswer } = await import("./sprint");
+const { drawSprintPositions, getSessionSprints, recordSprintAnswer } = await import("./sprint");
 const { seedUsers } = await import("@/test/test-db");
 
 const AT = new Date("2026-12-29T12:00:00Z");
@@ -37,4 +37,23 @@ it("tire les fins de partie du compte contre des humains, et n'enregistre que se
   expect(await recordSprintAnswer("a", { ...answer, seconds: NaN })).toBe(false);
   expect(await recordSprintAnswer("a", { ...answer, isKept: "oui" as unknown as boolean })).toBe(false);
   expect(await db.select().from(trainingEvents)).toMatchObject([{ userId: "a", kind: "sprint", entityId: "partie:61", sourceGameId: "partie", score: 1, seconds: 30 }]);
+});
+
+it("la séance n'en propose trois que si les dernières fins de partie coûtent des points, et compte ceux du jour", async () => {
+  await seedUsers(db, "fuit", "tient");
+  const late = { ply: 81, side: "w" as const, byPlayer: true, uci: "u81", san: "m81", fenBefore: "f81", quality: "best" as const, phase: "endgame" as const, cpBefore: 400 };
+  for (let i = 0; i < 20; i += 1) {
+    for (const [userId, result] of [["fuit", "0-1"], ["tient", "1-0"]] as const) {
+      await seedGame(userId, `${userId}-${i}`, { result: i === 0 ? "1/2-1/2" : result });
+      await db.insert(moves).values({ ...late, userId, gameId: `${userId}-${i}` });
+    }
+  }
+  const now = new Date();
+  expect(await getSessionSprints("tient", now)).toEqual({ doneAt: [], left: 0 });
+  expect(await getSessionSprints("fuit", now)).toEqual({ doneAt: [], left: 3 });
+  expect(await drawSprintPositions("fuit", 2)).toHaveLength(2);
+
+  for (let i = 0; i < 2; i += 1) await recordSprintAnswer("fuit", { gameId: `fuit-${i}`, ply: 61, isKept: false, seconds: 20 });
+  expect(await getSessionSprints("fuit", now)).toMatchObject({ doneAt: [expect.any(Date), expect.any(Date)], left: 1 });
+  expect(await getSessionSprints("fuit", new Date(now.getTime() + 24 * 60 * 60 * 1000))).toEqual({ doneAt: [], left: 3 });
 });
