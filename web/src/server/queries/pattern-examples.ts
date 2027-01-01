@@ -1,6 +1,7 @@
 import "server-only";
 
 /** Les patterns que le joueur a laissés passer dans ses parties. */
+import { setImmediate } from "node:timers/promises";
 import { PATTERNS } from "@/core/patterns/catalog";
 import { CHECKED_PATTERNS, patternsAtFirstMove } from "@/core/patterns/detect";
 import { conceptsPlayed, PLAYED_CONCEPTS } from "@/core/programme/concept-detectors";
@@ -19,8 +20,22 @@ const BY_CONCEPT = PATTERNS.filter(({ id, concept }) => concept && PLAYED.includ
 
 const CONCEPTS = [...new Set(BY_CONCEPT.map(({ concept }) => concept!))];
 
+/** Un coup d'une partie ne change plus : seules les nouvelles erreurs sont relues. */
+const known = new Map<string, string[]>();
+const MAX_KNOWN = 20_000;
+
 function patternsOf(row: MissedChance): string[] {
   const line = conceptLine(row);
+  const key = JSON.stringify(line);
+  let patterns = known.get(key);
+  if (!patterns) {
+    if (known.size >= MAX_KNOWN) known.clear();
+    known.set(key, (patterns = readPatterns(line)));
+  }
+  return patterns;
+}
+
+function readPatterns(line: ReturnType<typeof conceptLine>): string[] {
   const concepts = conceptsPlayed(line, CONCEPTS);
   return [...patternsAtFirstMove(line).filter((id) => id !== "coup-tranquille"), ...BY_CONCEPT.filter(({ concept }) => concepts.includes(concept!)).map(({ id }) => id)];
 }
@@ -41,9 +56,18 @@ async function missedRows(userId: string): Promise<Map<string, MissedChance[]>> 
   return rows;
 }
 
+/** Le premier calcul dure des secondes : il laisse passer les autres requêtes. */
+const MAX_BLOCK_MS = 50;
+
 async function readMissed(userId: string) {
   const rows = new Map<string, MissedChance[]>();
-  for (const row of await missedChances(userId)) for (const id of patternsOf(row)) rows.set(id, [...(rows.get(id) ?? []), row]);
+  let pause = Date.now() + MAX_BLOCK_MS;
+  for (const row of await missedChances(userId)) {
+    for (const id of patternsOf(row)) rows.set(id, [...(rows.get(id) ?? []), row]);
+    if (Date.now() < pause) continue;
+    await setImmediate();
+    pause = Date.now() + MAX_BLOCK_MS;
+  }
   return rows;
 }
 

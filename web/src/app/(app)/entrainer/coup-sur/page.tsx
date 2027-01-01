@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { SafeMoveScreen } from "@/client/features/safe-move/safe-move-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { drawSafeMoves } from "@/server/queries/safe-move";
 
@@ -20,7 +21,7 @@ export default async function CoupSurPage() {
       {positions.length > 0 ? (
         <SafeMoveScreen initialPositions={positions} />
       ) : (
-        <EmptyState title="Aucune grosse erreur à revoir">Les coups que ton adversaire pouvait punir arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
+        <EmptyState title="Aucune grosse erreur à revoir" action={<GetGamesActions />}>Les coups que ton adversaire pouvait punir arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
       )}
     </div>
   );

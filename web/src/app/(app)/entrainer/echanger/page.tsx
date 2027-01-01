@@ -4,6 +4,7 @@ import { PreparingTrades } from "@/client/features/trade-choice/preparing-trades
 import { TradeChoiceScreen } from "@/client/features/trade-choice/trade-choice-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { listUncheckedGames, startTradeCheck } from "@/server/import/check-trades";
 import { drawTrades } from "@/server/queries/trade-choice";
@@ -28,7 +29,7 @@ export default async function EchangerPage() {
       ) : unchecked.length > 0 ? (
         <PreparingTrades />
       ) : (
-        <EmptyState title="Aucun échange à travailler">Les positions où un échange change vraiment la partie arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
+        <EmptyState title="Aucun échange à travailler" action={<GetGamesActions />}>Les positions où un échange change vraiment la partie arriveront ici, une fois tes parties Chess.com ou Lichess analysées.</EmptyState>
       )}
     </div>
   );

@@ -109,6 +109,7 @@ export function ReplayScreen({ positions }: { positions: ReplayPosition[] }) {
             accuracy={game.accuracy}
             performance={game.performance}
             playerColor={game.playerColor}
+            savedGameId={game.savedGameId}
             replay
           />
         )}

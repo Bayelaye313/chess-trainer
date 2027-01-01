@@ -100,6 +100,7 @@ export function PlayScreen({
             accuracy={game.accuracy}
             performance={game.performance}
             playerColor={game.playerColor}
+            savedGameId={game.savedGameId}
           />
         )}
 

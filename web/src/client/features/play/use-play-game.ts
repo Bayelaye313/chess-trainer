@@ -210,8 +210,8 @@ export function usePlayGame() {
   /** Partie d'origine quand on « termine » une ancienne partie. */
   const [replay, setReplay] = useState<ReplayPosition | null>(null);
   const replayRef = useRef(false);
-  /** Le résultat de la partie terminée est en base. */
-  const [saved, setSaved] = useState(false);
+  /** Partie terminée dont le résultat est en base : elle peut être revue. */
+  const [savedGameId, setSavedGameId] = useState<string | null>(null);
   /** Pendule de la partie, `null` sans cadence. La ref fait foi, l'état sert au rendu. */
   const clockRef = useRef<ClockState | null>(null);
   const [clock, setClock] = useState<ClockState | null>(null);
@@ -264,7 +264,8 @@ export function usePlayGame() {
 
       try {
         await finishGame({ gameId, finalFen: chess.fen(), pgn: chess.pgn(), outcome: result });
-        setSaved(true);
+        // Une nouvelle partie a pu commencer pendant l'enregistrement.
+        if (gameIdRef.current === gameId) setSavedGameId(gameId);
         // Une reprise part d'une position gagnante : sa performance ne voudrait rien dire.
         if (replayRef.current) return;
         await saveBotGameResult({
@@ -438,7 +439,7 @@ export function usePlayGame() {
       setAccuracy(null);
       setPerformance(null);
       setPlayerColor(color);
-      setSaved(false);
+      setSavedGameId(null);
       setReplay(replay);
       replayRef.current = replay !== null;
       const timeControl = findTimeControl(timeControlId);
@@ -735,7 +736,8 @@ export function usePlayGame() {
     startLine,
     bookPlies,
     replay,
-    saved,
+    saved: savedGameId !== null,
+    savedGameId,
     clock,
     squareStyles,
     moveMark,

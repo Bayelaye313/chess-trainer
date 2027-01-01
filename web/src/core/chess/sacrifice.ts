@@ -4,13 +4,29 @@ import { MINOR_PIECE_VALUE, recaptureValueOf, valueOf } from "./pieces";
 /** Matériel cédé (en pions) à partir duquel on parle de sacrifice : la qualité (tour contre pièce mineure) ou plus. */
 const MIN_OFFER = 2;
 
+/** Rang d'une case dans l'ordre où chess.js génère les coups : a8, b8… h1. */
+const scanRank = (square: Square) => (8 - Number(square[1])) * 8 + square.charCodeAt(0);
+
+/**
+ * Prises légales du camp au trait sur les `squares` (occupées par l'autre camp),
+ * dans l'ordre de chess.js. Générer tous les coups de la position pour n'en
+ * garder que ceux-là coûtait jusqu'à 300 ms par sacrifice jugé.
+ */
+function capturesOn(board: Chess, squares: readonly Square[]): Move[] {
+  const from = new Set(squares.flatMap((square) => board.attackers(square, board.turn())));
+  return [...from]
+    .sort((a, b) => scanRank(a) - scanRank(b))
+    .flatMap((square) => board.moves({ verbose: true, square }))
+    .filter((reply) => reply.captured && squares.includes(reply.to));
+}
+
 /**
  * Ce que le camp au trait gagne en prenant sur `square`, l'échange étant joué
  * jusqu'au bout (chacun reprend avec sa pièce la moins chère et s'arrête quand
  * il y perd). Coups LÉGAUX seulement : une pièce clouée ne prend rien.
  */
 export function exchangeGain(board: Chess, square: Square): number {
-  const captures = board.moves({ verbose: true }).filter((reply) => reply.to === square && reply.captured);
+  const captures = capturesOn(board, [square]);
   if (captures.length === 0) return 0;
   const cheapest = captures.reduce((a, b) => (recaptureValueOf({ type: b.piece }) < recaptureValueOf({ type: a.piece }) ? b : a));
   const taken = valueOf({ type: cheapest.captured! });
@@ -36,10 +52,11 @@ interface Hanging {
 /** La pièce de `color` (cavalier ou plus) dont la prise rapporte le plus à l'adversaire, au trait. */
 function mostHanging(board: Chess, color: Color): Hanging | null {
   let worst: Hanging | null = null;
-  const attacked = new Set(board.moves({ verbose: true }).flatMap((reply) => (reply.captured ? [reply.to] : [])));
-  for (const square of attacked) {
-    const piece = board.get(square);
-    if (!piece || piece.color !== color || valueOf(piece) < MINOR_PIECE_VALUE) continue;
+  const pieces = board
+    .board()
+    .flat()
+    .flatMap((piece) => (piece && piece.color === color && valueOf(piece) >= MINOR_PIECE_VALUE ? [piece.square] : []));
+  for (const square of new Set(capturesOn(board, pieces).map((reply) => reply.to))) {
     const gain = exchangeGain(board, square);
     if (gain > 0 && (!worst || gain > worst.gain)) worst = { square, gain };
   }
@@ -58,7 +75,7 @@ function offer(after: Chess, move: Move): Hanging | null {
 
 /** L'adversaire prend, et nous reprenons presque autant ailleurs dès le coup suivant : un échange, pas un don. */
 function isPaidBack(after: Chess, { square, gain }: Hanging, color: Color): boolean {
-  const captures = after.moves({ verbose: true }).filter((reply) => reply.to === square);
+  const captures = capturesOn(after, [square]);
   const cheapest = captures.reduce((a, b) => (recaptureValueOf({ type: b.piece }) < recaptureValueOf({ type: a.piece }) ? b : a));
   after.move(cheapest);
   const answer = mostHanging(after, color === "w" ? "b" : "w");

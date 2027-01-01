@@ -3,6 +3,7 @@ import { requireUser } from "@/server/auth/session";
 import { ReplayScreen } from "@/client/features/play/replay-screen";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { listReplayPositions } from "@/server/queries/replay-positions";
 
@@ -23,7 +24,7 @@ export default async function TerminerPage() {
       {positions.length > 0 ? (
         <ReplayScreen positions={positions} />
       ) : (
-        <EmptyState title="Aucune position à reprendre">
+        <EmptyState title="Aucune position à reprendre" action={<GetGamesActions />}>
           Les parties importées de Chess.com ou Lichess où tu as eu un net avantage sans gagner arriveront ici.
         </EmptyState>
       )}

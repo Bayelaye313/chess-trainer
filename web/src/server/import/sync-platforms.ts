@@ -30,15 +30,27 @@ export const SYNC_MAX_GAMES = 50;
  */
 export const INITIAL_SYNC_MAX_GAMES = 200;
 
+/** Dernière réponse par adresse : Chess.com répond « rien de changé » au lieu de tout renvoyer. */
+const lastResponses = new Map<string, { etag: string; body: unknown }>();
+const MAX_KEPT_RESPONSES = 20;
+
 async function getJson<T>(url: string): Promise<T> {
+  const known = lastResponses.get(url);
   const response = await fetch(url, {
-    headers: HEADERS,
+    headers: known ? { ...HEADERS, "If-None-Match": known.etag } : HEADERS,
+    cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
+  if (known && response.status === 304) return known.body as T;
   if (!response.ok) {
     throw new Error(`Chess.com a répondu ${response.status} pour ${url}`);
   }
-  return response.json() as Promise<T>;
+  const body = (await response.json()) as T;
+  const etag = response.headers.get("etag");
+  lastResponses.delete(url);
+  if (etag) lastResponses.set(url, { etag, body });
+  if (lastResponses.size > MAX_KEPT_RESPONSES) lastResponses.delete(lastResponses.keys().next().value!);
+  return body;
 }
 
 interface ChesscomGame {

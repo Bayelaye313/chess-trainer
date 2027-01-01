@@ -6,6 +6,7 @@ import { CalendarDays, ListOrdered } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GetGamesActions } from "@/components/ui/get-games-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { OpeningPerformanceTable, PhaseAccuracy, ProgressStats, StrugglingOpeningBanner, TacticalMotifs } from "@/client/features/games/progress-overview";
 import { CourseGamesCard } from "@/client/features/reports/course-games-card";
@@ -64,7 +65,7 @@ export default async function RapportPage({ searchParams }: { searchParams: Prom
         }
       />
       {overview.gamesAnalysed === 0 ? (
-        <EmptyState title="Aucune partie analysée pour l'instant">
+        <EmptyState title="Aucune partie analysée pour l'instant" action={<GetGamesActions play />}>
           Joue une partie ou lie ton compte Chess.com / Lichess dans les Réglages pour voir ton profil de progression.
         </EmptyState>
       ) : (

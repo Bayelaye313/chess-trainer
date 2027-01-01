@@ -1,4 +1,6 @@
 import { AppLink } from "@/components/ui/app-link";
+import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { EnduranceTier } from "./opening-stats";
 import {
   ROLLING_WINDOW,
@@ -30,12 +32,16 @@ export function OpeningEnduranceHistory({
   const status = buildEnduranceStatus(sessions);
   if (!status) {
     return (
-      <section className="rounded-lg border border-border bg-surface p-6 text-center">
-        <p className="text-base text-foreground">Aucune session Sans Guide pour l&apos;instant.</p>
-        <p className="mt-1 text-sm text-foreground-muted">
-          Termine une Manche 2 dans n&apos;importe quelle ouverture : ton premier record d&apos;endurance apparaîtra ici.
-        </p>
-      </section>
+      <EmptyState
+        title="Aucun essai sans aide pour l'instant"
+        action={
+          <ButtonLink href="/ouvertures" variant="primary" data-primary-action>
+            Choisir une ouverture
+          </ButtonLink>
+        }
+      >
+        Dans une ouverture, onglet Drill : après la Manche 1 guidée, la Manche 2 se joue de mémoire. Ton premier record apparaîtra ici.
+      </EmptyState>
     );
   }
   const timeline = buildTimeline(sessions, now);

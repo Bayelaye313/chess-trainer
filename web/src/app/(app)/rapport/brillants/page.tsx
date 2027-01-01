@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { parseFeat } from "@/client/features/reports/feat";
 import { HallOfFame } from "@/client/features/reports/hall-of-fame";
 import { listMasterpieces } from "@/server/queries/games";
+import { rememberFromGames } from "@/server/queries/memory";
 import { getMoveQualityTally } from "@/server/queries/progress";
 
 // De nouvelles parties s'analysent en continu : lu à chaque requête.
@@ -13,14 +14,17 @@ export const metadata: Metadata = { title: "Brillants et critiques" };
 
 const LIMIT = 30;
 
+const listBrilliants = (userId: string) => listMasterpieces(userId, LIMIT, ["brilliant"]);
+const listCriticals = (userId: string) => listMasterpieces(userId, LIMIT, ["critical"]);
+
 /** Les coups remarquables du joueur : Brillants et Critiques, sans jamais les mélanger. */
 export default async function BrillantsPage({ searchParams }: { searchParams: Promise<{ qualite?: string | string[] }> }) {
   const { id: userId } = await requireUser();
   const { qualite } = await searchParams;
   const [tally, brilliant, critical] = await Promise.all([
     getMoveQualityTally(userId),
-    listMasterpieces(userId, LIMIT, ["brilliant"]),
-    listMasterpieces(userId, LIMIT, ["critical"]),
+    rememberFromGames(userId, listBrilliants),
+    rememberFromGames(userId, listCriticals),
   ]);
 
   return (
