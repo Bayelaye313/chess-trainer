@@ -193,6 +193,15 @@ export function isPlayerTurn(node: ChessMoveNode, playerColor: "w" | "b"): boole
   return node.children.length > 0 && turnOfFen(node.fen) === playerColor;
 }
 
+/**
+ * `true` quand l'adversaire attend « Suivant » pour jouer : un texte est à lire
+ * (gel `[%txt]`, bulle du coach), ou le chapitre commence par un coup adverse
+ * (cours joué avec les Noirs depuis la position initiale) et rien ne le déclenche.
+ */
+export function opponentAwaitsReader(node: ChessMoveNode, playerColor: "w" | "b", { atRoot, coachSpeaks }: { atRoot: boolean; coachSpeaks: boolean }): boolean {
+  return node.children.length > 0 && turnOfFen(node.fen) !== playerColor && (atRoot || node.freeze || coachSpeaks);
+}
+
 /** `true` quand la flèche du coup attendu est dévoilée : tous les indices textuels de `node` ont été lus, puis un clic de plus. */
 export function moveArrowRevealed(node: ChessMoveNode, hintLevel: number): boolean {
   return hintLevel > node.hints.length;

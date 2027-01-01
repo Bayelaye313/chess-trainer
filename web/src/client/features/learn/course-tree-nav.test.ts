@@ -7,6 +7,7 @@ import {
   initialCourseTreeNav,
   isPlayerTurn,
   moveArrowRevealed,
+  opponentAwaitsReader,
   sessionAccuracy,
   turnOfFen,
   type CourseTreeNavState,
@@ -84,6 +85,17 @@ describe("childForDrop / isPlayerTurn", () => {
     expect(isPlayerTurn(e4, "w")).toBe(false);
     expect(isPlayerTurn(e5, "w")).toBe(true);
     expect(isPlayerTurn(nf3, "b")).toBe(false); // fin de ligne
+  });
+
+  it("cours avec les Noirs : le premier coup blanc attend « Suivant », puis c'est au lecteur", () => {
+    const quiet = { atRoot: false, coachSpeaks: false };
+    const e4 = root.children[0];
+    expect(opponentAwaitsReader(root, "b", { ...quiet, atRoot: true })).toBe(true);
+    expect(opponentAwaitsReader(root, "w", { ...quiet, atRoot: true })).toBe(false);
+    expect(isPlayerTurn(e4, "b")).toBe(true);
+    expect(opponentAwaitsReader(e4, "w", quiet)).toBe(false); // sans texte, la réponse part seule
+    expect(opponentAwaitsReader(e4, "w", { ...quiet, coachSpeaks: true })).toBe(true);
+    expect(opponentAwaitsReader({ ...e4, freeze: true }, "w", quiet)).toBe(true);
   });
 });
 

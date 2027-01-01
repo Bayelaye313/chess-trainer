@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppLink } from "@/components/ui/app-link";
 import type { CoursePositionNote } from "@/core/curriculum/course-game-match";
 import { findOpeningCourseTree } from "@/core/curriculum/opening-course-trees";
+import type { OpeningSide } from "@/core/curriculum/openings";
 import { CourseTreeViewer, type CourseTreeFocus } from "@/client/features/learn/course-tree-viewer";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -19,11 +20,13 @@ import { displayOpeningName } from "./opening-display";
 export function OpeningCourse({
   openingId,
   openingName,
+  side,
   initialFocus,
   positionNotes,
 }: {
   openingId: string;
   openingName: string;
+  side: OpeningSide;
   initialFocus?: CourseTreeFocus;
   positionNotes?: readonly CoursePositionNote[];
 }) {
@@ -59,7 +62,7 @@ export function OpeningCourse({
         </AppLink>
       </div>
       {tree ? (
-        <CourseTreeViewer key={restoredKey} tree={tree} initialFocus={focus} positionNotes={positionNotes} onPositionChange={remember} />
+        <CourseTreeViewer key={restoredKey} tree={tree} playerSide={side} initialFocus={focus} positionNotes={positionNotes} onPositionChange={remember} />
       ) : (
         <EmptyState title="Aucun cours n'est encore disponible pour cette ouverture." />
       )}

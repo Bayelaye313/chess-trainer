@@ -15,6 +15,14 @@ describe("OPENING_COURSE_TREES", () => {
     expect([...OPENING_COURSE_IDS].sort()).toEqual(Object.keys(OPENING_COURSE_TREES).sort());
   });
 
+  it("les fautes se punissent avec le camp de la fiche, celui que le lecteur joue", () => {
+    for (const [openingId, tree] of Object.entries(OPENING_COURSE_TREES)) {
+      const side = OPENINGS.find((opening) => opening.id === openingId)!.side;
+      const turns = tree.chapters.flatMap((chapter) => collectNodes(chapter.root).filter((node) => node.hints.length > 0).map((node) => node.fen.split(" ")[1]));
+      if (turns.length > 0) expect(turns.filter((turn) => turn === side[0]).length, openingId).toBeGreaterThan(turns.length / 2);
+    }
+  });
+
   it("ne cible que des ouvertures qui existent dans OPENINGS", () => {
     for (const openingId of Object.keys(OPENING_COURSE_TREES)) {
       expect(OPENING_IDS.has(openingId), openingId).toBe(true);
