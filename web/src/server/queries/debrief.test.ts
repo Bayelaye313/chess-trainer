@@ -154,3 +154,33 @@ it("met devant le moment de la partie tout juste analysée, et cherche la même 
   expect(await getFaultRepeat("e", "e3", 5)).toBeNull();
   expect(await getFaultRepeat("f", "e3", 4)).toBeNull();
 });
+
+it("garde les moments pas rejoués quand une nouvelle session commence", async () => {
+  await seedUsers(db, "g");
+  const HOUR = 60;
+  const replayed = (gameId: string, at: Date) => db.insert(trainingEvents).values({ id: `g-${gameId}`, userId: "g", kind: "debrief", entityId: `${gameId}:2`, sourceGameId: gameId, score: 1, seconds: 5, occurredAt: at });
+  const seen = async (now = NOW) => {
+    const debrief = await getDebrief("g", null, now);
+    return { last: debrief?.moments.map(({ gameId }) => gameId).toSorted(), earlier: debrief?.earlier.map(({ gameId }) => gameId).toSorted() };
+  };
+  await seedGame("g", "trop-vieille", ago(60 * HOUR));
+  for (const id of ["g1", "g2", "g3"]) await seedGame("g", id, ago(20 * HOUR - Number(id[1])));
+  expect(await seen()).toEqual({ last: ["g1", "g2", "g3"], earlier: [] });
+
+  // Une partie sans faute, le soir : elle ne les efface pas.
+  await seedGame("g", "propre", ago(10 * HOUR), { result: "0-1" }, false);
+  await db.insert(moves).values({ userId: "g", gameId: "propre", ply: 2, side: "b", byPlayer: true, uci: "a7a6", san: "a6", bestUci: "a7a6", fenBefore: "x", quality: "best", phase: "opening", cpBefore: 0, cpAfter: 0 });
+  expect(await getDebrief("g", null, NOW)).toMatchObject({ games: 1, points: 1, analysed: 1, moments: [] });
+  expect(await seen()).toEqual({ last: [], earlier: ["g1", "g2", "g3"] });
+  expect(await getFreshDebrief("g", null, ["g1", "propre"], NOW)).toMatchObject({ moment: { gameId: "g1" } });
+  expect(await seen(new Date(NOW.getTime() + 30 * HOUR * MINUTE))).toEqual({ last: [], earlier: [] });
+
+  // Ils complètent la dernière session jusqu'à cinq, et un moment fait aujourd'hui n'en appelle pas un autre.
+  for (let index = 0; index < 3; index += 1) await seedGame("g", `n${index}`, ago(60 - index));
+  expect(await seen()).toMatchObject({ last: ["n0", "n1", "n2"], earlier: [expect.any(String), expect.any(String)] });
+  const [first, second] = (await seen()).earlier!;
+  await replayed(first, NOW);
+  expect((await seen()).earlier).toEqual([second]);
+  await replayed(second, NOW);
+  expect((await seen()).earlier).toEqual([]);
+});

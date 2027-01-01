@@ -1,6 +1,7 @@
 import { Nav } from "@/components/ui/nav";
 import { SyncToast } from "@/components/sync-toast";
 import { EngineProvider } from "@/client/engine/engine-context";
+import { listPlatformLinks } from "@/server/actions/platform-link";
 import { SyncProvider } from "@/client/features/sync/sync-context";
 import { SeanceBar } from "@/client/features/home/seance-bar";
 import { initialsOf, normalizeEmail } from "@/core/auth/policy";
@@ -13,7 +14,8 @@ import type { CurrentUser } from "@/server/auth/session";
  * Habillage commun des pages connectées (`(app)` et `(admin)`). Le contrôle
  * d'accès est fait AVANT par le layout appelant (`requireUser` ou rôle admin).
  */
-export function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
+export async function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
+  const links = await listPlatformLinks();
   const legacyEmail = process.env.LEGACY_CLAIM_EMAIL;
   const adoptLegacy = Boolean(legacyEmail && user.email && normalizeEmail(legacyEmail) === normalizeEmail(user.email));
   const account = { name: user.name, email: user.email, initials: initialsOf(user.name, user.email), isAdmin: user.role === "admin" };
@@ -34,7 +36,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
         comptes liés (sondage + état visible) l'est aussi.
       */}
       <EngineProvider>
-        <SyncProvider>
+        <SyncProvider hasLinks={links.length > 0}>
           <Nav account={account} />
           <main
             id="contenu"

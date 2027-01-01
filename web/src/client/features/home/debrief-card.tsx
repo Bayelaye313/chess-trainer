@@ -63,7 +63,7 @@ function MomentRow({ moment: { gameId, opponentName, ply, san, kind, before, aft
 /** « Ta dernière session » : le score, l'objectif, et les coups à revoir une fois rejoués dans la séance. */
 export function DebriefCard({ data }: { data: SessionDebrief | null }) {
   if (!data) return null;
-  const { playedAt, games, points, analysed, moments, gamesWithMoment, objective } = data;
+  const { playedAt, games, points, analysed, moments, earlier, gamesWithMoment, objective } = data;
   const waiting = games - analysed;
   const others = gamesWithMoment - moments.length;
   const left = moments.filter(({ outcome }) => outcome === null).length;
@@ -95,11 +95,16 @@ export function DebriefCard({ data }: { data: SessionDebrief | null }) {
               {others > 0 && ` ${plural(others, "autre")} ${others > 1 ? "parties en ont" : "partie en a"} un aussi.`}
             </p>
           )}
+          {earlier.length > 0 && (
+            <p className="text-sm text-foreground-muted">
+              {earlier.length > 1 ? `${earlier.length} moments de tes sessions précédentes t'attendent` : "Un moment d'une session précédente t'attend"} {moments.length > 0 && left > 0 ? "aussi." : "dans ta séance du jour."}
+            </p>
+          )}
           {waiting > 0 && <p className="text-sm text-foreground-muted">{waiting > 1 ? `${waiting} parties attendent encore leur analyse.` : "Une partie attend encore son analyse."}</p>}
           {isReplayed && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <ButtonLink href="/debrief" className="w-full sm:w-auto">
-                {moments.length > 1 ? "Tout rejouer" : "Le rejouer"}
+                {earlier.length > 0 ? "Continuer" : moments.length > 1 ? "Tout rejouer" : "Le rejouer"}
                 <ArrowRight aria-hidden="true" />
               </ButtonLink>
               <p className="text-sm">

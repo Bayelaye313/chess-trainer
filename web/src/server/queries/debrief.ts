@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Le débrief de la dernière session. Chaque moment rejoué est un
+ * Le débrief de la dernière session, et ce qui reste à rejouer des précédentes. Chaque moment rejoué est un
  * `training_events` de type `debrief` : `entityId` = « partie:demi-coup »,
  * `score` selon `DEBRIEF_SCORE`. Après le premier essai, seuls comptent ceux
  * d'un rappel arrivé à échéance (`nextRecall`).
@@ -10,7 +10,7 @@ import { db } from "@/server/db";
 import { games, moves, puzzles, reviews, trainingEvents, userScope } from "@/server/db/user-scope";
 import { REASON_PLIES, replayLine, type ExchangeLead } from "@/core/analysis/fault-reason";
 import { winPercentFromWhitePov } from "@/core/analysis/win-percent";
-import { computeDebrief, computeRetention, DEBRIEF_SCORE, nextRecall, type Debrief, type DebriefAttempt, type DebriefMoment, type DebriefOutcome, type Retention } from "@/core/training/debrief";
+import { computeDebrief, computeRetention, DEBRIEF_MOMENTS, DEBRIEF_SCORE, nextRecall, type Debrief, type DebriefAttempt, type DebriefMoment, type DebriefOutcome, type Retention } from "@/core/training/debrief";
 import type { ObjectiveId } from "@/core/training/objective";
 import { startOfUtcDay } from "@/core/training/priority";
 import { toSeries } from "@/core/training/warm-up-effect";
@@ -30,13 +30,15 @@ export interface SessionDebrief extends Debrief {
   /** Dernière partie de la session. */
   playedAt: Date;
   moments: PlayedMoment[];
+  /** À rejouer aussi : des moments de sessions précédentes, encore frais. */
+  earlier: PlayedMoment[];
 }
 
 const momentId = ({ gameId, ply }: { gameId: string; ply: number }) => `${gameId}:${ply}`;
 const outcomeOf = (score: number | null) => (Object.keys(DEBRIEF_SCORE) as DebriefOutcome[]).find((outcome) => DEBRIEF_SCORE[outcome] === score) ?? null;
 
-/** Les parties de la dernière session contre des humains et leurs coups ; `null` si elle est trop ancienne. */
-async function loadSession(userId: string, now: Date) {
+/** Les sessions encore fraîches contre des humains et leurs coups, la dernière d'abord. */
+async function loadSessions(userId: string, now: Date) {
   const s = userScope(userId);
   const since = new Date(now.getTime() - FRESH_MS);
   const recent = await db
@@ -45,17 +47,16 @@ async function loadSession(userId: string, now: Date) {
     // Une journée de plus : une session commencée avant la limite reste entière.
     .where(s.where(games, and(ne(games.source, "local"), isNotNull(games.result), gte(games.playedAt, new Date(since.getTime() - DAY_MS)))))
     .orderBy(desc(games.playedAt));
-  const session = toSeries(recent).at(-1);
-  const last = session?.at(-1);
-  if (!session || !last || last.playedAt < since) return null;
+  const sessions = toSeries(recent).filter((session) => session[session.length - 1].playedAt >= since).toReversed();
+  if (sessions.length === 0) return [];
 
   const rows = await db
     .select()
     .from(moves)
-    .where(s.where(moves, inArray(moves.gameId, session.map(({ id }) => id))))
+    .where(s.where(moves, inArray(moves.gameId, sessions.flat().map(({ id }) => id))))
     .orderBy(asc(moves.ply));
   const byGame = Map.groupBy(rows, ({ gameId }) => gameId);
-  const played = session.map((game) => {
+  const withMoves = (game: (typeof recent)[number]) => {
     const lost = (color: "w" | "b") => isLostOnTime({ result: game.result, termination: game.termination, playerColor: color });
     return {
       ...game,
@@ -63,26 +64,51 @@ async function loadSession(userId: string, now: Date) {
       lostOnTime: { player: lost(game.playerColor), opponent: lost(game.playerColor === "w" ? "b" : "w") },
       moves: byGame.get(game.id) ?? [],
     };
-  });
-  return { playedAt: last.playedAt, games: played };
+  };
+  return sessions.map((session) => ({ playedAt: session[session.length - 1].playedAt, games: session.map(withMoves) }));
 }
 
-type Session = NonNullable<Awaited<ReturnType<typeof loadSession>>>;
+type Session = Awaited<ReturnType<typeof loadSessions>>[number];
 
-async function debriefOf(userId: string, { playedAt, games: played }: Session, objective: ObjectiveId | null): Promise<SessionDebrief> {
+async function debriefOf(userId: string, played: Session["games"], objective: ObjectiveId | null): Promise<Omit<Debrief, "moments"> & { moments: (PlayedMoment & { playedOn: Date | null })[] }> {
   const debrief = computeDebrief(played, objective);
   const answers = await db
-    .select({ id: trainingEvents.entityId, score: trainingEvents.score })
+    .select({ id: trainingEvents.entityId, score: trainingEvents.score, at: trainingEvents.occurredAt })
     .from(trainingEvents)
     .where(userScope(userId).where(trainingEvents, eq(trainingEvents.kind, "debrief"), inArray(trainingEvents.entityId, debrief.moments.map(momentId))));
-  const scores = new Map(answers.map(({ id, score }) => [id, score]));
-  return { playedAt, ...debrief, moments: debrief.moments.map((moment) => ({ ...moment, outcome: outcomeOf(scores.get(momentId(moment)) ?? null) })) };
+  const byId = new Map(answers.map((answer) => [answer.id, answer]));
+  return {
+    ...debrief,
+    moments: debrief.moments.map((moment) => {
+      const answer = byId.get(momentId(moment));
+      return { ...moment, outcome: outcomeOf(answer?.score ?? null), playedOn: answer?.at ?? null };
+    }),
+  };
 }
 
-/** La dernière session ; `null` si elle est trop ancienne. */
+/**
+ * Ce qui reste des sessions d'avant la dernière, la plus récente d'abord : une
+ * partie de plus ne doit pas effacer les moments pas encore rejoués. Ils
+ * complètent le débrief sans dépasser `DEBRIEF_MOMENTS`. Ceux rejoués
+ * aujourd'hui gardent leur place : sinon un autre prendrait leur suite, et
+ * l'étape de la séance ne finirait jamais.
+ */
+async function earlierMoments(userId: string, sessions: readonly Session[], objective: ObjectiveId | null, room: number, now: Date): Promise<PlayedMoment[]> {
+  const all = (await Promise.all(sessions.map(({ games: played }) => debriefOf(userId, played, objective)))).flatMap(({ moments }) => moments);
+  const today = startOfUtcDay(now);
+  const doneToday = all.filter(({ playedOn }) => playedOn && playedOn >= today).length;
+  return all.filter(({ outcome }) => outcome === null).slice(0, Math.max(0, room - doneToday));
+}
+
+async function sessionDebrief(userId: string, [last, ...before]: readonly Session[], objective: ObjectiveId | null, now: Date): Promise<SessionDebrief> {
+  const debrief = await debriefOf(userId, last.games, objective);
+  return { playedAt: last.playedAt, ...debrief, earlier: await earlierMoments(userId, before, objective, DEBRIEF_MOMENTS - debrief.moments.length, now) };
+}
+
+/** La dernière session, et ce qui reste des précédentes ; `null` si elle est trop ancienne. */
 export async function getDebrief(userId: string, objective: ObjectiveId | null, now = new Date()): Promise<SessionDebrief | null> {
-  const session = await loadSession(userId, now);
-  return session && debriefOf(userId, session, objective);
+  const sessions = await loadSessions(userId, now);
+  return sessions.length > 0 ? sessionDebrief(userId, sessions, objective, now) : null;
 }
 
 export interface DebriefPosition extends Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "san" | "before" | "after"> {
@@ -148,26 +174,26 @@ export interface FreshDebrief {
   moment: Pick<DebriefMoment, "gameId" | "opponentName" | "ply" | "before" | "after"> | null;
 }
 
-/** Ce que les parties qui viennent d'être analysées donnent à rejouer ; `null` si l'une d'elles n'est pas de la dernière session. */
+/** Ce que les parties qui viennent d'être analysées donnent à rejouer ; `null` si l'une d'elles est trop ancienne ou pas analysée. */
 export async function getFreshDebrief(userId: string, objective: ObjectiveId | null, gameIds: readonly string[], now = new Date()): Promise<FreshDebrief | null> {
-  const session = await loadSession(userId, now);
-  const fresh = session?.games.filter(({ id, moves: played }) => gameIds.includes(id) && played.length > 0) ?? [];
-  if (!session || fresh.length === 0) return null;
-  const moment = (await debriefOf(userId, { ...session, games: fresh }, objective)).moments.find(({ outcome }) => outcome === null);
+  const fresh = (await loadSessions(userId, now)).flatMap(({ games: played }) => played).filter(({ id, moves: played }) => gameIds.includes(id) && played.length > 0);
+  if (fresh.length === 0) return null;
+  const moment = (await debriefOf(userId, fresh, objective)).moments.find(({ outcome }) => outcome === null);
   if (moment) return { moment: { gameId: moment.gameId, opponentName: moment.opponentName, ply: moment.ply, before: moment.before, after: moment.after } };
   return fresh.length === gameIds.length ? { moment: null } : null;
 }
 
-/** Les moments à rejouer : ceux qui restent, ou tous s'ils sont déjà faits. Celui de `firstGameId` passe devant. */
+/** Les moments à rejouer : ceux qui restent, ou tous ceux de la dernière session s'ils sont déjà faits. Celui de `firstGameId` passe devant. */
 export async function getDebriefPositions(userId: string, objective: ObjectiveId | null, now = new Date(), firstGameId?: string): Promise<DebriefPosition[]> {
-  const session = await loadSession(userId, now);
-  if (!session) return [];
-  const { moments } = await debriefOf(userId, session, objective);
+  const sessions = await loadSessions(userId, now);
+  if (sessions.length === 0) return [];
+  const recent = sessions.flatMap(({ games: played }) => played);
+  const { moments, earlier } = await sessionDebrief(userId, sessions, objective, now);
   // Calculé à part : une longue session ne garde que ses moments les plus coûteux.
-  const first = firstGameId ? (await debriefOf(userId, { ...session, games: session.games.filter(({ id }) => id === firstGameId) }, objective)).moments.filter(({ outcome }) => outcome === null) : [];
-  const left = [...first, ...moments.filter(({ gameId, outcome }) => outcome === null && gameId !== first[0]?.gameId)];
+  const first = firstGameId ? (await debriefOf(userId, recent.filter(({ id }) => id === firstGameId), objective)).moments.filter(({ outcome }) => outcome === null) : [];
+  const left = [...first, ...[...moments, ...earlier].filter(({ gameId, outcome }) => outcome === null && gameId !== first[0]?.gameId)];
   return (left.length > 0 ? left : moments).flatMap((moment) => {
-    const game = session.games.find(({ id }) => id === moment.gameId)!;
+    const game = recent.find(({ id }) => id === moment.gameId)!;
     return toPosition(moment, game.playerColor, game.moves) ?? [];
   });
 }

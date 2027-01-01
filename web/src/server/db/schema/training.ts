@@ -13,7 +13,7 @@ import type { TrainingRecommendationType } from "@/core/training/recommendations
  * `endgame` : une finale gagnante reprise jusqu'au mat (`server/queries/winning-endgames.ts`).
  * `threat` : une position de « Que menace-t-il ? » (`server/queries/find-threat.ts`).
  * `idea` : une carte neuve qui vérifie une idée déjà retenue ; double l'événement `puzzle` de la même réponse (`server/queries/idea-test.ts`).
- * `debrief` : un moment de la dernière session, rejoué (`server/queries/debrief.ts`).
+ * `debrief` : un moment d'une session récente, rejoué (`server/queries/debrief.ts`).
  */
 export type TrainingEventKind = "puzzle" | "opening" | "trap" | "review" | "game" | "opportunity" | "quick_decision" | "think_or_play" | "safe_move" | "limit_damage" | "pattern" | "debrief" | "threat" | "idea" | "endgame" | "trade";
 
