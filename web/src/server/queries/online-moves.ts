@@ -17,6 +17,7 @@ export const loadOnlineMoves = cache(async (userId: string) =>
       timeControl: games.timeControl,
       playerColor: games.playerColor,
       opponentName: games.opponentName,
+      opponentRating: games.opponentRating,
       openingName: games.openingName,
       result: games.result,
       termination: games.termination,

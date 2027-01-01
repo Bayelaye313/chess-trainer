@@ -7,6 +7,7 @@ export const WORK_LABEL: Record<WorkKind, string> = {
   opportunity: "Y a-t-il quelque chose\u00a0?",
   limit_damage: "Limite la casse",
   endgame: "Gagne ta finale",
+  sprint: "Le sprint",
   trade: "Échanger ou garder\u00a0?",
   threat: "Que menace-t-il\u00a0?",
   quick_decision: "Décide vite",

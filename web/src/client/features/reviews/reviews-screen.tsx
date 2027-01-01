@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/ui/app-link";
-import { ArrowLeftRight, ChevronRight, Eye, Hourglass, LifeBuoy, Crown, Swords, ShieldCheck, Timer, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Eye, Hourglass, LifeBuoy, Crown, Swords, ShieldCheck, Timer, Zap, type LucideIcon } from "lucide-react";
 import { SectionSwitcher, TRAINING_SECTIONS } from "@/components/ui/section-switcher";
 import { useUrlState } from "@/client/navigation/use-trail";
 import { isDeckId } from "@/core/chess/decks";
@@ -67,6 +67,7 @@ export function ReviewsScreen({ initialDecks }: { initialDecks: DeckOverview[] }
           <ExerciseLink href="/entrainer/que-menace-t-il" icon={Swords} title="Que menace-t-il ?" detail="Lis la menace cachée dans un coup calme, puis réponds-y." />
           <ExerciseLink href="/entrainer/echanger" icon={ArrowLeftRight} title="Échanger ou garder ?" detail="Un échange est possible : te rend-il service, ou pas ?" />
           <ExerciseLink href="/entrainer/finales" icon={Crown} title="Gagne ta finale" detail="Une finale gagnante qui t'a échappé, à mener jusqu'au mat." />
+          <ExerciseLink href="/entrainer/sprint" icon={Zap} title="Le sprint" detail="La fin d'une de tes parties : dix coups à tenir en trente secondes." />
         </div>
       </DeckDashboard>
     </>

@@ -5,8 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
 import { useEngine } from "@/client/engine/engine-context";
-import { playHumanMove } from "@/client/engine/play-human-move";
-import type { ChessEngine } from "@/client/engine/types";
+import { playFreely } from "@/client/engine/play-freely";
 import { uciOf } from "@/core/analysis/evaluate-move";
 import { getBotProfile } from "@/core/chess/bot-profiles";
 import { findOpeningExit, locateInOpening, type OpeningBook } from "@/core/engine/opening-replies";
@@ -35,17 +34,6 @@ function boardAfter(moves: readonly string[]): Chess {
   const board = new Chess();
   for (const uci of moves) board.move(uci);
   return board;
-}
-
-/** Hors de la ligne : un joueur humain de club, ou Stockfish bridé si son réseau manque. */
-async function playFreely(engine: ChessEngine, fen: string): Promise<string | null> {
-  if (OPPONENT.human) {
-    await engine.configure({});
-    const uci = await playHumanMove(engine, fen, OPPONENT.human).catch(() => null);
-    if (uci) return uci;
-  }
-  await engine.configure({ elo: OPPONENT.elo ?? undefined });
-  return engine.play(fen, { movetimeMs: REPLY_DELAY_MS });
 }
 
 export function useOpeningSparring({ openingId, playerColor, bias }: { openingId: string; playerColor: "w" | "b"; bias: Readonly<Record<string, number>> }) {
@@ -93,7 +81,7 @@ export function useOpeningSparring({ openingId, playerColor, bias }: { openingId
     const { replies } = locateInOpening(game.line, game.moves);
     const timer = window.setTimeout(async () => {
       const inOpening = policy.choose(replies.map((reply) => ({ ...reply, userBias: biasRef.current[reply.uci] })));
-      const uci = inOpening ?? (engine && !ignore ? await playFreely(engine, fen).catch(() => null) : null);
+      const uci = inOpening ?? (engine && !ignore ? await playFreely(engine, fen, OPPONENT, REPLY_DELAY_MS).catch(() => null) : null);
       if (ignore) return;
       if (uci) playRef.current(game, uci);
       // Le moteur charge encore : l'effet repart dès qu'il est prêt.
