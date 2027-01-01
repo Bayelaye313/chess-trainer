@@ -6,7 +6,7 @@
  * Le worker Stockfish sert deux usages qu'il ne faut pas confondre : analyser
  * objectivement le coup du joueur (pleine force, `ANALYSIS_DEPTH`) et jouer la
  * réplique du bot (force bridée sur le profil choisi, voir
- * `core/chess/bot-profiles.ts`). `ensureEngineMode` évite de reconfigurer le
+ * `core/chess/bot-profiles.ts`). `createModeSwitch` évite de reconfigurer le
  * moteur quand le mode demandé est déjà actif.
  *
  * `gameEpochRef` invalide toute continuation asynchrone (réplique du bot en
@@ -14,7 +14,7 @@
  * `engine.play()` déjà lancé au moment du clic sur Abandonner appliquerait
  * quand même son coup sur une partie que l'utilisateur vient de quitter.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, DEFAULT_POSITION, type Move } from "chess.js";
 import type { PieceHandlerArgs } from "react-chessboard";
 import type { MoveInputArgs } from "@/client/features/board/playable-chessboard";
@@ -48,6 +48,7 @@ import type { BotStartLine } from "@/core/training/daily-plan";
 import { createReplayClock } from "@/core/training/replay-position";
 import type { ReplayPosition } from "@/server/queries/replay-positions";
 import type { MoveTime } from "@/core/chess/move-times";
+import { createAheadAnalyser } from "@/client/engine/analyse-ahead";
 import { useEngine } from "@/client/engine/engine-context";
 import { loadHumanEngine } from "@/client/engine/human-engine";
 import type { ChessEngine } from "@/client/engine/types";
@@ -128,6 +129,21 @@ type EngineMode = "full" | number;
 
 function engineModeFor(profile: BotProfile): EngineMode {
   return profile.elo === null ? "full" : profile.elo;
+}
+
+/** Ne reconfigure le moteur que si le mode demandé n'est pas déjà actif. */
+function createModeSwitch(engine: ChessEngine | null) {
+  let active: EngineMode | null = null;
+  return {
+    async ensure(mode: EngineMode): Promise<void> {
+      if (!engine || active === mode) return;
+      await engine.configure(mode === "full" ? {} : { elo: mode });
+      active = mode;
+    },
+    forget(): void {
+      active = null;
+    },
+  };
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
@@ -216,7 +232,6 @@ export function usePlayGame() {
   const { playFx, muted, toggleMuted } = useMoveFx();
 
   const chessRef = useRef(new Chess());
-  const engineModeRef = useRef<EngineMode | null>(null);
   const botProfileRef = useRef<BotProfile>(getBotProfile("club"));
   /** Le réseau des bots humains a échoué dans cette partie : Stockfish bridé finit à sa place. */
   const networkDownRef = useRef(false);
@@ -298,14 +313,30 @@ export function usePlayGame() {
     setFeed((prev) => [...prev, entry]);
   }, []);
 
-  const ensureEngineMode = useCallback(
-    async (mode: EngineMode) => {
-      if (!engine || engineModeRef.current === mode) return;
-      await engine.configure(mode === "full" ? {} : { elo: mode });
-      engineModeRef.current = mode;
-    },
-    [engine],
+  const engineMode = useMemo(() => createModeSwitch(engine), [engine]);
+
+  const ahead = useMemo(
+    () =>
+      createAheadAnalyser(
+        async (position) => {
+          if (!engine) throw new Error("Moteur indisponible.");
+          await engineMode.ensure("full");
+          return engine.analyse(position, { depth: ANALYSIS_DEPTH });
+        },
+        () => engine?.stop(),
+      ),
+    [engine, engineMode],
   );
+
+  // Le moteur est partagé : l'écran quitté, il doit être libre pour le suivant.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      ahead.cancel();
+    };
+  }, [ahead]);
 
   /**
    * Bilan de fin de partie — Mat/Pat (issue naturelle) ou Abandon
@@ -393,7 +424,7 @@ export function usePlayGame() {
         if (gameEpochRef.current !== epoch) return null;
       }
       const human = networkDownRef.current ? null : profile.human;
-      await ensureEngineMode(human ? "full" : engineModeFor(profile));
+      await engineMode.ensure(human ? "full" : engineModeFor(profile));
       if (gameEpochRef.current !== epoch) return null;
       updateClock((current, now) => runClock(current, botColor, now));
       const limit = pickMoveLimit(profile);
@@ -410,7 +441,7 @@ export function usePlayGame() {
       }
       if (!uci && learned?.avoid && gameEpochRef.current === epoch) uci = await playEngineDeparture(botEngine, fenToPlay, learned.avoid, learned.uci);
       if (!uci && gameEpochRef.current === epoch) {
-        await ensureEngineMode(engineModeFor(profile));
+        await engineMode.ensure(engineModeFor(profile));
         uci = profile.weakPlay
           ? await playWeakMove(botEngine, chessRef.current, profile.weakPlay, limit.movetimeMs ?? 0)
           : await botEngine.play(fenToPlay, limit);
@@ -418,16 +449,19 @@ export function usePlayGame() {
       if (gameEpochRef.current === epoch) updateClock((current, now) => punchClock(current, botColor, now));
       return uci;
     },
-    [ensureEngineMode, reportNetworkDown, updateClock],
+    [engineMode, reportNetworkDown, updateClock],
   );
 
   /** Rend la main au joueur ; sa pendule repart. */
   const handOver = useCallback(
     (color: "w" | "b") => {
-      if (chessRef.current.turn() === color) updateClock((current, now) => runClock(current, color, now));
+      if (chessRef.current.turn() === color) {
+        updateClock((current, now) => runClock(current, color, now));
+        if (mountedRef.current) ahead.prepare(chessRef.current.fen());
+      }
       setStatus("playing");
     },
-    [updateClock],
+    [ahead, updateClock],
   );
 
   /** Drapeau tombé : même coupure que l'abandon (recherche arrêtée, suites en vol invalidées). */
@@ -509,6 +543,7 @@ export function usePlayGame() {
     async (color: "w" | "b", profileId: BotProfileId, line: BotStartLine | null = null, timeControlId: string | null = null, replay: ReplayPosition | null = null, opening: PlayedOpening | null = null) => {
       if (!engine) return;
       const epoch = ++gameEpochRef.current;
+      ahead.reset();
       const profile = getBotProfile(profileId);
       botProfileRef.current = profile;
       setBotProfile(profile);
@@ -590,7 +625,7 @@ export function usePlayGame() {
         gameIdRef.current = gameId;
 
         await engine.newGame();
-        engineModeRef.current = null;
+        engineMode.forget();
 
         // Le bot a le trait : couleur Noirs depuis la position initiale, ou
         // ligne imposée qui s'arrête sur un coup du joueur.
@@ -619,7 +654,7 @@ export function usePlayGame() {
         setStatus("setup");
       }
     },
-    [engine, appendFeed, playBotMove, handOver, updateClock, scheduleOpponentHighlight, readOpening],
+    [engine, engineMode, ahead, appendFeed, playBotMove, handOver, updateClock, scheduleOpponentHighlight, readOpening],
   );
 
   /**
@@ -636,9 +671,6 @@ export function usePlayGame() {
 
       try {
         setStatus("evaluating");
-        await ensureEngineMode("full");
-        if (gameEpochRef.current !== epoch) return;
-
         // Le coup adverse (IA) qui a mené à `fenBeforeMove` — l'avant-dernier
         // de l'historique puisque le coup du joueur est déjà joué sur `chess`
         // (voir `onPieceDrop`). Sert à `evaluateMove` pour reconnaître une
@@ -649,7 +681,7 @@ export function usePlayGame() {
 
         const isLearned = openingRef.current !== null && locateInOpening(openingRef.current.book, playedUci(chess)).where !== "out";
         const evaluated: EvaluatedMove = applyBookOverride(
-          await evaluateMove(engine, fenBeforeMove, uciOf(move), { depth: ANALYSIS_DEPTH }, previousMove),
+          await evaluateMove(ahead, fenBeforeMove, uciOf(move), { depth: ANALYSIS_DEPTH }, previousMove),
           isLearned,
         );
         if (gameEpochRef.current !== epoch) return;
@@ -716,7 +748,7 @@ export function usePlayGame() {
         handOver(playerColor);
       }
     },
-    [engine, playerColor, appendFeed, ensureEngineMode, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight, playFx, readOpening],
+    [engine, ahead, playerColor, appendFeed, playBotMove, handOver, updateClock, finalize, scheduleOpponentHighlight, playFx, readOpening],
   );
 
   const onPieceDrop = useCallback(
@@ -783,6 +815,7 @@ export function usePlayGame() {
     chess.undo();
     chess.undo();
 
+    ahead.prepare(chess.fen());
     setFen(chess.fen());
     readOpening(playerColor);
     setHighlight(null);
@@ -795,7 +828,7 @@ export function usePlayGame() {
     void deletePlayerMove({ gameId, ply: playerPly }).catch((cause) => {
       setError(cause instanceof Error ? cause.message : String(cause));
     });
-  }, [status, playerColor, readOpening]);
+  }, [status, ahead, playerColor, readOpening]);
 
   /**
    * Capitule : coupe toute recherche moteur en cours (`engine.stop()`),
