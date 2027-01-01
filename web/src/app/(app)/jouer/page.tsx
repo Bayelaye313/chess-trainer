@@ -3,8 +3,10 @@ import { AppLink } from "@/components/ui/app-link";
 import { ChevronRight, Flame, RotateCcw } from "lucide-react";
 import { requireUser } from "@/server/auth/session";
 import { PlayScreen } from "@/client/features/play/play-screen";
+import { suggestBot } from "@/core/chess/suggested-bot";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDailySessionState, listBotStartLines } from "@/server/queries/daily-plan";
+import { playerLevel } from "@/server/queries/player-rating";
 import { listReplayPositions } from "@/server/queries/replay-positions";
 
 export const metadata: Metadata = { title: "Jouer" };
@@ -18,7 +20,7 @@ export const dynamic = "force-dynamic";
 export default async function JouerPage({ searchParams }: { searchParams: Promise<{ rejouer?: string }> }) {
   const { id: userId } = await requireUser();
   const { rejouer } = await searchParams;
-  const [sessionState, positions] = await Promise.all([getDailySessionState(userId), listReplayPositions(userId)]);
+  const [sessionState, positions, level] = await Promise.all([getDailySessionState(userId), listReplayPositions(userId), playerLevel(userId)]);
   const toWin = positions.filter((position) => !position.converted).length;
   // Plan du jour appliqué → lignes que le bot imposera (vide hors session ou sans « Ouvertures »/« Pièges »).
   const startLines = listBotStartLines(sessionState?.session ?? null);
@@ -28,6 +30,7 @@ export default async function JouerPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Jouer" description="Une partie contre un bot, du débutant au maître, commentée coup par coup par le coach." />
       <PlayScreen
         startLines={startLines}
+        suggestedBot={level && suggestBot(level)}
         autoStart={rejouer === "1"}
         links={
           <>
