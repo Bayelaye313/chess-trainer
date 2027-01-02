@@ -28,19 +28,19 @@ export function NewGames() {
   const { waiting, games } = pending;
   const others = waiting - games.length;
   let note = "";
-  if (waiting === 0 && hasAsked && !isChecking) note = state.status === "error" ? "Vérification impossible pour l'instant." : "C'est à jour. Une partie tout juste finie peut mettre quelques minutes à être publiée.";
+  if (waiting === 0 && hasAsked && !isChecking) note = state.status === "error" ? "Vérification impossible pour l'instant." : "C'est à jour. Une partie tout juste finie s'affichera ici toute seule, dès que la plateforme l'aura publiée.";
 
   return (
     <div className="mb-3 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button
-          disabled={isChecking}
+          disabled={isChecking || waiting > 0}
           onClick={() => {
             setHasAsked(true);
             syncNow();
           }}
         >
-          <RefreshCw aria-hidden="true" className={isChecking ? "animate-spin" : undefined} />
+          <RefreshCw aria-hidden="true" className={isChecking || waiting > 0 ? "animate-spin" : undefined} />
           {waiting > 0 ? "Analyse en cours" : isChecking ? "Vérification…" : "Vérifier maintenant"}
         </Button>
         <p role="status" className="min-w-0 flex-1 text-xs text-foreground-muted">

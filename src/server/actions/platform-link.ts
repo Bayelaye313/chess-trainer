@@ -53,7 +53,7 @@ export async function linkPlatform(input: LinkPlatformInput): Promise<LinkPlatfo
 
   // Non attendu à dessein : la page ne bloque pas sur l'historique complet
   // (potentiellement `INITIAL_SYNC_MAX_GAMES` parties à analyser), elle lance
-  // juste la synchro immédiatement plutôt que d'attendre le sondage à 5 min
+  // juste la synchro immédiatement plutôt que d'attendre le prochain sondage
   // (`useSyncNotifier`). Un échec ici (réseau, plateforme en panne) n'empêche
   // pas le lien d'être posé — le prochain sondage réessaiera.
   void runSync(user.id).catch((cause) => {

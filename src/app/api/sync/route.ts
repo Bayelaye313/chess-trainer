@@ -6,9 +6,9 @@ import { createRateLimiter } from "@/core/rate-limit";
 import { getFreshDebrief } from "@/server/queries/debrief";
 import { getObjectiveState } from "@/server/queries/objective";
 
-/** Au plus 6 synchros par minute et par utilisateur (le client en demande une par minute, plus une au retour sur l'onglet). */
+/** Au plus 20 synchros par minute et par utilisateur : le client en demande 6 (`CHECK_EVERY_MS`), plus une à chaque retour sur l'onglet, et plusieurs onglets peuvent être ouverts. */
 const globalForLimiter = globalThis as unknown as { __chessTrainerSyncLimiter?: ReturnType<typeof createRateLimiter> };
-const limiter = (globalForLimiter.__chessTrainerSyncLimiter ??= createRateLimiter({ windowMs: 60_000, max: 6 }));
+const limiter = (globalForLimiter.__chessTrainerSyncLimiter ??= createRateLimiter({ windowMs: 60_000, max: 20 }));
 
 /** Où en est la synchro : les parties trouvées, en attente d'analyse. Ne lance rien. */
 export async function GET() {

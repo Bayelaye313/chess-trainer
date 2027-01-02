@@ -16,7 +16,7 @@ import type { PendingGame } from "@/server/import/pending-games";
 import type { FreshDebrief } from "@/server/queries/debrief";
 
 /** À quelle fréquence l'horloge regarde s'il est temps de vérifier (`isCheckDue`). */
-const CLOCK_MS = 5_000;
+const CLOCK_MS = 1_000;
 /** Suivi d'une synchro en cours : lecture en mémoire côté serveur, sans appel aux plateformes. */
 const PROGRESS_MS = 1_500;
 
@@ -52,7 +52,7 @@ interface SyncContextValue {
   notification: SyncNotification | null;
   /** Parties trouvées, pas encore analysées. */
   pending: PendingGames;
-  /** Une vérification est en cours. */
+  /** Une vérification demandée par le joueur est en cours. Celles de fond, toutes les dix secondes, restent discrètes. */
   isChecking: boolean;
   /** Aucun compte lié : rien à vérifier. `null` tant qu'on ne sait pas. */
   hasLinks: boolean | null;
@@ -76,6 +76,7 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
   const mounted = useRef(true);
   const inFlight = useRef(false);
   const lastCheck = useRef(0);
+  const lastFailed = useRef(false);
   const waiting = useRef(0);
 
   const showPending = useCallback((next: PendingGames) => {
@@ -104,7 +105,6 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
     if (inFlight.current) return;
     inFlight.current = true;
     lastCheck.current = Date.now();
-    setIsChecking(true);
     let answered = false;
     void follow(() => answered);
     fetch("/api/sync", { method: "POST" })
@@ -116,6 +116,7 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
         return response.json() as Promise<SyncApiResponse>;
       })
       .then(async (summary) => {
+        lastFailed.current = summary?.results?.some((result) => result.error) ?? false;
         if (!mounted.current || !summary) return;
         if (summary.skipped) {
           // Déjà lancée ailleurs (autre onglet, liaison d'un compte) : on la suit jusqu'au bout.
@@ -141,6 +142,7 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
         }
       })
       .catch(() => {
+        lastFailed.current = true;
         if (!mounted.current) return;
         setState({ status: "error", at: new Date(), message: "Synchronisation impossible : serveur ou réseau indisponible." });
       })
@@ -157,7 +159,7 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
     poll();
     const check = (justReturned: boolean) => {
       const visible = document.visibilityState === "visible";
-      if (isCheckDue({ sinceLastMs: Date.now() - lastCheck.current, visible, justReturned })) poll();
+      if (isCheckDue({ sinceLastMs: Date.now() - lastCheck.current, visible, justReturned, lastFailed: lastFailed.current })) poll();
     };
     const onReturn = () => check(true);
     const clock = setInterval(() => check(false), CLOCK_MS);
@@ -172,9 +174,15 @@ export function SyncProvider({ hasLinks: initialHasLinks = null, children }: { h
     };
   }, [poll]);
 
+  const syncNow = useCallback(() => {
+    // Si une vérification de fond est déjà partie, sa réponse vaut pour la demande.
+    setIsChecking(true);
+    poll();
+  }, [poll]);
+
   const value = useMemo<SyncContextValue>(
-    () => ({ state, platformErrors, notification, pending, isChecking, hasLinks, gamesVersion, dismiss: () => setNotification(null), syncNow: poll }),
-    [state, platformErrors, notification, pending, isChecking, hasLinks, gamesVersion, poll],
+    () => ({ state, platformErrors, notification, pending, isChecking, hasLinks, gamesVersion, dismiss: () => setNotification(null), syncNow }),
+    [state, platformErrors, notification, pending, isChecking, hasLinks, gamesVersion, syncNow],
   );
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
