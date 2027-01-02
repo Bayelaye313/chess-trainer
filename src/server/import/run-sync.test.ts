@@ -4,7 +4,8 @@ vi.mock("@/server/db", async () => (await import("@/test/test-db")).createTestDb
 const engine = vi.hoisted(() => ({ evaluate: vi.fn(), newGame: vi.fn(async () => {}), quit: vi.fn() }));
 const start = vi.hoisted(() => vi.fn());
 vi.mock("@/server/engine/stockfish-process", () => ({ StockfishProcess: { start } }));
-vi.mock("./audit-puzzles", () => ({ startPuzzleAudit: () => {} }));
+const startPuzzleAudit = vi.hoisted(() => vi.fn());
+vi.mock("./audit-puzzles", () => ({ startPuzzleAudit }));
 vi.mock("./check-trades", () => ({ startTradeCheck: () => {} }));
 const platform = vi.hoisted(() => ({ fetchNewGamesSince: vi.fn() }));
 vi.mock("./sync-platforms", () => ({ ...platform, INITIAL_SYNC_MAX_GAMES: 200, SYNC_MAX_GAMES: 50 }));
@@ -59,6 +60,28 @@ describe("runSync", () => {
     platform.fetchNewGamesSince.mockResolvedValue([{ pgn: pgn("Zoé", '[Variant "Chess960"]\n'), externalId: "3" }]);
     expect((await runSync(userId))?.totalGamesImported).toBe(0);
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it("ne relance pas les contrôles à chaque vérification, mais toujours après une partie nouvelle", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 3_600_000 });
+    try {
+      platform.fetchNewGamesSince.mockResolvedValue([]);
+      await runSync(userId);
+      await runSync(userId);
+      expect(startPuzzleAudit).toHaveBeenCalledTimes(1);
+
+      engine.evaluate.mockResolvedValue({ cp: 20, mate: null, bestMoveUci: null, pv: [], depth: 1, secondBest: null, lines: [] });
+      platform.fetchNewGamesSince.mockResolvedValue([{ pgn: pgn("Zoé"), externalId: "5" }]);
+      await runSync(userId);
+      expect(startPuzzleAudit).toHaveBeenCalledTimes(2);
+
+      platform.fetchNewGamesSince.mockResolvedValue([]);
+      vi.setSystemTime(Date.now() + 61_000);
+      await runSync(userId);
+      expect(startPuzzleAudit).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("vide la file quand l'analyse échoue", async () => {

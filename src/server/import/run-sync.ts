@@ -45,10 +45,23 @@ export interface SyncSummary {
  * Ils survivent au rechargement à chaud de Next en dev via `globalThis`, comme
  * `db/index.ts`.
  */
-const globalForSync = globalThis as unknown as { __chessTrainerSyncingUsers?: Set<string>; __chessTrainerEngineBusy?: boolean; __chessTrainerTimesFilled?: Set<string> };
+const globalForSync = globalThis as unknown as { __chessTrainerSyncingUsers?: Set<string>; __chessTrainerEngineBusy?: boolean; __chessTrainerTimesFilled?: Set<string>; __chessTrainerFollowUps?: Map<string, number> };
 const syncingUsers = (globalForSync.__chessTrainerSyncingUsers ??= new Set<string>());
 /** Comptes dont les vieilles parties ont déjà reçu leurs temps : une fois par démarrage suffit. */
 const timesFilled = (globalForSync.__chessTrainerTimesFilled ??= new Set<string>());
+
+/** Dernier lancement, par compte, des contrôles qui suivent une synchro. */
+const followUps = (globalForSync.__chessTrainerFollowUps ??= new Map<string, number>());
+/** Sans partie nouvelle, il suffit de regarder de temps en temps s'il reste un contrôle à reprendre. */
+const FOLLOW_UP_EVERY_MS = 60_000;
+
+/** Contrôle des cartes et des échanges : tout de suite après une partie nouvelle, sinon une fois par minute au plus. */
+function startFollowUps(userId: string, hasNewGames: boolean): void {
+  if (!hasNewGames && Date.now() - (followUps.get(userId) ?? 0) < FOLLOW_UP_EVERY_MS) return;
+  followUps.set(userId, Date.now());
+  startPuzzleAudit(userId);
+  startTradeCheck(userId);
+}
 
 export function isSyncRunning(userId?: string): boolean {
   return userId === undefined ? globalForSync.__chessTrainerEngineBusy === true : syncingUsers.has(userId);
@@ -168,9 +181,8 @@ export async function runSync(userId: string): Promise<SyncSummary | null> {
     for (const link of links) {
       results.push(await syncOnePlatform(userId, link, team));
     }
-    // À chaque synchro, même sans partie nouvelle : reprend un contrôle interrompu.
-    startPuzzleAudit(userId);
-    startTradeCheck(userId);
+    // Même sans partie nouvelle : reprend un contrôle interrompu.
+    startFollowUps(userId, results.some((result) => result.gamesImported > 0));
 
     return {
       results,
